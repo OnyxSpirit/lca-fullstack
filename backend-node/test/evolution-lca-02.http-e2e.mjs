@@ -26,11 +26,14 @@ async function authenticate(){
 }
 
 async function createQuotedDiagnostic(vehicleId,taxMode='TAXABLE',withPart=true){
-  const created=await api('/service-diagnostics',{method:'POST',body:{customerId:'1',vehicleId:String(vehicleId),advisorId:'2',mileage:vehicleId===1?12050:150,complaint:'Contrôle complet de qualification LCA-02'}});
+  const created=await api('/service-diagnostics',{method:'POST',body:{customerId:'1',vehicleId:String(vehicleId),advisorId:'2',mileage:vehicleId===1?12050:150,complaint:'Contrôle complet de qualification LCA-02',requestKey:`qa-sav02-${vehicleId}-${Date.now()}`}});
   const id=String(created.id);
-  await api(`/service-diagnostics/${id}`,{method:'PATCH',body:{status:'FINALIZED',diagnosisSummary:'Diagnostic finalisé : remplacement et contrôle recommandés.'}});
+  await api(`/service-diagnostics/${id}/technicians`,{method:'PUT',body:{employeeIds:['1']}});
+  await api(`/service-diagnostics/${id}/open`,{method:'POST',body:{}});
+  await api(`/service-diagnostics/${id}/complete`,{method:'POST',body:{diagnosisSummary:'Diagnostic finalisé : remplacement et contrôle recommandés.',controlsPerformed:'Contrôles de qualification',diagnosticResults:'Remplacement recommandé'}});
   await api(`/service-diagnostics/${id}/items`,{method:'POST',body:{itemType:'labor',description:'Main-d’œuvre de qualification',quantity:2,unitPrice:35000,discount:5000}});
   if(withPart)await api(`/service-diagnostics/${id}/items`,{method:'POST',body:{itemType:'part',partId:'1',description:'Filtre de qualification',quantity:2,unitPrice:15000,discount:0}});
+  await api(`/service-diagnostics/${id}/pricing/validate`,{method:'POST',body:{}});
   await api(`/service-diagnostics/${id}/issue`,{method:'POST',body:{taxMode,taxJustification:taxMode==='TAX_EXEMPT'?'Exonération fictive autorisée pour qualification':undefined}});
   return{id,detail:await api(`/service-diagnostics/${id}`)};
 }
@@ -45,14 +48,14 @@ const beforeAccept=await api('/repair-orders?page=1&pageSize=100');assert.equal(
 const concurrent=await Promise.all([raw(`/service-diagnostics/${external.id}/accept`,{method:'POST',body:{}}),raw(`/service-diagnostics/${external.id}/accept`,{method:'POST',body:{}})]);
 assert.deepEqual(concurrent.map(item=>item.status).sort(),[200,201]);assert.equal(String(concurrent[0].payload.id),String(concurrent[1].payload.id));
 const externalOrderId=String(concurrent[0].payload.id),externalOrder=await api(`/repair-orders/${externalOrderId}`);
-assert.equal(externalOrder.vehicle_commercial_origin,'EXTERNAL');assert.equal(externalOrder.status,'in_progress');assert.equal(Number(externalOrder.estimated_total),112955);assert.equal(externalOrder.approvals.length,1);assert.equal(externalOrder.estimateItems.length,2);
+assert.equal(externalOrder.vehicle_commercial_origin,'EXTERNAL');assert.equal(externalOrder.status,'received');assert.equal(externalOrder.workflow_step,'OR01');assert.equal(Number(externalOrder.estimated_total),112955);assert.equal(externalOrder.approvals.length,1);assert.equal(externalOrder.estimateItems.length,2);
 const partRequest=concurrent.find(item=>item.payload.requestId)?.payload.requestId;assert.ok(partRequest,'La demande interne de pièces doit être créée à l’acceptation');
 const replay=await raw(`/service-diagnostics/${external.id}/accept`,{method:'POST',body:{}});assert.equal(replay.status,200);assert.equal(String(replay.payload.id),externalOrderId);
 const invalidDirect=await raw('/repair-orders',{method:'POST',body:{customerId:'x',vehicleId:'1'}});assert.equal(invalidDirect.status,400);
 const direct=await raw('/repair-orders',{method:'POST',body:{customerId:'1',vehicleId:'1'}});assert.equal(direct.status,409);
 
 const laborEstimate=externalOrder.estimateItems.find(item=>item.item_type==='labor');assert.ok(laborEstimate);
-const withIntervention=await api(`/repair-orders/${externalOrderId}/estimate-items/${laborEstimate.id}/intervention`,{method:'POST',body:{}});
+const withIntervention=await api(`/repair-orders/${externalOrderId}/workflow/prepare`,{method:'POST',body:{notes:'Préparation qualifiée'}});
 const intervention=withIntervention.interventions.find(item=>String(item.estimate_item_id)===String(laborEstimate.id));assert.ok(intervention);
 await api(`/repair-orders/${externalOrderId}/interventions/${intervention.id}/technicians`,{method:'PUT',body:{employeeIds:['1','2','3']}});
 const assigned=await api(`/repair-orders/${externalOrderId}`);assert.equal(assigned.interventions.find(item=>String(item.id)===String(intervention.id)).technician_assignments.length,3);
@@ -60,7 +63,7 @@ await api(`/repair-orders/${externalOrderId}/interventions/${intervention.id}/te
 const reassigned=await api(`/repair-orders/${externalOrderId}`);assert.equal(reassigned.interventions.find(item=>String(item.id)===String(intervention.id)).technician_assignments.length,2);
 const candidates=await api(`/repair-orders/${externalOrderId}/technician-employees`);assert.equal(candidates.length,3);assert.ok(candidates.every(item=>!('email'in item)&&!('phone'in item)&&!('salary'in item)));
 
-const refused=await createQuotedDiagnostic(1,'TAX_EXEMPT',false);await api(`/service-diagnostics/${refused.id}`,{method:'PATCH',body:{status:'REFUSED'}});const refusedDetail=await api(`/service-diagnostics/${refused.id}`);assert.equal(refusedDetail.status,'REFUSED');assert.equal(refusedDetail.repair_order_id,null);
+const refused=await createQuotedDiagnostic(1,'TAX_EXEMPT',false);await api(`/service-diagnostics/${refused.id}/refuse`,{method:'POST',body:{reason:'Refus explicite de qualification'}});const refusedDetail=await api(`/service-diagnostics/${refused.id}`);assert.equal(refusedDetail.status,'REFUSED');assert.equal(refusedDetail.repair_order_id,null);
 const internal=await createQuotedDiagnostic(2,'TAX_EXEMPT',false);assert.equal(Number(internal.detail.tax_total),0);const internalAccept=await raw(`/service-diagnostics/${internal.id}/accept`,{method:'POST',body:{}});assert.equal(internalAccept.status,201);const internalOrder=await api(`/repair-orders/${internalAccept.payload.id}`);assert.equal(internalOrder.vehicle_commercial_origin,'CONCESSION');assert.equal(internalOrder.tax_mode,'TAX_EXEMPT');
 
 const inventoryBeforeSales=await api('/parts-inventory?agencyId=1&type=sale&page=1&pageSize=100');

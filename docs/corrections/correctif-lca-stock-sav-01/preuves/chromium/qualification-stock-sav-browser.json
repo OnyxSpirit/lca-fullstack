@@ -1,0 +1,32 @@
+{
+  "result": "PASS",
+  "applicationRuntime": "Node.js 22.23.2",
+  "browser": "Chromium CDP headless",
+  "officialAuthentication": true,
+  "twoFactorSetup": true,
+  "logoutRelogin": true,
+  "responsive": {
+    "widths": [
+      1440,
+      1024,
+      390
+    ]
+  },
+  "orderId": "2",
+  "orderNumber": "CMD-000002",
+  "quantity": 10,
+  "initialIllustrationsLoaded": 10,
+  "partialReceipt": 4,
+  "finalReceipt": 6,
+  "finalAssociatedVehicles": 10,
+  "individualImageOverride": true,
+  "orderFallbackAfterDeletion": true,
+  "ui": {
+    "count": true,
+    "sort": false,
+    "transfer": false,
+    "pdf": 1,
+    "filters": true,
+    "images": 10
+  }
+}

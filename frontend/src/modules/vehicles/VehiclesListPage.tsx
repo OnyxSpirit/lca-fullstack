@@ -49,7 +49,6 @@ export const VehiclesListPage: React.FC = () => {
   const [assignment,setAssignment]=useState('');
   const [presence,setPresence]=useState<''|'physical'|'ordered'>('');
   const vehicleOrderId=searchParams.get('vehicleOrderId')??'';
-  const [sort,setSort]=useState('brand');
   const [page,setPage]=useState(1);
   const [pageSize,setPageSize]=useState(10);
   const [isNewVehicleOpen, setIsNewVehicleOpen] = useState(false);
@@ -57,7 +56,7 @@ export const VehiclesListPage: React.FC = () => {
   const deferredSearch=useDeferredValue(searchQuery);
   const statusToDb:Record<string,string>={COMMANDE:'ordered',EN_TRANSIT:'in_transit',RECEPTIONNE:'received',PREPARATION:'preparation',DISPONIBLE:'available',DEMONSTRATION:'demo',RESERVE:'reserved',VENDU:'sold',LIVRE:'delivered'};
   const implicitAgencyId=implicitVehicleAgencyFilter(permissionScope('vehicles.view'),currentAgency?.id);
-  const vehicleFilters={agencyId:implicitAgencyId,view:inventoryView,search:deferredSearch,status:selectedStatus==='ALL'?'':statusToDb[selectedStatus],type:selectedType==='ALL'?'':selectedType,fuel:selectedFuel==='ALL'?'':selectedFuel,brandId:selectedBrand==='ALL'?'':selectedBrand,modelId:selectedModel==='ALL'?'':selectedModel,dormant:onlyDormant,locationType,assignment,presence,vehicleOrderId,sort,page,pageSize};
+  const vehicleFilters={agencyId:implicitAgencyId,view:inventoryView,search:deferredSearch,status:selectedStatus==='ALL'?'':statusToDb[selectedStatus],type:selectedType==='ALL'?'':selectedType,fuel:selectedFuel==='ALL'?'':selectedFuel,brandId:selectedBrand==='ALL'?'':selectedBrand,modelId:selectedModel==='ALL'?'':selectedModel,dormant:onlyDormant,locationType,assignment,presence,vehicleOrderId,page,pageSize};
   const vehiclesQuery=useVehicleListQuery(vehicleFilters);
   const filterOptionsQuery=useVehicleFilterOptionsQuery({agencyId:implicitAgencyId,view:inventoryView,brandId:selectedBrand==='ALL'?'':selectedBrand,locationType});
   const statsQuery=useVehicleStatsQuery(implicitAgencyId),stats=statsQuery.data;
@@ -66,7 +65,8 @@ export const VehiclesListPage: React.FC = () => {
   const filteredTotal=vehiclesQuery.data?.total??0;
   const totalPages=Math.max(1,vehiclesQuery.data?.totalPages??1);
   const brands=filterOptionsQuery.data?.brands??[],models=filterOptionsQuery.data?.models??[],locations=filterOptionsQuery.data?.locations??[];
-  useEffect(()=>setPage(1),[deferredSearch,selectedStatus,inventoryView,selectedFuel,selectedType,selectedBrand,selectedModel,onlyDormant,locationType,assignment,presence,vehicleOrderId,sort,implicitAgencyId]);
+  useEffect(()=>setPage(1),[deferredSearch,selectedStatus,inventoryView,selectedFuel,selectedType,selectedBrand,selectedModel,onlyDormant,locationType,assignment,presence,vehicleOrderId,implicitAgencyId]);
+  useEffect(()=>{if(!vehicleOrderId)return;setStockSection('units');setSearchQuery('');setInventoryView('all');setSelectedStatus('ALL');setSelectedFuel('ALL');setSelectedType('ALL');setSelectedBrand('ALL');setSelectedModel('ALL');setOnlyDormant(false);setLocationType('');setAssignment('');setPresence('')},[vehicleOrderId]);
   useEffect(()=>{if(vehiclesQuery.data&&page>Math.max(1,vehiclesQuery.data.totalPages))setPage(Math.max(1,vehiclesQuery.data.totalPages))},[vehiclesQuery.data,page]);
 
   const filteredVehicles = vehicles;
@@ -74,8 +74,9 @@ export const VehiclesListPage: React.FC = () => {
   const availableCount = stats?.availableForSale??stats?.available??0;
   const dormantCount = stats?.dormant??0;
   const totalStockValue = stats?.stockValue??0;
-  const hasFilters=Boolean(searchQuery||inventoryView!=='active'||selectedStatus!=='ALL'||selectedFuel!=='ALL'||selectedType!=='ALL'||selectedBrand!=='ALL'||selectedModel!=='ALL'||onlyDormant||locationType||assignment||presence||vehicleOrderId||sort!=='brand');
-  const resetFilters=()=>{setSearchQuery('');setInventoryView('active');setSelectedStatus('ALL');setSelectedFuel('ALL');setSelectedType('ALL');setSelectedBrand('ALL');setSelectedModel('ALL');setOnlyDormant(false);setLocationType('');setAssignment('');setPresence('');setSearchParams({});setSort('brand');setPage(1)};
+  const hasFilters=Boolean(searchQuery||inventoryView!=='active'||selectedStatus!=='ALL'||selectedFuel!=='ALL'||selectedType!=='ALL'||selectedBrand!=='ALL'||selectedModel!=='ALL'||onlyDormant||locationType||assignment||presence||vehicleOrderId);
+  const resetFilters=()=>{setSearchQuery('');setInventoryView('active');setSelectedStatus('ALL');setSelectedFuel('ALL');setSelectedType('ALL');setSelectedBrand('ALL');setSelectedModel('ALL');setOnlyDormant(false);setLocationType('');setAssignment('');setPresence('');setSearchParams({});setPage(1)};
+  const inventoryPdfParams=new URLSearchParams();Object.entries({...vehicleFilters,page:undefined,pageSize:undefined}).forEach(([key,value])=>{if(value!==undefined&&value!==''&&value!==false)inventoryPdfParams.set(key,String(value))});
 
   if(stockSection==='models')return <div className="space-y-5"><div className="flex rounded-xl border bg-white p-1"><button className="rounded-lg px-4 py-2 text-sm font-semibold text-slate-600" onClick={()=>{setStockSection('units');setSearchParams({})}}>Véhicules en stock</button><button className="rounded-lg bg-[#8f1722] px-4 py-2 text-sm font-semibold text-white">Modèles sur commande</button></div><CommercialCatalogPage embedded/></div>;
 
@@ -109,8 +110,8 @@ export const VehiclesListPage: React.FC = () => {
               </button>
             </div>
 
-            <Button variant="outline" size="sm" onClick={()=>void openOfficialPdf(`/vehicles/inventory/pdf${selectedStatus==='ALL'?'':`?status=${encodeURIComponent(selectedStatus)}`}`,'inventaire-vehicules.pdf')}>Inventaire PDF</Button>
-            {can('vehicles.assign_agency')&&<Button variant="outline" size="sm" onClick={()=>setTransfersOpen(true)}>Transferts inter-agences</Button>}
+            <Button variant="outline" size="sm" onClick={()=>void openOfficialPdf(`/vehicles/inventory/pdf?${inventoryPdfParams}`,'inventaire-vehicules.pdf')}>Inventaire PDF</Button>
+            {/* Point d'entrée temporairement masqué — backend et workflow de transfert préservés. */}
             {canCreate&&<Button
               variant="primary"
               size="sm"
@@ -204,7 +205,6 @@ export const VehiclesListPage: React.FC = () => {
           </select>
           <select value={locationType} onChange={e=>{setLocationType(e.target.value as ''|'PARC'|'SHOWROOM'|'GARAGE');setAssignment('')}} className="text-xs p-2 rounded-lg border border-slate-200 bg-slate-50 font-medium" aria-label="Type d’affectation"><option value="">Tous les emplacements</option><option value="PARC">Parc automobile</option><option value="SHOWROOM">Showroom</option><option value="GARAGE">Garage</option></select>
           <select value={assignment} onChange={e=>setAssignment(e.target.value)} className="text-xs p-2 rounded-lg border border-slate-200 bg-slate-50 font-medium" aria-label="Affectation précise"><option value="">Toutes les affectations</option><option value="unassigned">Non affecté</option>{locations.map(location=><option key={location.id} value={location.id}>{location.name} · {location.agencyName}</option>)}</select>
-          <select aria-label="Trier par" value={sort} onChange={e=>setSort(e.target.value)} className="text-xs p-2 rounded-lg border border-slate-200 bg-slate-50 font-medium"><option value="brand">Marque</option><option value="model">Modèle</option><option value="price_asc">Prix croissant</option><option value="price_desc">Prix décroissant</option></select>
           {/* Status Filter */}
           <select
             value={selectedStatus}
@@ -241,6 +241,7 @@ export const VehiclesListPage: React.FC = () => {
       </div>
 
       {!vehiclesQuery.isLoading&&!vehiclesQuery.isError&&<p className="text-sm font-medium text-slate-600" aria-live="polite">{filteredTotal} véhicule{filteredTotal>1?'s':''} trouvé{filteredTotal>1?'s':''}</p>}
+      {vehicleOrderId&&<div className="flex items-center justify-between rounded-lg border border-blue-200 bg-blue-50 p-3 text-sm text-blue-900"><span>Commande d’origine #{vehicleOrderId}</span><Button size="xs" variant="outline" onClick={()=>setSearchParams({})}>Retirer ce filtre</Button></div>}
 
       {vehiclesQuery.isLoading&&<div className="p-8 text-center text-sm text-slate-500">Chargement du stock…</div>}
       {vehiclesQuery.isError&&<div className="p-5 bg-red-50 border border-red-200 rounded-xl text-sm text-red-800"><strong>Stock indisponible.</strong> {vehiclesQuery.error instanceof Error?vehiclesQuery.error.message:'Erreur API'}</div>}

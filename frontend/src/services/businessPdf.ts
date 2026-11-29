@@ -23,9 +23,8 @@ export async function openDeliveryPlanningPdf(date: string) {
   setTimeout(() => URL.revokeObjectURL(url), 60000);
 }
 
-export async function openOfficialPdf(endpoint:string,downloadName='document-officiel.pdf'){
+export async function openOfficialPdf(endpoint:string,_downloadName='document-officiel.pdf'){
   const blob=await apiDownload(endpoint),url=URL.createObjectURL(blob);
-  const target=window.open(url,'_blank','noopener,noreferrer');
-  if(!target){const a=document.createElement('a');a.href=url;a.download=downloadName;a.click()}
+  window.open(url,'_blank','noopener,noreferrer');
   setTimeout(()=>URL.revokeObjectURL(url),60000);
 }

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { apiRequest } from '../../services/apiClient';
@@ -39,6 +39,8 @@ type Diagnostic = {
   repair_order_id?: string | null;
   diagnosis_summary?: string;
   tax_mode: string;
+  active_step?: 'D02' | 'D03' | 'D04' | 'D05' | 'CLOSED';
+  technicians?: { id: string; name: string }[];
   items?: DiagnosticItem[];
 };
 type DiagnosticPage = {
@@ -49,7 +51,7 @@ type DiagnosticPage = {
   totalPages: number;
 };
 
-export function DiagnosticsPanel() {
+export function DiagnosticsPanel({ mode = 'diagnostics' }: { mode?: 'diagnostics' | 'quotes' }) {
   const can = useAuthStore((state) => state.can);
   const toast = useUiStore((state) => state.addToast);
   const navigate = useNavigate();
@@ -58,12 +60,13 @@ export function DiagnosticsPanel() {
   const [pageSize, setPageSize] = useState(10);
   const [search, setSearch] = useState('');
   const [selected, setSelected] = useState('');
+  const [technicianIds, setTechnicianIds] = useState<string[]>([]);
 
   const list = useQuery({
-    queryKey: ['service-diagnostics', page, pageSize, search],
+    queryKey: ['service-diagnostics', mode, page, pageSize, search],
     queryFn: () =>
       apiRequest<DiagnosticPage>(
-        `/service-diagnostics?page=${page}&pageSize=${pageSize}&search=${encodeURIComponent(search)}`,
+        `/service-diagnostics?page=${page}&pageSize=${pageSize}&search=${encodeURIComponent(search)}${mode === 'quotes' ? '&status=QUOTED' : ''}`,
       ),
   });
   const detail = useQuery({
@@ -71,6 +74,14 @@ export function DiagnosticsPanel() {
     queryFn: () => apiRequest<Diagnostic>(`/service-diagnostics/${selected}`),
     enabled: Boolean(selected),
   });
+  const technicianCandidates = useQuery({
+    queryKey: ['service-diagnostic-technician-employees', selected],
+    queryFn: () => apiRequest<{ id: string; name: string }[]>(`/service-diagnostics/${selected}/technician-employees`),
+    enabled: Boolean(selected) && mode === 'diagnostics',
+  });
+  useEffect(() => {
+    setTechnicianIds(detail.data?.technicians?.map((technician) => technician.id) ?? []);
+  }, [detail.data?.id, detail.data?.technicians]);
   const run = useMutation({
     mutationFn: ({
       path,
@@ -109,13 +120,27 @@ export function DiagnosticsPanel() {
     await action(
       () =>
         run.mutateAsync({
-          path: `/service-diagnostics/${selected}`,
-          method: 'PATCH',
+          path: `/service-diagnostics/${selected}/complete`,
           body: { status: 'FINALIZED', diagnosisSummary: summary },
         }),
       'Diagnostic finalisé',
     );
   };
+  const openDiagnostic = async () =>
+    action(
+      () => run.mutateAsync({ path: `/service-diagnostics/${selected}/open` }),
+      'Diagnostic ouvert',
+    );
+  const saveTechnicians = async () =>
+    action(
+      () => run.mutateAsync({ path: `/service-diagnostics/${selected}/technicians`, method: 'PUT', body: { employeeIds: technicianIds } }),
+      'Équipe technique enregistrée',
+    );
+  const validatePricing = async () =>
+    action(
+      () => run.mutateAsync({ path: `/service-diagnostics/${selected}/pricing/validate` }),
+      'Chiffrage validé',
+    );
   const addItem = async (type: 'labor' | 'part') => {
     let partId: number | undefined;
     if (type === 'part') {
@@ -178,16 +203,16 @@ export function DiagnosticsPanel() {
       'Devis émis',
     );
   };
-  const refuse = async () =>
-    action(
-      () =>
-        run.mutateAsync({
-          path: `/service-diagnostics/${selected}`,
-          method: 'PATCH',
-          body: { status: 'REFUSED' },
-        }),
+  const refuse = async () => {
+    const reason = await promptAction('Motif du refus', {
+      description: 'Le motif sera conservé dans l’historique du devis SAV.',
+    });
+    if (!reason) return;
+    await action(
+      () => run.mutateAsync({ path: `/service-diagnostics/${selected}/refuse`, body: { reason } }),
       'Refus du devis enregistré',
     );
+  };
   const accept = async () =>
     action(async () => {
       const result = (await run.mutateAsync({
@@ -200,7 +225,7 @@ export function DiagnosticsPanel() {
     <div className="space-y-4">
       <input
         className="w-full max-w-lg rounded border p-2 text-xs"
-        placeholder="Diagnostic, devis, client, VIN ou immatriculation"
+        placeholder={mode === 'quotes' ? 'Devis, client, VIN ou immatriculation' : 'Diagnostic, client, VIN ou immatriculation'}
         value={search}
         onChange={(event) => {
           setSearch(event.target.value);
@@ -280,19 +305,47 @@ export function DiagnosticsPanel() {
               <span>TVA : <b>{formatCurrency(Number(detail.data.tax_total))}</b></span>
               <span>Total : <b>{formatCurrency(Number(detail.data.total))}</b></span>
             </div>
+            {mode === 'diagnostics' && detail.data.active_step === 'D02' && (
+              <Card>
+                <b className="text-sm">D02 — Ouverture du diagnostic</b>
+                <p className="mt-1 text-xs text-slate-600">Affectez au moins un employé RH déclaré technicien atelier. Aucun compte utilisateur n’est requis.</p>
+                <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                  {technicianCandidates.data?.map((technician) => (
+                    <label key={technician.id} className="flex items-center gap-2 rounded border p-2 text-xs">
+                      <input
+                        type="checkbox"
+                        checked={technicianIds.includes(technician.id)}
+                        onChange={(event) => setTechnicianIds((current) => event.target.checked ? [...current, technician.id] : current.filter((id) => id !== technician.id))}
+                      />
+                      {technician.name}
+                    </label>
+                  ))}
+                </div>
+                {!technicianCandidates.isLoading && !technicianCandidates.data?.length && <p className="mt-2 text-xs text-amber-700">Aucun technicien RH éligible dans cette agence.</p>}
+                <div className="mt-3"><Button variant="outline" onClick={() => void saveTechnicians()}>Enregistrer l’équipe</Button></div>
+              </Card>
+            )}
             <div className="flex flex-wrap gap-2">
-              {can('service.diagnostic.prepare') && ['RECEIVED', 'IN_PROGRESS'].includes(detail.data.status) && (
+              {mode === 'diagnostics' && can('service.diagnostic.prepare') && detail.data.active_step === 'D02' && (
+                <Button onClick={() => void openDiagnostic()}>Ouvrir le diagnostic</Button>
+              )}
+              {mode === 'diagnostics' && can('service.diagnostic.prepare') && detail.data.active_step === 'D03' && (
                 <Button onClick={() => void finalize()}>Finaliser le diagnostic</Button>
               )}
-              {can('service.diagnostic.prepare') && detail.data.status === 'FINALIZED' && (
+              {mode === 'diagnostics' && can('service.diagnostic.prepare') && detail.data.active_step === 'D04' && (
                 <>
                   <Button variant="outline" onClick={() => void addItem('labor')}>Ajouter une prestation</Button>
                   <Button variant="outline" onClick={() => void addItem('part')}>Ajouter une pièce</Button>
+                  <Button onClick={() => void validatePricing()}>Valider le chiffrage</Button>
+                </>
+              )}
+              {mode === 'diagnostics' && can('service.diagnostic.prepare') && detail.data.active_step === 'D05' && (
+                <>
                   <Button onClick={() => void issue('TAXABLE')}>Émettre avec TVA</Button>
                   <Button onClick={() => void issue('TAX_EXEMPT')}>Émettre sans TVA</Button>
                 </>
               )}
-              {detail.data.status === 'QUOTED' && can('service.diagnostic.accept') && (
+              {mode === 'quotes' && detail.data.status === 'QUOTED' && can('service.diagnostic.decide') && (
                 <>
                   <Button variant="success" onClick={() => void accept()}>Enregistrer l’acceptation du devis</Button>
                   <Button variant="danger" onClick={() => void refuse()}>Enregistrer le refus</Button>

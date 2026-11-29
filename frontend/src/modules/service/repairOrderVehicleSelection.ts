@@ -5,10 +5,10 @@ export interface RepairOrderVehicleCandidate {
   commercialOrigin: RepairOrderVehicleOrigin;
 }
 
-export function vehiclesForRepairOrderMode(
-  vehicles: RepairOrderVehicleCandidate[],
+export function vehiclesForRepairOrderMode<T extends RepairOrderVehicleCandidate>(
+  vehicles: T[],
   mode: 'internal' | 'external',
-): RepairOrderVehicleCandidate[] {
+): T[] {
   const expectedOrigin = mode === 'internal' ? 'CONCESSION' : 'EXTERNAL';
   return vehicles.filter((vehicle) => vehicle.commercialOrigin === expectedOrigin);
 }

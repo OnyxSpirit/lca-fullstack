@@ -1,0 +1,6 @@
+subject=CN = lca-stock-sav-wss-proxy-20261129-02
+issuer=CN = lca-stock-sav-wss-proxy-20261129-02
+notBefore=Nov 29 05:07:21 2026 GMT
+notAfter=Dec  1 05:07:21 2026 GMT
+X509v3 Subject Alternative Name: 
+    DNS:lca-stock-sav-wss-proxy-20261129-02

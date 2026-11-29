@@ -1,0 +1,11 @@
+{
+  "result": "PASS",
+  "orderId": "2",
+  "windowOpenCalls": 1,
+  "automaticDownloads": 0,
+  "pageTargetsBefore": 3,
+  "pageTargetsAfter": 4,
+  "httpStatus": 200,
+  "contentType": "application/pdf",
+  "pdfBytes": 2927
+}

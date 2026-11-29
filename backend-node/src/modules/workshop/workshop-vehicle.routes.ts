@@ -10,7 +10,7 @@ import {normalizeWorkshopRegistration,normalizeWorkshopVin} from './workshop-veh
 
 export const workshopVehicleRouter=Router();
 const vehicleTransaction=<T>(request:Request,permissions:string[],work:(connection:PoolConnection)=>Promise<T>)=>withCurrentAgencyAuthorization(request,async(connection,context)=>{for(const permission of permissions)if(!context.permissions.has(permission))throw new HttpError(403,`Permission atelier insuffisante : ${permission}`);return work(connection)});
-const relationTypes=['OWNER','DRIVER','RESPONSIBLE','FLEET'] as const;
+const relationTypes=['OWNER','DRIVER','RESPONSIBLE'] as const;
 const sourceTypes=['SALE','REPAIR_ORDER','MANUAL','IMPORT'] as const;
 const id=(value:unknown,name='Identifiant')=>{const text=String(value??'');if(!/^[1-9]\d*$/.test(text))throw new HttpError(400,`${name} invalide`);return text};
 const optional=(value:unknown,max:number)=>{if(value==null||value==='')return null;if(typeof value!=='string')throw new HttpError(400,'Valeur texte invalide');const text=value.trim();if(text.length>max)throw new HttpError(400,`Valeur trop longue (${max} caractères maximum)`);return text||null};
@@ -53,6 +53,8 @@ async function insertAssociation(connection:PoolConnection,request:Request,input
 
 workshopVehicleRouter.post('/workshop/external-vehicles',requirePermission('workshop.external_vehicle.create'),requirePermission('workshop.vehicle.associations.create'),requirePermission('workshop.vehicles.view'),asyncHandler(async(request,response)=>{
   const body=request.body as Record<string,unknown>,customerId=id(body.customerId,'Client'),agencyId=id(body.agencyId??request.user?.agencyId,'Agence'),vin=normalizeWorkshopVin(body.vin),registration=normalizeWorkshopRegistration(body.registrationNumber),brand=optional(body.brand,120),model=optional(body.model,120),version=optional(body.version,150),versionId=body.versionId==null||body.versionId===''?null:id(body.versionId,'Version');
+  if(!vin)throw new HttpError(400,'Le VIN est obligatoire pour un véhicule extérieur');
+  if(!registration.display)throw new HttpError(400,"L’immatriculation est obligatoire pour un véhicule extérieur");
   if(!versionId&&(!brand||!model))throw new HttpError(400,'La marque et le modèle sont requis hors catalogue');
   const result=await vehicleTransaction(request,['workshop.external_vehicle.create','workshop.vehicle.associations.create','workshop.vehicles.view'],async connection=>{await assertAgency(connection,request,'workshop.external_vehicle.create',agencyId);await assertCustomer(connection,request,customerId);
     if(vin){const[found]=await connection.execute<RowDataPacket[]>('SELECT id FROM vehicles WHERE vin=? LIMIT 1 FOR UPDATE',[vin]);if(found[0])throw new HttpError(409,'Un véhicule portant ce VIN existe déjà',conflictDetails('VIN_ALREADY_EXISTS',[]))}

@@ -344,7 +344,7 @@ export interface RepairOrderDiagnostic {id:string;technicianId:string;technician
 export interface RepairApproval {id:string;approved:boolean;approvedAmount:number|null;customerName:string;signatureData:string;notes:string;recordedByName:string;recordedAt:string;}
 export interface RepairEstimateItem {id:string;itemType:'part'|'labor'|'labor_flat';partId:string;partReference:string;description:string;quantity:number;unitPrice:number;discount:number;taxRate:number;lineTotal:number;interventionId:string;interventionTechnicianId:string;interventionStatus:string;actualHours:number;reservationId:string;reservedQuantity:number;consumedQuantity:number;reservationStatus:string;actualItemId:string;actualQuantity:number;}
 export interface RepairEstimateSupplement {id:string;supplementNumber:string;status:'DRAFT'|'SUBMITTED'|'APPROVED'|'REJECTED';reason:string;submittedAmount:number;customerName:string;decisionNotes:string;createdAt:string;decidedAt:string|null;items:Array<{id:string;itemType:'part'|'labor'|'labor_flat';partId:string;partReference:string;description:string;quantity:number;unitPrice:number;discount:number;taxRate:number;lineTotal:number}>;}
-export interface RepairIntervention {id:string;technicianId:string;technicianName:string;description:string;interventionType:string;plannedHours:number;actualHours:number;unitPrice:number;lineTotal:number;status:'planned'|'assigned'|'in_progress'|'completed'|'cancelled';}
+export interface RepairIntervention {id:string;technicianId:string;technicianName:string;description:string;interventionType:string;plannedHours:number;actualHours:number;unitPrice:number;lineTotal:number;status:'planned'|'assigned'|'in_progress'|'completed'|'cancelled';technicianAssignments?:Array<{employeeId:string;name:string}>;}
 export interface WorkSession {id:string;technicianId:string;technicianName:string;interventionId:string;bayId:string;startedAt:string;endedAt:string|null;status:'running'|'paused'|'completed'|'cancelled';}
 export interface PartReservation {id:string;partId:string;partReference:string;partName:string;locationName:string;quantity:number;status:'reserved'|'consumed'|'released';createdAt:string;}
 export interface RepairQualityControl {id:string;plannedWorkCompleted:boolean;defectCorrected:boolean;roadTestPerformed:boolean;noLeaks:boolean;levelsChecked:boolean;cleanlinessChecked:boolean;result:'passed'|'failed';reason:string;observations:string;controlledByName:string;controlledAt:string;}
@@ -368,6 +368,9 @@ export interface RepairOrder {
   bayNumber?: string;
   agencyId: string;
   status: RepairOrderStatus;
+  workflowStep?: 'OR01'|'OR02'|'OR03'|'OR04'|'OR05'|'COMPLETED'|null;
+  workflowTechnicians?: Array<{id:string;name:string;assignedAt:string}>;
+  workflowHistory?: Array<{id:string;fromStep:string|null;toStep:string;actionCode:string;note:string|null;changedByName:string;changedAt:string}>;
   appointmentDate: string;
   promisedCompletionDate: string;
   actualCompletionDate?: string;

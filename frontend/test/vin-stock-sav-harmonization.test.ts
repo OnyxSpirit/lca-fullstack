@@ -28,10 +28,10 @@ test('VIN-HARM-UI-10..12 validation technique distingue incomplet, valide et car
  for(const forbidden of ['!','_','é','/'])assert.equal(VIN_PATTERN.test(`${valid.slice(0,16)}${forbidden}`),false);
 });
 
-test('VIN-SOUPLE-UI-01..08 I, O et Q sont acceptés et produisent un avertissement réversible',()=>{
+test('VIN-STRICT-UI-01..08 I, O et Q sont refusés et signalés explicitement',()=>{
  for(const letter of ['I','O','Q']){
   const vin=`${valid.slice(0,16)}${letter}`;
-  assert.equal(VIN_PATTERN.test(vin),true);
+  assert.equal(VIN_PATTERN.test(vin),false);
   assert.equal(hasVinStandardExcludedLetters(vin),true);
  }
  assert.equal(hasVinStandardExcludedLetters('lo234567890123456'),true);
@@ -49,8 +49,8 @@ test('VIN-HARM-UI-13..16 les deux formulaires combinent limite HTML et normalisa
  assert.match(stock,/vinConformityWarning &&/);
  assert.match(sav,/hasVinStandardExcludedLetters\(externalForm\.vin\)&&/);
  assert.match(stock,/role="status"/);
- assert.match(sav,/role="status"/);
- assert.match(sav,/externalForm\.vin&&!VIN_PATTERN\.test\(externalForm\.vin\)/);
+ assert.match(sav,/role="alert"/);
+ assert.match(sav,/!VIN_PATTERN\.test\(externalForm\.vin\)/);
 });
 
 test('VIN-HARM-UI-17 la recherche SAV utilise la valeur normalisée et aucun décodeur VIN externe',()=>{

@@ -25,7 +25,8 @@ test('14C.3 gère détection, création, association et conflits véhicule',asyn
  assert.match(hooks,/\/workshop\/vehicles\/search/);assert.match(hooks,/\/workshop\/external-vehicles/);assert.match(hooks,/\/workshop\/vehicle-associations/);
  assert.match(modal,/Réutiliser ce véhicule/);assert.match(modal,/Ce VIN correspond à un véhicule existant/);
  assert.match(modal,/vehicleDecision==='existing'/);assert.match(modal,/commercialOrigin!=='EXTERNAL'/);
- assert.match(modal,/OWNER:'Propriétaire',DRIVER:'Conducteur',RESPONSIBLE:'Responsable',FLEET:'Flotte'/);
+ assert.match(modal,/OWNER:'Propriétaire',DRIVER:'Conducteur',RESPONSIBLE:'Responsable flotte'/);
+ assert.doesNotMatch(modal,/FLEET:'Flotte'/);
  assert.match(client,/public readonly details\?: unknown/);
 });
 

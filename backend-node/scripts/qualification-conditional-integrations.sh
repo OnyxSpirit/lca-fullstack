@@ -13,7 +13,7 @@ test "${DB_NAME:-}" != "" || { echo "DB_NAME requis" >&2; exit 2; }
 echo "$DB_NAME" | grep -Eq 'test|isolated|isolee|integrations' || { echo "Base isolée de test requise" >&2; exit 2; }
 
 inventory_count="$(node --import tsx scripts/inventory-conditional-integrations.ts | node -e 'let s="";process.stdin.on("data",c=>s+=c).on("end",()=>process.stdout.write(String(JSON.parse(s).count)))')"
-test "$inventory_count" = "107" || { echo "107 intégrations attendues, inventaire=$inventory_count" >&2; exit 3; }
+test "$inventory_count" = "108" || { echo "108 intégrations attendues, inventaire=$inventory_count" >&2; exit 3; }
 
 export NODE_ENV=test DATABASE_ROOT="$PWD/database"
 export GED_STORAGE_DIR="$proof_root/runtime/ged" UPLOAD_DIR="$proof_root/runtime/uploads"
@@ -24,6 +24,7 @@ export ADMIN_AGENCY_MYSQL_TEST=1 AGENCY_RBAC_MYSQL_TEST=1 AGENCY_REALTIME_MYSQL_
 if [ "${QUALIFICATION_INCLUDE_ADMIN:-0}" = "1" ]; then export SEED_ADMIN_MYSQL_TEST=1; else unset SEED_ADMIN_MYSQL_TEST; fi
 export LCA_REFUND_DB_TEST=1 RUN_BILLING_MYSQL=1 BUDGET_TREASURY_MYSQL_TEST=1 CORR_ERP_02D_MYSQL=1 CORR_ERP_02E_MYSQL=1
 export MIGRATION_MYSQL_TEST=1 CRM_AGENCY_MYSQL_TEST=1 CLOSURE_MYSQL_TEST=1 CUSTOMER_IDENTITY_MYSQL_TEST=1
+export CORRECTIF_LCA_STOCK_CLOSURE_MYSQL=1
 export DELIVERY_CHECKLIST_CONCURRENCY_MYSQL_TEST=1 DELIVERY_FINANCIAL_CONCURRENCY_MYSQL_TEST=1 DELIVERY_SERVICE_CONCURRENCY_MYSQL_TEST=1
 export LCA_B321_MARKS_TEST=1 LOT13_MYSQL_TEST=1 LCA_LABOR_RATES_DB_TEST=1 EVOLUTION_LCA_MYSQL_TEST=1
 export FIN01_MYSQL_TEST=1 FIN02_MYSQL_TEST=1 FIN03_MYSQL_TEST=1 FIN04_MYSQL_TEST=1 FIN05_MYSQL_TEST=1 FIN06_MYSQL_TEST=1 FIN07_MYSQL_TEST=1 FIN09_MYSQL_TEST=1
@@ -46,7 +47,7 @@ node --import tsx src/scripts/database-bootstrap.ts > "$proof_root/journaux/boot
 node --import tsx src/scripts/seed-admin.ts > "$proof_root/journaux/seed-admin-integrations.log" 2>&1
 
 set +e
-conditional_files="$(node --import tsx scripts/inventory-conditional-integrations.ts | node -e 'let s="";process.stdin.on("data",c=>s+=c).on("end",()=>console.log([...new Set(JSON.parse(s).rows.map(r=>r.file))].join("\n")))')"
+conditional_files="$(node --import tsx scripts/inventory-conditional-integrations.ts | node -e 'let s="";process.stdin.on("data",c=>s+=c).on("end",()=>console.log([...new Set(JSON.parse(s).rows.map(r=>r.file).filter(f=>f!=="test/wss-proxy-mysql.integration.test.ts"))].join("\n")))')"
 if [ "${QUALIFICATION_SHARD_COUNT:-}" != "" ]; then
   shard_count="${QUALIFICATION_SHARD_COUNT}"; shard_index="${QUALIFICATION_SHARD_INDEX:?QUALIFICATION_SHARD_INDEX requis avec QUALIFICATION_SHARD_COUNT}"
   echo "$shard_count:$shard_index" | grep -Eq '^[1-9][0-9]*:[1-9][0-9]*$' || { echo "Partition de qualification invalide" >&2; exit 4; }

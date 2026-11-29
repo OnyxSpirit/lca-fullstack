@@ -42,10 +42,10 @@ export const ServiceDashboardPage: React.FC = () => {
   const canViewExternalCustomers=can('service.order.view')&&can('customers.view');
 
   const [isNewOrOpen, setIsNewOrOpen] = useState(false);
-  const [activeView,setActiveView]=useState<'diagnostics'|'orders'|'billing'|'transit'|'journal'|'reporting'|'external-customers'>('diagnostics');
+  const [activeView,setActiveView]=useState<'diagnostics'|'quotes'|'orders'|'billing'|'transit'|'journal'|'reporting'|'external-customers'>('diagnostics');
   const [newOrderCustomerId,setNewOrderCustomerId]=useState<string|undefined>();
   useEffect(()=>{if(repairQuery.data&&repairQuery.data.page!==page)setPage(repairQuery.data.page)},[repairQuery.data,page]);
-  useEffect(()=>{const section=searchParams.get('section');if(section&&['diagnostics','orders','billing','transit','journal','reporting','external-customers'].includes(section))setActiveView(section as typeof activeView)},[searchParams]);
+  useEffect(()=>{const section=searchParams.get('section');if(section&&['diagnostics','quotes','orders','billing','transit','journal','reporting','external-customers'].includes(section))setActiveView(section as typeof activeView)},[searchParams]);
   const hasActiveFilters = Boolean(searchQuery.trim()) || selectedStatus !== 'ALL';
 
   return (
@@ -69,7 +69,8 @@ export const ServiceDashboardPage: React.FC = () => {
       />
 
       <div className="flex gap-2 overflow-x-auto border-b border-slate-200">{[
-        ['diagnostics','Diagnostics et devis',can('service.diagnostic.view')],
+        ['diagnostics','Diagnostics SAV',can('service.diagnostic.view')],
+        ['quotes','Devis SAV',can('service.diagnostic.view')],
         ['orders','Ordres de réparation',can('service.order.view')],
         ['billing','Facturation SAV',can('service.billing.view')],
         ['transit','Caisse de transit',can('service.transit.view')],
@@ -78,7 +79,8 @@ export const ServiceDashboardPage: React.FC = () => {
         ['external-customers','Clients extérieurs',canViewExternalCustomers],
       ].filter(([, ,visible])=>visible).map(([key,label])=><button key={String(key)} type="button" onClick={()=>setActiveView(key as typeof activeView)} className={`shrink-0 border-b-2 px-4 py-2.5 text-xs font-bold ${activeView===key?'border-blue-600 text-blue-700':'border-transparent text-slate-500'}`}>{label}</button>)}</div>
 
-      {activeView==='diagnostics'&&<DiagnosticsPanel/>}
+      {activeView==='diagnostics'&&<DiagnosticsPanel mode="diagnostics"/>}
+      {activeView==='quotes'&&<DiagnosticsPanel mode="quotes"/>}
 
       {activeView==='orders'&&<>
       {/* Search and Filters */}

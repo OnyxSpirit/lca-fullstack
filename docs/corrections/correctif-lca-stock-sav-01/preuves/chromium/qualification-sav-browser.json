@@ -1,0 +1,16 @@
+{
+  "result": "PASS",
+  "externalRequiredFields": {
+    "brand": true,
+    "model": true,
+    "registration": true,
+    "vin": true
+  },
+  "versionOptional": true,
+  "vinExcludedLettersWarning": true,
+  "qualities": [
+    "Propriétaire",
+    "Conducteur",
+    "Responsable flotte"
+  ]
+}

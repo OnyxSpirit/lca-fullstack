@@ -2,6 +2,7 @@ import {mkdir,writeFile} from 'node:fs/promises';
 import {generate} from 'otplib';
 
 const baseUrl=process.env.SAV02_BROWSER_URL??'http://127.0.0.1:38082';
+const apiBaseUrl=process.env.SAV02_API_URL??baseUrl;
 const cdpUrl=process.env.SAV02_CDP_URL??'http://127.0.0.1:9225';
 const proofRoot=process.env.SAV02_BROWSER_PROOF_ROOT;
 if(!proofRoot)throw new Error('SAV02_BROWSER_PROOF_ROOT requis');
@@ -39,7 +40,7 @@ await wait(1200);
 if(copiedSession){await evaluate(`(()=>{localStorage.setItem('lca-access-token',${JSON.stringify(copiedSession.access)});localStorage.setItem('lca-refresh-token',${JSON.stringify(copiedSession.refresh)});localStorage.setItem('lca-auth-user',${JSON.stringify(copiedSession.user)});return true})()`)}
 
 const headers={'Content-Type':'application/json','User-Agent':'LCA-SAV02-Qualification-Chromium'};
-const post=async(path,body)=>fetch(`${baseUrl}/api${path}`,{method:'POST',headers,body:JSON.stringify(body)}).then(async response=>{const payload=await response.json();if(!response.ok)throw new Error(`${path}: ${response.status} ${JSON.stringify(payload)}`);return payload});
+const post=async(path,body)=>fetch(`${apiBaseUrl}/api${path}`,{method:'POST',headers,body:JSON.stringify(body)}).then(async response=>{const payload=await response.json();if(!response.ok)throw new Error(`${path}: ${response.status} ${JSON.stringify(payload)}`);return payload});
 let twoFactorMode='déjà configurée';
 let authenticatedUser;
 if(!reuse&&!copiedSession){

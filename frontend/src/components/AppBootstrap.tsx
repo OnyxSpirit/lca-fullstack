@@ -17,6 +17,7 @@ const eventKeys: Record<string, readonly string[]> = {
   'workshop:diagnostic-created':['service-diagnostics'],'workshop:diagnostic-updated':['service-diagnostics'],
   'parts:internal-request-created':['parts-internal-requests'],'parts:internal-delivery-dispatched':['parts-internal-requests'],'parts:internal-delivery-received':['parts-internal-requests'],
   'parts:stock-changed': erpKeys.parts,
+  'parts:quotation-created':['part-quotations'],'parts:quotation-updated':['part-quotations'],'parts:supply-need-created':['part-quotations'],
   'deliveries:created': erpKeys.deliveries, 'deliveries:checklist': erpKeys.deliveries, 'deliveries:delivered': erpKeys.deliveries,
   'deliveries:status': erpKeys.deliveries, 'deliveries:rescheduled': erpKeys.deliveries, 'deliveries:document': erpKeys.deliveries,
   'billing:invoice-created': erpKeys.invoices, 'billing:payment': erpKeys.invoices,

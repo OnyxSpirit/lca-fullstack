@@ -1,0 +1,27 @@
+# Audit initial de l’existant
+
+## SAV et Atelier
+
+Le diagnostic existant possédait les étapes D02 à D05, l’affectation de techniciens RH, les lignes de prestations et de pièces, l’émission du devis, la décision client et la création transactionnelle d’un ordre de réparation. Le workflow, les gardes RBAC et l’objet `service_diagnostics` ont donc été étendus sans créer un second module.
+
+L’écart réel était l’absence de conditions tarifaires propres au diagnostic. La facturation dépendait du parcours de réparation et ne permettait pas de représenter proprement un diagnostic payant réalisé sans OR. L’ajout minimal consiste en snapshots tarifaires sur le diagnostic et en une origine nullable et unique sur la facture existante.
+
+## Pièces et Magasin
+
+Le catalogue `parts`, le stock par agence et emplacement, les réservations SAV, les ventes comptoir, achats directs, commandes fournisseur, réceptions partielles, mouvements et retours existaient. Ils sont préservés.
+
+Le chiffrage SAV pouvait référencer une pièce mais l’interface demandait encore son identifiant technique. Le nouveau sélecteur utilise le catalogue réel et affiche le disponible sans bloquer la ligne. Il ne réserve rien.
+
+Le Magasin ne disposait pas d’un devis de pièces indépendant d’une vente physique. Les ventes comptoir ne pouvaient pas servir de devis car elles matérialisent une sortie et une facturation. Un objet commercial léger est donc nécessaire pour porter brouillon, émission, décision, PDF immuable et commande client, sans dupliquer le stock ni les achats.
+
+## Facturation, comptabilité et GED
+
+Les tables `invoices`, `invoice_items`, les paiements, les journaux et le service documentaire officiel sont réutilisés. Une facture de diagnostic conserve les mêmes conventions monétaires et son solde reste ouvert jusqu’à encaissement. Aucun paiement préalable n’est exigé pour réaliser le diagnostic.
+
+Le PDF du devis Magasin est produit par le moteur documentaire existant, archivé en GED avec une clé source stable puis relu depuis l’archive. Les tests documentaires utilisent `pdfinfo`, `pdfimages` et `pdftotext` lorsque Poppler est présent.
+
+## Architecture et protections
+
+Les migrations 140 et 141 sont additives. La 141 a été créée parce que la 140 avait déjà été exécutée dans l’environnement isolé : le snapshot de déduction ne pouvait donc pas être ajouté en réécrivant silencieusement la migration exécutée. Les données historiques restent en mode `UNKNOWN` et ne sont pas requalifiées.
+
+Les mutations sensibles utilisent transactions, verrous `FOR UPDATE`, contraintes uniques et idempotence. Les émissions temps réel restent postérieures aux transactions. Aucun conteneur ni aucune base métier n’a été supprimé, arrêté ou réinitialisé.

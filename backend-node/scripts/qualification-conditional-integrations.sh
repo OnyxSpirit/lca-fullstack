@@ -13,7 +13,7 @@ test "${DB_NAME:-}" != "" || { echo "DB_NAME requis" >&2; exit 2; }
 echo "$DB_NAME" | grep -Eq 'test|isolated|isolee|integrations' || { echo "Base isolée de test requise" >&2; exit 2; }
 
 inventory_count="$(node --import tsx scripts/inventory-conditional-integrations.ts | node -e 'let s="";process.stdin.on("data",c=>s+=c).on("end",()=>process.stdout.write(String(JSON.parse(s).count)))')"
-test "$inventory_count" = "109" || { echo "109 intégrations attendues, inventaire=$inventory_count" >&2; exit 3; }
+test "$inventory_count" = "110" || { echo "110 intégrations attendues, inventaire=$inventory_count" >&2; exit 3; }
 
 export NODE_ENV=test DATABASE_ROOT="$PWD/database"
 export GED_STORAGE_DIR="$proof_root/runtime/ged" UPLOAD_DIR="$proof_root/runtime/uploads"
@@ -24,6 +24,7 @@ export ADMIN_AGENCY_MYSQL_TEST=1 AGENCY_RBAC_MYSQL_TEST=1 AGENCY_REALTIME_MYSQL_
 if [ "${QUALIFICATION_INCLUDE_ADMIN:-0}" = "1" ]; then export SEED_ADMIN_MYSQL_TEST=1; else unset SEED_ADMIN_MYSQL_TEST; fi
 export LCA_REFUND_DB_TEST=1 RUN_BILLING_MYSQL=1 BUDGET_TREASURY_MYSQL_TEST=1 CORR_ERP_02D_MYSQL=1 CORR_ERP_02E_MYSQL=1
 export LCA_SAV02_DB_TEST=1
+export RUN_SAV_MAGASIN_03_MYSQL=1
 export MIGRATION_MYSQL_TEST=1 CRM_AGENCY_MYSQL_TEST=1 CLOSURE_MYSQL_TEST=1 CUSTOMER_IDENTITY_MYSQL_TEST=1
 export CORRECTIF_LCA_STOCK_CLOSURE_MYSQL=1
 export DELIVERY_CHECKLIST_CONCURRENCY_MYSQL_TEST=1 DELIVERY_FINANCIAL_CONCURRENCY_MYSQL_TEST=1 DELIVERY_SERVICE_CONCURRENCY_MYSQL_TEST=1
@@ -45,10 +46,18 @@ export SEED_DB_HOST="$DB_HOST" SEED_DB_PORT="$DB_PORT" SEED_DB_USER="$DB_USER" S
 export MIGRATION_DB_HOST="$DB_HOST" MIGRATION_DB_PORT="$DB_PORT" MIGRATION_DB_USER="$DB_USER" MIGRATION_DB_PASSWORD="$DB_PASSWORD"
 
 node --import tsx src/scripts/database-bootstrap.ts > "$proof_root/journaux/bootstrap-integrations.log" 2>&1
+
+# Le test de provisioning initial doit précéder la création de l'administrateur de
+# recette : son contrat vérifie précisément la concurrence du tout premier compte.
+if [ "${QUALIFICATION_INCLUDE_ADMIN:-0}" = "1" ]; then
+  node --experimental-test-module-mocks --import tsx --test --test-concurrency=1 test/admin-provisioning-security.test.ts > "$proof_root/journaux/integration-provisioning-admin.log" 2>&1
+  export ADMIN_EMAIL='initial-admin@invalid.test' ADMIN_PASSWORD='Fictive!Rotate-83-Cloud'
+fi
 node --import tsx src/scripts/seed-admin.ts > "$proof_root/journaux/seed-admin-integrations.log" 2>&1
 
 set +e
 conditional_files="$(node --import tsx scripts/inventory-conditional-integrations.ts | node -e 'let s="";process.stdin.on("data",c=>s+=c).on("end",()=>console.log([...new Set(JSON.parse(s).rows.map(r=>r.file).filter(f=>f!=="test/wss-proxy-mysql.integration.test.ts"))].join("\n")))')"
+if [ "${QUALIFICATION_INCLUDE_ADMIN:-0}" = "1" ]; then conditional_files="$(printf '%s\n' "$conditional_files" | grep -v '^test/admin-provisioning-security.test.ts$')"; fi
 if [ "${QUALIFICATION_SHARD_COUNT:-}" != "" ]; then
   shard_count="${QUALIFICATION_SHARD_COUNT}"; shard_index="${QUALIFICATION_SHARD_INDEX:?QUALIFICATION_SHARD_INDEX requis avec QUALIFICATION_SHARD_COUNT}"
   echo "$shard_count:$shard_index" | grep -Eq '^[1-9][0-9]*:[1-9][0-9]*$' || { echo "Partition de qualification invalide" >&2; exit 4; }

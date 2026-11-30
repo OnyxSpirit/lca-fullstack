@@ -44,3 +44,5 @@ Les parcours exécutés en HTTPS sont CHR-01, 03, 04, 05, 10, 11, 12, 14, 15 et 
 CHR-06, CHR-07 et CHR-08 ont produit un OR depuis l’acceptation en interface et une facture autonome distincte, avec ou sans déduction selon le cas. CHR-09 a encaissé puis confirmé le transfert. CHR-20 a consulté les dossiers fictifs réellement migrés. [Captures et états](preuves/cloture-tls-2026-11-30/chromium/)
 
 CHR-02 a exécuté la prestation et mené l’OR d’OR01 à OR05 puis à l’état finalisé, sans facturer le diagnostic gratuit. [Journal](preuves/cloture-tls-2026-11-30/CHR-02-https.log)
+
+Décompte consolidé. 16 parcours ont abouti, CHR-01 à 12, CHR-14 à 16 et CHR-20. CHR-13, CHR-17 et CHR-18 restent ouverts. CHR-19 est partiel malgré les cinq événements tracés. [Résultats navigateur](preuves/cloture-tls-2026-11-30/chromium/)

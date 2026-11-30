@@ -1,0 +1,54 @@
+diff --git a/backend-node/src/modules/workshop/sav-operations.routes.ts b/backend-node/src/modules/workshop/sav-operations.routes.ts
+index 9b3e16f..0558246 100644
+--- a/backend-node/src/modules/workshop/sav-operations.routes.ts
++++ b/backend-node/src/modules/workshop/sav-operations.routes.ts
+@@ -1,7 +1,7 @@
+ import {Router,type Request} from 'express';
+ import type {PoolConnection,RowDataPacket,ResultSetHeader} from 'mysql2/promise';
+ import {query} from '../../config/database.js';
+-import {requireAnyAgencyPermission as requireAnyPermission,requireAgencyPermission as requirePermission,withCurrentAgencyAuthorization} from '../rbac/agency-authorization.js';
++import {requireAnyAgencyPermission as requireAnyPermission,requireAgencyPermission as requirePermission,withCurrentAgencyAuthorizationRetry} from '../rbac/agency-authorization.js';
+ import {asyncHandler} from '../../middleware/error-handler.js';
+ import {HttpError} from '../../shared/http-error.js';
+ import {permissionScopePredicate} from '../rbac/scope-intersection.js';
+@@ -11,7 +11,7 @@ import {financialCsv,type CsvValue} from '../reports/report.csv.js';
+ import {pageMeta,paged,standardPageRequest} from '../../shared/pagination.js';
+ 
+ export const savOperationsRouter=Router();
+-const savTransaction=<T>(request:Request,permissions:string[],work:(connection:PoolConnection)=>Promise<T>)=>withCurrentAgencyAuthorization(request,async(connection,context)=>{if(!permissions.some(permission=>context.permissions.has(permission)))throw new HttpError(403,'Permission SAV insuffisante');return work(connection)});
++const savTransaction=<T>(request:Request,permissions:string[],work:(connection:PoolConnection)=>Promise<T>)=>withCurrentAgencyAuthorizationRetry(request,async(connection,context)=>{if(!permissions.some(permission=>context.permissions.has(permission)))throw new HttpError(403,'Permission SAV insuffisante');return work(connection)});
+ const id=(value:unknown)=>{const raw=String(value??'');if(!/^[1-9]\d*$/.test(raw))throw new HttpError(400,'Identifiant invalide');return raw};
+ const text=(value:unknown,max=500)=>{const raw=String(value??'').trim();if(raw.length>max)throw new HttpError(400,'Texte trop long');return raw};
+ const money=(value:unknown)=>{const amount=Number(value);if(!Number.isFinite(amount)||amount<=0)throw new HttpError(400,'Montant invalide');return Math.round(amount*100)/100};
+@@ -60,6 +60,8 @@ savOperationsRouter.post('/sav/transit',requirePermission('service.transit.initi
+  if(!key)throw new HttpError(400,'Clé d’idempotence invalide');
+  const scoped=agencyScope(req,'service.transit.initiate','a'),allowed=await query<RowDataPacket[]>(`SELECT a.id FROM agencies a WHERE a.id=? AND ${scoped.sql}`,[agencyId,...scoped.params]);if(!allowed[0])throw new HttpError(403,'Agence hors périmètre');
+  const result=await savTransaction(req,['service.transit.initiate'],async connection=>{
++  // La clé d’idempotence et le disponible sont communs à l’agence.
++  await connection.execute('SELECT id FROM agencies WHERE id=? FOR UPDATE',[agencyId]);
+   const[dupes]=await connection.execute<RowDataPacket[]>('SELECT id,transfer_number FROM sav_transit_transfers WHERE agency_id=? AND idempotency_key=? FOR UPDATE',[agencyId,key]);if(dupes[0])return{id:String(dupes[0].id),transferNumber:dupes[0].transfer_number,duplicate:true};
+   const[mappings]=await connection.execute<RowDataPacket[]>(`SELECT m.id,pm.code,pm.name,ta.id destination_id,ta.currency_code,ta.is_active,a.concession_id,ta.concession_id destination_concession_id,ta.agency_id destination_agency_id FROM treasury_account_mappings m JOIN payment_methods pm ON pm.id=m.payment_method_id AND pm.is_active=TRUE JOIN treasury_accounts ta ON ta.id=m.treasury_account_id JOIN agencies a ON a.id=m.agency_id WHERE m.agency_id=? AND m.payment_method_id=? AND m.treasury_account_id=? AND m.is_active=TRUE FOR UPDATE`,[agencyId,methodId,destinationId]),mapping=mappings[0];if(!mapping)throw new HttpError(409,'Destination incompatible avec ce moyen de paiement');if(!mapping.is_active)throw new HttpError(409,'La destination comptable est inactive');if(String(mapping.destination_concession_id)!==String(mapping.concession_id)||mapping.destination_agency_id!=null&&String(mapping.destination_agency_id)!==agencyId)throw new HttpError(409,'Destination comptable hors périmètre de l’agence');
+   await connection.execute("SELECT id FROM sav_transit_transfers WHERE agency_id=? AND payment_method_id=? AND status='EN_ATTENTE_RECEPTION' FOR UPDATE",[agencyId,methodId]);
+diff --git a/frontend/src/lib/userFacingLabels.ts b/frontend/src/lib/userFacingLabels.ts
+index 0dd79cb..4fd8957 100644
+--- a/frontend/src/lib/userFacingLabels.ts
++++ b/frontend/src/lib/userFacingLabels.ts
+@@ -1,3 +1,5 @@
++import {invoiceStatusToDb} from '../services/mysqlStatusMap';
++
+ const activityTypeLabels:Record<string,string>={
+   call:'Appel téléphonique',
+   email:'E-mail',
+@@ -47,7 +49,11 @@ export const testDriveStatusLabel=(value:unknown)=>testDriveStatusLabels[String(
+ const financialLabels:Record<string,string>={issued:'Factures émises',cancelled:'Factures annulées',credits:'Avoirs',collections:'Encaissements',refunds:'Remboursements',receivables:'Créances clients',customerCreditBalances:'Soldes créditeurs clients',netBilling:'Facturation nette',netCollections:'Encaissements nets',initialEnvelope:'Enveloppe initiale',additionalEnvelope:'Rallonges budgétaires',commitments:'Engagements',paid:'Montant décaissé',totalEnvelope:'Enveloppe totale',remainingToPay:'Reste à payer',availableForCommitments:'Disponible pour nouveaux engagements',prepared:'Préparé',validated:'Validé',bonuses:'Primes',engaged:'Engagé',remaining:'Solde restant',accountCount:'Nombre de comptes',eligibleCash:'Trésorerie éligible',activeReservations:'Réservations actives',remainingCommitments:'Engagements restant à payer',unallocatedCash:'Liquidités non affectées',reservationCovered:'Engagements couverts par réservation',unreservedCommitments:'Engagements non réservés',indicativeShortfall:'Insuffisance indicative',active:'Actif',closed:'Clôturé',invoices:'Factures fournisseurs',netInvoices:'Factures fournisseurs nettes'};
+ export const financialLabel=(value:unknown)=>financialLabels[String(value??'')]??explicitUnknown('Indicateur financier',value);
+ const financialStatuses:Record<string,string>={POSTED:'Comptabilisé',PENDING:'En attente',CANCELLED:'Annulé',REVERSED:'Contrepassé',VALIDATED:'Validé',DRAFT:'Brouillon',SUBMITTED:'Soumis',PROCESSING:'Traitement en cours',IN_PROGRESS:'En cours',FAILED:'Échec',REGULARIZE:'À régulariser',ACTIVE:'Actif',INACTIVE:'Inactif',OPEN:'Ouvert',CLOSED:'Clôturé',APPROVED:'Approuvé',REJECTED:'Refusé',COMPLETED:'Terminé',CONFIRMED:'Confirmé',AUTHORIZED:'Autorisé',REVOKED:'Révoqué',ISSUED:'Émise',PARTIAL:'Partiel',PARTIALLY_PAID:'Partiellement payée',UNPAID:'Non réglée',PAID:'Payée',REFUNDED:'Remboursé',APPLIED:'Appliqué',DECLARED:'Déclaré',OVERDUE:'Échu',RESERVED:'Réservé',PREPARATION:'En préparation',READY_FOR_DELIVERY:'Prêt pour livraison',DELIVERED:'Livré',PLANNED:'Planifié',QUALITY_CONTROL:'Contrôle qualité',READY:'Prêt',INVOICED:'Facturé',DIAGNOSIS:'Diagnostic',WAITING_APPROVAL:'En attente d’approbation',ELIGIBLE_CONTRACTUALLY:'Éligible selon le contrat',NO_ACTIVE_CONTRACT:'Aucun contrat actif',EXPIRED:'Contrat expiré',MILEAGE_EXCEEDED:'Limite kilométrique dépassée',EN_ATTENTE_RECEPTION:'En attente de réception',CONFIRME:'Confirmé',REFUSE:'Refusé',ANNULE:'Annulé',BALANCED_IN:'Équilibré par une entrée',BALANCED_OUT:'Équilibré par une sortie'};
+-export const financialStatusLabel=(value:unknown)=>financialStatuses[String(value??'').toUpperCase()]??explicitUnknown('Statut financier',value);
++export const financialStatusLabel=(value:unknown)=>{
++  const status=String(value??'').toUpperCase();
++  const invoiceStatus=invoiceStatusToDb[status as keyof typeof invoiceStatusToDb];
++  return financialStatuses[status]??financialStatuses[invoiceStatus?.toUpperCase()??'']??explicitUnknown('Statut financier',value);
++};
+ 
+ const savEventLabels:Record<string,string>={OR_DRAFT:'Ordre de réparation créé',OR_OPEN:'Ordre de réparation ouvert',OR_PLANIFIE:'Ordre de réparation planifié',OR_RECEPTIONNE:'Véhicule réceptionné',OR_DIAGNOSTIC:'Diagnostic',OR_WAITING_APPROVAL:'En attente d’approbation',OR_APPROVED:'Devis approuvé',OR_IN_PROGRESS:'Travaux en cours',OR_READY:'Véhicule prêt',OR_INVOICED:'Ordre facturé',OR_DELIVERED:'Véhicule restitué',OR_CLOSED:'Ordre clôturé',OR_CANCELLED:'Ordre annulé',OR_ABANDONED:'Ordre abandonné',PAIEMENT:'Paiement',TRANSFERT_INITIE:'Transfert initié',TRANSFERT_CONFIRME:'Transfert confirmé',TRANSFERT_REFUSE:'Transfert refusé',TRANSFERT_ANNULE:'Transfert annulé'};
+ export const savEventLabel=(value:unknown)=>savEventLabels[String(value??'').toUpperCase()]??explicitUnknown('Type d’opération SAV',value);

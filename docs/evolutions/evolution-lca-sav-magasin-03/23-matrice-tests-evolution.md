@@ -82,6 +82,14 @@ Le [TAP final3](preuves/integrations-final3/journaux/integrations-sans-wss.log#L
 
 | ESM03-DIAG-006 | Diagnostics | Réparer après un diagnostic gratuit | Diagnostic gratuit, prestation de réparation distincte, technicien RH | Émettre et accepter, effectuer et rapprocher les travaux, contrôler la qualité puis finaliser | Une intervention terminée, OR finalisé et zéro facture de diagnostic | OR COMPLETED, une intervention achevée, tarif zéro, aucune facture de diagnostic | Chromium HTTPS/MySQL | Réussi | [Journal](preuves/cloture-tls-2026-11-30/CHR-02-https.log) |
 
+| ESM03-CPT-008 | Encaissements et comptabilité | Encaisser une seule fois sous deux requêtes simultanées | Diagnostic partiellement payé, espèces, même clé | Lancer deux POST de paiement de 1 000 XAF en parallèle | Une écriture de paiement et un seul mouvement | 201 et 200, solde débité de 1 000 XAF, un mouvement | Concurrence HTTP/MySQL | Réussi | [Journal](preuves/cloture-tls-2026-11-30/concurrence-finance-final.log) |
+| ESM03-CPT-009 | Encaissements et comptabilité | Créer un seul transfert sous deux requêtes simultanées | Caisse éligible, même clé et montant | Lancer deux POST de transfert et confirmer | Un transfert confirmé, réponse idempotente | 201 et 200 avec le même ID, une ligne SQL, confirmation 200 | Concurrence HTTP/MySQL | Réussi | [Journal](preuves/cloture-tls-2026-11-30/concurrence-finance-final.log) |
+| ESM03-RT-008 | Temps réel, persistance et documents | Faire apparaître une facture autonome dans A2 | A2 sur Facturation SAV, B1 dans une autre agence, trois sessions WSS | Émettre la facture depuis la fiche diagnostic A1 | Nouvelle facture visible en A2, absente en B1 | A2 voit la facture sans rechargement, B1 sans ligne et sans trame | Chromium WSS | Réussi | [Journal](preuves/cloture-tls-2026-11-30/chromium-finance-wss.log) |
+
+| ESM03-RT-009 | Temps réel, persistance et documents | Mettre à jour le solde après paiement dans A2 | Facture à 29 500 XAF, lecture des paiements déléguée à A2, B1 hors agence | A1 encaisse 10 000 XAF en interface | A2 voit 19 500 XAF sans rechargement, B1 sans trame ni données | Solde visible en A2, trame et ligne absentes en B1 | Chromium WSS | Réussi | [Journal](preuves/cloture-tls-2026-11-30/chromium-finance-wss-final.log) |
+
+| ESM03-RT-010 | Temps réel, persistance et documents | Cesser les actualisations de l’ancienne agence après bascule | A2 possède des affectations A et B, dossier visible initialement dans A | Basculer A2 vers B dans le menu puis clôturer depuis A1 | Le dossier disparaît et la trame de clôture ne rejoint plus A2 | En-tête B, dossier absent, aucune trame de clôture dans A2 ni B1 | Chromium WSS | Réussi | [Journal](preuves/cloture-tls-2026-11-30/chromium-agence.log) |
+
 ## Décompte par domaine
 
 | Domaine | Qualifiés | Requis |
@@ -90,14 +98,14 @@ Le [TAP final3](preuves/integrations-final3/journaux/integrations-sans-wss.log#L
 | Tarification et fiscalité | 4 | 20 |
 | Facturation autonome | 6 | 25 |
 | Déduction des frais de diagnostic | 5 | 25 |
-| Encaissements et comptabilité | 7 | 20 |
+| Encaissements et comptabilité | 9 | 20 |
 | Devis SAV indépendants du stock | 4 | 25 |
 | Devis Magasin indépendants du stock | 10 | 25 |
 | Approvisionnements et réservations | 4 | 25 |
 | Réceptions, livraisons et reliquats | 8 | 20 |
 | RBAC, concurrence et multi-agences | 9 | 20 |
-| Temps réel, persistance et documents | 9 | 10 |
-| **Total** | **70** | **240** |
+| Temps réel, persistance et documents | 12 | 10 |
+| **Total** | **75** | **240** |
 
 DIAG-004 a été rejoué par les routes officielles D02 → D03 → D04. La preuve historique préparait la réalisation par SQL. REG-001 et MIG-001 sont des preuves transversales hors quota. MAG-001 est limité à la création en rupture, faute d’assertion de mouvement lors de la création.
 
@@ -124,4 +132,4 @@ Les lignes ci-dessous sont conservées pour traçabilité. La qualification cour
 
 ## Seconde reprise du 30 novembre 2026
 
-Les 43 lignes de reprise ont été conservées. Vingt-sept cas distincts ont été ajoutés pour la déduction, les devis SAV, les reliquats, le RBAC et le temps réel. Les parcours reproduisant une assertion déjà couverte consolident sa preuve sans augmenter le décompte.
+Les 43 lignes de reprise ont été conservées. Trente-deux cas distincts ont été ajoutés pour la déduction, les devis SAV, les reliquats, le RBAC et le temps réel. Les parcours reproduisant une assertion déjà couverte consolident sa preuve sans augmenter le décompte.

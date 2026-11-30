@@ -1,0 +1,8 @@
+BROUILLON → Brouillon
+VALIDEE → Émise
+PARTIELLEMENT_PAYEE → Partiellement payée
+PAYEE → Payée
+EN_RETARD → Échu
+ANNULEE → Annulé
+PARTIALLY_PAID → Partiellement payée
+EN_ATTENTE_RECEPTION → En attente de réception

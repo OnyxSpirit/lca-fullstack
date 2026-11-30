@@ -29,3 +29,7 @@ Le [rapprochement par intitulé](preuves/reprise-2026-11-30/rapprochement-condit
 ## Seconde reprise du 30 novembre 2026
 
 IC-110 correspond à `test/wss-proxy-mysql.integration.test.ts` sous `LCA_WSS_PROXY_TEST=1`. Son rejeu final réussit avec le proxy local, la CA locale et les sessions MySQL persistées. Le rapprochement est de 110 cas sur 110. Les trois fichiers d’intégration utilisant les routes fournisseur concurrentes ont été rejoués après la correction du reliquat. Les 136 réussites archivées et les 3 provisionnements sont conservés, sans double comptage. [IC-110 final](preuves/cloture-tls-2026-11-30/ic-110-final.tap) · [Intégrations rejouées](preuves/cloture-tls-2026-11-30/integrations-impactees.tap).
+
+Rejeu final des trois intégrations fournisseurs. Trois tests réussis, zéro échec et zéro ignoré. [TAP](preuves/cloture-tls-2026-11-30/integrations-garde-stock.tap)
+
+La [table finale de rapprochement](preuves/cloture-tls-2026-11-30/rapprochement-conditionnel-final.tsv) conserve une preuve localisée par cas. Elle rattache IC-110 et les quatre cas concernés par les derniers rejeux aux TAP de la campagne, avec conservation des résultats archivés pour les autres.

@@ -33,3 +33,5 @@ Point de départ Git `5dbce76686aabe404d8eee11528ed79352c73fb6`. Le guide était
 ## Seconde reprise du 30 novembre 2026
 
 Au début de cette reprise, HEAD était `83ccaa06b343e4ebdab1930142c69e623bc023dd`. Le commit ajouté depuis `5dbce76` porte sur le guide. Les quatre corrections de la première reprise étaient présentes dans le répertoire de travail et les preuves ont été reprises. Les inventaires Docker, calculs et sessions concernent le seul environnement de qualification.
+
+Le contrôle après interruption retrouve le commit 9721ccc7, le proxy HTTPS et MySQL actifs sans redémarrage, et les quatre bases de recette au niveau 142. Toutes les étapes de migration sont appliquées. [Journal](preuves/cloture-tls-2026-11-30/reprise-apres-interruption.log)

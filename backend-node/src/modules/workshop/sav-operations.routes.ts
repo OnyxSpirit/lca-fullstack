@@ -1,7 +1,7 @@
 import {Router,type Request} from 'express';
 import type {PoolConnection,RowDataPacket,ResultSetHeader} from 'mysql2/promise';
 import {query} from '../../config/database.js';
-import {requireAnyAgencyPermission as requireAnyPermission,requireAgencyPermission as requirePermission,withCurrentAgencyAuthorization} from '../rbac/agency-authorization.js';
+import {requireAnyAgencyPermission as requireAnyPermission,requireAgencyPermission as requirePermission,withCurrentAgencyAuthorizationRetry} from '../rbac/agency-authorization.js';
 import {asyncHandler} from '../../middleware/error-handler.js';
 import {HttpError} from '../../shared/http-error.js';
 import {permissionScopePredicate} from '../rbac/scope-intersection.js';
@@ -11,7 +11,7 @@ import {financialCsv,type CsvValue} from '../reports/report.csv.js';
 import {pageMeta,paged,standardPageRequest} from '../../shared/pagination.js';
 
 export const savOperationsRouter=Router();
-const savTransaction=<T>(request:Request,permissions:string[],work:(connection:PoolConnection)=>Promise<T>)=>withCurrentAgencyAuthorization(request,async(connection,context)=>{if(!permissions.some(permission=>context.permissions.has(permission)))throw new HttpError(403,'Permission SAV insuffisante');return work(connection)});
+const savTransaction=<T>(request:Request,permissions:string[],work:(connection:PoolConnection)=>Promise<T>)=>withCurrentAgencyAuthorizationRetry(request,async(connection,context)=>{if(!permissions.some(permission=>context.permissions.has(permission)))throw new HttpError(403,'Permission SAV insuffisante');return work(connection)});
 const id=(value:unknown)=>{const raw=String(value??'');if(!/^[1-9]\d*$/.test(raw))throw new HttpError(400,'Identifiant invalide');return raw};
 const text=(value:unknown,max=500)=>{const raw=String(value??'').trim();if(raw.length>max)throw new HttpError(400,'Texte trop long');return raw};
 const money=(value:unknown)=>{const amount=Number(value);if(!Number.isFinite(amount)||amount<=0)throw new HttpError(400,'Montant invalide');return Math.round(amount*100)/100};
@@ -60,6 +60,8 @@ savOperationsRouter.post('/sav/transit',requirePermission('service.transit.initi
  if(!key)throw new HttpError(400,'Clé d’idempotence invalide');
  const scoped=agencyScope(req,'service.transit.initiate','a'),allowed=await query<RowDataPacket[]>(`SELECT a.id FROM agencies a WHERE a.id=? AND ${scoped.sql}`,[agencyId,...scoped.params]);if(!allowed[0])throw new HttpError(403,'Agence hors périmètre');
  const result=await savTransaction(req,['service.transit.initiate'],async connection=>{
+  // La clé d’idempotence et le disponible sont communs à l’agence.
+  await connection.execute('SELECT id FROM agencies WHERE id=? FOR UPDATE',[agencyId]);
   const[dupes]=await connection.execute<RowDataPacket[]>('SELECT id,transfer_number FROM sav_transit_transfers WHERE agency_id=? AND idempotency_key=? FOR UPDATE',[agencyId,key]);if(dupes[0])return{id:String(dupes[0].id),transferNumber:dupes[0].transfer_number,duplicate:true};
   const[mappings]=await connection.execute<RowDataPacket[]>(`SELECT m.id,pm.code,pm.name,ta.id destination_id,ta.currency_code,ta.is_active,a.concession_id,ta.concession_id destination_concession_id,ta.agency_id destination_agency_id FROM treasury_account_mappings m JOIN payment_methods pm ON pm.id=m.payment_method_id AND pm.is_active=TRUE JOIN treasury_accounts ta ON ta.id=m.treasury_account_id JOIN agencies a ON a.id=m.agency_id WHERE m.agency_id=? AND m.payment_method_id=? AND m.treasury_account_id=? AND m.is_active=TRUE FOR UPDATE`,[agencyId,methodId,destinationId]),mapping=mappings[0];if(!mapping)throw new HttpError(409,'Destination incompatible avec ce moyen de paiement');if(!mapping.is_active)throw new HttpError(409,'La destination comptable est inactive');if(String(mapping.destination_concession_id)!==String(mapping.concession_id)||mapping.destination_agency_id!=null&&String(mapping.destination_agency_id)!==agencyId)throw new HttpError(409,'Destination comptable hors périmètre de l’agence');
   await connection.execute("SELECT id FROM sav_transit_transfers WHERE agency_id=? AND payment_method_id=? AND status='EN_ATTENTE_RECEPTION' FOR UPDATE",[agencyId,methodId]);

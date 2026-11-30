@@ -21,3 +21,7 @@ Le test valide cet événement en WS local. Le WSS avec chaîne de confiance vé
 ## Seconde reprise du 30 novembre 2026
 
 HTTPS vérifie la CA locale et le nom `localhost`. Le test Socket.IO passe par le proxy et valide session persistée, reconnexion, invalidité et révocation. Le jeton expiré est rejeté dans un contrôle séparé. Chromium confirme en WSS l’actualisation visible du tarif, de l’ouverture et de la conclusion dans A2, sans trame ni dossier dans B1 pour ces actions. CHR-19 reste partiel pour le changement d’agence, les autres événements et les révocations visibles. [TLS](preuves/cloture-tls-2026-11-30/chaine-tls.txt) · [Upgrades 101](preuves/cloture-tls-2026-11-30/upgrades-101.txt) · [Navigateur](preuves/cloture-tls-2026-11-30/chromium-wss.log).
+
+La facture apparaît dans A2 après émission et le solde devient 19 500 XAF après paiement. B1 ne reçoit ni trame ni ligne. Le rejeu attribue explicitement la permission de lecture des paiements. [Preuve WSS](preuves/cloture-tls-2026-11-30/chromium-finance-wss-final.log)
+
+Le changement d’agence dans le menu de l’ERP a fait disparaître le diagnostic de l’agence A dans A2. La clôture effectuée ensuite par A1 ne transmet aucune trame à A2 après la bascule ni à B1. [Journal](preuves/cloture-tls-2026-11-30/chromium-agence.log)

@@ -30,3 +30,12 @@ Les résultats des suites standard et des builds sont acquis. Le verdict global 
 ## Seconde reprise du 30 novembre 2026
 
 Le commit ajouté entre les reprises ne modifie ni les sources ni les tests. Les deux nouvelles corrections modifient uniquement le backend Pièces. Les 1 111 tests frontend et le build frontend peuvent être conservés. Les trois intégrations affectées ont été rejouées. [Rejeu ciblé](preuves/cloture-tls-2026-11-30/integrations-impactees.tap).
+
+## Suites finales après interruption
+
+| Suite | Fichiers | Cas | Réussis | Échecs | Ignorés | Durée TAP | Sortie |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| [Frontend](preuves/cloture-tls-2026-11-30/frontend-libelle-final.tap) | 235 | 1 111 | 1 111 | 0 | 0 | 200 826,003 ms | 0 |
+| [Backend](preuves/cloture-tls-2026-11-30/backend-apres-interruption.tap) | 374 | 2 418 | 2 308 | 0 | 110 | 532 267,380 ms | 0 |
+
+Les lints et builds réussissent sous Node.js 22. Le premier essai du mappage de libellé frontend comptait un échec FR-UI-001 dans son TAP. La reprise centralise la normalisation dans le traducteur existant et l’assertion réussit de nouveau. Les 12 contrôles backend ciblés et le cas MySQL des destinations de transit réussissent après l’ajout du verrou d’idempotence. Les 110 cas ignorés de la suite standard sont rapprochés de leurs preuves conditionnelles séparées au rapport 25.

@@ -36,3 +36,5 @@ Les routes grand livre, balance générale et journaux renvoient HTTP 200 pour l
 Les nouveaux versements de qualification couvrent le règlement total et partiel d’une facture autonome avant émission du devis. Les assertions vérifient les montants persistés. La qualification comptable initiale reste documentée au-dessus. [Rejeu encaissement et déduction](preuves/cloture-tls-2026-11-30/deduction.tap).
 
 CHR-09 a émis la facture, enregistré deux paiements espèces et confirmé le transfert de 29 500 XAF depuis les écrans. Les données SQL confirment le solde nul et l’identité du même acteur à l’initiation et à la confirmation. [Journal](preuves/cloture-tls-2026-11-30/CHR-09-https.log)
+
+Les appels concurrents d’encaissement et d’initiation de transfert renvoient chacun 201 et 200 sur les sources corrigées. Le paiement produit un seul mouvement de trésorerie. Le transfert n’est persisté qu’une fois et peut être confirmé. [Concurrence finale](preuves/cloture-tls-2026-11-30/concurrence-finance-final.log)

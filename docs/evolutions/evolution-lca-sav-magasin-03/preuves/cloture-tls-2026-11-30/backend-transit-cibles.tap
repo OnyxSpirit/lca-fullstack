@@ -1,0 +1,82 @@
+TAP version 13
+# Subtest: QGP-PAG-01 convention 10/20/50/100 et correction de page
+ok 1 - QGP-PAG-01 convention 10/20/50/100 et correction de page
+  ---
+  duration_ms: 3.097039
+  type: 'test'
+  ...
+# Subtest: QGP-UI-001 achats directs: scope, compte, filtres et tri précèdent LIMIT/OFFSET
+ok 2 - QGP-UI-001 achats directs: scope, compte, filtres et tri précèdent LIMIT/OFFSET
+  ---
+  duration_ms: 0.817618
+  type: 'test'
+  ...
+# Subtest: QGP-UI-002 fiscalité: agrégats globaux filtrés séparés de la page
+ok 3 - QGP-UI-002 fiscalité: agrégats globaux filtrés séparés de la page
+  ---
+  duration_ms: 0.531264
+  type: 'test'
+  ...
+# Subtest: QGP-UI-003 ventes directes: périmètre agence avant comptage et pagination
+ok 4 - QGP-UI-003 ventes directes: périmètre agence avant comptage et pagination
+  ---
+  duration_ms: 0.685606
+  type: 'test'
+  ...
+# Subtest: QGP-UI-004 transit SAV: soldes globaux et transferts paginés après scope
+ok 5 - QGP-UI-004 transit SAV: soldes globaux et transferts paginés après scope
+  ---
+  duration_ms: 0.676369
+  type: 'test'
+  ...
+# Subtest: QGP-UI-005 intégrations et schémas comptables paginent après scope
+ok 6 - QGP-UI-005 intégrations et schémas comptables paginent après scope
+  ---
+  duration_ms: 0.758717
+  type: 'test'
+  ...
+# Subtest: SAV-TRANSIT-DEST-01 utilise la clé réelle de la table agencies pour le scope
+ok 7 - SAV-TRANSIT-DEST-01 utilise la clé réelle de la table agencies pour le scope
+  ---
+  duration_ms: 1.635163
+  type: 'test'
+  ...
+# Subtest: SAV-TRANSIT-DEST-02 conserve tous les filtres comptables
+ok 8 - SAV-TRANSIT-DEST-02 conserve tous les filtres comptables
+  ---
+  duration_ms: 0.397389
+  type: 'test'
+  ...
+# Subtest: la caisse SAV ventile les fonds confirmés par moyen de paiement
+ok 9 - la caisse SAV ventile les fonds confirmés par moyen de paiement
+  ---
+  duration_ms: 1.846307
+  type: 'test'
+  ...
+# Subtest: la destination provient du mapping Treasury actif et reste revalidée à la confirmation
+ok 10 - la destination provient du mapping Treasury actif et reste revalidée à la confirmation
+  ---
+  duration_ms: 0.299195
+  type: 'test'
+  ...
+# Subtest: la transmission ne crée pas un second paiement ni un second mouvement Treasury
+ok 11 - la transmission ne crée pas un second paiement ni un second mouvement Treasury
+  ---
+  duration_ms: 0.658809
+  type: 'test'
+  ...
+# Subtest: la migration additive conserve historique, idempotence et distinction physique/rapprochement
+ok 12 - la migration additive conserve historique, idempotence et distinction physique/rapprochement
+  ---
+  duration_ms: 0.593755
+  type: 'test'
+  ...
+1..12
+# tests 12
+# suites 0
+# pass 12
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 443.828961

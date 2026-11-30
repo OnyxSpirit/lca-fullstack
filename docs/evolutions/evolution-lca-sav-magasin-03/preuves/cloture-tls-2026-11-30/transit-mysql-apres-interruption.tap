@@ -1,0 +1,17 @@
+TAP version 13
+# Résumé migrations: niveau 142, 0 avertissement(s) historique(s)
+# Subtest: SAV transit destinations respecte scope, agence, mapping, compte et concession
+ok 1 - SAV transit destinations respecte scope, agence, mapping, compte et concession
+  ---
+  duration_ms: 2061.175668
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5766.615992

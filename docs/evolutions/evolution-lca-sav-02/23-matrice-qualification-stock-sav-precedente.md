@@ -126,3 +126,7 @@ Cette matrice est régénérée à partir des intitulés exacts de sous-tests r�
 | STKSAV-120 | 14C1-05 créations commerciale et atelier conservent un VIN alphanumérique strict | Dépôt courant, Node.js 22 ; préconditions déclarées par le sous-test | Fixture et données du sous-test `backend-node/test/lot14c1-vehicle-foundation.test.ts:22` | Exécution du sous-test « 14C1-05 créations commerciale et atelier conservent un VIN alphanumérique strict » dans la suite globale | Toutes les assertions du cas sont satisfaites | Ligne TAP `ok` portant exactement cet intitulé, sans marqueur SKIP | Réussi | `backend-node/test/lot14c1-vehicle-foundation.test.ts:22` ; `preuves/qualification-finale-r5/backend-tests-node22-r13.log` |
 
 Décompte contrôlé : **120/120 scénarios réellement réussis**, aucun scénario ignoré comptabilisé.
+
+## Rapprochement du 30 novembre 2026
+
+Les résultats historiques restent conservés. La correspondance avec les domaines et quotas demandés pour la clôture SAV/Magasin 03 est suivie dans le [rapport de rapprochement](../evolution-lca-sav-magasin-03/27-rapport-levee-ecarts-anterieurs.md). La répartition complète par domaine reste à démontrer.

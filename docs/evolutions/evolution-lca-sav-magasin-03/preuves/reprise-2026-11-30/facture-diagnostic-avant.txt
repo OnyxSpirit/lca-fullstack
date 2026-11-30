@@ -1,0 +1,54 @@
+123f99a33d529c6eb54d206965d2e0ad67d66105b60239bee73f4fffd5d28514  docs/evolutions/evolution-lca-sav-magasin-03/preuves/integrations-final3/runtime/ged/59/2026/11/1796017395900-a4764505-8de5-4f0e-88ae-29f62d09c58d.pdf
+Pages:           1
+Page size:       595.28 x 841.89 pts (A4)
+Qualification SAV Magasin e552df0e30
+Agence qualification A
+
+
+
+
+FACTURE                                                                                Émission : 2026-11-30 · Échéance : 2026-11-30
+
+FAC-QSMAE552DF0E30-2026-000001
+
+
+   CLIENT                                                                  RÉFÉRENCES
+
+   Client Magasin
+
+   CLIAe552df0e30
+
+
+
+
+ Désignation                                  Qté                           PU HT             Remise         TVA             Total TTC
+
+
+ Prestation de diagnostic                           1.00                25.000 XAF            0 XAF         18 %           25.000 XAF
+
+
+
+
+Diagnostic autonome DIA-PAYANT-e552df0e30
+                                                                              Sous-total HT                             25.000 XAF
+
+                                                                              Remise                                         0 XAF
+
+                                                                              TVA 18 %                                   4.500 XAF
+
+
+                                                                              TOTAL TTC                             29.500 XAF
+
+
+
+                 Signature client                                                        Pour l’entreprise · Signature / Cachet
+
+
+
+
+                                            Qualification SAV Magasin e552df0e30
+
+
+
+                                                           Page 1 / 1
+

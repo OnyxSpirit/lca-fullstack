@@ -7,3 +7,11 @@ Le parcours SAV existant possède demandes internes, réservations, bons de remi
 Pour le devis Magasin, la commande client porte `quantity_ordered`, `quantity_reserved`, `quantity_received` et `quantity_delivered`, ainsi que des statuts partiels. Ces champs seuls ne constituent cependant pas une preuve de livraison. Les routes d’affectation et de sortie, les mouvements physiques, la facture commerciale et les reliquats doivent être vérifiés ensemble.
 
 Les scénarios de réception totale, partielle, en plusieurs étapes, puis livraison partielle et complémentaire restent ouverts tant que leurs preuves HTTP/MySQL et Chromium ne sont pas enregistrées.
+
+## Reprise du 30 novembre 2026
+
+La réception intégrale de l’achat de deux unités ne couvre que la moitié du besoin client de quatre. Deux livraisons unitaires laissent le stock physique et réservé à zéro et deux mouvements sont comptés. Le test ne relit pas explicitement le reliquat client final. [TAP MySQL, sous-test 29](preuves/integrations-final3/journaux/integrations-sans-wss.log#L650).
+
+## Seconde reprise du 30 novembre 2026
+
+Le reliquat est passé de deux à zéro après une réception fractionnée et une livraison complémentaire. Une tentative de sortie utilisant une réservation consommée est refusée. Le stock physique et réservé vaut zéro à la clôture. [Rejeu intégral](preuves/cloture-tls-2026-11-30/reliquat-apres.log).

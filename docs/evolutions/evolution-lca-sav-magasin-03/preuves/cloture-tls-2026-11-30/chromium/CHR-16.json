@@ -1,0 +1,42 @@
+[
+  {
+    "step": "Réponse authentification",
+    "path": "/api/auth/login",
+    "status": 200
+  },
+  {
+    "step": "Réponse authentification",
+    "path": "/api/auth/2fa/challenge/setup",
+    "status": 200
+  },
+  {
+    "step": "Réponse authentification",
+    "path": "/api/auth/2fa/challenge/confirm",
+    "status": 200
+  },
+  {
+    "step": "Connexion officielle et enrôlement TOTP validés"
+  },
+  {
+    "step": "Réponse authentification",
+    "path": "/api/auth/me",
+    "status": 200
+  },
+  {
+    "step": "Réponse authentification",
+    "path": "/api/auth/me",
+    "status": 200
+  },
+  {
+    "step": "Émission et postconditions SQL",
+    "id": "10",
+    "number": "DEV-PR-89F55F6E-117",
+    "stock": 0,
+    "missing": 4,
+    "status": "ISSUED",
+    "quantity": "4.00",
+    "unit_price": "25000.00",
+    "movements": "0",
+    "reserved": "0.00"
+  }
+]

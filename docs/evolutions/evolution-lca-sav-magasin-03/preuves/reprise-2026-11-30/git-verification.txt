@@ -1,0 +1,42 @@
+Commit de départ et de fin : 83ccaa06b343e4ebdab1930142c69e623bc023dd
+git diff --check : code 0
+Migrations, tests frontend, guide et archives final3 suivies : aucun diff.
+Fichiers applicatifs, tests et rapports suivis modifiés :
+backend-node/src/modules/documents/invoice-document-lines.ts
+backend-node/src/modules/workshop/sav-operations.routes.ts
+backend-node/test/erp17-pdf.test.ts
+docs/corrections/correctif-lca-stock-sav-01/17-matrice-tests.md
+docs/evolutions/evolution-lca-sav-02/22-matrice-tests-sav.md
+docs/evolutions/evolution-lca-sav-02/23-matrice-qualification-stock-sav-precedente.md
+docs/evolutions/evolution-lca-sav-magasin-03/01-synthese-evolution.md
+docs/evolutions/evolution-lca-sav-magasin-03/02-audit-initial-existant.md
+docs/evolutions/evolution-lca-sav-magasin-03/03-analyse-ecarts-causes-racines.md
+docs/evolutions/evolution-lca-sav-magasin-03/04-analyse-impact-preservation-existant.md
+docs/evolutions/evolution-lca-sav-magasin-03/05-regles-metier-diagnostics.md
+docs/evolutions/evolution-lca-sav-magasin-03/06-rapport-tarification-diagnostics.md
+docs/evolutions/evolution-lca-sav-magasin-03/07-rapport-facturation-autonome.md
+docs/evolutions/evolution-lca-sav-magasin-03/08-rapport-deduction-diagnostics.md
+docs/evolutions/evolution-lca-sav-magasin-03/09-rapport-encaissements-comptabilite.md
+docs/evolutions/evolution-lca-sav-magasin-03/10-rapport-devis-sav.md
+docs/evolutions/evolution-lca-sav-magasin-03/11-rapport-devis-magasin.md
+docs/evolutions/evolution-lca-sav-magasin-03/12-rapport-disponibilites-stock.md
+docs/evolutions/evolution-lca-sav-magasin-03/13-rapport-approvisionnements.md
+docs/evolutions/evolution-lca-sav-magasin-03/14-rapport-reservations-concurrence.md
+docs/evolutions/evolution-lca-sav-magasin-03/15-rapport-receptions-livraisons-reliquats.md
+docs/evolutions/evolution-lca-sav-magasin-03/16-rapport-integrite-financiere.md
+docs/evolutions/evolution-lca-sav-magasin-03/17-rapport-rbac-multi-agences.md
+docs/evolutions/evolution-lca-sav-magasin-03/18-rapport-temps-reel.md
+docs/evolutions/evolution-lca-sav-magasin-03/19-rapport-mysql-migrations.md
+docs/evolutions/evolution-lca-sav-magasin-03/20-rapport-conservation-donnees.md
+docs/evolutions/evolution-lca-sav-magasin-03/21-rapport-documents-pdf-ged.md
+docs/evolutions/evolution-lca-sav-magasin-03/22-matrice-exigences.md
+docs/evolutions/evolution-lca-sav-magasin-03/23-matrice-tests-evolution.md
+docs/evolutions/evolution-lca-sav-magasin-03/24-rapport-recette-chromium.md
+docs/evolutions/evolution-lca-sav-magasin-03/25-rapport-integrations-conditionnelles.md
+docs/evolutions/evolution-lca-sav-magasin-03/26-rapport-non-regression-globale.md
+docs/evolutions/evolution-lca-sav-magasin-03/27-rapport-levee-ecarts-anterieurs.md
+docs/evolutions/evolution-lca-sav-magasin-03/28-guide-recette-utilisateur.md
+docs/evolutions/evolution-lca-sav-magasin-03/29-rapport-modifications-techniques.md
+docs/evolutions/evolution-lca-sav-magasin-03/30-verdict-final.md
+frontend/src/App.tsx
+frontend/src/modules/service/DiagnosticsPanel.tsx

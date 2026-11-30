@@ -1,24 +1,32 @@
 # Rapport de non-régression globale
 
-## Frontend
+## Résultats sur les sources après corrections
 
-Le build de production final après reprise transforme 2 557 modules et réussit. Le fichier de sortie est dirigé vers `/tmp` parce que le `dist` historique monté par un conteneur n’est pas modifiable depuis l’hôte ; aucune suppression ou modification de ce répertoire n’a été tentée.
+Node.js **22.23.5**, avec `pdfinfo`, `pdfimages` et `pdftotext` de Poppler. Le nombre de fichiers a été relevé dans les répertoires de tests. Les effectifs et durées proviennent des résumés TAP.
 
-## Backend
+| Suite standard | Fichiers | Tests | Réussis | Échecs | Ignorés | Durée TAP | Sortie |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| [Frontend](preuves/reprise-2026-11-30/frontend-final-ordre-dialogues.tap) | 235 | 1 111 | 1 111 | 0 | 0 | 225 947,876 ms | 0 |
+| [Backend](preuves/reprise-2026-11-30/backend-post-corrections.tap) | 374 | 2 418 | 2 308 | 0 | 110 | 395 917,209 ms | 0 |
 
-Le build TypeScript réussit. La suite globale Node 22 a compté 2 414 tests : 2 288 réussis, 110 ignorés conditionnellement et 16 échecs, tous causés par l’absence de `pdfinfo`, `pdfimages` ou `pdftotext`. Le rejeu exact des fichiers concernés dans une image Node 22 avec Poppler a obtenu 27/27 réussites.
+Les durées incluent les tests documentaires. Les 110 ignorés dans la suite standard sont rapprochés des suites dédiées au [rapport 25](25-rapport-integrations-conditionnelles.md). Les 136 réussites archivées et les 3 tests de provisionnement restent des résultats dédiés. Aucun de ces résultats n’est ajouté aux effectifs de la suite standard.
 
-Les tests ciblés de l’évolution et l’intégration HTTP/MySQL ont réussi. La passe
-conditionnelle finale sur les sources finales a ensuite obtenu 136/136 tests
-réussis, 0 échec et 0 test ignoré dans son bloc principal, ainsi que 3/3 pour le
-provisionnement administrateur. Son code de sortie est `0`.
+| Contrôle | Résultat | Preuve |
+|---|---|---|
+| Lint frontend | Réussi après correction du champ D04 puis du dialogue | [Journal](preuves/reprise-2026-11-30/frontend-lint-ordre-dialogues.log) |
+| Build frontend | Réussi, 2 557 modules, sortie isolée, API même origine pour Chromium | [Journal](preuves/reprise-2026-11-30/frontend-build-ordre-dialogues.log) |
+| Lint et build backend | Réussis après correction du transit | [Lint](preuves/reprise-2026-11-30/backend-lint-transit.log) · [Build](preuves/reprise-2026-11-30/backend-build-transit.log) |
+| PDF et GED | 15/15, dont TTC de la facture autonome | [TAP](preuves/reprise-2026-11-30/backend-cibles.tap) |
+| Transit | 12/12 contrôles ciblés et 1/1 MySQL sur le périmètre des destinations | [Ciblés](preuves/reprise-2026-11-30/transit-cible.tap) · [MySQL](preuves/reprise-2026-11-30/transit-mysql.tap) |
+| HTTP/MySQL spécifique | Rejeu réussi, zéro ignoré | [TAP](preuves/reprise-2026-11-30/mysql-cible-final.tap) |
+| Immutabilité et qualité Git | Réussis | [Immutabilité](preuves/reprise-2026-11-30/immutabilite-finale.log) · [Contrôle Git](preuves/reprise-2026-11-30/git-verification.txt) |
 
-## Contrôles statiques
+## Historique et limites
 
-`git diff --check` réussit. Aucun commit, push ou déploiement n’a été effectué. Le contrôle d’immutabilité a réussi dans Node 22 ; son lancement hôte Node 24 a été bloqué par `git EPERM` avant comparaison.
+Avant cette reprise, la campagne backend comptait 2 414 tests, 2 288 réussites, 110 ignorés conditionnels et 16 échecs faute de Poppler. Le rejeu de 27 contrôles avec Poppler avait réussi. La suite complète ci-dessus remplace ce décompte historique, sans cumul. Les premiers essais de reprise en bac à sable ont rencontré des restrictions IPC et de lancement de sous-processus. Les journaux finaux viennent des commandes réexécutées avec accès autorisé.
 
-## Conclusion provisoire
+Les résultats des suites standard et des builds sont acquis. Le verdict global reste dépendant de la matrice spécifique, de la recette Chromium et du WSS/TLS final.
 
-La non-régression automatisée backend, frontend et MySQL est positive. La
-clôture globale reste conditionnée par les deux quotas de recette imposés : la
-matrice spécifique de 240 scénarios et les 20 parcours Chromium.
+## Seconde reprise du 30 novembre 2026
+
+Le commit ajouté entre les reprises ne modifie ni les sources ni les tests. Les deux nouvelles corrections modifient uniquement le backend Pièces. Les 1 111 tests frontend et le build frontend peuvent être conservés. Les trois intégrations affectées ont été rejouées. [Rejeu ciblé](preuves/cloture-tls-2026-11-30/integrations-impactees.tap).

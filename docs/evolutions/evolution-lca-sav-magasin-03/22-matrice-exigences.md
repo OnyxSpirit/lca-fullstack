@@ -16,3 +16,13 @@
 | Documents | GED et PDF historiques | PDF ciblé et Poppler 27/27 | Partiel, inspection des nouveaux documents requise |
 
 Cette matrice ne transforme pas un état partiel en réussite. Elle sera mise à jour uniquement avec les identifiants de la matrice de tests et les preuves finales correspondantes.
+
+## Reprise du 30 novembre 2026
+
+L’affectation Magasin, la réception et les deux livraisons partielles ont une preuve HTTP/MySQL. La colonne historique de MAG-06/07 précède cette preuve. Les exigences de reliquat explicite, concurrence croisée, SAV à trois niveaux de stock et recette restent ouvertes. [TAP MySQL, sous-test 29](preuves/integrations-final3/journaux/integrations-sans-wss.log#L650).
+
+La [matrice de reprise](23-matrice-tests-evolution.md) relie les cas nouvellement exécutés à leurs assertions. FIN-03 possède une preuve complète de la chaîne en espèces sur un dossier fictif. Les variantes de déduction, les autres moyens de paiement et l’ensemble du périmètre multi-agences gardent leurs réserves. Le [rapport 19](19-rapport-mysql-migrations.md) précise les scénarios de migration démontrés au niveau final 142.
+
+## Seconde reprise du 30 novembre 2026
+
+Les preuves complémentaires ferment IC-110, l’ouverture et la conclusion visibles en WSS, la montée depuis 140 et le scénario de reliquat Magasin. La matrice 23 détaille les cas indépendants et le rapport 30 indique les réserves.

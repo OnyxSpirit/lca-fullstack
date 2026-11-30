@@ -25,3 +25,11 @@ Le PDF du devis Magasin est produit par le moteur documentaire existant, archiv�
 Les migrations 140 et 141 sont additives. La 141 a été créée parce que la 140 avait déjà été exécutée dans l’environnement isolé : le snapshot de déduction ne pouvait donc pas être ajouté en réécrivant silencieusement la migration exécutée. Les données historiques restent en mode `UNKNOWN` et ne sont pas requalifiées.
 
 Les mutations sensibles utilisent transactions, verrous `FOR UPDATE`, contraintes uniques et idempotence. Les émissions temps réel restent postérieures aux transactions. Aucun conteneur ni aucune base métier n’a été supprimé, arrêté ou réinitialisé.
+
+## Reprise du 30 novembre 2026
+
+Point de départ Git `5dbce76686aabe404d8eee11528ed79352c73fb6`. Le guide était présent sous forme de fichiers utilisateur non suivis. Les inventaires et contrôles complémentaires sont versés à [la reprise](preuves/reprise-2026-11-30/).
+
+## Seconde reprise du 30 novembre 2026
+
+Au début de cette reprise, HEAD était `83ccaa06b343e4ebdab1930142c69e623bc023dd`. Le commit ajouté depuis `5dbce76` porte sur le guide. Les quatre corrections de la première reprise étaient présentes dans le répertoire de travail et les preuves ont été reprises. Les inventaires Docker, calculs et sessions concernent le seul environnement de qualification.

@@ -1,0 +1,108 @@
+[
+  {
+    "step": "Réponse authentification",
+    "path": "/api/auth/login",
+    "status": 200
+  },
+  {
+    "step": "Réponse authentification",
+    "path": "/api/auth/2fa/challenge/setup",
+    "status": 200
+  },
+  {
+    "step": "Réponse authentification",
+    "path": "/api/auth/2fa/challenge/confirm",
+    "status": 200
+  },
+  {
+    "step": "Connexion officielle et enrôlement TOTP validés"
+  },
+  {
+    "step": "Réponse authentification",
+    "path": "/api/auth/me",
+    "status": 200
+  },
+  {
+    "step": "Réponse authentification",
+    "path": "/api/auth/me",
+    "status": 200
+  },
+  {
+    "step": "Réponse authentification",
+    "path": "/api/service-diagnostics/31/technicians",
+    "status": 200
+  },
+  {
+    "step": "Réponse authentification",
+    "path": "/api/service-diagnostics/31/pricing",
+    "status": 200
+  },
+  {
+    "step": "Affichage D02",
+    "width": 1440,
+    "documentWidth": 1440
+  },
+  {
+    "step": "Affichage D02",
+    "width": 1024,
+    "documentWidth": 1024
+  },
+  {
+    "step": "Affichage D02",
+    "width": 390,
+    "documentWidth": 390
+  },
+  {
+    "step": "Réponse authentification",
+    "path": "/api/service-diagnostics/31/open",
+    "status": 200
+  },
+  {
+    "step": "Réponse authentification",
+    "path": "/api/service-diagnostics/31/complete",
+    "status": 200
+  },
+  {
+    "step": "Réponse authentification",
+    "path": "/api/service-diagnostics/31/items",
+    "status": 201
+  },
+  {
+    "step": "Réponse authentification",
+    "path": "/api/service-diagnostics/31/pricing/validate",
+    "status": 200
+  },
+  {
+    "step": "Réponse authentification",
+    "path": "/api/service-diagnostics/31/issue",
+    "status": 200
+  },
+  {
+    "step": "Réponse authentification",
+    "path": "/api/service-diagnostics/31/invoice",
+    "status": 201
+  },
+  {
+    "step": "Réponse authentification",
+    "path": "/api/service-diagnostics/31/accept",
+    "status": 201
+  },
+  {
+    "step": "Réponse authentification",
+    "path": "/api/auth/me",
+    "status": 200
+  },
+  {
+    "step": "Facture autonome et OR après acceptation",
+    "diagnostic": "31",
+    "status": "ACCEPTED",
+    "quotation_number": "DEV-SAV-31-1796030004014",
+    "total": "29500.00",
+    "balance_due": "29500.00",
+    "repair_order_id": null,
+    "workflow_step": "OR01",
+    "diagnostic_deduction_ht": "0.00",
+    "diagnostic_deduction_source_id": null,
+    "estimated_total": "118000.00"
+  }
+]

@@ -1,0 +1,35 @@
+[
+  {
+    "step": "Réponse authentification",
+    "path": "/api/auth/login",
+    "status": 200
+  },
+  {
+    "step": "Réponse authentification",
+    "path": "/api/auth/me",
+    "status": 200
+  },
+  {
+    "step": "Réponse authentification",
+    "path": "/api/auth/me",
+    "status": 200
+  },
+  {
+    "step": "Réponse authentification",
+    "path": "/api/auth/me",
+    "status": 200
+  },
+  {
+    "step": "Dossiers migrés et rôle polyvalent dans deux modules",
+    "id": "1",
+    "agency_id": "1",
+    "customer_id": "1",
+    "vehicle_id": "1",
+    "pricing_mode": "UNKNOWN",
+    "diagnostic_fee_total": null,
+    "quoted_diagnostic_deduction_ht": "0.00",
+    "invoice_id": "1",
+    "total": "29500.00",
+    "balance_due": "29500.00"
+  }
+]

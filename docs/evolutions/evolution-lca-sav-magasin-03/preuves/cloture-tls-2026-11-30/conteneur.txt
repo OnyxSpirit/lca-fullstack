@@ -1,0 +1,3 @@
+08d6400c61f336f7e75168c714bb288856192ed45484ff00e7f444b5f39c0839
+/lca-sav03-cloture-nginx-20261130 {"com.docker.compose.project":"lca-sav03-cloture-20261130","lca.mission":"EVOLUTION-LCA-SAV-MAGASIN-03","lca.purpose":"qualification-https-wss","maintainer":"NGINX Docker Maintainers <docker-maint@nginx.com>"} host running
+/lca-sav03-cloture-nginx-20261130 running /qualification/frontend-dist:false /etc/nginx/nginx.conf:false /qualification/tls/serveur.crt:false /qualification/tls/serveur.key:false 

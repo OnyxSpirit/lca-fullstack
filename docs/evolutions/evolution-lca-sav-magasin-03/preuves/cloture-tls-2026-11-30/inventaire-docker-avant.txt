@@ -1,0 +1,357 @@
+lca-sav-magasin-03-integrations-final3-20261130 node:22-bookworm Exited (0) 2 hours ago  
+lca-sav-magasin-03-integrations-final2-20261130 node:22-bookworm Exited (2) 3 hours ago  
+lca-frontend-1 534783b92c01 Up 3 hours (healthy) 0.0.0.0:80->80/tcp lca
+lca-backend-1 3e6d1bd566d8 Up 3 hours (healthy) 3001/tcp lca
+lca-sav-magasin-03-browser-frontend-20261130 node:22-bookworm Exited (1) 2 hours ago  
+lca-sav-magasin-03-browser-backend-20261130 node:22-bookworm Exited (1) 2 hours ago  
+lca-sav-magasin-03-browser-bootstrap-20261130 node:22-bookworm Exited (0) 4 hours ago  
+lca-sav-magasin-03-migration-verify142-retry-20261130 node:22-bookworm Exited (0) 4 hours ago  
+lca-sav-magasin-03-migration-verify142-20261130 node:22-bookworm Exited (1) 4 hours ago  
+lca-sav-magasin-03-frontend-final-20261130 node:22-bookworm Exited (0) 4 hours ago  
+lca-sav-magasin-03-integrations-final-20261130 node:22-bookworm Exited (1) 3 hours ago  
+lca-sav-magasin-03-targeted142-20261130 node:22-bookworm Exited (0) 4 hours ago  
+lca-sav-magasin-03-migration142-20261130 node:22-bookworm Exited (0) 4 hours ago  
+lca-sav-magasin-03-integrations-root-20261130 node:22-bookworm Exited (1) 4 hours ago  
+lca-sav-magasin-03-integrations-retry2-20261130 node:22-bookworm Exited (1) 2 hours ago  
+lca-sav-magasin-03-integrations-retry-20261130 node:22-bookworm Exited (1) 5 hours ago  
+lca-sav-magasin-03-integrations-20261130 node:22-bookworm Exited (3) 5 hours ago  
+lca-sav-magasin-03-node22-poppler-20261130 node:22-bookworm Exited (0) 5 hours ago  
+lca-sav-magasin-03-node22-regression-20261130 node:22 Exited (1) 5 hours ago  
+lca-sav-magasin-03-node22-final-20261130 node:22 Exited (0) 6 hours ago  
+lca-sav-magasin-03-node22-20261130 node:22 Exited (0) 6 hours ago  
+lca-sav-magasin-03-mysql-20261130 mysql:8.4 Up 6 hours 33060/tcp, 127.0.0.1:33403->3306/tcp 
+lca-sav02-backend-lint-r15-20261129 lca-sav02-backend-tests:20261129-final-r12 Exited (0) 12 hours ago  
+lca-sav02-frontend-lint-r14-20261129 node:22-bookworm-slim Exited (0) 12 hours ago  
+lca-sav02-backend-full-r13-20261129 lca-sav02-backend-tests:20261129-final-r12 Exited (0) 12 hours ago  
+lca-sav02-frontend-full-r12-20261129 node:22-bookworm-slim Exited (0) 12 hours ago  
+lca-sav02-backend-full-r11-20261129 lca-sav02-tests:20261129-r3 Exited (1) 12 hours ago  
+lca-sav02-backend-full-r10-20261129 lca-sav02-tests:20261129-r3 Exited (255) 12 hours ago  
+lca-sav02-browser-frontend-final-r6-20261129 lca-sav02-frontend:20261129-final-r6 Exited (0) 20 hours ago  
+lca-sav02-frontend-checks-r10-20261129 node:22-bookworm-slim Exited (0) 20 hours ago  
+lca-sav02-backend-full-r9-20261129 node:22-bookworm-slim Exited (1) 20 hours ago  
+lca-sav02-frontend-full-r8-20261129 node:22-bookworm-slim Exited (0) 20 hours ago  
+lca-sav02-browser-frontend-final-r5-20261129 lca-sav02-frontend:20261129-final-r5 Exited (0) 20 hours ago  
+lca-sav02-frontend-checks-r7-20261129 node:22-bookworm-slim Exited (0) 20 hours ago  
+lca-sav02-frontend-full-r6-20261129 node:22-bookworm-slim Exited (0) 20 hours ago  
+lca-sav02-browser-frontend-final-r4-20261129 lca-sav02-frontend:20261129-final-r4 Exited (0) 20 hours ago  
+lca-sav02-frontend-checks-r5-20261129 node:22-bookworm-slim Exited (0) 20 hours ago  
+lca-sav02-frontend-checks-r4-20261129 node:22-bookworm-slim Exited (1) 20 hours ago  
+lca-sav02-browser-frontend-final-r3-20261129 lca-sav02-frontend:20261129-final-r3 Exited (0) 20 hours ago  
+lca-sav02-conditional-r8-20261129-p2 lca-sav02-tests:20261129-r3 Exited (0) 20 hours ago  
+lca-sav02-conditional-r7-20261129-p2 lca-sav02-tests:20261129-r3 Exited (1) 21 hours ago  
+lca-sav02-browser-frontend-final-r2-20261129 lca-sav02-frontend:20261129-final-r2 Exited (0) 20 hours ago  
+lca-sav02-browser-seed-final-r2-20261129 lca-sav02-tests:20261129-r3 Exited (0) 22 hours ago  
+lca-sav02-browser-seed-final-20261129 lca-sav02-tests:20261129-r3 Exited (1) 22 hours ago  
+lca-sav02-conditional-r6-20261129-p7 lca-sav02-tests:20261129-r3 Exited (0) 22 hours ago  
+lca-sav02-lot14c2-targeted-r2-20261129 lca-sav02-tests:20261129-r3 Exited (0) 22 hours ago  
+lca-sav02-wss-test-final-20261129 lca-sav02-tests:20261129-r3 Exited (0) 22 hours ago  
+lca-sav02-wss-proxy-final-20261129 nginx:1.27-alpine Exited (0) 20 hours ago  
+lca-sav02-browser-frontend-final-20261129 lca-sav02-frontend:20261129-final Exited (0) 20 hours ago  
+lca-sav02-browser-backend-final-20261129 lca-sav02-backend:20261129-final Exited (0) 20 hours ago  
+lca-sav02-conditional-r5-20261129-p8 lca-sav02-tests:20261129-r3 Exited (0) 22 hours ago  
+lca-sav02-conditional-r5-20261129-p7 lca-sav02-tests:20261129-r3 Exited (1) 22 hours ago  
+lca-sav02-conditional-r5-20261129-p6 lca-sav02-tests:20261129-r3 Exited (0) 22 hours ago  
+lca-sav02-browser-bootstrap-r2-20261129 lca-sav02-tests:20261129-r3 Exited (0) 22 hours ago  
+lca-sav02-browser-bootstrap-20261129 lca-sav02-tests:20261129-r3 Exited (1) 22 hours ago  
+lca-sav02-browser-mysql-20261129 mysql:8.4 Exited (0) 20 hours ago  
+lca-sav02-admin-final-20261129 lca-sav02-tests:20261129-r3 Exited (0) 22 hours ago  
+lca-sav02-conditional-r4-20261129-p8 lca-sav02-tests:20261129-r3 Exited (1) 22 hours ago  
+lca-sav02-conditional-r4-20261129-p7 lca-sav02-tests:20261129-r3 Exited (1) 22 hours ago  
+lca-sav02-conditional-r4-20261129-p6 lca-sav02-tests:20261129-r3 Exited (1) 22 hours ago  
+lca-sav02-conditional-r4-20261129-p2 lca-sav02-tests:20261129-r3 Exited (1) 22 hours ago  
+lca-sav02-conditional-r4-20261129-p4 lca-sav02-tests:20261129-r3 Exited (0) 22 hours ago  
+lca-sav02-conditional-r4-20261129-p5 lca-sav02-tests:20261129-r3 Exited (0) 22 hours ago  
+lca-sav02-conditional-r4-20261129-p3 lca-sav02-tests:20261129-r3 Exited (0) 22 hours ago  
+lca-sav02-conditional-r4-20261129-p1 lca-sav02-tests:20261129-r3 Exited (0) 23 hours ago  
+lca-sav02-conditional-r3-20261129-p1 lca-sav02-tests:20261129-r3 Exited (1) 23 hours ago  
+lca-sav02-conditionals-mysql-20261129 mysql:8.4 Exited (0) 20 hours ago  
+lca-sav02-conditional-r2-20261129-p2 lca-sav02-tests:20261129-r3 Exited (255) 12 hours ago  
+lca-sav02-conditional-r2-20261129-p4 lca-sav02-tests:20261129-r3 Exited (255) 12 hours ago  
+lca-sav02-conditional-r2-20261129-p1 lca-sav02-tests:20261129-r3 Exited (255) 12 hours ago  
+lca-sav02-conditional-r2-20261129-p3 lca-sav02-tests:20261129-r3 Exited (255) 12 hours ago  
+lca-sav02-conditional-20261129-p8 lca-sav02-tests:20261129-r3 Exited (2) 23 hours ago  
+lca-sav02-conditional-20261129-p4 lca-sav02-tests:20261129-r3 Exited (2) 23 hours ago  
+lca-sav02-conditional-20261129-p5 lca-sav02-tests:20261129-r3 Exited (2) 23 hours ago  
+lca-sav02-conditional-20261129-p6 lca-sav02-tests:20261129-r3 Exited (2) 23 hours ago  
+lca-sav02-conditional-20261129-p3 lca-sav02-tests:20261129-r3 Exited (2) 23 hours ago  
+lca-sav02-conditional-20261129-p2 lca-sav02-tests:20261129-r3 Exited (2) 23 hours ago  
+lca-sav02-conditional-20261129-p7 lca-sav02-tests:20261129-r3 Exited (2) 23 hours ago  
+lca-sav02-conditional-20261129-p1 lca-sav02-tests:20261129-r3 Exited (2) 23 hours ago  
+lca-sav02-mysql-integration-20261129-r5 lca-sav02-tests:20261129-r3 Exited (0) 23 hours ago  
+lca-sav02-mysql-integration-20261129-r4 lca-sav02-tests:20261129-r2 Exited (0) 24 hours ago  
+lca-sav02-mysql-integration-20261129-r3 lca-sav02-tests:20261129-r2 Exited (1) 24 hours ago  
+lca-sav02-mysql-integration-20261129-r2 lca-sav02-tests:20261129-r2 Exited (1) 24 hours ago  
+lca-sav02-backend-standard-20261129 lca-sav02-tests:20261129 Exited (1) 24 hours ago  
+lca-sav02-mysql-integration-20261129-b lca-sav02-tests:20261129 Exited (0) 24 hours ago  
+lca-sav02-backend-20261129 lca-sav02-backend:20261129 Exited (255) 12 hours ago 3001/tcp 
+lca-stock-sav-qualification-admin-20261129-02 fb3b6f0f6cd1 Exited (0) 26 hours ago  lca
+lca-stock-sav-qualification-admin-20261129 fb3b6f0f6cd1 Exited (1) 26 hours ago  lca
+lca-stock-sav-qualification-conditional-20261129-08 fb3b6f0f6cd1 Exited (0) 26 hours ago  lca
+lca-stock-sav-qualification-conditional-20261129-07 fb3b6f0f6cd1 Exited (1) 26 hours ago  lca
+lca-stock-sav-qualification-conditional-20261129-06 fb3b6f0f6cd1 Exited (1) 26 hours ago  lca
+lca-stock-sav-wss-test-20261129 fb3b6f0f6cd1 Exited (0) 28 hours ago  lca
+lca-stock-sav-wss-proxy-20261129-02 lca-stock-sav-browser-frontend:20261129 Exited (0) 20 hours ago  
+lca-stock-sav-wss-backend-20261129 fb3b6f0f6cd1 Exited (255) 12 hours ago 3001/tcp lca
+lca-stock-sav-wss-proxy-20261129 lca-stock-sav-browser-frontend:20261129 Exited (0) 20 hours ago  
+lca-stock-sav-qualification-conditional-20261129-05 fb3b6f0f6cd1 Exited (1) 27 hours ago  lca
+lca-stock-sav-integrations-mysql-20261129 mysql:8.4 Exited (255) 12 hours ago 3306/tcp, 33060/tcp 
+lca-stock-sav-browser-frontend-20261129 lca-stock-sav-browser-frontend:20261129 Exited (0) 20 hours ago  
+lca-stock-sav-browser-backend-20261129 lca-stock-sav-browser-backend:20261129 Exited (255) 12 hours ago 3001/tcp 
+lca-stock-sav-qualification-conditional-20261129-04 fb3b6f0f6cd1 Exited (1) 20 hours ago  lca
+lca-stock-sav-browser-image-check-20261129 lca-stock-sav-browser-backend:20261129 Exited (1) 28 hours ago  
+lca-stock-sav-qualification-conditional-20261129-02 fb3b6f0f6cd1 Exited (1) 28 hours ago  lca
+lca-stock-sav-qualification-conditional-20261129 fb3b6f0f6cd1 Exited (2) 28 hours ago  lca
+lca-qualification-02-migration-runner-final lca-qualification-02-backend-qualification Exited (0) 2 days ago  lca-qualification-02
+lca-qualification-02-m080-final lca-qualification-02-backend-qualification Exited (0) 2 days ago  lca-qualification-02
+lca-qualification-02-customer-identity-final lca-qualification-02-backend-qualification Exited (0) 3 days ago  lca-qualification-02
+lca-qualification-02-backend-build-final-2 lca-qualification-02-backend-qualification Exited (0) 3 days ago  lca-qualification-02
+lca-qualification-02-conditional-final lca-qualification-02-backend-qualification Exited (1) 3 days ago  lca-qualification-02
+lca-qualification-02-full-runner-final-3 lca-qualification-02-backend-qualification Exited (137) 3 days ago  lca-qualification-02
+lca-qualification-02-backend-standard-final-2 lca-qualification-02-backend-qualification Exited (0) 3 days ago  lca-qualification-02
+lca-qualification-02-frontend-final-2 node:22-bookworm-slim Exited (0) 4 days ago  
+lca-qualification-02-backend-build-final lca-qualification-02-backend-qualification Exited (1) 4 days ago  lca-qualification-02
+lca-qualification-02-frontend-final node:22-bookworm-slim Exited (0) 4 days ago  
+lca-qualification-02-backend-standard-final lca-qualification-02-backend-qualification Exited (1) 4 days ago  lca-qualification-02
+lca-qualification-02-full-runner-final-2 lca-qualification-02-backend-qualification Exited (137) 4 days ago  lca-qualification-02
+lca-qualification-02-full-runner-final lca-qualification-02-backend-qualification Exited (2) 4 days ago  lca-qualification-02
+lca-qualification-02-wss-runner-rootdb lca-qualification-02-backend-qualification Exited (0) 4 days ago  lca-qualification-02
+lca-qualification-02-wss-runner lca-qualification-02-backend-qualification Exited (1) 4 days ago  lca-qualification-02
+lca-qualification-02-wss-proxy nginx:1.27-alpine Exited (0) 4 days ago  
+lca-qualification-02-full-runner-node22 lca-qualification-02-backend-qualification Exited (137) 4 days ago  lca-qualification-02
+lca-qualification-02-correction-runner-4 lca-qualification-02-backend-qualification Exited (0) 4 days ago  lca-qualification-02
+lca-qualification-02-correction-runner-3 lca-qualification-02-backend-qualification Exited (1) 4 days ago  lca-qualification-02
+lca-qualification-02-correction-runner-2 lca-qualification-02-backend-qualification Exited (1) 4 days ago  lca-qualification-02
+lca-qualification-02-targeted-runner lca-qualification-02-backend-qualification Exited (1) 4 days ago  lca-qualification-02
+lca-qualification-02-test-runner node:22-bookworm-slim Exited (1) 4 days ago  
+lca-qualification-02-frontend-qualification-1 lca-qualification-02-frontend-qualification Exited (0) 4 days ago  lca-qualification-02
+lca-qualification-02-backend-qualification-1 lca-qualification-02-backend-qualification Exited (137) 4 days ago  lca-qualification-02
+lca-qualification-02-mysql-qualification-1 mysql:8.4 Exited (255) 12 hours ago 3306/tcp, 33060/tcp lca-qualification-02
+evolution-lca-03-final-frontend-qualification-1 evolution-lca-03-final-frontend-qualification Exited (0) 4 days ago  evolution-lca-03-final
+evolution-lca-03-final-backend-qualification-1 evolution-lca-03-final-backend-qualification Exited (137) 4 days ago  evolution-lca-03-final
+evolution-lca-03-final-mysql-qualification-1 mysql:8.4 Exited (0) 4 days ago  evolution-lca-03-final
+correctif-lca-infrastructure-01-backend-permissions-health-probe node:22-bookworm-slim Exited (0) 5 days ago  
+correctif-lca-infrastructure-01-backend-permissions-qualified correctif-lca-infrastructure-01-erp-backend-qualification:latest Exited (255) 4 days ago 3001/tcp correctif-lca-infrastructure-01-erp
+correctif-lca-infrastructure-01-permissions-check correctif-lca-infrastructure-01-erp-backend-qualification:latest Exited (0) 5 days ago  correctif-lca-infrastructure-01-erp
+correctif-lca-infrastructure-01-erp-frontend-qualification-1 correctif-lca-infrastructure-01-erp-frontend-qualification Exited (0) 4 days ago  correctif-lca-infrastructure-01-erp
+correctif-lca-infrastructure-01-erp-backend-qualification-1 correctif-lca-infrastructure-01-erp-backend-qualification Exited (255) 4 days ago 3001/tcp correctif-lca-infrastructure-01-erp
+correctif-lca-infrastructure-01-erp-mysql-qualification-1 mysql:8.4 Exited (255) 4 days ago 3306/tcp, 33060/tcp correctif-lca-infrastructure-01-erp
+correctif-lca-infrastructure-01-baseline-tests node:22-bookworm-slim Exited (0) 5 days ago  
+correctif-lca-infrastructure-01-migration-094-tests node:22-bookworm-slim Exited (0) 5 days ago  
+correctif-lca-infrastructure-01-backend-tests node:22-bookworm-slim Exited (1) 5 days ago  
+correctif-lca-infrastructure-01-frontend-tests-workspace node:22-bookworm-slim Exited (1) 5 days ago  
+correctif-lca-infrastructure-01-backend-lint node:22-bookworm-slim Exited (0) 5 days ago  
+correctif-lca-infrastructure-01-frontend-tests node:22-bookworm-slim Exited (1) 5 days ago  
+correctif-lca-infrastructure-01-frontend-build node:22-bookworm-slim Exited (0) 5 days ago  
+correctif-lca-infrastructure-01-full-runner-tests node:22-bookworm-slim Exited (1) 5 days ago  
+correctif-lca-infrastructure-01-runner-tests-8 node:22-bookworm-slim Exited (0) 5 days ago  
+correctif-lca-infrastructure-01-runner-tests-7 node:22-bookworm-slim Exited (1) 4 days ago  
+correctif-lca-infrastructure-01-runner-tests-6 node:22-bookworm-slim Exited (1) 4 days ago  
+correctif-lca-infrastructure-01-runner-tests-5 node:22-bookworm-slim Exited (1) 5 days ago  
+correctif-lca-infrastructure-01-mysql-2 mysql:8.4 Exited (255) 4 days ago 3306/tcp, 33060/tcp 
+correctif-lca-infrastructure-01-runner-tests-4 node:22-bookworm-slim Exited (255) 5 days ago  
+correctif-lca-infrastructure-01-runner-tests-3 node:22-bookworm-slim Exited (1) 5 days ago  
+correctif-lca-infrastructure-01-runner-tests-2 node:22-bookworm-slim Exited (1) 5 days ago  
+correctif-lca-infrastructure-01-runner-tests node:22-bookworm-slim Exited (255) 5 days ago  
+correctif-lca-infrastructure-01-fresh-runner node:22-bookworm-slim Exited (0) 5 days ago  
+correctif-lca-infrastructure-01-recovery-runner-5 node:22-bookworm-slim Exited (0) 5 days ago  
+correctif-lca-infrastructure-01-recovery-runner-4 node:22-bookworm-slim Exited (0) 5 days ago  
+correctif-lca-infrastructure-01-recovery-runner-3 node:22-bookworm-slim Exited (1) 5 days ago  
+correctif-lca-infrastructure-01-recovery-runner-2 node:22-bookworm-slim Exited (1) 5 days ago  
+correctif-lca-infrastructure-01-recovery-runner node:22-bookworm-slim Exited (1) 5 days ago  
+correctif-lca-infrastructure-01-mysql mysql:8.4 Exited (255) 5 days ago 3306/tcp, 33060/tcp 
+evolution-lca-02-backend-tests-final node:22-bookworm-slim Exited (1) 5 days ago  
+evolution-lca-02-migrations-135-upgrade 8774631f7f5a Exited (0) 5 days ago  lca
+evolution-lca-02-frontend-final node:22-bookworm-slim Exited (255) 5 days ago 127.0.0.1:4183->3000/tcp 
+evolution-lca-02-backend-7 8774631f7f5a Exited (255) 5 days ago 127.0.0.1:3111->3001/tcp lca
+evolution-lca-02-frontend-tests-final node:22-bookworm-slim Exited (1) 5 days ago  
+evolution-lca-02-migrations-finalfresh 8774631f7f5a Exited (0) 5 days ago  lca
+evolution-lca-02-backend-6 8774631f7f5a Exited (255) 5 days ago 127.0.0.1:3110->3001/tcp lca
+evolution-lca-02-migrations-134-final 8774631f7f5a Exited (0) 5 days ago  lca
+evolution-lca-02-migrations-134-only node:22-bookworm-slim Exited (1) 5 days ago  
+evolution-lca-02-backend-5 8774631f7f5a Exited (255) 5 days ago 127.0.0.1:3109->3001/tcp lca
+evolution-lca-02-backend-build-5 8774631f7f5a Exited (0) 5 days ago  lca
+evolution-lca-02-backend-4 8774631f7f5a Exited (255) 5 days ago 127.0.0.1:3108->3001/tcp lca
+evolution-lca-02-backend-build-4 8774631f7f5a Exited (0) 5 days ago  lca
+evolution-lca-02-backend-3 8774631f7f5a Exited (255) 5 days ago 127.0.0.1:3107->3001/tcp lca
+evolution-lca-02-backend-2 8774631f7f5a Exited (255) 5 days ago 127.0.0.1:3106->3001/tcp lca
+evolution-lca-02-frontend-validation-6 8774631f7f5a Exited (0) 5 days ago  lca
+evolution-lca-02-backend-build-3 8774631f7f5a Exited (0) 5 days ago  lca
+evolution-lca-02-backend 8774631f7f5a Exited (255) 5 days ago 127.0.0.1:3105->3001/tcp lca
+evolution-lca-02-seed-admin 8774631f7f5a Exited (0) 5 days ago  lca
+evolution-lca-02-migrations-to-133 8774631f7f5a Exited (0) 5 days ago  lca
+evolution-lca-02-migrations-fresh 8774631f7f5a Exited (0) 5 days ago  lca
+evolution-lca-02-backend-build-2 8774631f7f5a Exited (0) 5 days ago  lca
+evolution-lca-02-frontend-build-4 8774631f7f5a Exited (0) 5 days ago  lca
+evolution-lca-02-mysql-fresh mysql:8.4 Exited (255) 5 days ago 3306/tcp, 33060/tcp 
+evolution-lca-02-frontend-validation-5 8774631f7f5a Exited (0) 5 days ago  lca
+evolution-lca-02-backend-validation-6 8774631f7f5a Exited (0) 5 days ago  lca
+evolution-lca-02-migrations-2 8774631f7f5a Exited (1) 5 days ago  lca
+evolution-lca-02-frontend-validation-4 8774631f7f5a Exited (0) 5 days ago  lca
+evolution-lca-02-backend-validation-5 8774631f7f5a Exited (0) 5 days ago  lca
+evolution-lca-02-backend-validation-4 8774631f7f5a Exited (2) 5 days ago  lca
+evolution-lca-02-migrations 8774631f7f5a Exited (1) 5 days ago  lca
+evolution-lca-02-frontend-tests 8774631f7f5a Exited (1) 5 days ago  lca
+evolution-lca-02-backend-tests 8774631f7f5a Exited (1) 5 days ago  lca
+evolution-lca-02-frontend-validation-3 8774631f7f5a Exited (0) 5 days ago  lca
+evolution-lca-02-backend-validation-3 8774631f7f5a Exited (2) 5 days ago  lca
+evolution-lca-02-frontend-build-3 8774631f7f5a Exited (0) 5 days ago  lca
+evolution-lca-02-frontend-build-2 8774631f7f5a Exited (1) 5 days ago  lca
+evolution-lca-02-frontend-build 8774631f7f5a Exited (1) 5 days ago  lca
+evolution-lca-02-backend-build 8774631f7f5a Exited (2) 5 days ago  lca
+evolution-lca-02-mysql mysql:8.4 Exited (255) 5 days ago 3306/tcp, 33060/tcp 
+evolution-lca-02-frontend-validation-2 8774631f7f5a Exited (0) 5 days ago  lca
+evolution-lca-02-node-validation-2 8774631f7f5a Exited (2) 5 days ago  lca
+evolution-lca-02-frontend-validation 8774631f7f5a Exited (0) 5 days ago  lca
+evolution-lca-02-node-validation 8774631f7f5a Exited (2) 5 days ago  lca
+evolution-lca-01-pdf-pagination-final node:22-bookworm-slim Exited (0) 5 days ago  
+evolution-lca-01-pdf-final node:22-bookworm-slim Exited (0) 5 days ago  
+evolution-lca-01-targeted-final node:22-bookworm-slim Exited (0) 5 days ago  
+evolution-lca-01-quality-final node:22-bookworm-slim Exited (0) 5 days ago  
+evolution-lca-01-integration node:22-bookworm-slim Exited (0) 5 days ago  evolution-lca-01
+evolution-lca-01-bootstrap node:22-bookworm-slim Exited (0) 5 days ago  evolution-lca-01
+evolution-lca-01-mysql-evolution-1 mysql:8.4 Exited (255) 5 days ago 3306/tcp, 33060/tcp evolution-lca-01
+lca-rbac-roles-01-test-runner-3 node:22-bookworm-slim Exited (0) 5 days ago  
+lca-rbac-roles-01-test-runner-2 node:22-bookworm-slim Exited (1) 5 days ago  
+lca-rbac-roles-01-test-runner node:22-bookworm-slim Exited (1) 5 days ago  
+lca-rbac-roles-01-mysql-rbac-roles-1 mysql:8.4 Exited (0) 5 days ago  lca-rbac-roles-01
+lca-mysql-1 mysql:8.4 Up 12 hours (healthy) 3306/tcp, 33060/tcp lca
+lca-codex-qualification-mysql-qualification-1 mysql:8.4 Exited (0) 7 days ago  lca-codex-qualification
+lca-codex-qualification-frontend-qualification-1 lca-codex-qualification-frontend-qualification Exited (0) 7 days ago  lca-codex-qualification
+lca-codex-qualification-backend-qualification-1 lca-codex-qualification-backend-qualification Exited (137) 7 days ago  lca-codex-qualification
+contenair-lot2-mariadb114 mariadb:11.4 Exited (0) 8 days ago  
+contenair-lot2-mariadb1011 mariadb:10.11 Exited (0) 8 days ago  
+contenair-lot1-global-mariadb mariadb:10.11 Exited (0) 8 days ago  
+contenair-lot1-final-mariadb mariadb:10.11 Exited (255) 7 days ago 127.0.0.1:33333->3306/tcp 
+contenair-lot1-mariadb114 mariadb:11.4 Exited (0) 8 days ago  
+contenair-lot1-mariadb1011 mariadb:10.11 Exited (0) 8 days ago  
+lca-reporting-ged-hr-frontend-1 lca-reporting-ged-hr-frontend Up 12 hours (healthy) 127.0.0.1:4178->80/tcp lca-reporting-ged-hr
+lca-reporting-ged-hr-backend-1 lca-reporting-ged-hr-backend Restarting (1) 24 seconds ago  lca-reporting-ged-hr
+lca-reporting-ged-hr-mysql-1 mysql:8.4 Up 12 hours (healthy) 33060/tcp, 127.0.0.1:33323->3306/tcp lca-reporting-ged-hr
+lca-financial-e2e-frontend-1 lca-financial-e2e-frontend Up 12 hours (healthy) 127.0.0.1:4177->80/tcp lca-financial-e2e
+lca-financial-e2e-backend-1 lca-financial-e2e-backend Restarting (1) 21 seconds ago  lca-financial-e2e
+lca-financial-e2e-mysql-1 mysql:8.4 Up 12 hours (healthy) 33060/tcp, 127.0.0.1:33322->3306/tcp lca-financial-e2e
+lca-recette-frontend-1 lca-recette-frontend Up 12 hours (healthy) 127.0.0.1:4176->80/tcp lca-recette
+lca-recette-backend-1 lca-recette-backend Up 12 hours (healthy) 127.0.0.1:3004->3001/tcp lca-recette
+lca-recette-mysql-1 mysql:8.4 Up 12 hours (healthy) 33060/tcp, 127.0.0.1:33321->3306/tcp lca-recette
+NETWORK ID     NAME                                                        DRIVER    SCOPE
+0e619a41163c   bridge                                                      bridge    local
+5706907494f9   correctif-lca-infrastructure-01                             bridge    local
+7a58c529e2bb   correctif-lca-infrastructure-01-erp_qualification_private   bridge    local
+b93f7e5658b4   correctif-lca-infrastructure-01-erp_qualification_public    bridge    local
+5419641841d0   evolution-lca-01_private                                    bridge    local
+0110da59b689   evolution-lca-02-private                                    bridge    local
+c86ea730d908   evolution-lca-03-final_qualification_private                bridge    local
+aecde651f032   host                                                        host      local
+6553708ee247   lca-auth-e2e_e2e                                            bridge    local
+5ced67b791c4   lca-b31-network                                             bridge    local
+a061bfa34841   lca-codex-qualification_qualification_private               bridge    local
+eeb487e7854f   lca-codex-qualification_qualification_public                bridge    local
+fca01b3398a0   lca-financial-e2e_host                                      bridge    local
+4091b9c9e8e6   lca-financial-e2e_private                                   bridge    local
+ae3c5b5e60dd   lca-fullstack-lca-redesign_default                          bridge    local
+78e34e227e27   lca-fullstack_default                                       bridge    local
+98484019ec0b   lca-qualification_qualification_host                        bridge    local
+6a47268ff337   lca-qualification_qualification_private                     bridge    local
+845f74a049b8   lca-rbac-roles-01_private                                   bridge    local
+aab64c9e861e   lca-recette_private                                         bridge    local
+b452012b9609   lca-recette_recette_host                                    bridge    local
+e64753d7cdd4   lca-recette_recette_private                                 bridge    local
+d760aff86c02   lca-reporting-ged-hr_host                                   bridge    local
+5e41f86f29ec   lca-reporting-ged-hr_private                                bridge    local
+37111b1f6b25   lca-requalification_requalification_host                    bridge    local
+e03669a0b6eb   lca-requalification_requalification_private                 bridge    local
+f0e994da7a66   lca-restauration_restauration_host                          bridge    local
+08c283f21e33   lca-restauration_restauration_private                       bridge    local
+eff0c9eed3c0   lca-sav02-final-net-20261129                                bridge    local
+fa276c2785ad   lca-signatures-cachets-01_qualification_private             bridge    local
+b4866e0a3444   lca_private                                                 bridge    local
+78df09e373de   lca_public                                                  bridge    local
+66a4f583672e   none                                                        null      local
+DRIVER    VOLUME NAME
+local     6e4d59b39e02fb45509e5f3ef2323df6627195bb42ebf61de520f2ad625e8dc3
+local     9decb22e2a5c3ebea2a90f6181e701c1b6b29adf57f8ed75793d90237593cd17
+local     36bc72e290445eaf1eafdc1efad3badbb65be99a4f28e2e43cab77085ce476b5
+local     65f559cf339f2a319a856f94111bab8e9d499b015598e63ff4d2214e9bac3e7d
+local     112ace3a71759c6c1414e75146ba3dd7b22fffb28611a948cca07c40c3b6fac4
+local     674577d71dffbf07067ba8f3aab4cfb88f1c8628094407186f0ec94658c8154b
+local     correctif-lca-infrastructure-01-erp_qualification_ged
+local     correctif-lca-infrastructure-01-erp_qualification_mysql_data
+local     correctif-lca-infrastructure-01-erp_qualification_uploads
+local     correctif_lca_infrastructure_01_backend_ged_fixed
+local     correctif_lca_infrastructure_01_backend_uploads_fixed
+local     correctif_lca_infrastructure_01_mysql
+local     correctif_lca_infrastructure_01_mysql_2
+local     correctif_lca_infrastructure_01_permissions_ged
+local     correctif_lca_infrastructure_01_permissions_uploads
+local     e675cc38f019d481aceb52b0c11080428926e7c219f87961bfd6ad413cbfbff5
+local     evolution-lca-01_ged
+local     evolution-lca-01_mysql_data
+local     evolution-lca-01_uploads
+local     evolution-lca-02-mysql-data
+local     evolution-lca-02-mysql-data-fresh
+local     evolution-lca-03-final_qualification_ged
+local     evolution-lca-03-final_qualification_mysql_data
+local     evolution-lca-03-final_qualification_uploads
+local     lca-codex-qualification_qualification_ged
+local     lca-codex-qualification_qualification_mysql_data
+local     lca-codex-qualification_qualification_uploads
+local     lca-qualification-02_qualification_ged
+local     lca-qualification-02_qualification_mysql_data
+local     lca-qualification-02_qualification_uploads
+local     lca-rbac-roles-01_mysql_data
+local     lca-sav02-browser-mysql-20261129
+local     lca-sav02-conditionals-mysql-20261129
+local     lca-sav-magasin-03-mysql-20261130
+local     lca-stock-sav-browser-ged-20261129
+local     lca-stock-sav-browser-uploads-20261129
+local     lca-stock-sav-integrations-mysql-20261129
+local     lca_financial_e2e_ged
+local     lca_financial_e2e_mysql
+local     lca_financial_e2e_uploads
+local     lca_ged_data
+local     lca_mysql_data
+local     lca_recette_ged_data
+local     lca_recette_mysql_data
+local     lca_recette_uploads_data
+local     lca_reporting_ged_hr_ged
+local     lca_reporting_ged_hr_mysql
+local     lca_reporting_ged_hr_uploads
+local     lca_uploads_data
+NAME                                  STATUS                      CONFIG FILES
+correctif-lca-infrastructure-01-erp   exited(3)                   /home/silva/Documents/Codex/2026-08-31/ch/outputs/lca-fullstack/docker-compose.codex-qualification.yml
+evolution-lca-01                      exited(3)                   /home/silva/Documents/Codex/2026-08-31/ch/outputs/lca-fullstack/docker-compose.evolution-lca-01.yml
+evolution-lca-03-final                exited(3)                   /home/silva/Documents/Codex/2026-08-31/ch/outputs/lca-fullstack/docker-compose.codex-qualification.yml,/tmp/evolution-lca-03-network-override.yml
+lca                                   running(3)                  /home/silva/Documents/Codex/2026-08-31/ch/outputs/lca-fullstack/docker-compose.yml
+lca-codex-qualification               exited(3)                   /home/silva/Documents/Codex/2026-08-31/ch/outputs/lca-fullstack/docker-compose.codex-qualification.yml
+lca-financial-e2e                     restarting(1), running(2)   /home/silva/Documents/Codex/2026-08-31/ch/outputs/lca-fullstack/docker-compose.financial-e2e.yml
+lca-qualification-02                  exited(3)                   /home/silva/Documents/Codex/2026-08-31/ch/outputs/lca-fullstack/docker-compose.codex-qualification.yml,/tmp/lca-qualification-02-networks.yml
+lca-rbac-roles-01                     exited(1)                   /home/silva/Documents/Codex/2026-08-31/ch/outputs/lca-fullstack/docker-compose.rbac-roles-qualification.yml
+lca-recette                           running(3)                  /home/silva/Documents/Codex/2026-08-31/ch/outputs/lca-fullstack/docker-compose.recette.yml
+lca-reporting-ged-hr                  restarting(1), running(2)   /home/silva/Documents/Codex/2026-08-31/ch/outputs/lca-fullstack/docker-compose.financial-e2e.yml,/home/silva/Documents/Codex/2026-08-31/ch/outputs/lca-fullstack/docker-compose.reporting-ged-hr.yml
+State  Recv-Q Send-Q Local Address:Port  Peer Address:PortProcess
+LISTEN 0      100        127.0.0.1:25         0.0.0.0:*          
+LISTEN 0      4096       127.0.0.1:33321      0.0.0.0:*          
+LISTEN 0      4096       127.0.0.1:33322      0.0.0.0:*          
+LISTEN 0      4096       127.0.0.1:33323      0.0.0.0:*          
+LISTEN 0      4096      127.0.0.54:53         0.0.0.0:*          
+LISTEN 0      4096       127.0.0.1:631        0.0.0.0:*          
+LISTEN 0      4096       127.0.0.1:33403      0.0.0.0:*          
+LISTEN 0      511        127.0.0.1:41653      0.0.0.0:*          
+LISTEN 0      10         127.0.0.1:9227       0.0.0.0:*          
+LISTEN 0      4096         0.0.0.0:111        0.0.0.0:*          
+LISTEN 0      4096         0.0.0.0:80         0.0.0.0:*          
+LISTEN 0      511        127.0.0.1:43421      0.0.0.0:*          
+LISTEN 0      4096   127.0.0.53%lo:53         0.0.0.0:*          
+LISTEN 0      4096       127.0.0.1:3004       0.0.0.0:*          
+LISTEN 0      4096       127.0.0.1:4176       0.0.0.0:*          
+LISTEN 0      4096       127.0.0.1:4177       0.0.0.0:*          
+LISTEN 0      4096       127.0.0.1:4178       0.0.0.0:*          
+LISTEN 0      200        127.0.0.1:5432       0.0.0.0:*          
+LISTEN 0      32     192.168.122.1:53         0.0.0.0:*          
+LISTEN 0      10           0.0.0.0:7070       0.0.0.0:*          
+LISTEN 0      4096            [::]:111           [::]:*          
+LISTEN 0      100            [::1]:25            [::]:*          
+LISTEN 0      4096           [::1]:631           [::]:*          
+LISTEN 0      10              [::]:7070          [::]:*          
+/lca-sav-magasin-03-mysql-20261130 {"lca.mission":"EVOLUTION-LCA-SAV-MAGASIN-03","lca.purpose":"qualification-mysql-8.4"} volume:/var/lib/docker/volumes/lca-sav-magasin-03-mysql-20261130/_data:/var/lib/mysql bridge 
+sha256:65645c7bb6a0661892a8b03b89d0743208a18dd2f3f17a54ef4b76fb8e2f2a10

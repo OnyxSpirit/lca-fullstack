@@ -19,3 +19,13 @@ Le caractère déductible est une condition commerciale. À l’émission du dev
 ## Immuabilité
 
 Les snapshots tarifaires acceptés ne sont pas réécrits par les changements ultérieurs de paramètres fiscaux. Les PDF archivés sont relus depuis leur clé GED stable. Les historiques `UNKNOWN` restent inchangés.
+
+## Reprise du 30 novembre 2026
+
+Le scénario archivé établit la tarification gratuite et payante, mais place le diagnostic payant en état réalisé par fixture SQL. La transition utilisateur D03/D04 et la clôture sans réparation restent à démontrer.
+
+La reprise exerce l’affectation RH, l’ouverture et la réalisation payante par HTTP. Le passage D04 est confirmé en SQL avec zéro facture au moment de la réalisation. [Journal](preuves/reprise-2026-11-30/diagnostics-http.log)
+
+## Seconde reprise du 30 novembre 2026
+
+Rejeu à travers HTTPS pour CHR-01, CHR-03 et CHR-04. Le tarif gratuit puis l’ouverture et la conclusion ont aussi été observés dans une seconde session de même agence. [Journal WSS et navigateur](preuves/cloture-tls-2026-11-30/chromium-wss.log).

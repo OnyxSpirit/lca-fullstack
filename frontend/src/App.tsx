@@ -81,7 +81,6 @@ export default function App() {
     <BrowserRouter>
       <RouteErrorBoundary>
       <SessionBootstrap />
-      <BusinessDialogHost />
       <Routes>
         <Route path={ROUTES.login} element={lazyPage(<LoginPage />)} />
         <Route path="/" element={<ProtectedLayout />}>
@@ -132,6 +131,7 @@ export default function App() {
         </Route>
         <Route path="*" element={<Navigate to={ROUTES.login} replace />} />
       </Routes>
+      <BusinessDialogHost />
       </RouteErrorBoundary>
     </BrowserRouter>
   );

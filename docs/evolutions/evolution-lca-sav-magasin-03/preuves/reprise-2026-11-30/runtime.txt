@@ -1,0 +1,4 @@
+v22.23.5
+/usr/bin/pdfinfo
+/usr/bin/pdfimages
+/usr/bin/pdftotext

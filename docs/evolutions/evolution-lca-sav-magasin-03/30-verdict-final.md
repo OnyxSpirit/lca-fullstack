@@ -1,16 +1,23 @@
-# Verdict final
+# Verdict de qualification
 
-## Statut courant : NON PRONONCÉ — QUALIFICATION EN COURS
+**NON PRÊT PRODUCTION — critères de clôture incomplets au 30 novembre 2026.**
 
-Les fonctionnalités centrales de tarification, facture autonome, déduction et devis Magasin ont des preuves ciblées positives. Les migrations, builds, concurrence principale et PDF GED ont également des résultats positifs.
+La reprise partait du commit `5dbce76686aabe404d8eee11528ed79352c73fb6`, d’un verdict « non prononcé », de 14 lignes de matrice et d’un écran de connexion Chromium. Les 136 intégrations MySQL/HTTP/PDF et les 3 tests de provisionnement réussis ont été retrouvés dans les journaux d’origine. Le bootstrap archivé atteint 142, alors que le bilan de reprise historique mentionnait 141.
 
-Le verdict **PRÊT PRODUCTION** n’est pas prononcé car les critères impératifs suivants ne sont pas encore clos :
+| Axe | Résultat démontré | Réserve |
+|---|---|---|
+| FIN-01 · Matrice spécifique | **43 scénarios sur 240**, dédupliqués et associés à une assertion ou une preuve précise. | 197 scénarios supplémentaires et quotas par domaine. [Matrice](23-matrice-tests-evolution.md) |
+| FIN-02 · Chromium | **3 parcours fonctionnels sur 20 en HTTP**, CHR-01, 03 et 04, avec TOTP réel et postconditions SQL. D02 a été observée à 1 440, 1 024 et 390 px. CHR-19 partiel. | Les autres parcours et la topologie TLS restent à qualifier. [Recette](24-rapport-recette-chromium.md) |
+| FIN-03 · Finance | Facturation autonome unique, refus précoce et après clôture. Deux encaissements espèces totalisant 29 500 XAF, un transfert confirmé, trois écritures équilibrées, grand livre et balance vérifiés. Déduction non réglée et plafonnement vérifiés sur devis/OR. | Autres moyens, autres variantes de déduction, régularisations, facturation finale de l’OR, CHR-09. [Finance](09-rapport-encaissements-comptabilite.md) · [Déduction](08-rapport-deduction-diagnostics.md) |
+| Devis et logistique | Devis SAV émis en rupture et OR créé une seule fois lors d’une acceptation concurrente. Magasin à stock nul, partiel et suffisant. Chaîne d’achat, réception, réservation et deux livraisons partielles prouvée en HTTP/MySQL. | Concurrence logistique croisée, démonstration explicite des reliquats et recette navigateur. [SAV](10-rapport-devis-sav.md) · [Magasin](11-rapport-devis-magasin.md) · [Logistique](15-rapport-receptions-livraisons-reliquats.md) |
+| FIN-04 · WSS/TLS et A1/A2/B1 | Tarification actualisée dans A2 sans rechargement, dossier et trame absents de B1, en WS local. | IC-110, WSS/TLS final, changement d’agence, révocations et autres actions visibles. La revue automatique a refusé la création du proxy local de recette. [Temps réel](18-rapport-temps-reel.md) |
+| FIN-05 · Migrations | MySQL 8.4.11, installation fraîche et montée fictive 139 → 142, reprise après interruption, double rejeu concurrent, immutabilité et zéro `FAILED_PARTIAL` observé. | Campagne distincte depuis 140, incompatibilité dédiée et restauration d’une copie historique représentative. [Migrations](19-rapport-mysql-migrations.md) |
+| FIN-06 / FIN-07 · Non-régression | Frontend 1 111/1 111. Backend 2 308 réussis, zéro échec, 110 conditionnels ignorés sur 2 418. Lints, builds et `git diff --check` réussis. | Les preuves conditionnelles restent suivies séparément. [Non-régression](26-rapport-non-regression-globale.md) |
+| FIN-08 · Conditionnels | 109 des 110 cas rapprochés des TAP final3 et provisionnement. 136 sous-tests et 3 provisionnements conservés. Rejeux ciblés MySQL SAV/Magasin et transit réussis. | IC-110 nécessite un rejeu WSS/TLS sur les sources finales. [Intégrations](25-rapport-integrations-conditionnelles.md) |
+| FIN-09 · Écarts antérieurs | Matrices et preuves historiques conservées. Notes de rapprochement ajoutées aux trois matrices concernées. | Répartition qualifiée des 200 cas SAV et 120 cas Stock/SAV encore ouverte. [Écarts](27-rapport-levee-ecarts-anterieurs.md) |
+| FIN-10 · Guide | Guide Markdown, Word et PDF et guide rapide présents et conservés. | Les corrections ne changent pas les procédures décrites. [Guide de recette](28-guide-recette-utilisateur.md) |
+| FIN-11 / FIN-12 · Rapports et verdict | **30 rapports actualisés** dans le dossier de mission. Quatre anomalies reproductibles corrigées. | Réserves explicites ci-dessus. [Audit des modifications](29-rapport-modifications-techniques.md) · [Preuves](preuves/reprise-2026-11-30/) |
 
-- matrice spécifique : 14 scénarios enregistrés sur 240 minimum ;
-- Chromium : 0 parcours enregistré sur 20 ;
-- intégrations conditionnelles MySQL/HTTP/PDF : 136/136 réussies, plus 3/3 pour le provisioning administrateur, code final `0` ;
-- chaîne Magasin achat, affectation, réception et deux livraisons partielles : démontrée par l’intégration MySQL ciblée et incluse dans la passe finale ;
-- WSS/TLS et A1/A2/B1 à rapprocher des sources finales ;
-- preuves finales des encaissements et de la comptabilité.
+Les corrections portent sur le prix catalogue D04, l’accès au bouton de confirmation au-dessus de la fiche diagnostic, la projection TTC du PDF autonome et le périmètre des encaissements admis en caisse de transit. La preuve documentaire historique reste disponible et la facture corrigée a été générée sur un dossier distinct.
 
-Ce statut est un point de reprise documentaire, pas une clôture de mission. Il sera remplacé uniquement après preuves réelles, zéro test applicable ignoré et zéro réserve ouverte.
+La reprise a utilisé deux bases fictives nouvellement créées dans l’instance dédiée à la qualification. Aucune base métier ni archive historique n’a été réinitialisée. Aucune ressource Docker existante n’a été arrêtée, recréée ou supprimée. Aucun commit, push, déploiement ou acte de production n’a été effectué.

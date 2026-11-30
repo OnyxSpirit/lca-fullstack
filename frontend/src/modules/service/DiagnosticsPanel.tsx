@@ -417,7 +417,7 @@ export function DiagnosticsPanel({ mode = 'diagnostics' }: { mode?: 'diagnostics
             <input className="mt-1 w-full rounded border p-2" value={partSearch} onChange={(event) => setPartSearch(event.target.value)} placeholder="Filtrer le catalogue" />
           </label>
           <label className="block text-xs font-semibold">Pièce
-            <select className="mt-1 w-full rounded border p-2" value={partId} onChange={(event) => { const value = event.target.value; setPartId(value); const part = parts.data?.find((candidate) => candidate.id === value); if (part) setPartUnitPrice(String(part.salePrice ?? 0)); }}>
+            <select className="mt-1 w-full rounded border p-2" value={partId} onChange={(event) => { const value = event.target.value; setPartId(value); const part = parts.data?.find((candidate) => candidate.id === value); if (part) setPartUnitPrice(String(part.sellingPriceHT)); }}>
               <option value="">Sélectionner une pièce</option>
               {parts.data?.map((part) => <option key={part.id} value={part.id}>{part.reference} — {part.name} — disponible : {part.availableStock}</option>)}
             </select>

@@ -26,3 +26,11 @@ Après réalisation d’un diagnostic payant, utiliser **Facturer le diagnostic*
 ## Contrôles attendus
 
 Vérifier à chaque étape l’agence active, les permissions, le document GED, les quantités physiques/réservées, les reliquats et l’absence de mouvement avant réception ou livraison.
+
+## Reprise du 30 novembre 2026
+
+Le guide intégral Markdown, ses versions Word/PDF et le guide rapide sont présents sous `docs/guides/guide-utilisation-lca/`. Les corrections rétablissent les clics de confirmation et le préremplissage existants. Les libellés et procédures du guide restent applicables. Les documents existants ont été préservés.
+
+## Seconde reprise du 30 novembre 2026
+
+Le guide utilisateur est présent dans le commit documentaire et reste préservé. La recette a utilisé les libellés et écrans existants. Le traitement du reliquat a été corrigé au niveau des contrôles métier, avec les mêmes actions de commande et de livraison.

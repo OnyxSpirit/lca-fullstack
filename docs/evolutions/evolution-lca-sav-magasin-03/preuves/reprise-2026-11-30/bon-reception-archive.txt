@@ -1,0 +1,45 @@
+32c7c73e871722b23701d9b674c5268bb2092778ba502ff3e84c998e452f495d  docs/evolutions/evolution-lca-sav-magasin-03/preuves/integrations-final3/runtime/ged/59/2026/11/1796017393569-cbb59227-8c70-4ed3-a61b-36bce4ca4c25.pdf
+Pages:           1
+Page size:       595.28 x 841.89 pts (A4)
+Qualification SAV Magasin e552df0e30
+Agence qualification A
+
+
+
+
+Bon de réception de pièces                                                                         Édité le 30/11/2026 06:43
+
+BR-20261130-721DCC82
+
+  INFORMATIONS
+
+  RÉCEPTION                                BR-20261130-721DCC82
+
+
+  COMMANDE                                 BC-20261130-30BA90BD
+
+
+  FOURNISSEUR                              Fournisseur qualification
+
+
+  EMPLACEMENT                              Magasin e552df0e30
+
+
+  DATE                                     2026-11-30 05:43:13
+
+
+  NOTES                                    —
+
+
+
+  RUP-e552df0e30 — Pièce volontairement sans stock : 2.00
+
+
+
+
+                                                            Qualification SAV Magasin e552df0e30
+
+
+
+                                                                         Page 1 / 1
+

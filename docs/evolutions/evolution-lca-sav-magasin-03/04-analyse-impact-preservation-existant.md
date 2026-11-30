@@ -25,3 +25,11 @@ Le moteur de migrations, les migrations exécutées 001–139, le moteur fiscal,
 ## Méthode de non-régression
 
 Les changements sont qualifiés par tests statiques ciblés, build TypeScript, HTTP/MySQL 8.4, concurrence, PDF/GED, suite globale et intégrations conditionnelles. Les parcours navigateur et la matrice spécifique sont suivis séparément ; aucun total historique n’est recyclé artificiellement.
+
+## Reprise du 30 novembre 2026
+
+Les corrections affectent le préremplissage D04 et le rendu des futures factures contenant une ligne de diagnostic autonome. Les prix, taxes et montants persistés continuent d’utiliser leurs contrats existants. Le journal historique et les archives GED ont été conservés.
+
+## Seconde reprise du 30 novembre 2026
+
+Le contrôle d’achat sépare l’approvisionnement en attente de réception des quantités déjà couvertes. Le contrôle de réservation utilise le compteur cumulé sans déduire la livraison une deuxième fois. Les transactions, les scopes et les contraintes SQL existants demeurent en place. Le diff se limite aux deux contrôles décrits au rapport 29.

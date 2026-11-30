@@ -1,0 +1,54 @@
+3487cc70fef60b5846d5f8284dfc39f766515acc044cd33a35624795b2135039  facture-diagnostic-apres.pdf
+Pages:           1
+Page size:       595.28 x 841.89 pts (A4)
+Qualification SAV Magasin 50f4211eac
+Agence qualification A
+
+
+
+
+FACTURE                                                                                Émission : 2026-11-30 · Échéance : 2026-11-30
+
+FAC-QSMA50F4211EAC-2026-000001
+
+
+   CLIENT                                                                  RÉFÉRENCES
+
+   Client Magasin
+
+   CLIA50f4211eac
+
+
+
+
+ Désignation                                  Qté                           PU HT             Remise         TVA             Total TTC
+
+
+ Prestation de diagnostic                           1.00                25.000 XAF            0 XAF         18 %           29.500 XAF
+
+
+
+
+Diagnostic autonome DIA-PAYANT-50f4211eac
+                                                                              Sous-total HT                             25.000 XAF
+
+                                                                              Remise                                         0 XAF
+
+                                                                              TVA 18 %                                   4.500 XAF
+
+
+                                                                              TOTAL TTC                             29.500 XAF
+
+
+
+                 Signature client                                                        Pour l’entreprise · Signature / Cachet
+
+
+
+
+                                            Qualification SAV Magasin 50f4211eac
+
+
+
+                                                           Page 1 / 1
+

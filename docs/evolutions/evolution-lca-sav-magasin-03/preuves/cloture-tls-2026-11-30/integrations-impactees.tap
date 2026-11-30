@@ -1,0 +1,60 @@
+TAP version 13
+# [GED] document généré {
+#   sourceKey: 'part-quotation:1:issued:v1',
+#   documentId: '1',
+#   entityType: 'customer',
+#   entityId: '2'
+# }
+# [GED] document généré {
+#   sourceKey: 'parts-purchase-receipt:1:finalized:v1',
+#   documentId: '2',
+#   entityType: 'purchase_order_receipt',
+#   entityId: '1'
+# }
+# [GED] document généré {
+#   sourceKey: 'invoice:2:issued:v2',
+#   documentId: '3',
+#   entityType: 'invoice',
+#   entityId: '2'
+# }
+# Subtest: SAV-MAGASIN-03 — devis Magasin HTTP/MySQL, rupture, concurrence, PDF GED et cloisonnement
+ok 1 - SAV-MAGASIN-03 — devis Magasin HTTP/MySQL, rupture, concurrence, PDF GED et cloisonnement
+  ---
+  duration_ms: 10193.305903
+  type: 'test'
+  ...
+# OPS_UX01_NUMERIC_EVIDENCE {"physicalDecimals":[400,400,400,400,400],"billableHoursValidatedBySavOr21":2.5,"financialDecimalsPreserved":{"unitPrice":12500.5,"taxRate":18.9}}
+# Subtest: OPS-UX-01 refuse les quantités physiques décimales par API réelle
+ok 2 - OPS-UX-01 refuse les quantités physiques décimales par API réelle
+  ---
+  duration_ms: 5663.181651
+  type: 'test'
+  ...
+# [GED] document généré {
+#   sourceKey: 'parts-purchase-receipt:2:finalized:v1',
+#   documentId: '5',
+#   entityType: 'purchase_order_receipt',
+#   entityId: '2'
+# }
+# [GED] document généré {
+#   sourceKey: 'parts-purchase-receipt:3:finalized:v1',
+#   documentId: '6',
+#   entityType: 'purchase_order_receipt',
+#   entityId: '3'
+# }
+# PR06_EVIDENCE {"draft":{"status":"cancelled","movements":0},"confirmed":{"status":"cancelled","movements":0},"sent":{"status":"cancelled","movements":0},"partial":{"ordered":20,"received":8,"cancelledRemainder":12,"stockBefore":0,"stockAfterReceipt":8,"stockAfterCancellation":8,"movements":1},"received":{"http":409,"stock":28,"movements":1},"duplicateHttp":409,"unauthorizedHttp":403,"foreignAgencyHttp":403,"concessionHttp":200,"globalHttp":200,"race":{"cancelHttp":200,"receiveHttp":409,"status":"cancelled","received":0,"stockDelta":0}}
+# Subtest: PR-06 annule sûrement commandes et reliquats sans inverser le stock
+ok 3 - PR-06 annule sûrement commandes et reliquats sans inverser le stock
+  ---
+  duration_ms: 19643.639038
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 46622.871303

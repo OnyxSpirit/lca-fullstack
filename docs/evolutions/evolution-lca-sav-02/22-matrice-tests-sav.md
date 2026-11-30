@@ -206,3 +206,7 @@ Cette matrice est régénérée à partir des intitulés exacts de sous-tests r�
 | SAV02-200 | 14C5B CSV conserve BOM, protège les cellules et expose les trois groupes | Dépôt courant, Node.js 22 ; préconditions déclarées par le sous-test | Fixture et données du sous-test `backend-node/test/lot14c5b-workshop-report.test.ts:45` | Exécution du sous-test « 14C5B CSV conserve BOM, protège les cellules et expose les trois groupes » dans la suite globale | Toutes les assertions du cas sont satisfaites | Ligne TAP `ok` portant exactement cet intitulé, sans marqueur SKIP | Réussi | `backend-node/test/lot14c5b-workshop-report.test.ts:45` ; `preuves/qualification-finale-r5/backend-tests-node22-r13.log` |
 
 Décompte contrôlé : **200/200 scénarios réellement réussis**, aucun scénario ignoré comptabilisé.
+
+## Rapprochement du 30 novembre 2026
+
+Les résultats historiques restent conservés. La correspondance avec les domaines et quotas demandés pour la clôture SAV/Magasin 03 est suivie dans le [rapport de rapprochement](../evolution-lca-sav-magasin-03/27-rapport-levee-ecarts-anterieurs.md). La répartition complète par domaine reste à démontrer.

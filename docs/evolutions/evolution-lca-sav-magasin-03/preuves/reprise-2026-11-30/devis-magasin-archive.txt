@@ -1,0 +1,51 @@
+ccfdb4dc3dfe263f145b8735b25098a754b1aa81111162068e36f3903a35cca6  docs/evolutions/evolution-lca-sav-magasin-03/preuves/integrations-final3/runtime/ged/59/2026/11/1796017392967-a22ec1ba-0d2d-4613-8c30-c4850fcceefc.pdf
+Pages:           1
+Page size:       595.28 x 841.89 pts (A4)
+Qualification SAV Magasin e552df0e30
+Agence qualification A
+
+
+
+
+DEVIS MAGASIN                                                                                                             Édité le 30/11/2026 06:43
+
+DEV-PR-79B532AB-3A7
+
+  INFORMATIONS
+
+  RÉFÉRENCE                               DEV-PR-79B532AB-3A7
+
+
+  CLIENT                                  Client Magasin
+
+
+  RÉGIME FISCAL                           Avec TVA
+
+
+  SOUS-TOTAL HT                           100000.00 XAF
+
+
+  REMISES                                 0.00 XAF
+
+
+  TVA                                     18900.00 XAF
+
+
+  TOTAL TTC                               118900.00 XAF
+
+
+  NOTES                                   —
+
+
+
+  RUP-e552df0e30 — Pièce volontairement sans stock — 4.00 × 25000.00 — remise 0.00 — TVA 18.9000 % — total HT 100000.00
+
+
+
+
+                                                       Qualification SAV Magasin e552df0e30
+
+
+
+                                                                     Page 1 / 1
+

@@ -27,3 +27,27 @@ Les nouvelles tables concernent uniquement le devis et la commande client de pi�
 ## Travaux non déclarés clos
 
 La liaison complète besoin Magasin → achat → réception → affectation → livraison, la matrice 240, les 20 parcours Chromium et la consolidation des 110 intégrations doivent être terminées avant le verdict.
+
+## Reprise du 30 novembre 2026
+
+| Fichier | Cause et correction | Périmètre et preuves |
+|---|---|---|
+| `frontend/src/modules/service/DiagnosticsPanel.tsx` | Le sélecteur lisait `salePrice`, absent de `SparePart`. Il lit désormais `sellingPriceHT`, déjà mappé depuis `sale_price`. | Préremplissage du prix HT D04. Lint avant/après, build et tests frontend dans les preuves de reprise. |
+| `backend-node/src/modules/documents/invoice-document-lines.ts` | Les lignes autonomes stockent un total HT. La projection PDF ajoute leur taxe, comme pour les lignes d’OR. | Rendu des lignes `SERVICE_DIAGNOSTIC`. Relecture Poppler du PDF archivé et du PDF de régression. Aucun changement des montants persistés. |
+| `backend-node/test/erp17-pdf.test.ts` | Ajout d’une assertion documentaire ciblée sur le TTC de la ligne et du récapitulatif. | PDF réel rendu et extrait avec Poppler. Les cas OR et véhicule existants restent testés. |
+| Rapports 01 à 30 et preuves de reprise | Rapprochement des journaux, assertions, documents et limites. | Dossier de la mission existante. Journaux d’origine préservés. |
+
+| Fichier | Cause et correction | Périmètre et preuves |
+|---|---|---|
+| `backend-node/src/modules/workshop/sav-operations.routes.ts` | Les soldes du transit et le contrôle de disponibilité exigeaient un OR. Le prédicat des deux requêtes reconnaît également l’origine diagnostic autonome sur les factures de type atelier. | GET solde et POST transfert SAV. Encaissements, scopes, mouvements Treasury et confirmation existants. [Reproduction](preuves/reprise-2026-11-30/finance-avant.log) · [Rejeu](preuves/reprise-2026-11-30/finance-apres.log) · [Tests de transit](preuves/reprise-2026-11-30/transit-cible.tap) |
+| `preuves/reprise-2026-11-30/qualification-financiere.cjs`, `qualification-comptable.cjs` | Reproducteurs sur la base fictive de qualification. | Scopes et permissions persistés, paiements, transferts, écritures et contrôles SQL. |
+
+| Fichier | Cause et correction | Périmètre et preuves |
+|---|---|---|
+| `frontend/src/App.tsx` | La fiche et le dialogue métier avaient le même niveau d’empilement. Le gestionnaire, monté avant les écrans, passait derrière la fiche. Il est maintenant monté après les routes. | Clics normaux sur la confirmation D03 et la clôture D04. [Reproduction](preuves/reprise-2026-11-30/chromium-http-parcours.log) · [Rejeu](preuves/reprise-2026-11-30/chromium-http-final.log) |
+
+## Seconde reprise du 30 novembre 2026
+
+Les seules nouvelles modifications applicatives concernent `backend-node/src/modules/parts/part.routes.ts` et `backend-node/src/modules/parts/part-sales.routes.ts`. Les deux comparaisons de quantités empêchaient à tort l’achat et la réservation du reliquat après deux livraisons. Le rejeu démontre l’achat concurrent unique, deux réceptions et la clôture physique. Les preuves incluent des scripts de qualification, des journaux et une configuration Nginx publique sans clé privée. [Diff applicatif](preuves/cloture-tls-2026-11-30/diff-applicatif-travail.patch) · [Rejeu](preuves/cloture-tls-2026-11-30/reliquat-apres.log).
+
+L’ajustement final de `part.routes.ts` empêche la réservation et la réception de couvrir deux fois la même pièce tout en conservant deux sources de stock distinctes. Les [deux scénarios opposés](preuves/cloture-tls-2026-11-30/reliquat-final.log) [sont rejoués](preuves/cloture-tls-2026-11-30/couverture-mixte-apres.log).

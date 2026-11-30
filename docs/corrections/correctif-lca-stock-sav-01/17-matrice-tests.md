@@ -158,3 +158,7 @@ Légende des préconditions : `API` = application compilée avec doubles contrô
 
 Les 130 cas sont adossés à des preuves conservées et individualisées. Décompte final : **130 réussis, 0 non exécuté, 0 échoué, 0 réserve ouverte**. T124 possède sa preuve visuelle et les scénarios multisessions possèdent des contextes Chromium ou sockets indépendants selon leur nature. Les partitions conditionnelles totalisent 136 tests TAP réussis et un test délégué ; ce dernier est réussi dans la suite de provisioning dédiée (3/3). WSS/TLS est réussi dans sa suite dédiée (1/1). Aucun test ignoré de la suite standard n'est assimilé sans preuve d'exécution.
 
+
+## Rapprochement du 30 novembre 2026
+
+Les résultats historiques restent conservés. La correspondance avec les domaines et quotas demandés pour la clôture SAV/Magasin 03 est suivie dans le [rapport de rapprochement](../../evolutions/evolution-lca-sav-magasin-03/27-rapport-levee-ecarts-anterieurs.md). La répartition complète par domaine reste à démontrer.

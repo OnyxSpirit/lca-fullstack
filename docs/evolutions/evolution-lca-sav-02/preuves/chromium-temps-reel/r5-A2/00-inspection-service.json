@@ -1,0 +1,65 @@
+{
+  "browser": "Chromium réel via CDP",
+  "twoFactorMode": "déjà configurée",
+  "user": {
+    "id": "1",
+    "email": "sav02-browser-admin@qualification.invalid",
+    "role": "SUPER_ADMIN",
+    "agencyId": "1"
+  },
+  "state": {
+    "url": "http://127.0.0.1:38086/service",
+    "title": "LCA Automobile App",
+    "text": "CENTRE DE CONTRÔLE\nTableau de bord général\nPortail des Modules\nCOMMERCIAL & VENTES\nCRM & Prospects\nFiches Clients 360°\nStock Véhicules (VN/VO)\nVentes & Devis\nFactures pro forma\nShowroom & Réception\nLivraisons Véhicules\nAPRÈS-VENTE & ATELIER\nSAV & Ordres de Rép. (OR)\nPièces de Rechange (PR)\nFINANCE & PILOTAGE\nFacturation & Règl.\nComptabilité & Trésorerie\nRapports et indicateurs\nDocuments & GED\nRH & Administration\nSYSTÈME & CONCESSION\nCentre de Notifications\nActivité utilisateurs\nUtilisateurs et habilitations\nParamètres Concession\nS\nSuper Administrateur\nSUPER ADMIN\nAgence principale\nDimanche 29 Novembre 2026\nRechercher VIN, Client, Facture, OR...\n⌘K\nAction Rapide\nS\n\nSuper Administrateur\n\nSUPER ADMIN\n\nAccueil\nAprès-Vente\nOrdres de Réparation\nSAV / Atelier\n\nOrdres de réparation, facturation, fonds de transit, traçabilité et reporting métier.\n\nNouveau diagnostic\nDiagnostics SAV\nDevis SAV\nOrdres de réparation\nFacturation SAV\nCaisse de transit\nJournal des opérations\nReporting SAV\nClients extérieurs\nDiagnostic\tClient\tVéhicule\tDevis\tMontant\tStatut\t\nDIA-1795953723339-61bd14fb\tClient Interne\tLCA Interne Qualification\tDEV-SAV-10-1795953758255\t57 072 FCFA\tACCEPTED\tOuvrir\nDIA-1795953528007-be401ba4\tClient Interne\tLCA Interne Qualification\tDEV-SAV-9-1795953561564\t21 402 FCFA\tACCEPTED\tOuvrir\nDIA-1795953340101-e86d9d02\tClient Interne\tLCA Interne Qualification\tDEV-SAV-8-1795953382451\t21 402 FCFA\tACCEPTED\tOuvrir\nDIA-1795953273816-f2ddce03\tClient Interne\tLCA Interne Qualification\tDEV-SAV-7-1795953458137\t21 402 FCFA\tACCEPTED\tOuvrir\nDIA-1795953173074-3b5f907b\tClient Interne\tLCA Interne Qualification\tDEV-SAV-6-1795953206124\t21 402 FCFA\tACCEPTED\tOuvrir\nDIA-1795953117761-c3abbed1\tClient Interne\tLCA Interne Qualification\tDEV-SAV-5-1795953319501\t21 402 FCFA\tREFUSED\tOuvrir\nDIA-1795952576447-d54d5de5\tClient Interne\tLCA Interne Qualification\tDEV-SAV-4-1795952606751\t21 402 FCFA\tREFUSED\tOuvrir\nDIA-1795952271164-d6dc0060\tNadia Qualification\tRenault Clio\tDEV-SAV-3-1795952414440\t21 402 FCFA\tACCEPTED\tOuvrir\nDIA-1795952252501-d3e9f0f9\tCliente Extérieure\tLCA Extérieur Qualification\tDEV-SAV-2-1795952388890\t21 402 FCFA\tACCEPTED\tOuvrir\nDIA-1795951367164-69447211\tClient Interne\tLCA Interne Qualification\tDEV-SAV-1-1795951957836\t59 450 FCFA\tACCEPTED\tOuvrir\n1–10 sur 10 diagnostic(s)\nPar page\n10\n20\n50\n100\n«\nPrécédent\n1\nSuivant\n»",
+    "buttons": [
+      "CENTRE DE CONTRÔLE",
+      "COMMERCIAL & VENTES",
+      "APRÈS-VENTE & ATELIER",
+      "FINANCE & PILOTAGE",
+      "SYSTÈME & CONCESSION",
+      "Agence principale",
+      "Rechercher VIN, Client, Facture, OR...\n⌘K",
+      "Action Rapide",
+      "S\n\nSuper Administrateur\n\nSUPER ADMIN",
+      "Nouveau diagnostic",
+      "Diagnostics SAV",
+      "Devis SAV",
+      "Ordres de réparation",
+      "Facturation SAV",
+      "Caisse de transit",
+      "Journal des opérations",
+      "Reporting SAV",
+      "Clients extérieurs",
+      "Ouvrir",
+      "Ouvrir",
+      "Ouvrir",
+      "Ouvrir",
+      "Ouvrir",
+      "Ouvrir",
+      "Ouvrir",
+      "Ouvrir",
+      "Ouvrir",
+      "Ouvrir",
+      "«",
+      "Précédent",
+      "1",
+      "Suivant",
+      "»"
+    ],
+    "inputs": [
+      {
+        "tag": "INPUT",
+        "type": "text",
+        "placeholder": "Diagnostic, client, VIN ou immatriculation",
+        "aria": null,
+        "value": ""
+      },
+      {
+        "tag": "SELECT",
+        "type": "select-one",
+        "aria": "Taille de page",
+        "value": "10"
+      }
+    ]
+  }
+}

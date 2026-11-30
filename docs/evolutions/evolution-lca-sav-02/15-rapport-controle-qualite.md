@@ -3,11 +3,22 @@
 Lot : EVOLUTION-LCA-SAV-02  
 Date : 29 novembre 2026
 
-OR04 réutilise la checklist existante. Un refus documenté ramène en OR02 ; une validation complète ouvre OR05 et conserve l’historique.
+## Résultat
 
-## Preuves
+- Contrôle non conforme puis reprise complète exécutés.
+- Contrôle conforme requis avant facturation.
+- Historique QUALITY_FAILED puis QUALITY_PASSED vérifié.
 
-- `preuves/integration-mysql-sav-02.md`
-- `preuves/migration-139.md`
-- `preuves/qualification-ciblee.md`
+## Preuves principales
 
+- `preuves/matrice-integrations-conditionnelles.md`
+- `preuves/inventaire-conditionnel-final.json`
+- `preuves/qualification-finale-r5/frontend-tests-node22-r12.log`
+- `preuves/qualification-finale-r5/frontend-lint-node22-r14.log`
+- `preuves/qualification-finale-r5/backend-tests-node22-r13.log`
+- `preuves/chromium-parcours-finaux/`
+- `preuves/chromium-temps-reel/trois-sessions-r6-continuation-v2/`
+
+## Protection de l’environnement
+
+Qualification exécutée sur des ressources isolées. Aucun commit, push, déploiement, nettoyage Docker ou réinitialisation d’une base persistante.

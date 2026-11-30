@@ -3,11 +3,22 @@
 Lot : EVOLUTION-LCA-SAV-02  
 Date : 29 novembre 2026
 
-Chemin : SAV / Atelier → Diagnostics SAV. Ouvrir D02, affecter l’équipe, poursuivre D03 à D05. Chemin : SAV / Atelier → Devis SAV pour accepter ou refuser. Après acceptation, ouvrir Ordres de réparation et suivre OR01 à OR05.
+## Résultat
 
-## Preuves
+- Suivre Diagnostics SAV puis Devis SAV ; aucune création directe d’OR.
+- Traiter chaque carte active jusqu’à OR05.
+- Pour les pièces, préparer, remettre, recevoir, consommer ou retourner puis réintégrer.
 
-- `preuves/integration-mysql-sav-02.md`
-- `preuves/migration-139.md`
-- `preuves/qualification-ciblee.md`
+## Preuves principales
 
+- `preuves/matrice-integrations-conditionnelles.md`
+- `preuves/inventaire-conditionnel-final.json`
+- `preuves/qualification-finale-r5/frontend-tests-node22-r12.log`
+- `preuves/qualification-finale-r5/frontend-lint-node22-r14.log`
+- `preuves/qualification-finale-r5/backend-tests-node22-r13.log`
+- `preuves/chromium-parcours-finaux/`
+- `preuves/chromium-temps-reel/trois-sessions-r6-continuation-v2/`
+
+## Protection de l’environnement
+
+Qualification exécutée sur des ressources isolées. Aucun commit, push, déploiement, nettoyage Docker ou réinitialisation d’une base persistante.

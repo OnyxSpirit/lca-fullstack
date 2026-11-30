@@ -20,6 +20,7 @@ test('EVOLUTION-LCA-SAV-02 : la réception expose les libellés et validations d
 test('EVOLUTION-LCA-SAV-02 : Diagnostics SAV et Devis SAV sont des vues séparées',async()=>{
   const dashboard=await source('src/modules/service/ServiceDashboardPage.tsx');
   const panel=await source('src/modules/service/DiagnosticsPanel.tsx');
+  const hooks=await source('src/api/erpHooks.ts');
   assert.match(dashboard,/\['diagnostics','Diagnostics SAV'/);
   assert.match(dashboard,/\['quotes','Devis SAV'/);
   assert.match(panel,/mode === 'quotes'.*status=QUOTED/);
@@ -29,6 +30,7 @@ test('EVOLUTION-LCA-SAV-02 : Diagnostics SAV et Devis SAV sont des vues séparé
   assert.match(panel,/active_step === 'D03'/);
   assert.match(panel,/active_step === 'D04'/);
   assert.match(panel,/active_step === 'D05'/);
+  assert.match(hooks,/useCreateRepairOrder[\s\S]*invalidateQueries\(\{queryKey:\['service-diagnostics'\]\}\)/);
 });
 
 test('EVOLUTION-LCA-SAV-02 : un OR séquentiel n’affiche qu’une carte opérationnelle dédiée',async()=>{
@@ -41,4 +43,18 @@ test('EVOLUTION-LCA-SAV-02 : un OR séquentiel n’affiche qu’une carte opéra
   assert.match(hooks,/workflowStep:r\.workflow_step/);
   assert.match(hooks,/workflowTechnicians:\(r\.workflowTechnicians/);
   assert.match(hooks,/technicianAssignments:\(x\.technician_assignments/);
+});
+
+test('EVOLUTION-LCA-SAV-02 : la permission spécialisée affiche la préparation des pièces',async()=>{
+  const queue=await source('src/modules/parts/PartsWorkQueuePage.tsx');
+  assert.match(queue,/\(can\('parts\.internal_request\.prepare'\)\|\|can\('parts\.reservation\.create'\)\)&&!item\.reservation_id/);
+  assert.match(queue,/\(can\('service\.parts\.return'\)\|\|can\('parts\.reservation\.release'\)\)&&/);
+  assert.match(queue,/reserveEstimatePart\.isSuccess\)void detail\.refetch/);
+});
+
+test('EVOLUTION-LCA-SAV-02 : le temps réel actualise diagnostics, pièces et techniciens',async()=>{
+  const bootstrap=await source('src/components/AppBootstrap.tsx');
+  for(const event of['workshop:diagnostic-created','workshop:diagnostic-updated','parts:internal-request-created','parts:internal-delivery-dispatched','parts:internal-delivery-received'])assert.ok(bootstrap.includes(event),event);
+  for(const key of["['service-diagnostic']","['service-diagnostic-technician-employees']","['parts-internal-requests']","['repair-technician-candidates']",'erpKeys.invoices'])assert.ok(bootstrap.includes(key),key);
+  assert.match(bootstrap,/workshop:repair-order-created'[^{]+service-diagnostics/s);
 });

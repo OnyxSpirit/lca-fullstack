@@ -1,0 +1,59 @@
+{
+  "browser": "Chromium réel via CDP",
+  "twoFactorMode": "déjà configurée",
+  "user": {
+    "id": "1",
+    "email": "sav02-browser-admin@qualification.invalid",
+    "role": "SUPER_ADMIN",
+    "agencyId": "1"
+  },
+  "state": {
+    "url": "http://127.0.0.1:38083/service/repair-orders/7",
+    "title": "LCA Automobile App",
+    "text": "CENTRE DE CONTRÔLE\nTableau de bord général\nPortail des Modules\nCOMMERCIAL & VENTES\nCRM & Prospects\nFiches Clients 360°\nStock Véhicules (VN/VO)\nVentes & Devis\nFactures pro forma\nShowroom & Réception\nLivraisons Véhicules\nAPRÈS-VENTE & ATELIER\nSAV & Ordres de Rép. (OR)\nPièces de Rechange (PR)\nFINANCE & PILOTAGE\nFacturation & Règl.\nComptabilité & Trésorerie\nRapports et indicateurs\nDocuments & GED\nRH & Administration\nSYSTÈME & CONCESSION\nCentre de Notifications\nActivité utilisateurs\nUtilisateurs et habilitations\nParamètres Concession\nS\nSuper Administrateur\nSUPER ADMIN\nAgence principale\nDimanche 29 Novembre 2026\nRechercher VIN, Client, Facture, OR...\n⌘K\nAction Rapide\nS\n\nSuper Administrateur\n\nSUPER ADMIN\n\nSAV\nOR-D9-1795953604133\nOrdre de réparation OR-D9-1795953604133\nOR01\n\nClient Interne · · BZV-SAV-01\n\nRetour\nClient\n\nClient Interne\n\nKilométrage\n\n12800\n\nVéhicule\n\nTotal accepté\n\n21 402 FCFA\n\nOR01 — Préparation de l’ordre\n\nUne seule carte opérationnelle est active. Les étapes terminées restent consultables dans l’historique.\n\nBrice Kimbembe\nAline Mavoungou\nElise Technique\nEnregistrer l’équipe\nLancer les travaux\nHistorique du parcours\nOR01\n\nDIA-1795953528007-be401ba4 · Super Administrateur · 2026-11-29 12:00:04\n\nAcceptation enregistrée et OR créé",
+    "buttons": [
+      "CENTRE DE CONTRÔLE",
+      "COMMERCIAL & VENTES",
+      "APRÈS-VENTE & ATELIER",
+      "FINANCE & PILOTAGE",
+      "SYSTÈME & CONCESSION",
+      "Agence principale",
+      "Rechercher VIN, Client, Facture, OR...\n⌘K",
+      "Action Rapide",
+      "S\n\nSuper Administrateur\n\nSUPER ADMIN",
+      "Retour",
+      "Enregistrer l’équipe",
+      "Lancer les travaux"
+    ],
+    "inputs": [
+      {
+        "tag": "INPUT",
+        "type": "checkbox",
+        "placeholder": "",
+        "aria": null,
+        "value": "on"
+      },
+      {
+        "tag": "INPUT",
+        "type": "checkbox",
+        "placeholder": "",
+        "aria": null,
+        "value": "on"
+      },
+      {
+        "tag": "INPUT",
+        "type": "checkbox",
+        "placeholder": "",
+        "aria": null,
+        "value": "on"
+      },
+      {
+        "tag": "TEXTAREA",
+        "type": "textarea",
+        "placeholder": "Notes de l’étape",
+        "aria": null,
+        "value": ""
+      }
+    ]
+  }
+}

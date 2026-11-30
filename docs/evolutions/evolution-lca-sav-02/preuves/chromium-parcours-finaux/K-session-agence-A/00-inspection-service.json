@@ -1,0 +1,54 @@
+{
+  "browser": "Chromium réel via CDP",
+  "twoFactorMode": "déjà configurée",
+  "user": {
+    "id": "3",
+    "email": "sav02-agency-a@qualification.invalid",
+    "role": "SAV02_AGENCY_ACTOR",
+    "agencyId": "1"
+  },
+  "state": {
+    "url": "http://127.0.0.1:38083/service",
+    "title": "LCA Automobile App",
+    "text": "COMMERCIAL & VENTES\nFiches Clients 360°\nStock Véhicules (VN/VO)\nAPRÈS-VENTE & ATELIER\nSAV & Ordres de Rép. (OR)\nPièces de Rechange (PR)\nFINANCE & PILOTAGE\nFacturation & Règl.\nA\nActeur SAV Agence A\nSAV02 AGENCY ACTOR\nAgence principale\nDimanche 29 Novembre 2026\nRechercher VIN, Client, Facture, OR...\n⌘K\nAction Rapide\nA\n\nActeur SAV Agence A\n\nSAV02 AGENCY ACTOR\n\nAccueil\nAprès-Vente\nOrdres de Réparation\nSAV / Atelier\n\nOrdres de réparation, facturation, fonds de transit, traçabilité et reporting métier.\n\nNouveau diagnostic\nDiagnostics SAV\nDevis SAV\nOrdres de réparation\nFacturation SAV\nClients extérieurs\nDiagnostic\tClient\tVéhicule\tDevis\tMontant\tStatut\t\nDIA-1795952576447-d54d5de5\tClient Interne\tLCA Interne Qualification\tDEV-SAV-4-1795952606751\t21 402 FCFA\tREFUSED\tOuvrir\nDIA-1795952271164-d6dc0060\tNadia Qualification\tRenault Clio\tDEV-SAV-3-1795952414440\t21 402 FCFA\tACCEPTED\tOuvrir\nDIA-1795952252501-d3e9f0f9\tCliente Extérieure\tLCA Extérieur Qualification\tDEV-SAV-2-1795952388890\t21 402 FCFA\tACCEPTED\tOuvrir\nDIA-1795951367164-69447211\tClient Interne\tLCA Interne Qualification\tDEV-SAV-1-1795951957836\t59 450 FCFA\tACCEPTED\tOuvrir\n1–4 sur 4 diagnostic(s)\nPar page\n10\n20\n50\n100\n«\nPrécédent\n1\nSuivant\n»",
+    "buttons": [
+      "COMMERCIAL & VENTES",
+      "APRÈS-VENTE & ATELIER",
+      "FINANCE & PILOTAGE",
+      "Agence principale",
+      "Rechercher VIN, Client, Facture, OR...\n⌘K",
+      "Action Rapide",
+      "A\n\nActeur SAV Agence A\n\nSAV02 AGENCY ACTOR",
+      "Nouveau diagnostic",
+      "Diagnostics SAV",
+      "Devis SAV",
+      "Ordres de réparation",
+      "Facturation SAV",
+      "Clients extérieurs",
+      "Ouvrir",
+      "Ouvrir",
+      "Ouvrir",
+      "Ouvrir",
+      "«",
+      "Précédent",
+      "1",
+      "Suivant",
+      "»"
+    ],
+    "inputs": [
+      {
+        "tag": "INPUT",
+        "type": "text",
+        "placeholder": "Diagnostic, client, VIN ou immatriculation",
+        "aria": null,
+        "value": ""
+      },
+      {
+        "tag": "SELECT",
+        "type": "select-one",
+        "aria": "Taille de page",
+        "value": "10"
+      }
+    ]
+  }
+}

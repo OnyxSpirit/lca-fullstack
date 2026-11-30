@@ -1,13 +1,24 @@
-# Rapport de non-régression globale
+# Rapport non-régression globale
 
 Lot : EVOLUTION-LCA-SAV-02  
 Date : 29 novembre 2026
 
-Lint backend et frontend : réussis. Tests ciblés Stock/SAV et intégration MySQL SAV-02 : réussis. Suite frontend finale : 235/235. Suite backend finale : 2 298 réussis, 0 échec, 109 ignorés conditionnels. Le parcours MySQL 8.4 a été rejoué depuis l’image Node 22 finale : 1/1. Aucun échec métier SAV-02 ciblé n’est ouvert ; les activations conditionnelles et Chromium restent distinctement à qualifier.
+## Résultat
 
-## Preuves
+- Frontend Node 22 : 1 111/1 111, zéro test ignoré.
+- Backend standard Node 22 avec outils PDF : 2 298 réussites, zéro échec ; 109 activations conditionnelles exclues de ce décompte puis qualifiées séparément 109/109.
+- Lint TypeScript frontend/backend et builds de production frontend r6/backend officiel réussis.
 
-- `preuves/integration-mysql-sav-02.md`
-- `preuves/migration-139.md`
-- `preuves/qualification-ciblee.md`
+## Preuves principales
 
+- `preuves/matrice-integrations-conditionnelles.md`
+- `preuves/inventaire-conditionnel-final.json`
+- `preuves/qualification-finale-r5/frontend-tests-node22-r12.log`
+- `preuves/qualification-finale-r5/frontend-lint-node22-r14.log`
+- `preuves/qualification-finale-r5/backend-tests-node22-r13.log`
+- `preuves/chromium-parcours-finaux/`
+- `preuves/chromium-temps-reel/trois-sessions-r6-continuation-v2/`
+
+## Protection de l’environnement
+
+Qualification exécutée sur des ressources isolées. Aucun commit, push, déploiement, nettoyage Docker ou réinitialisation d’une base persistante.

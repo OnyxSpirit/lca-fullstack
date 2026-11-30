@@ -1,0 +1,395 @@
+{
+  "order": {
+    "id": "8",
+    "order_number": "OR-D10-1795953760872",
+    "appointment_id": null,
+    "customer_id": "3",
+    "vehicle_id": "2",
+    "vehicle_commercial_origin": "CONCESSION",
+    "vehicle_origin_source": "MANUAL",
+    "agency_id": "1",
+    "advisor_id": "3",
+    "mileage_in": 12900,
+    "complaint": "Parcours F/G — disponibilité partielle et retour",
+    "diagnosis_summary": "Diagnostic finalisé parcours F-G",
+    "warranty_covered": 0,
+    "warranty_reference": null,
+    "courtesy_vehicle_id": null,
+    "status": "invoiced",
+    "workflow_step": "COMPLETED",
+    "workflow_version": 5,
+    "preparation_notes": null,
+    "work_notes": null,
+    "reconciliation_notes": null,
+    "finalization_notes": null,
+    "estimated_total": "57072.00",
+    "actual_total": "42804.00",
+    "tax_mode": "TAXABLE",
+    "tax_rate_snapshot": "18.9000",
+    "tax_justification": null,
+    "tax_selected_by": "1",
+    "tax_selected_at": "2026-11-29 12:02:40",
+    "cancellation_reason": null,
+    "created_by": "1",
+    "received_at": null,
+    "promised_completion_at": null,
+    "closed_at": null,
+    "created_at": "2026-11-29 12:02:40",
+    "updated_at": "2026-11-29 12:41:12",
+    "abandonment_reason_code": null,
+    "abandonment_reason": null,
+    "abandonment_requested_at": null,
+    "abandonment_requested_by": null,
+    "abandoned_at": null,
+    "abandoned_by": null,
+    "agency_name": "Agence principale",
+    "customer_name": "Client Interne",
+    "customer_phone": "060000001",
+    "vin": "VF1SAV02BRXW00001",
+    "registration_number": "BZV-SAV-01",
+    "vehicle_label": "",
+    "advisor_name": "Acteur SAV Agence A",
+    "items": [
+      {
+        "id": "4",
+        "repair_order_id": "8",
+        "part_id": "1",
+        "part_stock_id": "1",
+        "labor_rate_id": null,
+        "rate_code_snapshot": null,
+        "rate_label_snapshot": null,
+        "intervention_id": null,
+        "item_type": "part",
+        "description": "Pièce parcours F-G",
+        "quantity": "3.00",
+        "unit_price": "12000.00",
+        "discount": "0.00",
+        "tax_rate": "18.9000",
+        "line_total": "36000.00",
+        "status": "active",
+        "cancelled_by": null,
+        "cancelled_at": null,
+        "request_key": null,
+        "estimate_item_id": "8",
+        "part_reference": "SAV02-CHROMIUM-PART"
+      }
+    ],
+    "schedules": [],
+    "diagnostics": [
+      {
+        "id": "8",
+        "repair_order_id": "8",
+        "technician_id": null,
+        "diagnosis": "Diagnostic finalisé parcours F-G",
+        "recommendations": "Diagnostic préalable DIA-1795953723339-61bd14fb",
+        "estimated_hours": null,
+        "diagnosed_at": "2026-11-29 12:02:40",
+        "technician_name": ""
+      }
+    ],
+    "interventions": [],
+    "inspection": null,
+    "approvals": [
+      {
+        "id": "8",
+        "repair_order_id": "8",
+        "approved": 1,
+        "approved_amount": "57072.00",
+        "customer_name": "Client Interne",
+        "signature_data": null,
+        "notes": "Acceptation du devis DEV-SAV-10-1795953758255",
+        "comment": "Acceptation enregistrée depuis le diagnostic",
+        "recorded_by": "1",
+        "recorded_at": "2026-11-29 12:02:40",
+        "recorded_by_name": "Super Administrateur"
+      }
+    ],
+    "history": [
+      {
+        "id": "18",
+        "repair_order_id": "8",
+        "old_status": "quality_control",
+        "new_status": "invoiced",
+        "reason": "Contrôle qualité validé — facture atelier émise automatiquement",
+        "changed_by": "3",
+        "changed_at": "2026-11-29 12:41:12",
+        "changed_by_name": "Acteur SAV Agence A"
+      },
+      {
+        "id": "17",
+        "repair_order_id": "8",
+        "old_status": "in_progress",
+        "new_status": "quality_control",
+        "reason": "Rapprochement réel terminé",
+        "changed_by": "3",
+        "changed_at": "2026-11-29 12:41:11",
+        "changed_by_name": "Acteur SAV Agence A"
+      },
+      {
+        "id": "16",
+        "repair_order_id": "8",
+        "old_status": null,
+        "new_status": "received",
+        "reason": "Création automatique après acceptation du devis diagnostic — préparation OR01",
+        "changed_by": "1",
+        "changed_at": "2026-11-29 12:02:40",
+        "changed_by_name": "Super Administrateur"
+      }
+    ],
+    "sessions": [],
+    "reservations": [
+      {
+        "id": "1",
+        "repair_order_id": "8",
+        "part_id": "1",
+        "agency_id": "1",
+        "location_id": "1",
+        "part_stock_id": "1",
+        "quantity": "4.00",
+        "status": "reserved",
+        "created_by": "3",
+        "created_at": "2026-11-29 12:24:29",
+        "request_key": null,
+        "estimate_item_id": "8",
+        "consumed_quantity": "3.00",
+        "dispatched_quantity": "4.00",
+        "part_reference": "SAV02-CHROMIUM-PART",
+        "part_name": "Filtre Chromium SAV02",
+        "location_name": "Magasin SAV02 Chromium"
+      }
+    ],
+    "qualityControls": [
+      {
+        "id": "5",
+        "repair_order_id": "8",
+        "planned_work_completed": 1,
+        "defect_corrected": 1,
+        "road_test_performed": 0,
+        "no_leaks": 1,
+        "levels_checked": 1,
+        "cleanliness_checked": 1,
+        "result": "passed",
+        "reason": null,
+        "observations": null,
+        "controlled_by": "3",
+        "controlled_at": "2026-11-29 12:41:12",
+        "controlled_by_name": "Acteur SAV Agence A"
+      }
+    ],
+    "handover": null,
+    "invoice": {
+      "id": "4",
+      "invoice_number": "FAC-LCABZV-2026-000004",
+      "status": "issued",
+      "subtotal": "36000.00",
+      "tax_total": "6804.00",
+      "total": "42804.00",
+      "amount_paid": "0.00",
+      "balance_due": "42804.00",
+      "issue_date": "2026-11-29"
+    },
+    "financialSummary": {
+      "gross": 36000,
+      "discount": 0,
+      "subtotal": 36000,
+      "tax": 6804,
+      "total": 42804,
+      "currencyCode": "XAF",
+      "byType": {
+        "part": {
+          "gross": 36000,
+          "discount": 0,
+          "subtotal": 36000,
+          "tax": 6804,
+          "total": 42804
+        }
+      }
+    },
+    "actualBillable": {
+      "expectedItems": 1,
+      "confirmedItems": 1,
+      "confirmed": true
+    },
+    "estimateItems": [
+      {
+        "id": "8",
+        "repair_order_id": "8",
+        "supplement_id": null,
+        "part_id": "1",
+        "labor_rate_id": null,
+        "rate_code_snapshot": null,
+        "rate_label_snapshot": null,
+        "item_type": "part",
+        "description": "Pièce parcours F-G",
+        "quantity": "4.00",
+        "unit_price": "12000.00",
+        "discount": "0.00",
+        "tax_rate": "18.9000",
+        "line_total": "48000.00",
+        "request_key": "diagnostic-10-10",
+        "created_by": "1",
+        "created_at": "2026-11-29 12:02:40",
+        "part_reference": "SAV02-CHROMIUM-PART",
+        "intervention_id": null,
+        "intervention_technician_id": null,
+        "intervention_status": null,
+        "actual_hours": null,
+        "reservation_id": "1",
+        "reserved_quantity": "4.00",
+        "consumed_quantity": "3.00",
+        "reservation_status": "reserved",
+        "actual_item_id": "4",
+        "actual_quantity": "3.00"
+      }
+    ],
+    "estimateSummary": {
+      "gross": 48000,
+      "discount": 0,
+      "subtotal": 48000,
+      "tax": 9072,
+      "total": 57072,
+      "currencyCode": "XAF",
+      "byType": {
+        "part": {
+          "gross": 48000,
+          "discount": 0,
+          "subtotal": 48000,
+          "tax": 9072,
+          "total": 57072
+        }
+      }
+    },
+    "supplements": [],
+    "financially_cleared": false,
+    "warranty": null,
+    "vehicleWarranty": {
+      "status": "NO_CONTRACT",
+      "contract": null,
+      "currentMileage": 12900,
+      "mileageSource": "RECEPTION"
+    },
+    "workStarted": false,
+    "customerApproval": {
+      "required": false,
+      "decided": true,
+      "decision": "APPROVED",
+      "canDecide": false,
+      "blockReason": "La décision du client a déjà été enregistrée.",
+      "submittedAmount": 57072
+    },
+    "workflowTechnicians": [
+      {
+        "id": "2",
+        "name": "Brice Kimbembe",
+        "assigned_at": "2026-11-29 12:02:40"
+      },
+      {
+        "id": "1",
+        "name": "Aline Mavoungou",
+        "assigned_at": "2026-11-29 12:02:40"
+      }
+    ],
+    "workflowHistory": [
+      {
+        "id": "108",
+        "agency_id": "1",
+        "entity_type": "REPAIR_ORDER",
+        "entity_id": "8",
+        "from_step": "OR05",
+        "to_step": "COMPLETED",
+        "action_code": "ORDER_FINALIZED",
+        "note": null,
+        "request_key": null,
+        "changed_by": "3",
+        "changed_at": "2026-11-29 12:41:12",
+        "changed_by_name": "Acteur SAV Agence A"
+      },
+      {
+        "id": "107",
+        "agency_id": "1",
+        "entity_type": "REPAIR_ORDER",
+        "entity_id": "8",
+        "from_step": "OR04",
+        "to_step": "OR05",
+        "action_code": "QUALITY_PASSED",
+        "note": null,
+        "request_key": null,
+        "changed_by": "3",
+        "changed_at": "2026-11-29 12:41:12",
+        "changed_by_name": "Acteur SAV Agence A"
+      },
+      {
+        "id": "106",
+        "agency_id": "1",
+        "entity_type": "REPAIR_ORDER",
+        "entity_id": "8",
+        "from_step": "OR03",
+        "to_step": "OR04",
+        "action_code": "RECONCILIATION_COMPLETED",
+        "note": null,
+        "request_key": null,
+        "changed_by": "3",
+        "changed_at": "2026-11-29 12:41:11",
+        "changed_by_name": "Acteur SAV Agence A"
+      },
+      {
+        "id": "105",
+        "agency_id": "1",
+        "entity_type": "REPAIR_ORDER",
+        "entity_id": "8",
+        "from_step": "OR02",
+        "to_step": "OR03",
+        "action_code": "WORK_COMPLETED",
+        "note": null,
+        "request_key": null,
+        "changed_by": "3",
+        "changed_at": "2026-11-29 12:41:11",
+        "changed_by_name": "Acteur SAV Agence A"
+      },
+      {
+        "id": "104",
+        "agency_id": "1",
+        "entity_type": "REPAIR_ORDER",
+        "entity_id": "8",
+        "from_step": "OR01",
+        "to_step": "OR02",
+        "action_code": "WORK_PREPARED",
+        "note": null,
+        "request_key": null,
+        "changed_by": "3",
+        "changed_at": "2026-11-29 12:23:02",
+        "changed_by_name": "Acteur SAV Agence A"
+      },
+      {
+        "id": "103",
+        "agency_id": "1",
+        "entity_type": "REPAIR_ORDER",
+        "entity_id": "8",
+        "from_step": "OR01",
+        "to_step": "OR01",
+        "action_code": "TEAM_UPDATED",
+        "note": "{\"before\":[\"1\",\"2\"],\"after\":[\"2\",\"1\"]}",
+        "request_key": null,
+        "changed_by": "3",
+        "changed_at": "2026-11-29 12:23:01",
+        "changed_by_name": "Acteur SAV Agence A"
+      },
+      {
+        "id": "102",
+        "agency_id": "1",
+        "entity_type": "REPAIR_ORDER",
+        "entity_id": "8",
+        "from_step": null,
+        "to_step": "OR01",
+        "action_code": "ORDER_CREATED",
+        "note": "DIA-1795953723339-61bd14fb",
+        "request_key": null,
+        "changed_by": "1",
+        "changed_at": "2026-11-29 12:02:40",
+        "changed_by_name": "Super Administrateur"
+      }
+    ]
+  },
+  "url": "http://127.0.0.1:38085/service/repair-orders/8",
+  "text": "COMMERCIAL & VENTES\nFiches Clients 360°\nStock Véhicules (VN/VO)\nAPRÈS-VENTE & ATELIER\nSAV & Ordres de Rép. (OR)\nPièces de Rechange (PR)\nFINANCE & PILOTAGE\nFacturation & Règl.\nA\nActeur SAV Agence A\nSAV02 AGENCY ACTOR\nAgence principale\nDimanche 29 Novembre 2026\nRechercher VIN, Client, Facture, OR...\n⌘K\nAction Rapide\nA\n\nActeur SAV Agence A\n\nSAV02 AGENCY ACTOR\n\nSAV\nOR-D10-1795953760872\nOrdre de réparation OR-D10-1795953760872\nCOMPLETED\n\nClient Interne · · BZV-SAV-01\n\nRetour\nClient\n\nClient Interne\n\nKilométrage\n\n12900\n\nVéhicule\n\nTotal accepté\n\n57 072 FCFA\n\nOrdre finalisé\n\nUne seule carte opérationnelle est active. Les étapes terminées restent consultables dans l’historique.\n\nParcours opérationnel finalisé.\n\nHistorique du parcours\nOR05 → COMPLETED\n\nORDER_FINALIZED · Acteur SAV Agence A · 2026-11-29 12:41:12\n\nOR04 → OR05\n\nQUALITY_PASSED · Acteur SAV Agence A · 2026-11-29 12:41:12\n\nOR03 → OR04\n\nRECONCILIATION_COMPLETED · Acteur SAV Agence A · 2026-11-29 12:41:11\n\nOR02 → OR03\n\nWORK_COMPLETED · Acteur SAV Agence A · 2026-11-29 12:41:11\n\nOR01 → OR02\n\nWORK_PREPARED · Acteur SAV Agence A · 2026-11-29 12:23:02\n\nOR01 → OR01\n\n{\"before\":[\"1\",\"2\"],\"after\":[\"2\",\"1\"]} · Acteur SAV Agence A · 2026-11-29 12:23:01\n\nOR01\n\nDIA-1795953723339-61bd14fb · Super Administrateur · 2026-11-29 12:02:40\n\nTravaux terminés\nRapprochement validé\nContrôle validé\nOrdre finalisé"
+}

@@ -1,0 +1,34 @@
+{
+  "browser": "Chromium réel via CDP",
+  "twoFactorMode": "déjà configurée",
+  "user": {
+    "id": "3",
+    "email": "sav02-agency-a@qualification.invalid",
+    "role": "SAV02_AGENCY_ACTOR",
+    "agencyId": "1"
+  },
+  "state": {
+    "url": "http://127.0.0.1:38086/login",
+    "title": "LCA Automobile App",
+    "text": "ESPACE PROFESSIONNEL\n\nLa performance automobile, pilotée avec précision.\n\nUne vision opérationnelle unique des ventes, du parc, de l'atelier et de la relation client.\n\nConnexion\n\nAccédez à votre environnement de travail.\n\nAdresse e-mail\nMot de passe\nSe connecter",
+    "buttons": [
+      "Se connecter"
+    ],
+    "inputs": [
+      {
+        "tag": "INPUT",
+        "type": "email",
+        "placeholder": "nom@concession.fr",
+        "aria": null,
+        "value": ""
+      },
+      {
+        "tag": "INPUT",
+        "type": "password",
+        "placeholder": "Votre mot de passe",
+        "aria": null,
+        "value": ""
+      }
+    ]
+  }
+}

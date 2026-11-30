@@ -1,0 +1,505 @@
+{
+  "order": {
+    "id": "1",
+    "order_number": "OR-D1-1795951960874",
+    "appointment_id": null,
+    "customer_id": "3",
+    "vehicle_id": "2",
+    "vehicle_commercial_origin": "CONCESSION",
+    "vehicle_origin_source": "MANUAL",
+    "agency_id": "1",
+    "advisor_id": "3",
+    "mileage_in": 12500,
+    "complaint": "Contrôle complet parcours A — véhicule interne",
+    "diagnosis_summary": "Contrôles mécaniques et électroniques terminés — aucun défaut bloquant",
+    "warranty_covered": 0,
+    "warranty_reference": null,
+    "courtesy_vehicle_id": null,
+    "status": "invoiced",
+    "workflow_step": "COMPLETED",
+    "workflow_version": 8,
+    "preparation_notes": null,
+    "work_notes": null,
+    "reconciliation_notes": null,
+    "finalization_notes": null,
+    "estimated_total": "59450.00",
+    "actual_total": "59450.00",
+    "tax_mode": "TAXABLE",
+    "tax_rate_snapshot": "18.9000",
+    "tax_justification": null,
+    "tax_selected_by": "1",
+    "tax_selected_at": "2026-11-29 11:32:40",
+    "cancellation_reason": null,
+    "created_by": "1",
+    "received_at": null,
+    "promised_completion_at": null,
+    "closed_at": null,
+    "created_at": "2026-11-29 11:32:40",
+    "updated_at": "2026-11-29 11:35:31",
+    "abandonment_reason_code": null,
+    "abandonment_reason": null,
+    "abandonment_requested_at": null,
+    "abandonment_requested_by": null,
+    "abandoned_at": null,
+    "abandoned_by": null,
+    "agency_name": "Agence principale",
+    "customer_name": "Client Interne",
+    "customer_phone": "060000001",
+    "vin": "VF1SAV02BRXW00001",
+    "registration_number": "BZV-SAV-01",
+    "vehicle_label": "",
+    "advisor_name": "Acteur SAV Agence A",
+    "items": [
+      {
+        "id": "1",
+        "repair_order_id": "1",
+        "part_id": null,
+        "part_stock_id": null,
+        "labor_rate_id": null,
+        "rate_code_snapshot": null,
+        "rate_label_snapshot": null,
+        "intervention_id": "1",
+        "item_type": "labor",
+        "description": "Entretien complet parcours A",
+        "quantity": "2.00",
+        "unit_price": "25000.00",
+        "discount": "0.00",
+        "tax_rate": "18.9000",
+        "line_total": "50000.00",
+        "status": "active",
+        "cancelled_by": null,
+        "cancelled_at": null,
+        "request_key": "workflow-task-1",
+        "estimate_item_id": "1",
+        "part_reference": null
+      }
+    ],
+    "schedules": [],
+    "diagnostics": [
+      {
+        "id": "1",
+        "repair_order_id": "1",
+        "technician_id": null,
+        "diagnosis": "Contrôles mécaniques et électroniques terminés — aucun défaut bloquant",
+        "recommendations": "Diagnostic préalable DIA-1795951367164-69447211",
+        "estimated_hours": null,
+        "diagnosed_at": "2026-11-29 11:32:40",
+        "technician_name": ""
+      }
+    ],
+    "interventions": [
+      {
+        "id": "1",
+        "repair_order_id": "1",
+        "technician_id": null,
+        "description": "Entretien complet parcours A",
+        "intervention_type": "Réparation",
+        "planned_hours": "2.00",
+        "actual_hours": "2.00",
+        "unit_price": "25000.00",
+        "line_total": "50000.00",
+        "status": "completed",
+        "request_key": null,
+        "estimate_item_id": "1",
+        "technician_name": "",
+        "technician_assignments": [
+          {
+            "name": "Aline Mavoungou",
+            "employeeId": 1
+          },
+          {
+            "name": "Brice Kimbembe",
+            "employeeId": 2
+          }
+        ]
+      }
+    ],
+    "inspection": null,
+    "approvals": [
+      {
+        "id": "1",
+        "repair_order_id": "1",
+        "approved": 1,
+        "approved_amount": "59450.00",
+        "customer_name": "Client Interne",
+        "signature_data": null,
+        "notes": "Acceptation du devis DEV-SAV-1-1795951957836",
+        "comment": "Acceptation enregistrée depuis le diagnostic",
+        "recorded_by": "1",
+        "recorded_at": "2026-11-29 11:32:40",
+        "recorded_by_name": "Super Administrateur"
+      }
+    ],
+    "history": [
+      {
+        "id": "5",
+        "repair_order_id": "1",
+        "old_status": "quality_control",
+        "new_status": "invoiced",
+        "reason": "Contrôle qualité validé — facture atelier émise automatiquement",
+        "changed_by": "1",
+        "changed_at": "2026-11-29 11:35:30",
+        "changed_by_name": "Super Administrateur"
+      },
+      {
+        "id": "4",
+        "repair_order_id": "1",
+        "old_status": "in_progress",
+        "new_status": "quality_control",
+        "reason": "Rapprochement réel terminé",
+        "changed_by": "1",
+        "changed_at": "2026-11-29 11:35:29",
+        "changed_by_name": "Super Administrateur"
+      },
+      {
+        "id": "3",
+        "repair_order_id": "1",
+        "old_status": "quality_control",
+        "new_status": "in_progress",
+        "reason": "Reprise qualité volontaire — contrôle du second passage",
+        "changed_by": "1",
+        "changed_at": "2026-11-29 11:33:58",
+        "changed_by_name": "Super Administrateur"
+      },
+      {
+        "id": "2",
+        "repair_order_id": "1",
+        "old_status": "in_progress",
+        "new_status": "quality_control",
+        "reason": "Rapprochement réel terminé",
+        "changed_by": "1",
+        "changed_at": "2026-11-29 11:33:57",
+        "changed_by_name": "Super Administrateur"
+      },
+      {
+        "id": "1",
+        "repair_order_id": "1",
+        "old_status": null,
+        "new_status": "received",
+        "reason": "Création automatique après acceptation du devis diagnostic — préparation OR01",
+        "changed_by": "1",
+        "changed_at": "2026-11-29 11:32:40",
+        "changed_by_name": "Super Administrateur"
+      }
+    ],
+    "sessions": [],
+    "reservations": [],
+    "qualityControls": [
+      {
+        "id": "2",
+        "repair_order_id": "1",
+        "planned_work_completed": 1,
+        "defect_corrected": 1,
+        "road_test_performed": 0,
+        "no_leaks": 1,
+        "levels_checked": 1,
+        "cleanliness_checked": 1,
+        "result": "passed",
+        "reason": null,
+        "observations": null,
+        "controlled_by": "1",
+        "controlled_at": "2026-11-29 11:35:30",
+        "controlled_by_name": "Super Administrateur"
+      },
+      {
+        "id": "1",
+        "repair_order_id": "1",
+        "planned_work_completed": 0,
+        "defect_corrected": 0,
+        "road_test_performed": 0,
+        "no_leaks": 0,
+        "levels_checked": 0,
+        "cleanliness_checked": 0,
+        "result": "failed",
+        "reason": "Reprise qualité volontaire — contrôle du second passage",
+        "observations": null,
+        "controlled_by": "1",
+        "controlled_at": "2026-11-29 11:33:58",
+        "controlled_by_name": "Super Administrateur"
+      }
+    ],
+    "handover": null,
+    "invoice": {
+      "id": "1",
+      "invoice_number": "FAC-LCABZV-2026-000001",
+      "status": "issued",
+      "subtotal": "50000.00",
+      "tax_total": "9450.00",
+      "total": "59450.00",
+      "amount_paid": "0.00",
+      "balance_due": "59450.00",
+      "issue_date": "2026-11-29"
+    },
+    "financialSummary": {
+      "gross": 50000,
+      "discount": 0,
+      "subtotal": 50000,
+      "tax": 9450,
+      "total": 59450,
+      "currencyCode": "XAF",
+      "byType": {
+        "labor": {
+          "gross": 50000,
+          "discount": 0,
+          "subtotal": 50000,
+          "tax": 9450,
+          "total": 59450
+        }
+      }
+    },
+    "actualBillable": {
+      "expectedItems": 1,
+      "confirmedItems": 1,
+      "confirmed": true
+    },
+    "estimateItems": [
+      {
+        "id": "1",
+        "repair_order_id": "1",
+        "supplement_id": null,
+        "part_id": null,
+        "labor_rate_id": null,
+        "rate_code_snapshot": null,
+        "rate_label_snapshot": null,
+        "item_type": "labor",
+        "description": "Entretien complet parcours A",
+        "quantity": "2.00",
+        "unit_price": "25000.00",
+        "discount": "0.00",
+        "tax_rate": "18.9000",
+        "line_total": "50000.00",
+        "request_key": "diagnostic-1-1",
+        "created_by": "1",
+        "created_at": "2026-11-29 11:32:40",
+        "part_reference": null,
+        "intervention_id": "1",
+        "intervention_technician_id": null,
+        "intervention_status": "completed",
+        "actual_hours": "2.00",
+        "reservation_id": null,
+        "reserved_quantity": null,
+        "consumed_quantity": null,
+        "reservation_status": null,
+        "actual_item_id": "1",
+        "actual_quantity": "2.00"
+      }
+    ],
+    "estimateSummary": {
+      "gross": 50000,
+      "discount": 0,
+      "subtotal": 50000,
+      "tax": 9450,
+      "total": 59450,
+      "currencyCode": "XAF",
+      "byType": {
+        "labor": {
+          "gross": 50000,
+          "discount": 0,
+          "subtotal": 50000,
+          "tax": 9450,
+          "total": 59450
+        }
+      }
+    },
+    "supplements": [],
+    "financially_cleared": false,
+    "warranty": null,
+    "vehicleWarranty": {
+      "status": "NO_CONTRACT",
+      "contract": null,
+      "currentMileage": 12500,
+      "mileageSource": "RECEPTION"
+    },
+    "workStarted": false,
+    "customerApproval": {
+      "required": false,
+      "decided": true,
+      "decision": "APPROVED",
+      "canDecide": false,
+      "blockReason": "La décision du client a déjà été enregistrée.",
+      "submittedAmount": 59450
+    },
+    "workflowTechnicians": [
+      {
+        "id": "2",
+        "name": "Brice Kimbembe",
+        "assigned_at": "2026-11-29 11:32:40"
+      },
+      {
+        "id": "1",
+        "name": "Aline Mavoungou",
+        "assigned_at": "2026-11-29 11:32:40"
+      }
+    ],
+    "workflowHistory": [
+      {
+        "id": "18",
+        "agency_id": "1",
+        "entity_type": "REPAIR_ORDER",
+        "entity_id": "1",
+        "from_step": "OR05",
+        "to_step": "COMPLETED",
+        "action_code": "ORDER_FINALIZED",
+        "note": null,
+        "request_key": null,
+        "changed_by": "1",
+        "changed_at": "2026-11-29 11:35:31",
+        "changed_by_name": "Super Administrateur"
+      },
+      {
+        "id": "17",
+        "agency_id": "1",
+        "entity_type": "REPAIR_ORDER",
+        "entity_id": "1",
+        "from_step": "OR04",
+        "to_step": "OR05",
+        "action_code": "QUALITY_PASSED",
+        "note": null,
+        "request_key": null,
+        "changed_by": "1",
+        "changed_at": "2026-11-29 11:35:30",
+        "changed_by_name": "Super Administrateur"
+      },
+      {
+        "id": "16",
+        "agency_id": "1",
+        "entity_type": "REPAIR_ORDER",
+        "entity_id": "1",
+        "from_step": "OR03",
+        "to_step": "OR04",
+        "action_code": "RECONCILIATION_COMPLETED",
+        "note": null,
+        "request_key": null,
+        "changed_by": "1",
+        "changed_at": "2026-11-29 11:35:29",
+        "changed_by_name": "Super Administrateur"
+      },
+      {
+        "id": "15",
+        "agency_id": "1",
+        "entity_type": "REPAIR_ORDER",
+        "entity_id": "1",
+        "from_step": "OR02",
+        "to_step": "OR03",
+        "action_code": "WORK_COMPLETED",
+        "note": null,
+        "request_key": null,
+        "changed_by": "1",
+        "changed_at": "2026-11-29 11:34:37",
+        "changed_by_name": "Super Administrateur"
+      },
+      {
+        "id": "14",
+        "agency_id": "1",
+        "entity_type": "REPAIR_ORDER",
+        "entity_id": "1",
+        "from_step": "OR04",
+        "to_step": "OR02",
+        "action_code": "QUALITY_FAILED",
+        "note": "Reprise qualité volontaire — contrôle du second passage",
+        "request_key": null,
+        "changed_by": "1",
+        "changed_at": "2026-11-29 11:33:58",
+        "changed_by_name": "Super Administrateur"
+      },
+      {
+        "id": "13",
+        "agency_id": "1",
+        "entity_type": "REPAIR_ORDER",
+        "entity_id": "1",
+        "from_step": "OR03",
+        "to_step": "OR04",
+        "action_code": "RECONCILIATION_COMPLETED",
+        "note": null,
+        "request_key": null,
+        "changed_by": "1",
+        "changed_at": "2026-11-29 11:33:57",
+        "changed_by_name": "Super Administrateur"
+      },
+      {
+        "id": "12",
+        "agency_id": "1",
+        "entity_type": "REPAIR_ORDER",
+        "entity_id": "1",
+        "from_step": "OR02",
+        "to_step": "OR03",
+        "action_code": "WORK_COMPLETED",
+        "note": null,
+        "request_key": null,
+        "changed_by": "1",
+        "changed_at": "2026-11-29 11:33:56",
+        "changed_by_name": "Super Administrateur"
+      },
+      {
+        "id": "11",
+        "agency_id": "1",
+        "entity_type": "REPAIR_ORDER",
+        "entity_id": "1",
+        "from_step": "OR02",
+        "to_step": "OR02",
+        "action_code": "TASK_COMPLETED",
+        "note": "{\"interventionId\":\"1\",\"actualHours\":2}",
+        "request_key": null,
+        "changed_by": "1",
+        "changed_at": "2026-11-29 11:33:55",
+        "changed_by_name": "Super Administrateur"
+      },
+      {
+        "id": "10",
+        "agency_id": "1",
+        "entity_type": "REPAIR_ORDER",
+        "entity_id": "1",
+        "from_step": "OR01",
+        "to_step": "OR02",
+        "action_code": "WORK_PREPARED",
+        "note": null,
+        "request_key": null,
+        "changed_by": "1",
+        "changed_at": "2026-11-29 11:33:54",
+        "changed_by_name": "Super Administrateur"
+      },
+      {
+        "id": "9",
+        "agency_id": "1",
+        "entity_type": "REPAIR_ORDER",
+        "entity_id": "1",
+        "from_step": "OR01",
+        "to_step": "OR01",
+        "action_code": "TEAM_UPDATED",
+        "note": "{\"before\":[\"1\",\"2\"],\"after\":[\"2\",\"1\"]}",
+        "request_key": null,
+        "changed_by": "1",
+        "changed_at": "2026-11-29 11:33:53",
+        "changed_by_name": "Super Administrateur"
+      },
+      {
+        "id": "8",
+        "agency_id": "1",
+        "entity_type": "REPAIR_ORDER",
+        "entity_id": "1",
+        "from_step": null,
+        "to_step": "OR01",
+        "action_code": "ORDER_CREATED",
+        "note": "DIA-1795951367164-69447211",
+        "request_key": null,
+        "changed_by": "1",
+        "changed_at": "2026-11-29 11:32:40",
+        "changed_by_name": "Super Administrateur"
+      }
+    ]
+  },
+  "url": "http://127.0.0.1:38083/service/repair-orders/1",
+  "text": "CENTRE DE CONTRÔLE\nTableau de bord général\nPortail des Modules\nCOMMERCIAL & VENTES\nCRM & Prospects\nFiches Clients 360°\nStock Véhicules (VN/VO)\nVentes & Devis\nFactures pro forma\nShowroom & Réception\nLivraisons Véhicules\nAPRÈS-VENTE & ATELIER\nSAV & Ordres de Rép. (OR)\nPièces de Rechange (PR)\nFINANCE & PILOTAGE\nFacturation & Règl.\nComptabilité & Trésorerie\nRapports et indicateurs\nDocuments & GED\nRH & Administration\nSYSTÈME & CONCESSION\nCentre de Notifications\nActivité utilisateurs\nUtilisateurs et habilitations\nParamètres Concession\nS\nSuper Administrateur\nSUPER ADMIN\nAgence principale\nDimanche 29 Novembre 2026\nRechercher VIN, Client, Facture, OR...\n⌘K\nAction Rapide\nS\n\nSuper Administrateur\n\nSUPER ADMIN\n\nSAV\nOR-D1-1795951960874\nOrdre de réparation OR-D1-1795951960874\nCOMPLETED\n\nClient Interne · · BZV-SAV-01\n\nRetour\nClient\n\nClient Interne\n\nKilométrage\n\n12500\n\nVéhicule\n\nTotal accepté\n\n59 450 FCFA\n\nOrdre finalisé\n\nUne seule carte opérationnelle est active. Les étapes terminées restent consultables dans l’historique.\n\nParcours opérationnel finalisé.\n\nHistorique du parcours\nOR05 → COMPLETED\n\nORDER_FINALIZED · Super Administrateur · 2026-11-29 11:35:31\n\nOR04 → OR05\n\nQUALITY_PASSED · Super Administrateur · 2026-11-29 11:35:30\n\nOR03 → OR04\n\nRECONCILIATION_COMPLETED · Super Administrateur · 2026-11-29 11:35:29\n\nOR02 → OR03\n\nWORK_COMPLETED · Super Administrateur · 2026-11-29 11:34:37\n\nOR04 → OR02\n\nReprise qualité volontaire — contrôle du second passage · Super Administrateur · 2026-11-29 11:33:58\n\nOR03 → OR04\n\nRECONCILIATION_COMPLETED · Super Administrateur · 2026-11-29 11:33:57\n\nOR02 → OR03\n\nWORK_COMPLETED · Super Administrateur · 2026-11-29 11:33:56\n\nOR02 → OR02\n\n{\"interventionId\":\"1\",\"actualHours\":2} · Super Administrateur · 2026-11-29 11:33:55\n\nOR01 → OR02\n\nWORK_PREPARED · Super Administrateur · 2026-11-29 11:33:54\n\nOR01 → OR01\n\n{\"before\":[\"1\",\"2\"],\"after\":[\"2\",\"1\"]} · Super Administrateur · 2026-11-29 11:33:53\n\nOR01\n\nDIA-1795951367164-69447211 · Super Administrateur · 2026-11-29 11:32:40\n\nRapprochement validé\nContrôle validé\nOrdre finalisé",
+  "buttons": [
+    "CENTRE DE CONTRÔLE",
+    "COMMERCIAL & VENTES",
+    "APRÈS-VENTE & ATELIER",
+    "FINANCE & PILOTAGE",
+    "SYSTÈME & CONCESSION",
+    "Agence principale",
+    "Rechercher VIN, Client, Facture, OR...\n⌘K",
+    "Action Rapide",
+    "S\n\nSuper Administrateur\n\nSUPER ADMIN",
+    "Retour"
+  ]
+}

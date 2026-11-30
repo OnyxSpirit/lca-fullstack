@@ -13,7 +13,7 @@ test "${DB_NAME:-}" != "" || { echo "DB_NAME requis" >&2; exit 2; }
 echo "$DB_NAME" | grep -Eq 'test|isolated|isolee|integrations' || { echo "Base isolée de test requise" >&2; exit 2; }
 
 inventory_count="$(node --import tsx scripts/inventory-conditional-integrations.ts | node -e 'let s="";process.stdin.on("data",c=>s+=c).on("end",()=>process.stdout.write(String(JSON.parse(s).count)))')"
-test "$inventory_count" = "108" || { echo "108 intégrations attendues, inventaire=$inventory_count" >&2; exit 3; }
+test "$inventory_count" = "109" || { echo "109 intégrations attendues, inventaire=$inventory_count" >&2; exit 3; }
 
 export NODE_ENV=test DATABASE_ROOT="$PWD/database"
 export GED_STORAGE_DIR="$proof_root/runtime/ged" UPLOAD_DIR="$proof_root/runtime/uploads"
@@ -23,6 +23,7 @@ mkdir -p "$ERP17_PDF_DIR" "$RECETTE_PDF_DIR"
 export ADMIN_AGENCY_MYSQL_TEST=1 AGENCY_RBAC_MYSQL_TEST=1 AGENCY_REALTIME_MYSQL_TEST=1
 if [ "${QUALIFICATION_INCLUDE_ADMIN:-0}" = "1" ]; then export SEED_ADMIN_MYSQL_TEST=1; else unset SEED_ADMIN_MYSQL_TEST; fi
 export LCA_REFUND_DB_TEST=1 RUN_BILLING_MYSQL=1 BUDGET_TREASURY_MYSQL_TEST=1 CORR_ERP_02D_MYSQL=1 CORR_ERP_02E_MYSQL=1
+export LCA_SAV02_DB_TEST=1
 export MIGRATION_MYSQL_TEST=1 CRM_AGENCY_MYSQL_TEST=1 CLOSURE_MYSQL_TEST=1 CUSTOMER_IDENTITY_MYSQL_TEST=1
 export CORRECTIF_LCA_STOCK_CLOSURE_MYSQL=1
 export DELIVERY_CHECKLIST_CONCURRENCY_MYSQL_TEST=1 DELIVERY_FINANCIAL_CONCURRENCY_MYSQL_TEST=1 DELIVERY_SERVICE_CONCURRENCY_MYSQL_TEST=1

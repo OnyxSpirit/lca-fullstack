@@ -1,0 +1,26 @@
+{
+  "browser": "Chromium réel via CDP",
+  "twoFactorMode": "déjà configurée",
+  "user": {
+    "id": "3",
+    "email": "sav02-agency-a@qualification.invalid",
+    "role": "SAV02_AGENCY_ACTOR",
+    "agencyId": "1"
+  },
+  "state": {
+    "url": "http://127.0.0.1:38085/service/repair-orders/8",
+    "title": "LCA Automobile App",
+    "text": "COMMERCIAL & VENTES\nFiches Clients 360°\nStock Véhicules (VN/VO)\nAPRÈS-VENTE & ATELIER\nSAV & Ordres de Rép. (OR)\nPièces de Rechange (PR)\nFINANCE & PILOTAGE\nFacturation & Règl.\nA\nActeur SAV Agence A\nSAV02 AGENCY ACTOR\nAgence principale\nDimanche 29 Novembre 2026\nRechercher VIN, Client, Facture, OR...\n⌘K\nAction Rapide\nA\n\nActeur SAV Agence A\n\nSAV02 AGENCY ACTOR\n\nSAV\nOR-D10-1795953760872\nOrdre de réparation OR-D10-1795953760872\nCOMPLETED\n\nClient Interne · · BZV-SAV-01\n\nRetour\nClient\n\nClient Interne\n\nKilométrage\n\n12900\n\nVéhicule\n\nTotal accepté\n\n57 072 FCFA\n\nOrdre finalisé\n\nUne seule carte opérationnelle est active. Les étapes terminées restent consultables dans l’historique.\n\nParcours opérationnel finalisé.\n\nHistorique du parcours\nOR05 → COMPLETED\n\nORDER_FINALIZED · Acteur SAV Agence A · 2026-11-29 12:41:12\n\nOR04 → OR05\n\nQUALITY_PASSED · Acteur SAV Agence A · 2026-11-29 12:41:12\n\nOR03 → OR04\n\nRECONCILIATION_COMPLETED · Acteur SAV Agence A · 2026-11-29 12:41:11\n\nOR02 → OR03\n\nWORK_COMPLETED · Acteur SAV Agence A · 2026-11-29 12:41:11\n\nOR01 → OR02\n\nWORK_PREPARED · Acteur SAV Agence A · 2026-11-29 12:23:02\n\nOR01 → OR01\n\n{\"before\":[\"1\",\"2\"],\"after\":[\"2\",\"1\"]} · Acteur SAV Agence A · 2026-11-29 12:23:01\n\nOR01\n\nDIA-1795953723339-61bd14fb · Super Administrateur · 2026-11-29 12:02:40\n\nTravaux terminés\nRapprochement validé\nContrôle validé\nOrdre finalisé",
+    "buttons": [
+      "COMMERCIAL & VENTES",
+      "APRÈS-VENTE & ATELIER",
+      "FINANCE & PILOTAGE",
+      "Agence principale",
+      "Rechercher VIN, Client, Facture, OR...\n⌘K",
+      "Action Rapide",
+      "A\n\nActeur SAV Agence A\n\nSAV02 AGENCY ACTOR",
+      "Retour"
+    ],
+    "inputs": []
+  }
+}

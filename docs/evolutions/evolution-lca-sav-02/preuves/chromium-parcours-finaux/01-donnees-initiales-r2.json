@@ -1,0 +1,19 @@
+{
+  "agencyA": "1",
+  "agencyB": "3",
+  "adminId": "1",
+  "customerInternal": "3",
+  "customerExternal": "4",
+  "internalVehicleId": "2",
+  "externalVehicleId": "3",
+  "technicians": [
+    "1",
+    "2",
+    "3",
+    "4"
+  ],
+  "scopedUser": {
+    "id": "3",
+    "email": "sav02-agency-a@qualification.invalid"
+  }
+}

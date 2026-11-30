@@ -1,0 +1,57 @@
+{
+  "browser": "Chromium réel via CDP",
+  "twoFactorMode": "déjà configurée",
+  "user": {
+    "id": "3",
+    "email": "sav02-agency-a@qualification.invalid",
+    "role": "SAV02_AGENCY_ACTOR",
+    "agencyId": "1"
+  },
+  "state": {
+    "url": "http://127.0.0.1:38083/service/repair-orders/4",
+    "title": "LCA Automobile App",
+    "text": "COMMERCIAL & VENTES\nFiches Clients 360°\nStock Véhicules (VN/VO)\nAPRÈS-VENTE & ATELIER\nSAV & Ordres de Rép. (OR)\nPièces de Rechange (PR)\nFINANCE & PILOTAGE\nFacturation & Règl.\nA\nActeur SAV Agence A\nSAV02 AGENCY ACTOR\nAgence principale\nDimanche 29 Novembre 2026\nRechercher VIN, Client, Facture, OR...\n⌘K\nAction Rapide\nA\n\nActeur SAV Agence A\n\nSAV02 AGENCY ACTOR\n\nSAV\nOR-D6-1795953231987\nOrdre de réparation OR-D6-1795953231987\nOR01\n\nClient Interne · · BZV-SAV-01\n\nRetour\nClient\n\nClient Interne\n\nKilométrage\n\n12800\n\nVéhicule\n\nTotal accepté\n\n21 402 FCFA\n\nOR01 — Préparation de l’ordre\n\nUne seule carte opérationnelle est active. Les étapes terminées restent consultables dans l’historique.\n\nBrice Kimbembe\nAline Mavoungou\nElise Technique\nEnregistrer l’équipe\nLancer les travaux\nHistorique du parcours\nOR01\n\nDIA-1795953173074-3b5f907b · Acteur SAV Agence A · 2026-11-29 11:53:51\n\nAcceptation enregistrée et OR créé",
+    "buttons": [
+      "COMMERCIAL & VENTES",
+      "APRÈS-VENTE & ATELIER",
+      "FINANCE & PILOTAGE",
+      "Agence principale",
+      "Rechercher VIN, Client, Facture, OR...\n⌘K",
+      "Action Rapide",
+      "A\n\nActeur SAV Agence A\n\nSAV02 AGENCY ACTOR",
+      "Retour",
+      "Enregistrer l’équipe",
+      "Lancer les travaux"
+    ],
+    "inputs": [
+      {
+        "tag": "INPUT",
+        "type": "checkbox",
+        "placeholder": "",
+        "aria": null,
+        "value": "on"
+      },
+      {
+        "tag": "INPUT",
+        "type": "checkbox",
+        "placeholder": "",
+        "aria": null,
+        "value": "on"
+      },
+      {
+        "tag": "INPUT",
+        "type": "checkbox",
+        "placeholder": "",
+        "aria": null,
+        "value": "on"
+      },
+      {
+        "tag": "TEXTAREA",
+        "type": "textarea",
+        "placeholder": "Notes de l’étape",
+        "aria": null,
+        "value": ""
+      }
+    ]
+  }
+}

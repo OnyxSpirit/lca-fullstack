@@ -1,0 +1,36 @@
+{
+  "browser": "Chromium réel via CDP",
+  "twoFactorMode": "déjà configurée",
+  "user": {
+    "id": "3",
+    "email": "sav02-agency-a@qualification.invalid",
+    "role": "SAV02_AGENCY_ACTOR",
+    "agencyId": "1"
+  },
+  "state": {
+    "url": "http://127.0.0.1:38084/parts/repair-orders/1",
+    "title": "LCA Automobile App",
+    "text": "COMMERCIAL & VENTES\nFiches Clients 360°\nStock Véhicules (VN/VO)\nAPRÈS-VENTE & ATELIER\nSAV & Ordres de Rép. (OR)\nPièces de Rechange (PR)\nFINANCE & PILOTAGE\nFacturation & Règl.\nA\nActeur SAV Agence A\nSAV02 AGENCY ACTOR\nAgence principale\nDimanche 29 Novembre 2026\nRechercher VIN, Client, Facture, OR...\n⌘K\nAction Rapide\nA\n\nActeur SAV Agence A\n\nSAV02 AGENCY ACTOR\n\nPièces\nDemandes SAV\nDPI-OR-D10-1795953760872-8\nDPI-OR-D10-1795953760872-8\n\nOR OR-D10-1795953760872 · OPEN\n\nBon PDF\nRetour\nPièces demandées\nSAV02-CHROMIUM-PART · Filtre Chromium SAV02\nDemandé 4 · Préparé 0 · Livré 0 · Reçu 0 · Utilisé 0 · Retourné 0\nPréparer\nEmplacement\nMagasin SAV02 Chromium · 2\nConfirmer\nOpération impossible\n\nStock disponible insuffisant pour la quantité autorisée",
+    "buttons": [
+      "COMMERCIAL & VENTES",
+      "APRÈS-VENTE & ATELIER",
+      "FINANCE & PILOTAGE",
+      "Agence principale",
+      "Rechercher VIN, Client, Facture, OR...\n⌘K",
+      "Action Rapide",
+      "A\n\nActeur SAV Agence A\n\nSAV02 AGENCY ACTOR",
+      "Bon PDF",
+      "Retour",
+      "Préparer",
+      "Confirmer"
+    ],
+    "inputs": [
+      {
+        "tag": "SELECT",
+        "type": "select-one",
+        "aria": null,
+        "value": "1"
+      }
+    ]
+  }
+}

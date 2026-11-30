@@ -1,0 +1,52 @@
+{
+  "browser": "Chromium réel via CDP",
+  "twoFactorMode": "déjà configurée",
+  "user": {
+    "id": "3",
+    "email": "sav02-agency-a@qualification.invalid",
+    "role": "SAV02_AGENCY_ACTOR",
+    "agencyId": "1"
+  },
+  "state": {
+    "url": "http://127.0.0.1:38087/service/repair-orders/10",
+    "title": "LCA Automobile App",
+    "text": "COMMERCIAL & VENTES\nFiches Clients 360°\nStock Véhicules (VN/VO)\nAPRÈS-VENTE & ATELIER\nSAV & Ordres de Rép. (OR)\nPièces de Rechange (PR)\nFINANCE & PILOTAGE\nFacturation & Règl.\nA\nActeur SAV Agence A\nSAV02 AGENCY ACTOR\nAgence principale\nDimanche 29 Novembre 2026\nRechercher VIN, Client, Facture, OR...\n⌘K\nInstaller l’application\nAction Rapide\nA\n\nActeur SAV Agence A\n\nSAV02 AGENCY ACTOR\n\nAffectation des techniciens par tâche\n\nPlusieurs employés techniciens peuvent intervenir sur une même tâche.\n\nSAV\nOR-HIST-SAV02-2025\nOrdre de réparation OR-HIST-SAV02-2025\nPrêt Atelier\n\nClient Interne · · BZV-SAV-01\n\nRetour\nImprimer\nDiagnostic\nContrôle qualité\nRestitution\nClient\n\nClient Interne\n\nKilométrage entrée\n\n11800\n\nGarantie\n\nNon\n\nTotal estimé TTC\n\nÀ déterminer\n\nDossier historique antérieur au workflow séquentiel\n\nGarantie du véhicule\n\nAucun contrat historique\n\nLa garantie du véhicule et la prise en charge de cet ordre de réparation sont deux décisions distinctes.\n\nPrise en charge de cet OR\n\nAucune demande de prise en charge constructeur pour cet OR.\n\nRéception véhicule\n\nKilométrage d’entrée : 11800 km (saisi à la création, non modifiable ici).\n\nRéception indisponible à cette étape.\n\nDiagnostic\n\nÉtape terminée — consultation de l’historique uniquement.\n\nPréparation et chiffrage\n\nPrévision sans réservation, consommation ni mouvement de stock. Les prix et la TVA sont calculés par le serveur.\n\nDisponible pendant le diagnostic et avant la décision client.\n\nPrévision\tQté / heures\tPU HT\tTotal TTC\t\nMain-d’œuvre estimée TTC\n0 FCFA\nForfaits supplémentaires TTC\n0 FCFA\nPièces estimées TTC\n0 FCFA\nTotal estimatif soumis\n0 FCFA\nValidation client\n\nLa validation client sera disponible lorsque le diagnostic et le chiffrage auront été finalisés.\n\nAffectation atelier\n\nPhase atelier terminée — affectations en consultation dans le planning.\n\nInterventions / pointage\n\nAutorisé, pointé et facturable restent trois valeurs indépendantes.\n\nPhase atelier terminée — historique en consultation uniquement.\n\nPièces et main-d’œuvre\nSAV02-CHROMIUM-PART · Filtre Chromium SAV02\nEmplacement\nMagasin SAV02 Chromium\nRéserver\nLignes consommées et facturables\nRéel facturable\n\nLes éléments autorisés, pointés, consommés et facturables restent distincts.\n\nFallback des dossiers antérieurs au chiffrage structuré.\n\nContrôle qualité\n\nÉtape terminée — contrôles en consultation uniquement.\n\nRécapitulatif final\n\nMontants calculés par le serveur à partir des lignes réellement facturables.\n\nSous-total HT\t0 FCFA\nRemises\t0 FCFA\nTVA\t0 FCFA\nTotal TTC\t0 FCFA\nSolde restant\t0 FCFA\n\nDevise : XAF\n\nFacturation\n\nEn attente : la facture est générée automatiquement après validation positive du contrôle qualité.\n\nRemise / clôture\nHistorique du dossier",
+    "buttons": [
+      "COMMERCIAL & VENTES",
+      "APRÈS-VENTE & ATELIER",
+      "FINANCE & PILOTAGE",
+      "Agence principale",
+      "Rechercher VIN, Client, Facture, OR...\n⌘K",
+      "Installer l’application",
+      "Action Rapide",
+      "A\n\nActeur SAV Agence A\n\nSAV02 AGENCY ACTOR",
+      "Retour",
+      "Imprimer",
+      "Diagnostic",
+      "Contrôle qualité",
+      "Restitution",
+      "Réserver"
+    ],
+    "inputs": [
+      {
+        "tag": "SELECT",
+        "type": "select-one",
+        "aria": null,
+        "value": "1"
+      },
+      {
+        "tag": "SELECT",
+        "type": "select-one",
+        "aria": null,
+        "value": "1"
+      },
+      {
+        "tag": "INPUT",
+        "type": "number",
+        "placeholder": "",
+        "aria": null,
+        "value": "1"
+      }
+    ]
+  }
+}

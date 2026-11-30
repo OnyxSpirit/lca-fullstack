@@ -1,0 +1,1927 @@
+{
+  "generatedAt": "2026-11-29T20:59:55.826Z",
+  "sav": [
+    {
+      "title": "EVOLUTION-LCA-SAV-02 : la réception expose les libellés et validations demandés",
+      "file": "frontend/test/evolution-lca-sav-02.behavior.test.ts",
+      "line": 8,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "EVOLUTION-LCA-SAV-02 : Diagnostics SAV et Devis SAV sont des vues séparées",
+      "file": "frontend/test/evolution-lca-sav-02.behavior.test.ts",
+      "line": 20,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "EVOLUTION-LCA-SAV-02 : un OR séquentiel n’affiche qu’une carte opérationnelle dédiée",
+      "file": "frontend/test/evolution-lca-sav-02.behavior.test.ts",
+      "line": 36,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "EVOLUTION-LCA-SAV-02 : la permission spécialisée affiche la préparation des pièces",
+      "file": "frontend/test/evolution-lca-sav-02.behavior.test.ts",
+      "line": 48,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "EVOLUTION-LCA-SAV-02 : le temps réel actualise diagnostics, pièces et techniciens",
+      "file": "frontend/test/evolution-lca-sav-02.behavior.test.ts",
+      "line": 55,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "14C4-FE-01 onglet interne au SAV et permissionné dynamiquement",
+      "file": "frontend/test/external-workshop-customers.behavior.test.ts",
+      "line": 6,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "14C4-FE-02 liste API réelle avec recherche temporisée, pagination et états",
+      "file": "frontend/test/external-workshop-customers.behavior.test.ts",
+      "line": 7,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "14C4-FE-03 détail expose véhicules et OR extérieurs sans montant",
+      "file": "frontend/test/external-workshop-customers.behavior.test.ts",
+      "line": 8,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "14C4-FE-04 réutilise Client 360 et Nouvel OR présélectionné",
+      "file": "frontend/test/external-workshop-customers.behavior.test.ts",
+      "line": 9,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "14C4-FE-05 query keys suivent repair-orders pour invalidation ciblée",
+      "file": "frontend/test/external-workshop-customers.behavior.test.ts",
+      "line": 10,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "OR-PATH-01 le parcours interne utilise les candidats SAV et filtre CONCESSION",
+      "file": "frontend/test/repair-order-paths.behavior.test.ts",
+      "line": 6,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "OR-PATH-02 UNKNOWN est écarté explicitement sans reclassement",
+      "file": "frontend/test/repair-order-paths.behavior.test.ts",
+      "line": 7,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "OR-PATH-03 le parcours extérieur impose confirmation client et véhicule",
+      "file": "frontend/test/repair-order-paths.behavior.test.ts",
+      "line": 8,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "OR-PATH-04 le changement de parcours purge les états spécifiques",
+      "file": "frontend/test/repair-order-paths.behavior.test.ts",
+      "line": 9,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "OR-PATH-05 le contrat d’origine est transmis à la création",
+      "file": "frontend/test/repair-order-paths.behavior.test.ts",
+      "line": 10,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "OR-PATH-06 la recherche client est temporisée et utilise identité ou société",
+      "file": "frontend/test/repair-order-paths.behavior.test.ts",
+      "line": 11,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "aucun véhicule: aucune sélection",
+      "file": "frontend/test/repair-order-vehicle-selection.test.ts",
+      "line": 5,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "véhicule unique: sélection automatique",
+      "file": "frontend/test/repair-order-vehicle-selection.test.ts",
+      "line": 6,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "plusieurs véhicules: choix manuel",
+      "file": "frontend/test/repair-order-vehicle-selection.test.ts",
+      "line": 7,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "contexte prérempli appartenant au client",
+      "file": "frontend/test/repair-order-vehicle-selection.test.ts",
+      "line": 8,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "ancien véhicule absent après changement de client",
+      "file": "frontend/test/repair-order-vehicle-selection.test.ts",
+      "line": 9,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "nouveau client avec véhicule unique après changement",
+      "file": "frontend/test/repair-order-vehicle-selection.test.ts",
+      "line": 10,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "parcours interne: seuls les véhicules CONCESSION sont sélectionnables",
+      "file": "frontend/test/repair-order-vehicle-selection.test.ts",
+      "line": 11,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "parcours extérieur: seuls les véhicules EXTERNAL sont réutilisables",
+      "file": "frontend/test/repair-order-vehicle-selection.test.ts",
+      "line": 12,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "UNKNOWN ne déclenche aucune présélection interne",
+      "file": "frontend/test/repair-order-vehicle-selection.test.ts",
+      "line": 13,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "abandon est une action dédiée sans dialogue navigateur natif",
+      "file": "frontend/test/sav-abandon-or-02.test.ts",
+      "line": 3,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "diagnostic serveur et CTA facture sont affichés",
+      "file": "frontend/test/sav-abandon-or-02.test.ts",
+      "line": 4,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "pending, finalisation et restitution sont câblés",
+      "file": "frontend/test/sav-abandon-or-02.test.ts",
+      "line": 5,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "SAV-ENCAISSEMENT-02 A-F applique exactement la policy centrale du bouton Encaisser",
+      "file": "frontend/test/sav-encaissement-02.test.ts",
+      "line": 8,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "SAV-ENCAISSEMENT-02 réserve formulaire, historique et reçu à Facturation",
+      "file": "frontend/test/sav-encaissement-02.test.ts",
+      "line": 18,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "SAV-ENCAISSEMENT-02 pending, erreur et reconstruction restent pilotés par mutation et serveur",
+      "file": "frontend/test/sav-encaissement-02.test.ts",
+      "line": 27,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "SAV-ENCAISSEMENT-02 conserve le résumé financier en lecture seule avant la remise",
+      "file": "frontend/test/sav-encaissement-02.test.ts",
+      "line": 32,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "SAV-FINANCE-03 affiche les trois montants SAV absolus",
+      "file": "frontend/test/sav-finance-03.test.ts",
+      "line": 10,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "SAV-FINANCE-03 présente et relie une facture Atelier à son vrai OR selon permission",
+      "file": "frontend/test/sav-finance-03.test.ts",
+      "line": 15,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "SAV-FINAL-FE-01 journal expose filtres pagination standard tris et export permissionné",
+      "file": "frontend/test/sav-journal-reporting-final.behavior.test.ts",
+      "line": 7,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "SAV-FINAL-FE-02 reporting change agence via le contexte RBAC et exporte",
+      "file": "frontend/test/sav-journal-reporting-final.behavior.test.ts",
+      "line": 11,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "RESTORE-FE-01 contrat serveur ouvert + service.order.approve: formulaire disponible",
+      "file": "frontend/test/sav-or-restore-01.behavior.test.ts",
+      "line": 5,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "RESTORE-FE-02 contrat serveur ouvert sans service.order.approve: formulaire indisponible",
+      "file": "frontend/test/sav-or-restore-01.behavior.test.ts",
+      "line": 6,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "RESTORE-FE-03 permission présente mais verrou métier: formulaire indisponible",
+      "file": "frontend/test/sav-or-restore-01.behavior.test.ts",
+      "line": 7,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "RESTORE-FE-04 permission et verrou absents: formulaire indisponible",
+      "file": "frontend/test/sav-or-restore-01.behavior.test.ts",
+      "line": 8,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "SAV-OR-UX-03 cumule réception et diagnostic depuis les données serveur après progression et remount",
+      "file": "frontend/test/sav-or-ux03.behavior.test.ts",
+      "line": 8,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "SAV-OR-UX-03 isole les verrous par OR même pour un même client",
+      "file": "frontend/test/sav-or-ux03.behavior.test.ts",
+      "line": 19,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "SAV-OR-UX-03 autorise un nouveau contrôle uniquement après une nouvelle entrée de phase",
+      "file": "frontend/test/sav-or-ux03.behavior.test.ts",
+      "line": 26,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "SAV-OR-UX-03 conserve pending, retry sur erreur et quantités physiques entières dans la vue",
+      "file": "frontend/test/sav-or-ux03.behavior.test.ts",
+      "line": 32,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "SAV-OR-UX-04 restitue le workflow dans son ordre métier strict",
+      "file": "frontend/test/sav-or-ux04.behavior.test.ts",
+      "line": 7,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "SAV-OR-UX-04 ne propose le réel facturable que dans son étape dédiée",
+      "file": "frontend/test/sav-or-ux04.behavior.test.ts",
+      "line": 28,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "SAV-OR-UX-04 préserve les verrous persistants SAV-OR-UX-03",
+      "file": "frontend/test/sav-or-ux04.behavior.test.ts",
+      "line": 36,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "SAV-OR-UX-05 conserve Planifié et expose Annulé depuis le statut backend",
+      "file": "frontend/test/sav-or-ux05.behavior.test.ts",
+      "line": 8,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "SAV-OR-UX-05 ne réintroduit aucun mini-tableau de bord SAV",
+      "file": "frontend/test/sav-or-ux05.behavior.test.ts",
+      "line": 13,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "SAV-OR-UX-05 refuse un statut OR inconnu au lieu de le présenter comme Planifié",
+      "file": "frontend/test/sav-or-ux05.behavior.test.ts",
+      "line": 20,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "SAV-OR-UX-05 ne repropose pas l’annulation sur un OR déjà annulé",
+      "file": "frontend/test/sav-or-ux05.behavior.test.ts",
+      "line": 26,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "SAV-OR-UX-05 invalide liste et statistiques après annulation puis les recharge au remount",
+      "file": "frontend/test/sav-or-ux05.behavior.test.ts",
+      "line": 31,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "SAV-OR-UX-06 applique immédiatement les clics et conserve la dernière intention rapide",
+      "file": "frontend/test/sav-or-ux06.behavior.test.ts",
+      "line": 6,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "SAV-OR-UX-06 garde les items indépendants et isole OR et cycles qualité",
+      "file": "frontend/test/sav-or-ux06.behavior.test.ts",
+      "line": 15,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "SAV-OR-UX-06 réconcilie avec la vérité serveur au refetch ou remount",
+      "file": "frontend/test/sav-or-ux06.behavior.test.ts",
+      "line": 24,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "SAV-OR-UX-06 conserve la sauvegarde globale, les checkboxes natives et le message erreur existant",
+      "file": "frontend/test/sav-or-ux06.behavior.test.ts",
+      "line": 33,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "WORKFLOW-FE-01 passage après acceptation annonce la préparation atelier, pas un faux démarrage",
+      "file": "frontend/test/sav-or-workflow-01.behavior.test.ts",
+      "line": 6,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "WORKFLOW-FE-02 annulation disparaît uniquement après preuve serveur",
+      "file": "frontend/test/sav-or-workflow-01.behavior.test.ts",
+      "line": 7,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "WORKFLOW-FE-03 le frontend ne persiste ni ne recalcule workStarted",
+      "file": "frontend/test/sav-or-workflow-01.behavior.test.ts",
+      "line": 8,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "SAV-OR-11 masque les actions des affectations terminées et annulées",
+      "file": "frontend/test/sav-or10-13.behavior.test.ts",
+      "line": 5,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "SAV-OR-12 affiche les lignes et le récapitulatif financier responsive",
+      "file": "frontend/test/sav-or10-13.behavior.test.ts",
+      "line": 11,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "SAV-OR-13 verrouille le diagnostic futur mais conserve son historique",
+      "file": "frontend/test/sav-or10-13.behavior.test.ts",
+      "line": 18,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "les étapes futures expliquent leur verrouillage et les étapes passées restent consultables",
+      "file": "frontend/test/sav-or16-18.behavior.test.ts",
+      "line": 7,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "PRET masque l’annulation et la saisie opérationnelle ne contient aucun tarif",
+      "file": "frontend/test/sav-or16-18.behavior.test.ts",
+      "line": 13,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "SAV-OR-19 affiche toutes les lignes de l’historique sans réduire par OR",
+      "file": "frontend/test/sav-or19.behavior.test.ts",
+      "line": 5,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "SAV-OR-20 présente le chiffrage avant une validation client read-only",
+      "file": "frontend/test/sav-or20.behavior.test.ts",
+      "line": 5,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "SAV-OR-21 affiche autorisé, pointé et facturable sans ressaisie des heures",
+      "file": "frontend/test/sav-or21.behavior.test.ts",
+      "line": 2,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "SAV-OR-22 bloque le bouton qualité depuis l’état serveur et explique la raison",
+      "file": "frontend/test/sav-or22.behavior.test.ts",
+      "line": 7,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "SAV-OR-22 conserve l’ordre métier SAV",
+      "file": "frontend/test/sav-or22.behavior.test.ts",
+      "line": 21,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "SAV-OR-23 reconstruit le verrou serveur et masque les actions sensibles",
+      "file": "frontend/test/sav-or23.behavior.test.ts",
+      "line": 7,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "SAV-OR-23 préserve le verrou SAV-OR-22 et le workflow",
+      "file": "frontend/test/sav-or23.behavior.test.ts",
+      "line": 21,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "OR24-FE-01 décision envoyée provient du bouton submit et non d’un setState asynchrone",
+      "file": "frontend/test/sav-or24.behavior.test.ts",
+      "line": 7,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "OR24-FE-02 refus persistant est dérivé du contrat serveur",
+      "file": "frontend/test/sav-or24.behavior.test.ts",
+      "line": 8,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "OR24-FE-03 démarrer les travaux disparaît après refus",
+      "file": "frontend/test/sav-or24.behavior.test.ts",
+      "line": 9,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "OR24-FE-04 message métier terminal est visible",
+      "file": "frontend/test/sav-or24.behavior.test.ts",
+      "line": 10,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "OR24-FE-05 actions atelier ne sont plus exécutables après refus",
+      "file": "frontend/test/sav-or24.behavior.test.ts",
+      "line": 11,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "OR24-FE-06 refus survit au refresh sans état global partagé",
+      "file": "frontend/test/sav-or24.behavior.test.ts",
+      "line": 12,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "OR24-FE-07 refus avant travaux dépend de la décision serveur",
+      "file": "frontend/test/sav-or24.behavior.test.ts",
+      "line": 13,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "OR24-FE-08 garantie partielle ne modifie pas le verrou du refus",
+      "file": "frontend/test/sav-or24.behavior.test.ts",
+      "line": 14,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "OR25-FE-01 premier rendu et remount utilisent canDecide serveur",
+      "file": "frontend/test/sav-or25.behavior.test.ts",
+      "line": 9,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "OR25-FE-02 Accepter et Refuser existent dans le formulaire reconstructible",
+      "file": "frontend/test/sav-or25.behavior.test.ts",
+      "line": 10,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "OR25-FE-03 démarrage exige une acceptation persistée",
+      "file": "frontend/test/sav-or25.behavior.test.ts",
+      "line": 11,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "OR25-FE-04 acceptation et refus affichés proviennent des approvals API",
+      "file": "frontend/test/sav-or25.behavior.test.ts",
+      "line": 12,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "OR25-FE-05 refus reste terminal après reconstruction",
+      "file": "frontend/test/sav-or25.behavior.test.ts",
+      "line": 13,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "OR25-FE-06 brouillon local ne pilote pas existence étape",
+      "file": "frontend/test/sav-or25.behavior.test.ts",
+      "line": 14,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "OR25-FE-07 changement OR recharge une query indexée par id",
+      "file": "frontend/test/sav-or25.behavior.test.ts",
+      "line": 15,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "OR25-FE-08 montant est fourni par le contrat serveur",
+      "file": "frontend/test/sav-or25.behavior.test.ts",
+      "line": 16,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "OR25-FE-09 Garantie PENDING a une raison serveur explicite après F5",
+      "file": "frontend/test/sav-or25.behavior.test.ts",
+      "line": 17,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "OR25-FE-10 Garantie APPROVED est reconstruite via le contrat serveur",
+      "file": "frontend/test/sav-or25.behavior.test.ts",
+      "line": 18,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "OR25-FE-11 décision submit vient explicitement du bouton",
+      "file": "frontend/test/sav-or25.behavior.test.ts",
+      "line": 19,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "OR25-FE-12 mutation invalide la query détail",
+      "file": "frontend/test/sav-or25.behavior.test.ts",
+      "line": 20,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "OR25-FE-13 contrat est typé et mappé",
+      "file": "frontend/test/sav-or25.behavior.test.ts",
+      "line": 21,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "OR25-FE-14 booléen SQL 0 est reconstruit comme refus",
+      "file": "frontend/test/sav-or25.behavior.test.ts",
+      "line": 22,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "OR25-FE-15 aucune persistance navigateur métier dans l’écran",
+      "file": "frontend/test/sav-or25.behavior.test.ts",
+      "line": 23,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "UI06-FE-01 PENDING expose l’approbation",
+      "file": "frontend/test/sav-warranty-ui-06.behavior.test.ts",
+      "line": 10,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "UI06-FE-02 PENDING expose le refus",
+      "file": "frontend/test/sav-warranty-ui-06.behavior.test.ts",
+      "line": 11,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "UI06-FE-03 les choix TOTAL et PARTIEL sont libellés en français",
+      "file": "frontend/test/sav-warranty-ui-06.behavior.test.ts",
+      "line": 12,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "UI06-FE-04 approbation exige constructeur et autorisation",
+      "file": "frontend/test/sav-warranty-ui-06.behavior.test.ts",
+      "line": 13,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "UI06-FE-05 les motifs de désactivation sont visibles",
+      "file": "frontend/test/sav-warranty-ui-06.behavior.test.ts",
+      "line": 14,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "UI06-FE-06 APPROVED transmet le mode, le constructeur et la référence",
+      "file": "frontend/test/sav-warranty-ui-06.behavior.test.ts",
+      "line": 15,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "UI06-FE-07 REJECTED demande confirmation métier et transmet le motif",
+      "file": "frontend/test/sav-warranty-ui-06.behavior.test.ts",
+      "line": 16,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "UI06-FE-08 APPROVED est reconstruit depuis la version serveur",
+      "file": "frontend/test/sav-warranty-ui-06.behavior.test.ts",
+      "line": 17,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "UI06-FE-09 REJECTED reste rendu après refetch",
+      "file": "frontend/test/sav-warranty-ui-06.behavior.test.ts",
+      "line": 18,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "UI06-FE-10 PENDING reste traitable après refetch",
+      "file": "frontend/test/sav-warranty-ui-06.behavior.test.ts",
+      "line": 19,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "UI06-FE-11 absence de permission expliquée sans actions",
+      "file": "frontend/test/sav-warranty-ui-06.behavior.test.ts",
+      "line": 20,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "UI06-FE-12 un montant non alloué est À déterminer",
+      "file": "frontend/test/sav-warranty-ui-06.behavior.test.ts",
+      "line": 21,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "UI06-FE-13 une allocation réelle zéro passe par formatCurrency",
+      "file": "frontend/test/sav-warranty-ui-06.behavior.test.ts",
+      "line": 22,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "UI06-FE-14 la création OR ne réintroduit aucune checkbox garantie",
+      "file": "frontend/test/sav-warranty-ui-06.behavior.test.ts",
+      "line": 23,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "UI06-FE-15 la mutation refetch le détail OR",
+      "file": "frontend/test/sav-warranty-ui-06.behavior.test.ts",
+      "line": 24,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "UI06-FE-16 PENDING seul verrouille la réception",
+      "file": "frontend/test/sav-warranty-ui-06.behavior.test.ts",
+      "line": 25,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "UI07-FE-01 PENDING affiche la raison serveur",
+      "file": "frontend/test/sav-warranty-ui-07.behavior.test.ts",
+      "line": 11,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "UI07-FE-02/03/04 APPROVED FULL, PARTIAL et REJECTED ne sont pas recalculés dans React",
+      "file": "frontend/test/sav-warranty-ui-07.behavior.test.ts",
+      "line": 12,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "UI07-FE-05 OR sans garantie ne reçoit aucune condition additionnelle",
+      "file": "frontend/test/sav-warranty-ui-07.behavior.test.ts",
+      "line": 13,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "UI07-FE-06 canDecide vient du serveur",
+      "file": "frontend/test/sav-warranty-ui-07.behavior.test.ts",
+      "line": 14,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "UI07-FE-07/08/09 refetch mappe canDecide et blockReason",
+      "file": "frontend/test/sav-warranty-ui-07.behavior.test.ts",
+      "line": 15,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "UI07-FE-10 permission absente reçoit une explication distincte",
+      "file": "frontend/test/sav-warranty-ui-07.behavior.test.ts",
+      "line": 16,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "UI07-FE-11 acceptation utilise toujours la mutation persistée",
+      "file": "frontend/test/sav-warranty-ui-07.behavior.test.ts",
+      "line": 17,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "UI07-FE-12 refus est déterminé par le bouton submit",
+      "file": "frontend/test/sav-warranty-ui-07.behavior.test.ts",
+      "line": 18,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "UI07-FE-13 démarrage exige toujours APPROVED",
+      "file": "frontend/test/sav-warranty-ui-07.behavior.test.ts",
+      "line": 19,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "UI07-FE-14 code constructeur est en lecture seule",
+      "file": "frontend/test/sav-warranty-ui-07.behavior.test.ts",
+      "line": 20,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "UI07-FE-15 N° autorisation est un champ distinct saisissable",
+      "file": "frontend/test/sav-warranty-ui-07.behavior.test.ts",
+      "line": 21,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "UI07-FE-16 aucune comparaison code/autorisation",
+      "file": "frontend/test/sav-warranty-ui-07.behavior.test.ts",
+      "line": 22,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "UI07-FE-17 UI-06 conserve décisions et double soumission",
+      "file": "frontend/test/sav-warranty-ui-07.behavior.test.ts",
+      "line": 23,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "UI07-FE-18 SAV-OR-25 conserve le contrat typé",
+      "file": "frontend/test/sav-warranty-ui-07.behavior.test.ts",
+      "line": 24,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "UI08-FE-01 la sélection véhicule interne ou externe interroge automatiquement l’éligibilité",
+      "file": "frontend/test/sav-warranty-ui-08.behavior.test.ts",
+      "line": 10,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "UI08-FE-02 le nom et le code constructeur sont affichés",
+      "file": "frontend/test/sav-warranty-ui-08.behavior.test.ts",
+      "line": 11,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "UI08-FE-03 la limite NULL n’est jamais rendue à zéro",
+      "file": "frontend/test/sav-warranty-ui-08.behavior.test.ts",
+      "line": 12,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "UI08-FE-04 dates, statut, durée et kilométrage de référence sont affichés",
+      "file": "frontend/test/sav-warranty-ui-08.behavior.test.ts",
+      "line": 13,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "UI08-FE-05 aucun sélecteur manuel constructeur ni checkbox garantie",
+      "file": "frontend/test/sav-warranty-ui-08.behavior.test.ts",
+      "line": 14,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "UI08-FE-06 absence de contrat, expiration et limite dépassée sont distinctes",
+      "file": "frontend/test/sav-warranty-ui-08.behavior.test.ts",
+      "line": 15,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "UI08-FE-07 chargement et erreur API sont distincts de l’absence de garantie",
+      "file": "frontend/test/sav-warranty-ui-08.behavior.test.ts",
+      "line": 16,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "UI08-FE-08 le cache est isolé par véhicule et kilométrage",
+      "file": "frontend/test/sav-warranty-ui-08.behavior.test.ts",
+      "line": 17,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "UI08-FE-09 fermeture et remount désactivent puis reconstruisent la requête",
+      "file": "frontend/test/sav-warranty-ui-08.behavior.test.ts",
+      "line": 18,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "UI08-FE-10 WarrantyCard affiche nom et code en lecture seule",
+      "file": "frontend/test/sav-warranty-ui-08.behavior.test.ts",
+      "line": 19,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "UI08-FE-11 seuls type, autorisation et commentaire sont éditables pour la décision",
+      "file": "frontend/test/sav-warranty-ui-08.behavior.test.ts",
+      "line": 20,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "UI08-FE-12 FULL et PARTIAL restent disponibles",
+      "file": "frontend/test/sav-warranty-ui-08.behavior.test.ts",
+      "line": 21,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "UI08-FE-13 code constructeur et autorisation restent distincts",
+      "file": "frontend/test/sav-warranty-ui-08.behavior.test.ts",
+      "line": 22,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "UI08-FE-14 UI-07 conserve canDecide et blockReason serveur",
+      "file": "frontend/test/sav-warranty-ui-08.behavior.test.ts",
+      "line": 23,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "création détecte automatiquement la garantie contractuelle",
+      "file": "frontend/test/sav-warranty-v1.behavior.test.ts",
+      "line": 3,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "réel affiche total, constructeur et reste client",
+      "file": "frontend/test/sav-warranty-v1.behavior.test.ts",
+      "line": 4,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "permissions manage et approve pilotent les actions",
+      "file": "frontend/test/sav-warranty-v1.behavior.test.ts",
+      "line": 5,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "SAV-OR-22 frontend inclut la ventilation garantie",
+      "file": "frontend/test/sav-warranty-v1.behavior.test.ts",
+      "line": 6,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "reporting garantie affiche KPI et tableau",
+      "file": "frontend/test/sav-warranty-v1.behavior.test.ts",
+      "line": 7,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "règlement constructeur et filtres reporting sont exposés sous permissions",
+      "file": "frontend/test/sav-warranty-v1.behavior.test.ts",
+      "line": 8,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "WW05-FE-01 création affiche automatiquement le contrat du véhicule",
+      "file": "frontend/test/sav-warranty-workflow-05.behavior.test.ts",
+      "line": 2,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "WW05-FE-02 tous les états techniques ont une traduction métier",
+      "file": "frontend/test/sav-warranty-workflow-05.behavior.test.ts",
+      "line": 3,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "WW05-FE-03 réception PENDING est désactivée et expliquée",
+      "file": "frontend/test/sav-warranty-workflow-05.behavior.test.ts",
+      "line": 4,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "WW05-FE-04 décision finale débloque par condition PENDING exacte",
+      "file": "frontend/test/sav-warranty-workflow-05.behavior.test.ts",
+      "line": 5,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "WW05-FE-05 inconnu est À déterminer et non zéro",
+      "file": "frontend/test/sav-warranty-workflow-05.behavior.test.ts",
+      "line": 6,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "WW05-FE-06 vocabulaire Répartition remplace Ventilation",
+      "file": "frontend/test/sav-warranty-workflow-05.behavior.test.ts",
+      "line": 7,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "WW05-FE-07 raison du bouton Approuver désactivé visible",
+      "file": "frontend/test/sav-warranty-workflow-05.behavior.test.ts",
+      "line": 8,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "VIN-HARM-UI-01..06 saisie 16/17/18/19 et collages restent bornés dans l’état",
+      "file": "frontend/test/vin-stock-sav-harmonization.test.ts",
+      "line": 9,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "VIN-HARM-UI-07..09 suppression, remplacement et majuscules restent possibles",
+      "file": "frontend/test/vin-stock-sav-harmonization.test.ts",
+      "line": 18,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "VIN-HARM-UI-10..12 validation technique distingue incomplet, valide et caractères spéciaux",
+      "file": "frontend/test/vin-stock-sav-harmonization.test.ts",
+      "line": 25,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "VIN-STRICT-UI-01..08 I, O et Q sont refusés et signalés explicitement",
+      "file": "frontend/test/vin-stock-sav-harmonization.test.ts",
+      "line": 31,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "VIN-HARM-UI-13..16 les deux formulaires combinent limite HTML et normalisation contrôlée",
+      "file": "frontend/test/vin-stock-sav-harmonization.test.ts",
+      "line": 43,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "VIN-HARM-UI-17 la recherche SAV utilise la valeur normalisée et aucun décodeur VIN externe",
+      "file": "frontend/test/vin-stock-sav-harmonization.test.ts",
+      "line": 56,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "planning exige workshop.view avant ses requêtes",
+      "file": "frontend/test/workshop-dynamic-rbac.test.ts",
+      "line": 6,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "édition planning exige workshop.plan",
+      "file": "frontend/test/workshop-dynamic-rbac.test.ts",
+      "line": 7,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "sélecteur technicien dépend de assign_technician",
+      "file": "frontend/test/workshop-dynamic-rbac.test.ts",
+      "line": 8,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "sélecteur pont dépend de assign_bay",
+      "file": "frontend/test/workshop-dynamic-rbac.test.ts",
+      "line": 9,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "productivité non autorisée ne lance pas de requête",
+      "file": "frontend/test/workshop-dynamic-rbac.test.ts",
+      "line": 10,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "KPI productivité sont masqués sans permission",
+      "file": "frontend/test/workshop-dynamic-rbac.test.ts",
+      "line": 11,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "requêtes de ressources sont conditionnelles",
+      "file": "frontend/test/workshop-dynamic-rbac.test.ts",
+      "line": 12,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "commandes session sont pilotées par session.track",
+      "file": "frontend/test/workshop-dynamic-rbac.test.ts",
+      "line": 13,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "14C5B-FE le modèle des trois origines réconcilie les KPI y compris un CA négatif",
+      "file": "frontend/test/workshop-origin-reporting.behavior.test.ts",
+      "line": 7,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "14C5B-FE filtrer une origine ne reclassifie pas UNKNOWN",
+      "file": "frontend/test/workshop-origin-reporting.behavior.test.ts",
+      "line": 17,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "BAREMES-01 migration 040 crée le référentiel et migre T1-T4 sans écraser",
+      "file": "backend-node/test/dynamic-workshop-labor-rates.test.ts",
+      "line": 5,
+      "proof": "preuves/qualification-finale-r5/backend-tests-node22-r13.log"
+    },
+    {
+      "title": "BAREMES-02 snapshots historiques sont additifs et non destructifs",
+      "file": "backend-node/test/dynamic-workshop-labor-rates.test.ts",
+      "line": 6,
+      "proof": "preuves/qualification-finale-r5/backend-tests-node22-r13.log"
+    },
+    {
+      "title": "BAREMES-03 résolution explicite concession puis agence sans suppression historique",
+      "file": "backend-node/test/dynamic-workshop-labor-rates.test.ts",
+      "line": 7,
+      "proof": "preuves/qualification-finale-r5/backend-tests-node22-r13.log"
+    },
+    {
+      "title": "BAREMES-04 administration reste RBAC dynamique et refuse OWN collectif",
+      "file": "backend-node/test/dynamic-workshop-labor-rates.test.ts",
+      "line": 8,
+      "proof": "preuves/qualification-finale-r5/backend-tests-node22-r13.log"
+    },
+    {
+      "title": "BAREMES-05 SAV résout le tarif serveur et snapshotte identité code libellé",
+      "file": "backend-node/test/dynamic-workshop-labor-rates.test.ts",
+      "line": 9,
+      "proof": "preuves/qualification-finale-r5/backend-tests-node22-r13.log"
+    },
+    {
+      "title": "BAREMES-06 interfaces Paramètres et SAV consomment une collection dynamique",
+      "file": "backend-node/test/dynamic-workshop-labor-rates.test.ts",
+      "line": 10,
+      "proof": "preuves/qualification-finale-r5/backend-tests-node22-r13.log"
+    },
+    {
+      "title": "ERP-08 facture atelier persiste le régime et le taux de TVA",
+      "file": "backend-node/test/erp08-workshop-document.test.ts",
+      "line": 8,
+      "proof": "preuves/qualification-finale-r5/backend-tests-node22-r13.log"
+    },
+    {
+      "title": "ERP-08 pied de page reste dans la zone imprimable A4",
+      "file": "backend-node/test/erp08-workshop-document.test.ts",
+      "line": 14,
+      "proof": "preuves/qualification-finale-r5/backend-tests-node22-r13.log"
+    },
+    {
+      "title": "REC09-KM synchronise sans régression le kilométrage aux deux restitutions",
+      "file": "backend-node/test/erp09-workshop-mileage.test.ts",
+      "line": 7,
+      "proof": "preuves/qualification-finale-r5/backend-tests-node22-r13.log"
+    },
+    {
+      "title": "REC09-KM verrouille le véhicule et préserve les rejouages",
+      "file": "backend-node/test/erp09-workshop-mileage.test.ts",
+      "line": 15,
+      "proof": "preuves/qualification-finale-r5/backend-tests-node22-r13.log"
+    },
+    {
+      "title": "EVOLUTION-LCA-SAV-02 : la migration 139 reste additive et porte les étapes persistées",
+      "file": "backend-node/test/evolution-lca-sav-02.test.ts",
+      "line": 8,
+      "proof": "preuves/qualification-finale-r5/backend-tests-node22-r13.log"
+    },
+    {
+      "title": "EVOLUTION-LCA-SAV-02 : les transitions sont serveur, verrouillées et séparées de la décision devis",
+      "file": "backend-node/test/evolution-lca-sav-02.test.ts",
+      "line": 19,
+      "proof": "preuves/qualification-finale-r5/backend-tests-node22-r13.log"
+    },
+    {
+      "title": "EVOLUTION-LCA-SAV-02 : les techniciens proviennent exclusivement des employés RH éligibles",
+      "file": "backend-node/test/evolution-lca-sav-02.test.ts",
+      "line": 30,
+      "proof": "preuves/qualification-finale-r5/backend-tests-node22-r13.log"
+    },
+    {
+      "title": "14C2-01 normalisation VIN réelle et stricte",
+      "file": "backend-node/test/lot14c2-workshop-external-vehicles.test.ts",
+      "line": 7,
+      "proof": "preuves/qualification-finale-r5/backend-tests-node22-r13.log"
+    },
+    {
+      "title": "14C2-02 normalisation immatriculation",
+      "file": "backend-node/test/lot14c2-workshop-external-vehicles.test.ts",
+      "line": 8,
+      "proof": "preuves/qualification-finale-r5/backend-tests-node22-r13.log"
+    },
+    {
+      "title": "14C2-03 routes dédiées montées sans frontend",
+      "file": "backend-node/test/lot14c2-workshop-external-vehicles.test.ts",
+      "line": 9,
+      "proof": "preuves/qualification-finale-r5/backend-tests-node22-r13.log"
+    },
+    {
+      "title": "14C2-04 valeurs commerciales imposées côté serveur",
+      "file": "backend-node/test/lot14c2-workshop-external-vehicles.test.ts",
+      "line": 10,
+      "proof": "preuves/qualification-finale-r5/backend-tests-node22-r13.log"
+    },
+    {
+      "title": "14C2-05 création véhicule et association transactionnelle",
+      "file": "backend-node/test/lot14c2-workshop-external-vehicles.test.ts",
+      "line": 11,
+      "proof": "preuves/qualification-finale-r5/backend-tests-node22-r13.log"
+    },
+    {
+      "title": "14C2-06 doublons VIN et plaque différenciés",
+      "file": "backend-node/test/lot14c2-workshop-external-vehicles.test.ts",
+      "line": 12,
+      "proof": "preuves/qualification-finale-r5/backend-tests-node22-r13.log"
+    },
+    {
+      "title": "14C2-07 nouvelles relations normalisées et historique préservé",
+      "file": "backend-node/test/lot14c2-workshop-external-vehicles.test.ts",
+      "line": 13,
+      "proof": "preuves/qualification-finale-r5/backend-tests-node22-r13.log"
+    },
+    {
+      "title": "14C2-08 conflits relation et propriétaire",
+      "file": "backend-node/test/lot14c2-workshop-external-vehicles.test.ts",
+      "line": 14,
+      "proof": "preuves/qualification-finale-r5/backend-tests-node22-r13.log"
+    },
+    {
+      "title": "14C2-09 scopes OWN/AGENCY recoupés avec le client",
+      "file": "backend-node/test/lot14c2-workshop-external-vehicles.test.ts",
+      "line": 15,
+      "proof": "preuves/qualification-finale-r5/backend-tests-node22-r13.log"
+    },
+    {
+      "title": "14C2-10 cinq permissions sans attribution automatique",
+      "file": "backend-node/test/lot14c2-workshop-external-vehicles.test.ts",
+      "line": 16,
+      "proof": "preuves/qualification-finale-r5/backend-tests-node22-r13.log"
+    },
+    {
+      "title": "14C2-11 audit contextualisé",
+      "file": "backend-node/test/lot14c2-workshop-external-vehicles.test.ts",
+      "line": 17,
+      "proof": "preuves/qualification-finale-r5/backend-tests-node22-r13.log"
+    },
+    {
+      "title": "14C2-12 protections vente et devis préservées",
+      "file": "backend-node/test/lot14c2-workshop-external-vehicles.test.ts",
+      "line": 18,
+      "proof": "preuves/qualification-finale-r5/backend-tests-node22-r13.log"
+    },
+    {
+      "title": "14C2-13 OR et fiche 360 fusionnent trois sources",
+      "file": "backend-node/test/lot14c2-workshop-external-vehicles.test.ts",
+      "line": 19,
+      "proof": "preuves/qualification-finale-r5/backend-tests-node22-r13.log"
+    },
+    {
+      "title": "14C2-14 baseline fraîche absorbe 071",
+      "file": "backend-node/test/lot14c2-workshop-external-vehicles.test.ts",
+      "line": 20,
+      "proof": "preuves/qualification-finale-r5/backend-tests-node22-r13.log"
+    },
+    {
+      "title": "14C5B origine validée sans fallback ni reclassement",
+      "file": "backend-node/test/lot14c5b-workshop-report.test.ts",
+      "line": 11,
+      "proof": "preuves/qualification-finale-r5/backend-tests-node22-r13.log"
+    },
+    {
+      "title": "14C5B dates semi-ouvertes et sources métier distinctes",
+      "file": "backend-node/test/lot14c5b-workshop-report.test.ts",
+      "line": 19,
+      "proof": "preuves/qualification-finale-r5/backend-tests-node22-r13.log"
+    },
+    {
+      "title": "14C5B montants préagrégés sans SUM DISTINCT ni actual_total",
+      "file": "backend-node/test/lot14c5b-workshop-report.test.ts",
+      "line": 24,
+      "proof": "preuves/qualification-finale-r5/backend-tests-node22-r13.log"
+    },
+    {
+      "title": "14C5B finance filtre statuts et déduplique le remboursement legacy",
+      "file": "backend-node/test/lot14c5b-workshop-report.test.ts",
+      "line": 31,
+      "proof": "preuves/qualification-finale-r5/backend-tests-node22-r13.log"
+    },
+    {
+      "title": "14C5B rapport et export réutilisent le même agrégateur et le RBAC financier",
+      "file": "backend-node/test/lot14c5b-workshop-report.test.ts",
+      "line": 39,
+      "proof": "preuves/qualification-finale-r5/backend-tests-node22-r13.log"
+    },
+    {
+      "title": "14C5B CSV conserve BOM, protège les cellules et expose les trois groupes",
+      "file": "backend-node/test/lot14c5b-workshop-report.test.ts",
+      "line": 45,
+      "proof": "preuves/qualification-finale-r5/backend-tests-node22-r13.log"
+    }
+  ],
+  "stock": [
+    {
+      "title": "section simplifiée et bouton Nouvelle commande",
+      "file": "frontend/test/correctif-lca-stock-01.behavior.test.ts",
+      "line": 3,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "formulaire limité aux cinq informations autorisées",
+      "file": "frontend/test/correctif-lca-stock-01.behavior.test.ts",
+      "line": 4,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "tableau, filtres, détail, historique et navigation présents",
+      "file": "frontend/test/correctif-lca-stock-01.behavior.test.ts",
+      "line": 5,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "six KPI sont présents avec les libellés validés sans KPI Démonstration",
+      "file": "frontend/test/correctif-lca-stock-01.behavior.test.ts",
+      "line": 6,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "marque et modèle acceptent recherche, sélection et ajout explicite",
+      "file": "frontend/test/correctif-lca-stock-01.behavior.test.ts",
+      "line": 7,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "STOCK-SAV-UI-01 illustration, navigation et points d’entrée corrigés",
+      "file": "frontend/test/correctif-lca-stock-sav-01.behavior.test.ts",
+      "line": 11,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "STOCK-SAV-UI-02 inventaire ouvert une seule fois sans téléchargement de secours",
+      "file": "frontend/test/correctif-lca-stock-sav-01.behavior.test.ts",
+      "line": 20,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "STOCK-SAV-UI-03 diagnostic strict et trois qualités seulement",
+      "file": "frontend/test/correctif-lca-stock-sav-01.behavior.test.ts",
+      "line": 27,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "ERP19-FE-01 les opérations spécialisées existent sans service.order.update",
+      "file": "frontend/test/erp19-parts-workflow.behavior.test.ts",
+      "line": 8,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "ERP19-FE-02 chaque action reste conditionnée par sa permission",
+      "file": "frontend/test/erp19-parts-workflow.behavior.test.ts",
+      "line": 13,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "ERP19-FE-03 aucune autorisation ne dépend d’un nom de rôle",
+      "file": "frontend/test/erp19-parts-workflow.behavior.test.ts",
+      "line": 19,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "ERP19-FE-04 un profil Pièces dispose d’une file dédiée sans service.order.update",
+      "file": "frontend/test/erp19-parts-workflow.behavior.test.ts",
+      "line": 23,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "14C.3 sépare les modes et filtre les véhicules selon leur origine",
+      "file": "frontend/test/external-vehicle-reception.behavior.test.ts",
+      "line": 7,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "14C.3 recherche les candidats SAV et crée dans les référentiels centraux avec RBAC dynamique",
+      "file": "frontend/test/external-vehicle-reception.behavior.test.ts",
+      "line": 15,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "14C.3 gère détection, création, association et conflits véhicule",
+      "file": "frontend/test/external-vehicle-reception.behavior.test.ts",
+      "line": 23,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "14C.3 conserve auto-sélection interne et création OR avec verrou pending",
+      "file": "frontend/test/external-vehicle-reception.behavior.test.ts",
+      "line": 33,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "PARTS-FE-01 catalogue ne charge pas sans permission",
+      "file": "frontend/test/parts-rbac.test.ts",
+      "line": 6,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "PARTS-FE-02 commandes ne chargent pas sans permission",
+      "file": "frontend/test/parts-rbac.test.ts",
+      "line": 7,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "PARTS-FE-03 mouvements ne chargent pas sans stock.view",
+      "file": "frontend/test/parts-rbac.test.ts",
+      "line": 8,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "PARTS-FE-04 inventaire utilise inventory.manage",
+      "file": "frontend/test/parts-rbac.test.ts",
+      "line": 9,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "PARTS-FE-05 ajustement utilise stock.adjust",
+      "file": "frontend/test/parts-rbac.test.ts",
+      "line": 10,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "PARTS-FE-06 retour utilise stock.adjust séparément",
+      "file": "frontend/test/parts-rbac.test.ts",
+      "line": 11,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "PARTS-FE-07 transfert utilise stock.move",
+      "file": "frontend/test/parts-rbac.test.ts",
+      "line": 12,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "PARTS-FE-08 approvisionnements nécessitent purchase_order.view",
+      "file": "frontend/test/parts-rbac.test.ts",
+      "line": 13,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "PARTS-FE-09 actions de réservation proposées contrôlent leurs permissions dédiées",
+      "file": "frontend/test/parts-rbac.test.ts",
+      "line": 14,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "PARTS-FE-10 les hooks Parts acceptent requestEnabled",
+      "file": "frontend/test/parts-rbac.test.ts",
+      "line": 19,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "PR-04 affiche un emplacement, plusieurs emplacements ou Non affecté depuis stocks",
+      "file": "frontend/test/pr04-parts-location-list.behavior.test.ts",
+      "line": 5,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "RH-STOCK-UX-02 clarifie l unité de mesure sans la convertir en nombre",
+      "file": "frontend/test/rh-stock-ux02.behavior.test.ts",
+      "line": 8,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "RH-STOCK-UX-02 laisse le seuil vide, conserve zéro explicite et les décimales",
+      "file": "frontend/test/rh-stock-ux02.behavior.test.ts",
+      "line": 15,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "RH-STOCK-UX-02 bloque avant API une unité purement numérique",
+      "file": "frontend/test/rh-stock-ux02.behavior.test.ts",
+      "line": 23,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "le Stock expose les unités et modèles sur commande sans entrée principale Catalogue",
+      "file": "frontend/test/stock-crm-proforma-restructure.test.ts",
+      "line": 7,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "la fiche véhicule lance une pro forma avec le véhicule préselectionné",
+      "file": "frontend/test/stock-crm-proforma-restructure.test.ts",
+      "line": 14,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "le CRM propose toutes les étapes et verrouille les cartes liées à une vente",
+      "file": "frontend/test/stock-crm-proforma-restructure.test.ts",
+      "line": 21,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "LIST UI compteurs, affectation précise, état vide et pagination serveur",
+      "file": "frontend/test/stock-parc-implementation.behavior.test.ts",
+      "line": 17,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "DETAIL UI transferts, workflows, dossiers, historique et photos",
+      "file": "frontend/test/stock-parc-implementation.behavior.test.ts",
+      "line": 24,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "FIN UI cinq coûts, devise concession et séparation de l’affectation",
+      "file": "frontend/test/stock-parc-implementation.behavior.test.ts",
+      "line": 33,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "ADMIN UI crée, renomme et active sans suppression physique",
+      "file": "frontend/test/stock-parc-implementation.behavior.test.ts",
+      "line": 49,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "R01 compteurs suivent la vue, restent hors pagination et sont invalidés après transfert",
+      "file": "frontend/test/stock-parc-recette-fix.behavior.test.ts",
+      "line": 12,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "R02 création, modification et filtre ne proposent que VN et VO",
+      "file": "frontend/test/stock-parc-recette-fix.behavior.test.ts",
+      "line": 19,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "R03 Modifier affiche l’affectation et réutilise le workflow protégé de transfert",
+      "file": "frontend/test/stock-parc-recette-fix.behavior.test.ts",
+      "line": 30,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "F01-F05 paramètres et sélecteurs exposent les deux qualifications",
+      "file": "frontend/test/stock-parc-recette-fix02.behavior.test.ts",
+      "line": 2,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "S01-S20 création et changement manuel incluent Démonstration",
+      "file": "frontend/test/stock-parc-recette-fix02.behavior.test.ts",
+      "line": 3,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "L01-L12 l’interface Stock devient consultative après vente",
+      "file": "frontend/test/stock-parc-recette-fix02.behavior.test.ts",
+      "line": 4,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "STOCK-FILTER-02/03 Marque et Modèle utilisent les options accessibles du backend",
+      "file": "frontend/test/stock-vehicle-filters.test.ts",
+      "line": 9,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "STOCK-FILTER-04 les nouveaux filtres participent au contrat, à la requête et au queryKey",
+      "file": "frontend/test/stock-vehicle-filters.test.ts",
+      "line": 15,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "STOCK-FILTER-06 le reset rétablit Marque et Modèle à Tous",
+      "file": "frontend/test/stock-vehicle-filters.test.ts",
+      "line": 20,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "STOCK-FILTER-07 le compteur utilise le total serveur et non la taille de la page",
+      "file": "frontend/test/stock-vehicle-filters.test.ts",
+      "line": 24,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "STOCK-KPI-05 le KPI vient de MySQL et reste correct après rechargement",
+      "file": "frontend/test/stock-vehicle-filters.test.ts",
+      "line": 29,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "la vente invalide liste, total, options et KPI en mutation locale et realtime",
+      "file": "frontend/test/stock-vehicle-filters.test.ts",
+      "line": 36,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "B343-UI-01 traduit les trois types sans exposer GARAGE",
+      "file": "frontend/test/vehicle-garages-b343.test.ts",
+      "line": 11,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "B343-UI-02 expose Garage dans les paramètres et conserve les actions",
+      "file": "frontend/test/vehicle-garages-b343.test.ts",
+      "line": 19,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "B343-UI-03 respecte l’ordre Tout, Parc, Showroom, Garage, Non affecté",
+      "file": "frontend/test/vehicle-garages-b343.test.ts",
+      "line": 26,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "B344 UI calcule toujours depuis le prix initial stable",
+      "file": "frontend/test/vehicle-reception-defect-b344.test.ts",
+      "line": 8,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "B344 UI restaure le prix lorsque le défaut est retiré",
+      "file": "frontend/test/vehicle-reception-defect-b344.test.ts",
+      "line": 13,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "B344 UI applique les champs conditionnels et affiche le récapitulatif",
+      "file": "frontend/test/vehicle-reception-defect-b344.test.ts",
+      "line": 17,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "B344 UI conserve le prix courant dans Stock sans remise parallèle",
+      "file": "frontend/test/vehicle-reception-defect-b344.test.ts",
+      "line": 22,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "liste: AGENCY impose toujours l’agence active",
+      "file": "frontend/test/vehicle-scope-fix02.behavior.test.ts",
+      "line": 8,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "création: un payload non financier ne contient aucun champ financier caché",
+      "file": "frontend/test/vehicle-scope-fix02.behavior.test.ts",
+      "line": 12,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "changement agence: toutes les valeurs financières sont effacées",
+      "file": "frontend/test/vehicle-scope-fix02.behavior.test.ts",
+      "line": 17,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "UI: agences et finance proviennent du contexte scope-aware du backend",
+      "file": "frontend/test/vehicle-scope-fix02.behavior.test.ts",
+      "line": 22,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "la sélection constructeur recopie exactement la configuration admissible",
+      "file": "frontend/test/vehicle-stock-warranty-form.test.ts",
+      "line": 6,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "les caractéristiques personnalisées restent dans la largeur de la modale",
+      "file": "frontend/test/vehicle-stock-warranty-form.test.ts",
+      "line": 11,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "le formulaire de modification ne rafraîchit pas le snapshot à la simple ouverture",
+      "file": "frontend/test/vehicle-stock-warranty-form.test.ts",
+      "line": 18,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "le formulaire reprend les valeurs communes et conserve les textes techniques",
+      "file": "frontend/test/vehicle-technical-form.test.ts",
+      "line": 5,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "seules les différences deviennent des surcharges individuelles",
+      "file": "frontend/test/vehicle-technical-form.test.ts",
+      "line": 13,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "supprimer une surcharge permet de revenir à la valeur commune",
+      "file": "frontend/test/vehicle-technical-form.test.ts",
+      "line": 20,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "VEH-17/18/19 : créer, modifier, images et statut dépendent de can(permission)",
+      "file": "frontend/test/vehicles-dynamic-rbac.test.ts",
+      "line": 7,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "VEH-20 : la route et le portail utilisent les permissions dynamiques du profil",
+      "file": "frontend/test/vehicles-dynamic-rbac.test.ts",
+      "line": 18,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "les actions rapides Véhicules ne contiennent plus de whitelist de rôles",
+      "file": "frontend/test/vehicles-dynamic-rbac.test.ts",
+      "line": 25,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "le frontend résout les URL /uploads sur l’origine backend",
+      "file": "frontend/test/vehicles-dynamic-rbac.test.ts",
+      "line": 33,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "les statuts réservée, vendue et livrée ne sont jamais proposés manuellement",
+      "file": "frontend/test/vehicles-dynamic-rbac.test.ts",
+      "line": 39,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "le formulaire bloque VIN techniquement invalide, traitement image et double clic",
+      "file": "frontend/test/vehicles-stabilization.test.ts",
+      "line": 7,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "VEH-STOCK-UX-01 limite aussi l’état VIN et le payload lors d’une saisie ou d’un collage long",
+      "file": "frontend/test/vehicles-stabilization.test.ts",
+      "line": 8,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "la création annonce le statut sélectionné et garde le doublon VIN dans le formulaire",
+      "file": "frontend/test/vehicles-stabilization.test.ts",
+      "line": 9,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "les filtres couvrent Réceptionné et En transit et les KPI viennent du backend",
+      "file": "frontend/test/vehicles-stabilization.test.ts",
+      "line": 10,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "le détail expose une modification autorisée hors statut terminal, un transfert séparé et les images ont un fallback",
+      "file": "frontend/test/vehicles-stabilization.test.ts",
+      "line": 11,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "VEH-STOCK-UX-01 sélectionne une image en rouge et centralise les actions sur son identifiant",
+      "file": "frontend/test/vehicles-stabilization.test.ts",
+      "line": 12,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "VEH-STOCK-UX-01 conserve des clés stables et le reset cohérent des filtres sans manipulation DOM",
+      "file": "frontend/test/vehicles-stabilization.test.ts",
+      "line": 13,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "les prix publics restent visibles, utilisent la devise concession et les marges dépendent de vehicles.financials.view",
+      "file": "frontend/test/vehicles-stabilization.test.ts",
+      "line": 14,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "la fiche détail protège tous les calculs internes par permission dynamique",
+      "file": "frontend/test/vehicles-stabilization.test.ts",
+      "line": 15,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "Nginx donne la priorité au proxy uploads sur la regex des images",
+      "file": "frontend/test/vehicles-stabilization.test.ts",
+      "line": 16,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "VIN-LCA-01 tronque toujours l’état à 17 caractères",
+      "file": "frontend/test/vin-documentation-lca.test.ts",
+      "line": 8,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "VIN-LCA-02 les deux formulaires normalisent avant état et payload",
+      "file": "frontend/test/vin-documentation-lca.test.ts",
+      "line": 18,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "DEL-LCA-01 la remise conserve le consentement textuel sans exiger de fac-similé PNG",
+      "file": "frontend/test/vin-documentation-lca.test.ts",
+      "line": 28,
+      "proof": "preuves/qualification-finale-r5/frontend-tests-node22-r12.log"
+    },
+    {
+      "title": "STOCK-01 utilise les réceptions comme source de vérité",
+      "file": "backend-node/test/correctif-lca-stock-01.test.ts",
+      "line": 3,
+      "proof": "preuves/qualification-finale-r5/backend-tests-node22-r13.log"
+    },
+    {
+      "title": "STOCK-07 sélectionne les véhicules non encore présents dans les reçus",
+      "file": "backend-node/test/correctif-lca-stock-01.test.ts",
+      "line": 4,
+      "proof": "preuves/qualification-finale-r5/backend-tests-node22-r13.log"
+    },
+    {
+      "title": "STOCK-09 restitue les identifiants lors du rejeu idempotent",
+      "file": "backend-node/test/correctif-lca-stock-01.test.ts",
+      "line": 5,
+      "proof": "preuves/qualification-finale-r5/backend-tests-node22-r13.log"
+    },
+    {
+      "title": "STOCK-13 garde la pagination et les filtres serveur",
+      "file": "backend-node/test/correctif-lca-stock-01.test.ts",
+      "line": 6,
+      "proof": "preuves/qualification-finale-r5/backend-tests-node22-r13.log"
+    },
+    {
+      "title": "STOCK-14 calcule total, physique et en commande sur le serveur",
+      "file": "backend-node/test/correctif-lca-stock-01.test.ts",
+      "line": 7,
+      "proof": "preuves/qualification-finale-r5/backend-tests-node22-r13.log"
+    },
+    {
+      "title": "migration 138 reste additive et conserve les profils historiques",
+      "file": "backend-node/test/correctif-lca-stock-01.test.ts",
+      "line": 8,
+      "proof": "preuves/qualification-finale-r5/backend-tests-node22-r13.log"
+    },
+    {
+      "title": "la saisie libre résout marque et modèle dans la transaction de commande",
+      "file": "backend-node/test/correctif-lca-stock-01.test.ts",
+      "line": 9,
+      "proof": "preuves/qualification-finale-r5/backend-tests-node22-r13.log"
+    },
+    {
+      "title": "la concurrence de création de références réutilise la référence gagnante",
+      "file": "backend-node/test/correctif-lca-stock-01.test.ts",
+      "line": 10,
+      "proof": "preuves/qualification-finale-r5/backend-tests-node22-r13.log"
+    },
+    {
+      "title": "STOCK-SAV-API-01 image individuelle prioritaire sur illustration commune",
+      "file": "backend-node/test/correctif-lca-stock-sav-01.test.ts",
+      "line": 11,
+      "proof": "preuves/qualification-finale-r5/backend-tests-node22-r13.log"
+    },
+    {
+      "title": "STOCK-SAV-API-02 options et PDF couvrent commandes et filtres",
+      "file": "backend-node/test/correctif-lca-stock-sav-01.test.ts",
+      "line": 16,
+      "proof": "preuves/qualification-finale-r5/backend-tests-node22-r13.log"
+    },
+    {
+      "title": "STOCK-SAV-API-03 créations SAV strictes sans altérer les historiques",
+      "file": "backend-node/test/correctif-lca-stock-sav-01.test.ts",
+      "line": 22,
+      "proof": "preuves/qualification-finale-r5/backend-tests-node22-r13.log"
+    },
+    {
+      "title": "migration 127 est additive et conserve les références historiques",
+      "file": "backend-node/test/crm-customer-stock-closure.test.ts",
+      "line": 11,
+      "proof": "preuves/qualification-finale-r5/backend-tests-node22-r13.log"
+    },
+    {
+      "title": "contacts utilisent désactivation, réactivation et historique sans suppression physique",
+      "file": "backend-node/test/crm-customer-stock-closure.test.ts",
+      "line": 12,
+      "proof": "preuves/qualification-finale-r5/backend-tests-node22-r13.log"
+    },
+    {
+      "title": "prospects archivés sont exclus par défaut et gardent les doublons",
+      "file": "backend-node/test/crm-customer-stock-closure.test.ts",
+      "line": 13,
+      "proof": "preuves/qualification-finale-r5/backend-tests-node22-r13.log"
+    },
+    {
+      "title": "plage de prix valide les bornes XAF",
+      "file": "backend-node/test/crm-customer-stock-closure.test.ts",
+      "line": 14,
+      "proof": "preuves/qualification-finale-r5/backend-tests-node22-r13.log"
+    },
+    {
+      "title": "tri véhicule est une liste blanche stable",
+      "file": "backend-node/test/crm-customer-stock-closure.test.ts",
+      "line": 15,
+      "proof": "preuves/qualification-finale-r5/backend-tests-node22-r13.log"
+    },
+    {
+      "title": "transfert inter-agences sépare initiation, expédition, réception et annulation",
+      "file": "backend-node/test/crm-customer-stock-closure.test.ts",
+      "line": 16,
+      "proof": "preuves/qualification-finale-r5/backend-tests-node22-r13.log"
+    },
+    {
+      "title": "ERP19-BE-01 les routes de réservation utilisent le garde Pièces spécialisé",
+      "file": "backend-node/test/erp19-parts-workflow.test.ts",
+      "line": 9,
+      "proof": "preuves/qualification-finale-r5/backend-tests-node22-r13.log"
+    },
+    {
+      "title": "ERP19-BE-02 le garde charge un contexte OR minimal et contrôle le scope spécialisé",
+      "file": "backend-node/test/erp19-parts-workflow.test.ts",
+      "line": 19,
+      "proof": "preuves/qualification-finale-r5/backend-tests-node22-r13.log"
+    },
+    {
+      "title": "ERP19-BE-03 consommation et libération restent deux permissions distinctes",
+      "file": "backend-node/test/erp19-parts-workflow.test.ts",
+      "line": 25,
+      "proof": "preuves/qualification-finale-r5/backend-tests-node22-r13.log"
+    },
+    {
+      "title": "ERP19-BE-04 OWN ne couvre jamais le stock collectif",
+      "file": "backend-node/test/erp19-parts-workflow.test.ts",
+      "line": 30,
+      "proof": "preuves/qualification-finale-r5/backend-tests-node22-r13.log"
+    },
+    {
+      "title": "ERP19-BE-05 les chemins historiques restent doublement protégés",
+      "file": "backend-node/test/erp19-parts-workflow.test.ts",
+      "line": 38,
+      "proof": "preuves/qualification-finale-r5/backend-tests-node22-r13.log"
+    },
+    {
+      "title": "ERP19-BE-06 verrous, idempotence et mouvements de stock sont conservés",
+      "file": "backend-node/test/erp19-parts-workflow.test.ts",
+      "line": 44,
+      "proof": "preuves/qualification-finale-r5/backend-tests-node22-r13.log"
+    },
+    {
+      "title": "ERP19-BE-07 la file Pièces est minimale et scopée par reservation.view",
+      "file": "backend-node/test/erp19-parts-workflow.test.ts",
+      "line": 51,
+      "proof": "preuves/qualification-finale-r5/backend-tests-node22-r13.log"
+    },
+    {
+      "title": "RH-STOCK-UX-02 valide les unités textuelles et refuse les payloads numériques forgés",
+      "file": "backend-node/test/hr-stock-ux02.test.ts",
+      "line": 6,
+      "proof": "preuves/qualification-finale-r5/backend-tests-node22-r13.log"
+    },
+    {
+      "title": "RH-STOCK-UX-02 conserve les validations obligatoires et la borne de 40 caractères",
+      "file": "backend-node/test/hr-stock-ux02.test.ts",
+      "line": 11,
+      "proof": "preuves/qualification-finale-r5/backend-tests-node22-r13.log"
+    },
+    {
+      "title": "RH-STOCK-UX-02 branche la validation sur l endpoint et conserve le contrat décimal",
+      "file": "backend-node/test/hr-stock-ux02.test.ts",
+      "line": 16,
+      "proof": "preuves/qualification-finale-r5/backend-tests-node22-r13.log"
+    },
+    {
+      "title": "LOT14A-A recherche globale et dashboard excluent seulement le stock véhicule archivé",
+      "file": "backend-node/test/lot14a-active-stock-consistency.test.ts",
+      "line": 14,
+      "proof": "preuves/qualification-finale-r5/backend-tests-node22-r13.log"
+    },
+    {
+      "title": "LOT14A-B reporting et export filtrent le stock courant mais préservent les ventes historiques",
+      "file": "backend-node/test/lot14a-active-stock-consistency.test.ts",
+      "line": 24,
+      "proof": "preuves/qualification-finale-r5/backend-tests-node22-r13.log"
+    },
+    {
+      "title": "LOT14A-C vente et devis refusent une archive sous verrou avant toute création",
+      "file": "backend-node/test/lot14a-active-stock-consistency.test.ts",
+      "line": 32,
+      "proof": "preuves/qualification-finale-r5/backend-tests-node22-r13.log"
+    },
+    {
+      "title": "LOT14A-D Stock conserve son filtre et les modules OR, GED et images restent historiquement ouverts",
+      "file": "backend-node/test/lot14a-active-stock-consistency.test.ts",
+      "line": 42,
+      "proof": "preuves/qualification-finale-r5/backend-tests-node22-r13.log"
+    },
+    {
+      "title": "14C1-01 origine commerciale explicite et conservatrice",
+      "file": "backend-node/test/lot14c1-vehicle-foundation.test.ts",
+      "line": 18,
+      "proof": "preuves/qualification-finale-r5/backend-tests-node22-r13.log"
+    },
+    {
+      "title": "14C1-02 stock commercial est indépendant de l’origine",
+      "file": "backend-node/test/lot14c1-vehicle-foundation.test.ts",
+      "line": 19,
+      "proof": "preuves/qualification-finale-r5/backend-tests-node22-r13.log"
+    },
+    {
+      "title": "14C1-03 anciens véhicules restent visibles sans reclassification",
+      "file": "backend-node/test/lot14c1-vehicle-foundation.test.ts",
+      "line": 20,
+      "proof": "preuves/qualification-finale-r5/backend-tests-node22-r13.log"
+    },
+    {
+      "title": "14C1-04 VIN nullable mais unicité réelle conservée",
+      "file": "backend-node/test/lot14c1-vehicle-foundation.test.ts",
+      "line": 21,
+      "proof": "preuves/qualification-finale-r5/backend-tests-node22-r13.log"
+    },
+    {
+      "title": "14C1-05 créations commerciale et atelier conservent un VIN alphanumérique strict",
+      "file": "backend-node/test/lot14c1-vehicle-foundation.test.ts",
+      "line": 22,
+      "proof": "preuves/qualification-finale-r5/backend-tests-node22-r13.log"
+    }
+  ]
+}

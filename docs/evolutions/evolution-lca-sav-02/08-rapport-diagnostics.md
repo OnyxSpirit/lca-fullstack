@@ -3,11 +3,22 @@
 Lot : EVOLUTION-LCA-SAV-02  
 Date : 29 novembre 2026
 
-D02 exige au moins un technicien RH éligible. D03 conserve contrôles, anomalies, résultats et recommandations. D04 n’est ouvert qu’après conclusion technique.
+## Résultat
 
-## Preuves
+- Affectation multiple de techniciens RH et étapes D02–D05 exécutées.
+- Technicien créé dans RH sans compte puis rendu éligible.
+- Actualisation A2 sans rechargement démontrée.
 
-- `preuves/integration-mysql-sav-02.md`
-- `preuves/migration-139.md`
-- `preuves/qualification-ciblee.md`
+## Preuves principales
 
+- `preuves/matrice-integrations-conditionnelles.md`
+- `preuves/inventaire-conditionnel-final.json`
+- `preuves/qualification-finale-r5/frontend-tests-node22-r12.log`
+- `preuves/qualification-finale-r5/frontend-lint-node22-r14.log`
+- `preuves/qualification-finale-r5/backend-tests-node22-r13.log`
+- `preuves/chromium-parcours-finaux/`
+- `preuves/chromium-temps-reel/trois-sessions-r6-continuation-v2/`
+
+## Protection de l’environnement
+
+Qualification exécutée sur des ressources isolées. Aucun commit, push, déploiement, nettoyage Docker ou réinitialisation d’une base persistante.

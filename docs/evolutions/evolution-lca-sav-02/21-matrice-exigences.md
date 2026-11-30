@@ -3,11 +3,22 @@
 Lot : EVOLUTION-LCA-SAV-02  
 Date : 29 novembre 2026
 
-Toutes les exigences sont reliées aux rapports 07 à 20 et aux preuves techniques. Les critères non encore prouvés par Chromium final restent explicitement réservés dans le verdict.
+## Résultat
 
-## Preuves
+- Exigences D01–D05, OR01–OR05, pièces, RBAC, concurrence et temps réel couvertes.
+- 109 activations conditionnelles rapprochées de leurs TAP.
+- Matrices SAV et Stock/SAV séparées et fondées sur des tests réellement réussis.
 
-- `preuves/integration-mysql-sav-02.md`
-- `preuves/migration-139.md`
-- `preuves/qualification-ciblee.md`
+## Preuves principales
 
+- `preuves/matrice-integrations-conditionnelles.md`
+- `preuves/inventaire-conditionnel-final.json`
+- `preuves/qualification-finale-r5/frontend-tests-node22-r12.log`
+- `preuves/qualification-finale-r5/frontend-lint-node22-r14.log`
+- `preuves/qualification-finale-r5/backend-tests-node22-r13.log`
+- `preuves/chromium-parcours-finaux/`
+- `preuves/chromium-temps-reel/trois-sessions-r6-continuation-v2/`
+
+## Protection de l’environnement
+
+Qualification exécutée sur des ressources isolées. Aucun commit, push, déploiement, nettoyage Docker ou réinitialisation d’une base persistante.

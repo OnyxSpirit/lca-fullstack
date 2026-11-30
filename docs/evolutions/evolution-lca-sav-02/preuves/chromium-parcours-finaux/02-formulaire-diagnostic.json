@@ -1,0 +1,105 @@
+{
+  "browser": "Chromium réel via CDP",
+  "twoFactorMode": "déjà configurée",
+  "user": {
+    "id": "1",
+    "email": "sav02-browser-admin@qualification.invalid",
+    "role": "SUPER_ADMIN",
+    "agencyId": "1"
+  },
+  "state": {
+    "url": "http://127.0.0.1:38082/service",
+    "title": "LCA Automobile App",
+    "text": "CENTRE DE CONTRÔLE\nTableau de bord général\nPortail des Modules\nCOMMERCIAL & VENTES\nCRM & Prospects\nFiches Clients 360°\nStock Véhicules (VN/VO)\nVentes & Devis\nFactures pro forma\nShowroom & Réception\nLivraisons Véhicules\nAPRÈS-VENTE & ATELIER\nSAV & Ordres de Rép. (OR)\nPièces de Rechange (PR)\nFINANCE & PILOTAGE\nFacturation & Règl.\nComptabilité & Trésorerie\nRapports et indicateurs\nDocuments & GED\nRH & Administration\nSYSTÈME & CONCESSION\nCentre de Notifications\nActivité utilisateurs\nUtilisateurs et habilitations\nParamètres Concession\nS\nSuper Administrateur\nSUPER ADMIN\nAgence principale\nDimanche 29 Novembre 2026\nRechercher VIN, Client, Facture, OR...\n⌘K\nAction Rapide\nS\n\nSuper Administrateur\n\nSUPER ADMIN\n\nAccueil\nAprès-Vente\nOrdres de Réparation\nSAV / Atelier\n\nOrdres de réparation, facturation, fonds de transit, traçabilité et reporting métier.\n\nNouveau diagnostic\nDiagnostics SAV\nDevis SAV\nOrdres de réparation\nFacturation SAV\nCaisse de transit\nJournal des opérations\nReporting SAV\nClients extérieurs\nDiagnostic\tClient\tVéhicule\tDevis\tMontant\tStatut\t\n\nAucun diagnostic\n0–0 sur 0 diagnostic(s)\nPar page\n10\n20\n50\n100\n«\nPrécédent\n1\nSuivant\n»\nNouveau diagnostic\n\nRéception du véhicule et ouverture du diagnostic préalable. Aucun OR n’est créé à cette étape.\n\nVéhicule interne\nVéhicule extérieur\nConseiller SAV affecté\nSélectionner…\nActeur SAV Agence A\nClient existant *\nSélectionner un client…\nMme Cliente Extérieure — SAV02-EXT-001 — 060000002\nM. Client Interne — SAV02-INT-001 — 060000001\nVéhicule de concession associé *\nSélectionner…\nKilométrage actuel *\nFin promise\nMotif de visite & Symptômes signalés par le client *\nAnnuler\nOuvrir un nouveau diagnostic",
+    "buttons": [
+      "CENTRE DE CONTRÔLE",
+      "COMMERCIAL & VENTES",
+      "APRÈS-VENTE & ATELIER",
+      "FINANCE & PILOTAGE",
+      "SYSTÈME & CONCESSION",
+      "Agence principale",
+      "Rechercher VIN, Client, Facture, OR...\n⌘K",
+      "Action Rapide",
+      "S\n\nSuper Administrateur\n\nSUPER ADMIN",
+      "Nouveau diagnostic",
+      "Diagnostics SAV",
+      "Devis SAV",
+      "Ordres de réparation",
+      "Facturation SAV",
+      "Caisse de transit",
+      "Journal des opérations",
+      "Reporting SAV",
+      "Clients extérieurs",
+      "«",
+      "Précédent",
+      "1",
+      "Suivant",
+      "»",
+      "Véhicule interne",
+      "Véhicule extérieur",
+      "Annuler",
+      "Ouvrir un nouveau diagnostic"
+    ],
+    "inputs": [
+      {
+        "tag": "INPUT",
+        "type": "text",
+        "placeholder": "Diagnostic, client, VIN ou immatriculation",
+        "aria": null,
+        "value": ""
+      },
+      {
+        "tag": "SELECT",
+        "type": "select-one",
+        "aria": "Taille de page",
+        "value": "10"
+      },
+      {
+        "tag": "SELECT",
+        "type": "select-one",
+        "aria": null,
+        "value": "3"
+      },
+      {
+        "tag": "INPUT",
+        "type": "text",
+        "placeholder": "Nom, prénom ou raison sociale…",
+        "aria": null,
+        "value": ""
+      },
+      {
+        "tag": "SELECT",
+        "type": "select-one",
+        "aria": null,
+        "value": ""
+      },
+      {
+        "tag": "SELECT",
+        "type": "select-one",
+        "aria": null,
+        "value": ""
+      },
+      {
+        "tag": "INPUT",
+        "type": "number",
+        "placeholder": "",
+        "aria": null,
+        "value": ""
+      },
+      {
+        "tag": "INPUT",
+        "type": "datetime-local",
+        "placeholder": "",
+        "aria": null,
+        "value": "2026-11-30T11:21"
+      },
+      {
+        "tag": "TEXTAREA",
+        "type": "textarea",
+        "placeholder": "",
+        "aria": null,
+        "value": ""
+      }
+    ]
+  }
+}

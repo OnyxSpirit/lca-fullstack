@@ -1,0 +1,17 @@
+{
+  "browser": "Chromium réel via CDP",
+  "twoFactorMode": "déjà configurée",
+  "user": {
+    "id": "3",
+    "email": "sav02-agency-a@qualification.invalid",
+    "role": "SAV02_AGENCY_ACTOR",
+    "agencyId": "1"
+  },
+  "state": {
+    "url": "http://127.0.0.1:38087/service",
+    "title": "LCA Automobile App",
+    "text": "Chargement du module…",
+    "buttons": [],
+    "inputs": []
+  }
+}

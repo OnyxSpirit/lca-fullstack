@@ -1,0 +1,29 @@
+{
+  "browser": "Chromium réel via CDP",
+  "twoFactorMode": "déjà configurée",
+  "user": {
+    "id": "1",
+    "email": "sav02-browser-admin@qualification.invalid",
+    "role": "SUPER_ADMIN",
+    "agencyId": "1"
+  },
+  "state": {
+    "url": "http://127.0.0.1:38083/parts/repair-orders/1",
+    "title": "LCA Automobile App",
+    "text": "CENTRE DE CONTRÔLE\nTableau de bord général\nPortail des Modules\nCOMMERCIAL & VENTES\nCRM & Prospects\nFiches Clients 360°\nStock Véhicules (VN/VO)\nVentes & Devis\nFactures pro forma\nShowroom & Réception\nLivraisons Véhicules\nAPRÈS-VENTE & ATELIER\nSAV & Ordres de Rép. (OR)\nPièces de Rechange (PR)\nFINANCE & PILOTAGE\nFacturation & Règl.\nComptabilité & Trésorerie\nRapports et indicateurs\nDocuments & GED\nRH & Administration\nSYSTÈME & CONCESSION\nCentre de Notifications\nActivité utilisateurs\nUtilisateurs et habilitations\nParamètres Concession\nS\nSuper Administrateur\nSUPER ADMIN\nAgence principale\nDimanche 29 Novembre 2026\nRechercher VIN, Client, Facture, OR...\n⌘K\nAction Rapide\nS\n\nSuper Administrateur\n\nSUPER ADMIN\n\nPièces\nDemandes SAV\nDPI-OR-D10-1795953760872-8\nDPI-OR-D10-1795953760872-8\n\nOR OR-D10-1795953760872 · OPEN\n\nBon PDF\nRetour\nPièces demandées\nSAV02-CHROMIUM-PART · Filtre Chromium SAV02\nDemandé 4 · Préparé 0 · Livré 0 · Reçu 0 · Utilisé 0 · Retourné 0",
+    "buttons": [
+      "CENTRE DE CONTRÔLE",
+      "COMMERCIAL & VENTES",
+      "APRÈS-VENTE & ATELIER",
+      "FINANCE & PILOTAGE",
+      "SYSTÈME & CONCESSION",
+      "Agence principale",
+      "Rechercher VIN, Client, Facture, OR...\n⌘K",
+      "Action Rapide",
+      "S\n\nSuper Administrateur\n\nSUPER ADMIN",
+      "Bon PDF",
+      "Retour"
+    ],
+    "inputs": []
+  }
+}

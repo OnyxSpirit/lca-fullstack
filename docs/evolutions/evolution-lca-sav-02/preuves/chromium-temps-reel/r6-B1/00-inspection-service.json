@@ -1,0 +1,50 @@
+{
+  "browser": "Chromium réel via CDP",
+  "twoFactorMode": "déjà configurée",
+  "user": {
+    "id": "4",
+    "email": "sav02-agency-b@qualification.invalid",
+    "role": "SAV02_AGENCY_ACTOR",
+    "agencyId": "3"
+  },
+  "state": {
+    "url": "http://127.0.0.1:38087/service",
+    "title": "LCA Automobile App",
+    "text": "COMMERCIAL & VENTES\nFiches Clients 360°\nStock Véhicules (VN/VO)\nAPRÈS-VENTE & ATELIER\nSAV & Ordres de Rép. (OR)\nPièces de Rechange (PR)\nFINANCE & PILOTAGE\nFacturation & Règl.\nA\nActeur SAV Agence B\nSAV02 AGENCY ACTOR\nAgence SAV-02 B\nDimanche 29 Novembre 2026\nRechercher VIN, Client, Facture, OR...\n⌘K\nAction Rapide\nA\n\nActeur SAV Agence B\n\nSAV02 AGENCY ACTOR\n\nAccueil\nAprès-Vente\nOrdres de Réparation\nSAV / Atelier\n\nOrdres de réparation, facturation, fonds de transit, traçabilité et reporting métier.\n\nNouveau diagnostic\nDiagnostics SAV\nDevis SAV\nOrdres de réparation\nFacturation SAV\nClients extérieurs\nDiagnostic\tClient\tVéhicule\tDevis\tMontant\tStatut\t\n\nAucun diagnostic\n0–0 sur 0 diagnostic(s)\nPar page\n10\n20\n50\n100\n«\nPrécédent\n1\nSuivant\n»",
+    "buttons": [
+      "COMMERCIAL & VENTES",
+      "APRÈS-VENTE & ATELIER",
+      "FINANCE & PILOTAGE",
+      "Agence SAV-02 B",
+      "Rechercher VIN, Client, Facture, OR...\n⌘K",
+      "Action Rapide",
+      "A\n\nActeur SAV Agence B\n\nSAV02 AGENCY ACTOR",
+      "Nouveau diagnostic",
+      "Diagnostics SAV",
+      "Devis SAV",
+      "Ordres de réparation",
+      "Facturation SAV",
+      "Clients extérieurs",
+      "«",
+      "Précédent",
+      "1",
+      "Suivant",
+      "»"
+    ],
+    "inputs": [
+      {
+        "tag": "INPUT",
+        "type": "text",
+        "placeholder": "Diagnostic, client, VIN ou immatriculation",
+        "aria": null,
+        "value": ""
+      },
+      {
+        "tag": "SELECT",
+        "type": "select-one",
+        "aria": "Taille de page",
+        "value": "10"
+      }
+    ]
+  }
+}

@@ -289,7 +289,7 @@ Pour créer un prospect particulier, renseignez le prénom, le nom et au moins u
 
 ## 5.3 Factures pro forma
 
-Depuis un prospect, utilisez « Créer une pro forma ». Vous pouvez aussi ouvrir une nouvelle pro forma depuis le module et sélectionner un client existant. Sélectionnez le véhicule ou le modèle, contrôlez la quantité et le prix HT, puis enregistrez le brouillon. Vous pouvez le retrouver et ouvrir son PDF. Depuis un prospect déjà lié à un client, la création de vente est accessible selon les permissions, même en l’absence de devis commercial.
+Depuis un prospect, utilisez « Créer une pro forma ». Vous pouvez aussi ouvrir une nouvelle pro forma depuis le module et sélectionner un client existant. Sélectionnez le véhicule ou le modèle, contrôlez la quantité et le prix HT, puis enregistrez le brouillon. Retrouvez le brouillon dans la liste et ouvrez son PDF. Renseignez une date de validité pour activer « Émettre », selon vos permissions. Une pro forma émise reste visible dans « Tous les statuts » et dans le filtre « Émise ». L’annulation est réservée aux brouillons. Depuis la fiche d’un prospect lié à un client, « Créer une vente directe » présélectionne le véhicule associé lorsqu’il est seul et éligible.
 
 **Présentation.** Ce sous-module sert à rechercher, consulter, générer le document. Il est destiné aux utilisateurs disposant des permissions correspondantes dans l’agence active. Préparez l’identité de la ressource, les dates, références, quantités, montants et justificatifs utiles avant d’ouvrir une création.
 
@@ -341,7 +341,7 @@ Le showroom gère l’accueil physique et l’affectation commerciale en temps r
 ### Réaliser une opération autorisée
 
 1. Vérifiez le statut actuel et les boutons réellement affichés.
-2. Choisissez l’action correspondant à votre objectif : visiteur, affectation, prise en charge, clôture.
+2. Choisissez l’action correspondant à votre objectif. Pour prendre en charge un visiteur, sélectionnez un véhicule disponible dans l’agence avant de cliquer sur « Enregistrer ».
 3. Renseignez tous les champs marqués obligatoires. Les champs calculés, numéros et totaux sont produits par le logiciel lorsqu’ils sont en lecture seule.
 4. Relisez l’agence, la date, la ressource, les quantités et les montants.
 5. Confirmez une seule fois et attendez le message de résultat.
@@ -357,7 +357,7 @@ Le showroom gère l’accueil physique et l’affectation commerciale en temps r
 
 ## 6.2 Essai routier
 
-Lorsqu’un prospect ou un client a déjà un essai en cours, le CRM et le Showroom le signalent. Un véhicule engagé dans un essai reste indisponible pour un autre départ. Le Showroom permet à un utilisateur habilité de confirmer le retour dès que le véhicule est rendu. Saisissez un kilométrage égal ou supérieur à celui du départ et enregistrez les observations utiles.
+Lorsqu’un prospect ou un client a déjà un essai en cours, le CRM et le Showroom le signalent. Un véhicule engagé dans un essai reste indisponible pour un autre départ. Dans le Showroom, choisissez « Démarrer l’essai maintenant » pour un départ immédiat ou programmez-le pour plus tard. Un utilisateur habilité peut choisir « Clôturer l’essai » dès le retour du véhicule, y compris pour un essai lancé depuis le CRM. Saisissez un kilométrage égal ou supérieur à celui du départ et enregistrez les observations utiles.
 
 **Présentation.** Ce sous-module sert à planifier, départ, retour, kilométrage. Il est destiné aux utilisateurs disposant des permissions correspondantes dans l’agence active. Préparez l’identité de la ressource, les dates, références, quantités, montants et justificatifs utiles avant d’ouvrir une création.
 
@@ -1299,6 +1299,8 @@ La facturation établit ce qui est dû. L’encaissement enregistre ce qui a ré
 **Cas pratique.** Exemple fictif : utilisez une référence de formation clairement identifiable, vérifiez l’agence et exécutez seulement l’action nécessaire. Contrôlez ensuite le statut, l’historique et, lorsqu’il existe, le document généré.
 
 ## 13.3 Encaissements
+
+Dans « Encaisser », choisissez le moyen de paiement et le compte destinataire. Déposez, si nécessaire, le justificatif dans la zone prévue ou utilisez « Sélectionner un fichier ». Les formats PDF, PNG et JPEG sont acceptés jusqu’à 15 Mo. Vous pouvez retirer ou remplacer le fichier avant de valider. Le formulaire indique si le moyen de paiement choisi exige un justificatif.
 
 **Présentation.** Ce sous-module sert à enregistrer un règlement, contrôler le solde. Il est destiné aux utilisateurs disposant des permissions correspondantes dans l’agence active. Préparez l’identité de la ressource, les dates, références, quantités, montants et justificatifs utiles avant d’ouvrir une création.
 

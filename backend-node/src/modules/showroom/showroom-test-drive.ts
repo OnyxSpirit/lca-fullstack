@@ -39,7 +39,7 @@ export async function startPlannedTestDrive(connection:PoolConnection,id:string)
   const drive=rows[0];
   if(!drive)throw new HttpError(404,'Essai introuvable');
   if(drive.status!=='planned')throw new HttpError(409,'Essai non planifié');
-  await assertTestDriveStartAvailable(connection,{vehicleId:String(drive.vehicle_id),advisorId:String(drive.advisor_id),agencyId:String(drive.agency_id),visitId:String(drive.visit_id),excludeDriveId:id});
+  await assertTestDriveStartAvailable(connection,{vehicleId:String(drive.vehicle_id),advisorId:String(drive.advisor_id),agencyId:String(drive.agency_id),visitId:String(drive.visit_id),excludeDriveId:id,leadId:drive.lead_id,customerId:drive.customer_id});
   await markCrmTestDriveStarted(connection,drive.opportunity_id==null?null:String(drive.opportunity_id));
   const[result]=await connection.execute<ResultSetHeader>("UPDATE showroom_test_drives SET status='in_progress',started_at=NOW() WHERE id=? AND status='planned'",[id]);
   if(result.affectedRows!==1)throw new HttpError(409,'Cet essai ne peut plus être démarré');
@@ -51,10 +51,24 @@ export function assertTestDriveReturnAllowed(drive:Record<string,unknown>,mileag
   if(!Number.isInteger(mileageIn)||mileageIn<Number(drive.mileage_out))throw new HttpError(400,'Kilométrage de retour invalide');
 }
 
-export async function assertTestDriveStartAvailable(connection:PoolConnection,input:{vehicleId:string;advisorId:string;agencyId:string;visitId?:string;scheduledAt?:Date;durationMinutes?:number;excludeDriveId?:string}){
+export async function assertTestDriveStartAvailable(connection:PoolConnection,input:{vehicleId:string;advisorId:string;agencyId:string;visitId?:string;scheduledAt?:Date;durationMinutes?:number;excludeDriveId?:string;leadId?:string|null;customerId?:string|null}){
   if(input.visitId){
     const[visits]=await connection.execute<RowDataPacket[]>('SELECT id FROM showroom_visits WHERE id=? FOR UPDATE',[input.visitId]);
     if(!visits[0])throw new HttpError(404,'Visite showroom introuvable');
+  }
+  if(input.leadId||input.customerId){
+    const [leads]=input.leadId?await connection.execute<RowDataPacket[]>(
+      'SELECT customer_id FROM leads WHERE id=? AND agency_id=? FOR UPDATE',[input.leadId,input.agencyId]):[[]];
+    const customerIds=[...new Set([input.customerId,leads[0]?.customer_id].filter(Boolean).map(String))].sort();
+    const customerFilter=customerIds.length?customerIds.map(()=>'?').join(','):null;
+    if(customerFilter)await connection.execute(`SELECT id FROM customers WHERE id IN (${customerFilter}) AND agency_id=? ORDER BY id FOR UPDATE`,[...customerIds,input.agencyId]);
+    const [drives]=await connection.execute<RowDataPacket[]>(`
+      SELECT td.id FROM showroom_test_drives td
+      LEFT JOIN leads dl ON dl.id=td.lead_id AND dl.agency_id=td.agency_id
+      WHERE td.agency_id=? AND td.status='in_progress' AND td.id<>?
+        AND (td.lead_id=?${customerFilter?` OR td.customer_id IN (${customerFilter}) OR dl.customer_id IN (${customerFilter})`:''})
+      LIMIT 1 FOR UPDATE`,[input.agencyId,input.excludeDriveId??'0',input.leadId??null,...customerIds,...customerIds]);
+    if(drives[0])throw new HttpError(409,'Un essai est déjà en cours pour ce prospect ou ce client',{code:'TEST_DRIVE_PARTY_CONFLICT'});
   }
   const[vehicles]=await connection.execute<RowDataPacket[]>('SELECT id,mileage,status,agency_id,is_commercial_stock,archived_at FROM vehicles WHERE id=? FOR UPDATE',[input.vehicleId]),vehicle=vehicles[0];
   if(!vehicle||String(vehicle.agency_id)!==input.agencyId||!Boolean(vehicle.is_commercial_stock)||vehicle.archived_at||vehicle.status!=='available')throw new HttpError(409,'Véhicule indisponible pour un essai');

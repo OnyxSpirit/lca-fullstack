@@ -31,14 +31,7 @@ async function accessibleAgencies(runner:AgencyRbacRunner,userId:string,superAdm
  return result.map(row=>({agencyId:String(row.agency_id),code:String(row.code),name:String(row.name),isPrimary:Boolean(row.is_primary),concessionId:String(row.concession_id)}));
 }
 
-async function resolveWith(runner:AgencyRbacRunner,userId:string,sessionId:string,persistFallback:boolean):Promise<AgencyRbacContext>{
- const[session]=await rows(runner,`SELECT rt.active_agency_id,rt.agency_context_version FROM refresh_tokens rt JOIN users u ON u.id=rt.user_id AND u.is_active=TRUE WHERE rt.id=? AND rt.user_id=? AND rt.revoked_at IS NULL AND rt.expires_at>NOW() LIMIT 1`,[sessionId,userId]);
- if(!session)throw new HttpError(401,'Session inactive ou expirée');
- const superAdmin=await isSystemSuperAdmin(runner,userId),agencies=await accessibleAgencies(runner,userId,superAdmin);
- let activeAgencyId=session.active_agency_id==null?null:String(session.active_agency_id);
- if(activeAgencyId&&!agencies.some(agency=>agency.agencyId===activeAgencyId))activeAgencyId=null;
- if(!activeAgencyId){activeAgencyId=agencies.find(agency=>agency.isPrimary)?.agencyId??null;if(superAdmin&&!activeAgencyId)activeAgencyId=agencies[0]?.agencyId??null}
- if(persistFallback&&activeAgencyId&&String(session.active_agency_id??'')!==activeAgencyId)await runner.execute('UPDATE refresh_tokens SET active_agency_id=?,agency_context_version=agency_context_version+1 WHERE id=? AND user_id=? AND revoked_at IS NULL',[activeAgencyId,sessionId,userId]);
+async function readAgencyAuthority(runner:AgencyRbacRunner,userId:string,activeAgencyId:string|null,superAdmin:boolean){
  let roles:AgencyRole[]=[],permissions=new Map<string,PermissionScope|null>();
  if(activeAgencyId&&superAdmin){
   const grants=await rows(runner,`SELECT p.code,rp.scope FROM user_roles ur JOIN roles r ON r.id=ur.role_id AND r.code='SUPER_ADMIN' AND r.is_system=TRUE AND r.is_active=TRUE JOIN role_permissions rp ON rp.role_id=r.id JOIN permissions p ON p.id=rp.permission_id AND p.is_active=TRUE WHERE ur.user_id=?`,[userId]);
@@ -50,6 +43,27 @@ async function resolveWith(runner:AgencyRbacRunner,userId:string,sessionId:strin
   const grants=await rows(runner,`SELECT p.code,rp.scope FROM user_agencies ua JOIN user_agency_roles uar ON uar.user_agency_id=ua.id JOIN roles r ON r.id=uar.role_id AND r.is_active=TRUE AND r.is_system=FALSE JOIN role_permissions rp ON rp.role_id=r.id JOIN permissions p ON p.id=rp.permission_id AND p.is_active=TRUE WHERE ua.user_id=? AND ua.agency_id=? AND ua.status='ACTIVE'`,[userId,activeAgencyId]);
   permissions=mergeAgencyPermissions(grants.map(row=>({code:String(row.code),scope:persistedPermissionScope(row.scope)})));
  }
+ return{roles,permissions};
+}
+
+export async function resolveAgencyActorAuthority(userId:string,agencyId:string,runner:AgencyRbacRunner=databaseRunner){
+ const [active]=await rows(runner,'SELECT id FROM users WHERE id=? AND is_active=TRUE',[userId]);
+ if(!active)throw new HttpError(403,'Utilisateur inactif ou introuvable');
+ const superAdmin=await isSystemSuperAdmin(runner,userId);
+ const agencies=await accessibleAgencies(runner,userId,superAdmin);
+ if(!agencies.some(agency=>agency.agencyId===agencyId))throw new HttpError(403,'Agence non autorisée pour les marques documentaires');
+ return readAgencyAuthority(runner,userId,agencyId,superAdmin);
+}
+
+async function resolveWith(runner:AgencyRbacRunner,userId:string,sessionId:string,persistFallback:boolean):Promise<AgencyRbacContext>{
+ const[session]=await rows(runner,`SELECT rt.active_agency_id,rt.agency_context_version FROM refresh_tokens rt JOIN users u ON u.id=rt.user_id AND u.is_active=TRUE WHERE rt.id=? AND rt.user_id=? AND rt.revoked_at IS NULL AND rt.expires_at>NOW() LIMIT 1`,[sessionId,userId]);
+ if(!session)throw new HttpError(401,'Session inactive ou expirée');
+ const superAdmin=await isSystemSuperAdmin(runner,userId),agencies=await accessibleAgencies(runner,userId,superAdmin);
+ let activeAgencyId=session.active_agency_id==null?null:String(session.active_agency_id);
+ if(activeAgencyId&&!agencies.some(agency=>agency.agencyId===activeAgencyId))activeAgencyId=null;
+ if(!activeAgencyId){activeAgencyId=agencies.find(agency=>agency.isPrimary)?.agencyId??null;if(superAdmin&&!activeAgencyId)activeAgencyId=agencies[0]?.agencyId??null}
+ if(persistFallback&&activeAgencyId&&String(session.active_agency_id??'')!==activeAgencyId)await runner.execute('UPDATE refresh_tokens SET active_agency_id=?,agency_context_version=agency_context_version+1 WHERE id=? AND user_id=? AND revoked_at IS NULL',[activeAgencyId,sessionId,userId]);
+ const {roles,permissions}=await readAgencyAuthority(runner,userId,activeAgencyId,superAdmin);
  return{userId,sessionId,activeAgencyId,contextVersion:Number(session.agency_context_version)+(persistFallback&&activeAgencyId&&String(session.active_agency_id??'')!==activeAgencyId?1:0),isSuperAdmin:superAdmin,agencies,roles,permissions};
 }
 

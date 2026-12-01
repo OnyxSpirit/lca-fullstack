@@ -58,8 +58,9 @@ test('CORRECTIF-SC-002 chaque formulaire de politique possède sa mutation indé
   assert.doesNotMatch(policyForm,/>\{type\.triggerStatus\}</);
 });
 
-test('CORRECTIF-SC-003 résolution de signature utilise une affectation active dans l’agence du document',()=>{
-  assert.match(resolver,/JOIN user_agencies ua ON ua\.user_id=u\.id AND ua\.agency_id=\? AND ua\.status='ACTIVE'/);
+test('CORRECTIF-SC-003 la signature recherche les droits du moteur d’agence',()=>{
+  assert.match(resolver,/resolveAgencyActorAuthority\(input.actorId,input.agencyId,connection\)/);
+  assert.match(resolver,/WHERE s\.user_id=\? AND s\.is_active=TRUE/);
   assert.doesNotMatch(resolver,/JOIN agencies aa ON aa\.id=u\.agency_id/);
 });
 

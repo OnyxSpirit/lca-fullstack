@@ -264,7 +264,7 @@ export const VehicleDetailPage: React.FC = () => {
   const removeSelectedImage = async () => {
     if (
       !selectedImage ||
-      !(await confirmAction("Supprimer cette photo du catalogue ?"))
+      !(await confirmAction("Retirer cette photo de la fiche du véhicule ?"))
     )
       return;
     try {
@@ -277,7 +277,7 @@ export const VehicleDetailPage: React.FC = () => {
       addToast({
         type: "success",
         title: "Photo supprimée",
-        description: "La photo sélectionnée a été retirée du catalogue.",
+        description: "La photo sélectionnée a été retirée de la fiche du véhicule.",
       });
     } catch (error) {
       addToast({
@@ -410,6 +410,9 @@ export const VehicleDetailPage: React.FC = () => {
               <Badge variant="primary" size="md">
                 {vehicle.type}
               </Badge>
+              {galleryImages[selectedPhotoIndex]?.source && galleryImages[selectedPhotoIndex].source !== 'vehicle' && (
+                <Badge variant="outline">Photographie de référence</Badge>
+              )}
               {vehicle.stockDays > 60 && (
                 <Badge variant="danger" size="md">
                   {vehicle.stockDays}j en stock

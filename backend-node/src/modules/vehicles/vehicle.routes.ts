@@ -6,17 +6,18 @@ import { asyncHandler } from '../../middleware/error-handler.js';
 import { emitToAgency } from '../../realtime/socket.js';
 import { HttpError } from '../../shared/http-error.js';
 import { notifyPermissions } from '../notifications/notification.service.js';
+import {readVehicleImageCollection,vehicleImageCollectionSql} from './vehicle-image-collection.js';
 import {prepareVehicleDocumentImage} from '../documents/vehicle-document-image.js';
 import {renderVehicleDocumentData} from '../documents/commercial-document.js';
 import {readDocumentFile} from '../documents/document-storage.js';
 import {archiveVehicleMovement,requireBusinessArchive} from '../documents/business-document.service.js';
 import {assertCentralAgencyPermission,requireAgencyBusinessPermission,requireAnyAgencyBusinessPermission,withCurrentAgencyBusinessAuthorization} from '../rbac/agency-authorization.js';
-import { deleteVehicleImageFile, finalizeVehicleImages, validateVehicleImages, withStagedVehicleImages, type StagedVehicleImage, type VehicleImageInput } from './vehicle-image-storage.js';
+import { finalizeVehicleImages, validateVehicleImages, withStagedVehicleImages, type StagedVehicleImage, type VehicleImageInput } from './vehicle-image-storage.js';
 import {permissionScopePredicate} from '../rbac/scope-intersection.js';
 import {writeAudit} from '../activity/audit-writer.js';
 import {vehicleReceptionPricing} from './vehicle-reception-defect.js';
 import {pageMeta,pageRequest,paged} from '../../shared/pagination.js';
-import {TECHNICAL_PROFILE_FIELDS,effectiveTechnicalValues,parseTechnicalValues,resolveTechnicalProfileByVersion} from './vehicle-technical-profile.js';
+import {assignedVehicleWarrantyFields,TECHNICAL_PROFILE_FIELDS,effectiveTechnicalValues,parseTechnicalValues,resolveTechnicalProfileByVersion} from './vehicle-technical-profile.js';
 
 export const vehicleRouter=Router();
 const DB_STATUSES=['ordered','in_transit','received','preparation','available','demo','reserved','sold','delivered'];
@@ -107,7 +108,7 @@ vehicleRouter.get('/vehicles/agencies/create',requireAgencyBusinessPermission('v
   response.json(rows.map(row=>({id:String(row.id),name:String(row.name),code:String(row.code),currencyCode:String(row.currency_code??'XAF'),financialAllowed:grant(request,'vehicles.financials.view')==='AGENCY'})));
 }));
 
-const baseSelect=`SELECT v.*,COALESCE(ve.name,v.identity_version) version,COALESCE(m.id,vo.model_id) model_id,COALESCE(m.name,v.identity_model,om.name) model,COALESCE(b.id,vo.brand_id) brand_id,COALESCE(b.name,v.identity_brand,ob.name) brand,a.name agency_name,c.currency_code,vl.name location_name,vl.type location_type,vl.is_active location_active,s.name supplier_name,CONCAT_WS(' ',u.first_name,u.last_name) created_by_name,COALESCE((SELECT vi.file_path FROM vehicle_images vi WHERE vi.vehicle_id=v.id ORDER BY vi.is_primary DESC,vi.sort_order,vi.id LIMIT 1),vo.illustration_path) primary_image,CASE WHEN EXISTS(SELECT 1 FROM vehicle_images vi WHERE vi.vehicle_id=v.id) THEN 'vehicle' WHEN vo.illustration_path IS NOT NULL THEN 'order' ELSE NULL END primary_image_source FROM vehicles v LEFT JOIN versions ve ON ve.id=v.version_id LEFT JOIN models m ON m.id=ve.model_id LEFT JOIN brands b ON b.id=m.brand_id LEFT JOIN vehicle_orders vo ON vo.id=v.vehicle_order_id LEFT JOIN models om ON om.id=vo.model_id LEFT JOIN brands ob ON ob.id=vo.brand_id JOIN agencies a ON a.id=v.agency_id JOIN concessions c ON c.id=a.concession_id LEFT JOIN vehicle_locations vl ON vl.id=v.vehicle_location_id LEFT JOIN suppliers s ON s.id=v.supplier_id LEFT JOIN users u ON u.id=v.created_by`;
+const baseSelect=`SELECT v.*,COALESCE(ve.name,v.identity_version) version,COALESCE(m.id,vo.model_id) model_id,COALESCE(m.name,v.identity_model,om.name) model,COALESCE(b.id,vo.brand_id) brand_id,COALESCE(b.name,v.identity_brand,ob.name) brand,a.name agency_name,c.currency_code,vl.name location_name,vl.type location_type,vl.is_active location_active,s.name supplier_name,CONCAT_WS(' ',u.first_name,u.last_name) created_by_name,primary_photo.file_path primary_image,primary_photo.source primary_image_source FROM vehicles v LEFT JOIN versions ve ON ve.id=v.version_id LEFT JOIN models m ON m.id=ve.model_id LEFT JOIN brands b ON b.id=m.brand_id LEFT JOIN vehicle_orders vo ON vo.id=v.vehicle_order_id LEFT JOIN models om ON om.id=vo.model_id LEFT JOIN brands ob ON ob.id=vo.brand_id JOIN agencies a ON a.id=v.agency_id JOIN concessions c ON c.id=a.concession_id LEFT JOIN vehicle_locations vl ON vl.id=v.vehicle_location_id LEFT JOIN LATERAL (${vehicleImageCollectionSql('v')} LIMIT 1) primary_photo ON TRUE LEFT JOIN suppliers s ON s.id=v.supplier_id LEFT JOIN users u ON u.id=v.created_by`;
 async function vehicleLocation(connection:PoolConnection,agencyId:string,value:unknown,allowInactive=false){const locationId=integer(value,'Affectation');if(locationId==null)return null;const[rows]=await connection.execute<RowDataPacket[]>(`SELECT id FROM vehicle_locations WHERE id=? AND agency_id=?${allowInactive?'':' AND is_active=TRUE'}`,[locationId,agencyId]);if(!rows[0])throw new HttpError(400,'Affectation véhicule invalide ou inactive pour cette agence');return locationId}
 async function vehicleSupplier(connection:PoolConnection,value:unknown){const supplierId=integer(value,'Fournisseur');if(supplierId==null)return null;const[rows]=await connection.execute<RowDataPacket[]>('SELECT id FROM suppliers WHERE id=? AND is_active=TRUE AND is_vehicle_supplier=TRUE',[supplierId]);if(!rows[0])throw new HttpError(400,'Fournisseur véhicule invalide, inactif ou non qualifié');return supplierId}
 export function assertStockVehicleMutable(status:unknown){
@@ -129,39 +130,28 @@ function keyJson(value:unknown){return value!=null&&typeof value==='object'?JSON
 export function warrantyTerms(months:number,mileage:number|null){return`Garantie constructeur : ${months} mois${mileage?` ou ${mileage.toLocaleString('fr-FR')} km`:''}`}
 export async function resolveWarrantyAssignment(connection:PoolConnection,value:unknown){if(value==null||typeof value!=='object'||Array.isArray(value))throw new HttpError(400,'Attribution de garantie invalide');const input=value as Record<string,unknown>;if(input.hasWarranty===false)return null;if(input.hasWarranty!==true)throw new HttpError(400,'Indiquez si le véhicule bénéficie d’une garantie');const providerId=String(input.providerId??'');if(!/^[1-9]\d*$/.test(providerId))throw new HttpError(400,'Constructeur garant obligatoire');const[rows]=await connection.execute<RowDataPacket[]>('SELECT id,code,name,default_warranty_months,default_mileage_limit FROM warranty_providers WHERE id=? AND is_active=TRUE AND warranty_available=TRUE AND default_warranty_months IS NOT NULL FOR UPDATE',[providerId]),provider=rows[0];if(!provider)throw new HttpError(409,'Ce constructeur ne possède plus de garantie active admissible');const months=Number(provider.default_warranty_months),mileage=provider.default_mileage_limit==null?null:Number(provider.default_mileage_limit);return{providerId:String(provider.id),code:String(provider.code),name:String(provider.name),months,mileage,terms:warrantyTerms(months,mileage)}}
 async function persistWarrantyAssignment(connection:PoolConnection,vehicleId:string,value:unknown,userId:string){const assignment=await resolveWarrantyAssignment(connection,value);if(!assignment){await connection.execute('UPDATE vehicles SET warranty_provider_id=NULL,warranty_provider_code_snapshot=NULL,warranty_provider_name_snapshot=NULL,warranty_duration_months_snapshot=NULL,warranty_mileage_limit_snapshot=NULL,warranty_terms_snapshot=NULL,warranty_assigned_at=NOW(),warranty_assigned_by=? WHERE id=?',[userId,vehicleId]);return null}await connection.execute('UPDATE vehicles SET warranty_provider_id=?,warranty_provider_code_snapshot=?,warranty_provider_name_snapshot=?,warranty_duration_months_snapshot=?,warranty_mileage_limit_snapshot=?,warranty_terms_snapshot=?,warranty_assigned_at=NOW(),warranty_assigned_by=? WHERE id=?',[assignment.providerId,assignment.code,assignment.name,assignment.months,assignment.mileage,assignment.terms,userId,vehicleId]);return assignment}
-function withWarrantyTechnical(effective:any,vehicle:RowDataPacket){if(vehicle.warranty_provider_id==null)return effective;return{...effective,values:{...effective.values,warranty_text:vehicle.warranty_terms_snapshot,warranty_duration_months:vehicle.warranty_duration_months_snapshot,warranty_mileage_limit_km:vehicle.warranty_mileage_limit_snapshot},origins:{...effective.origins,warranty_text:'individual',warranty_duration_months:'individual',warranty_mileage_limit_km:'individual'}}}
+function withWarrantyTechnical(effective:any,vehicle:RowDataPacket){
+  const fields=assignedVehicleWarrantyFields(vehicle);
+  if(!fields)return effective;
+  const origins={...effective.origins,warranty_text:'individual',warranty_duration_months:'individual',warranty_mileage_limit_km:'individual'};
+  return{...effective,values:{...effective.values,...fields},origins};
+}
 
 vehicleRouter.get('/documents/business/vehicle/:id/pdf',requireAgencyBusinessPermission('vehicles.view'),asyncHandler(async(request,response)=>{
   const id=idOf(request.params.id),row=await accessible(id,request),data=mapVehicle(row),profile=row.version_id==null?null:await resolveTechnicalProfileByVersion(pool,String(row.version_id));
   const technical=withWarrantyTechnical(effectiveTechnicalValues(['sold','delivered'].includes(String(row.status))&&!row.technical_snapshot?null:profile,row.technical_overrides,row.technical_snapshot),row);
   const[imageRows,featureRows]=await Promise.all([
-    query<RowDataPacket[]>('SELECT id,file_path,mime_type,sort_order,is_primary FROM vehicle_images WHERE vehicle_id=? ORDER BY is_primary DESC,sort_order,id',[id]),
+    readVehicleImageCollection(pool,id),
     query<RowDataPacket[]>('SELECT vf.name FROM vehicle_feature_assignments vfa JOIN vehicle_features vf ON vf.id=vfa.feature_id WHERE vfa.vehicle_id=? ORDER BY vf.name',[id]),
   ]);
   const images:Array<{id?:string;isPrimary?:boolean;buffer?:Buffer;error?:string;isIllustration?:boolean}>=[];
   for (const image of imageRows) {
-    const metadata={id:String(image.id),isPrimary:Number(image.is_primary)===1};
+    const metadata={id:String(image.id),isPrimary:Boolean(image.is_primary),isIllustration:image.source!=='vehicle'};
     try {
       const buffer=await prepareVehicleDocumentImage(await readDocumentFile(String(image.file_path)),1200,720);
       images.push({...metadata,buffer});
     } catch {
       images.push({...metadata,error:'Fichier indisponible ou illisible'});
-    }
-  }
-  if (!images.some(image=>image.buffer)) {
-    const [order]=row.vehicle_order_id==null?[]:await query<RowDataPacket[]>('SELECT illustration_path,version_id FROM vehicle_orders WHERE id=?',[row.vehicle_order_id]);
-    const illustrationProfile=profile??(order?.version_id==null?null:await resolveTechnicalProfileByVersion(pool,String(order.version_id)));
-    const catalogueImages=(Array.isArray(illustrationProfile?.images)?illustrationProfile.images:[]) as Array<{url:string;isPrimary:boolean;sortOrder:number;id:number}>;
-    const candidates=[order?.illustration_path,...catalogueImages.sort((a,b)=>Number(b.isPrimary)-Number(a.isPrimary)||a.sortOrder-b.sortOrder||a.id-b.id).map(image=>image.url)];
-    for (const candidate of candidates) {
-      if(!candidate)continue;
-      try {
-        const buffer=await prepareVehicleDocumentImage(await readDocumentFile(String(candidate)),1200,720);
-        images.push({buffer,isIllustration:true});
-        break;
-      } catch {
-        continue;
-      }
     }
   }
   const pdf=await renderVehicleDocumentData({...data,technicalValues:technical.values,features:featureRows.map(item=>String(item.name)),images});
@@ -220,7 +210,7 @@ vehicleRouter.get('/vehicles/:id/360',requireAgencyBusinessPermission('vehicles.
   const id=idOf(request.params.id),vehicle=await accessible(id,request,'vehicles.view'),salesScope=permissionScopePredicate(request,'sales.view',{agency:'s.agency_id',owner:'s.salesperson_id'}),customerScope=permissionScopePredicate(request,'customers.view',{agency:'c.agency_id',owner:'c.assigned_user_id',ownRequiresAgency:false}),serviceScope=permissionScopePredicate(request,'service.order.view',{agency:'ro.agency_id',owner:'ro.advisor_id'}),deliveryScope=permissionScopePredicate(request,'delivery.view',{agency:'d.agency_id',owner:'d.delivery_specialist_id'});
   const sections={sales:Boolean(salesScope),customers:Boolean(customerScope),service:Boolean(serviceScope),deliveries:Boolean(deliveryScope),documents:['OWN','AGENCY'].includes(String(grant(request,'ged.view'))),financials:Boolean(vehicle.financial_allowed)};
   const [images,features,statusHistory,movements]=await Promise.all([
-    query<RowDataPacket[]>('SELECT id,file_path,thumbnail_path,mime_type,file_size,sort_order,is_primary,created_at FROM vehicle_images WHERE vehicle_id=? ORDER BY is_primary DESC,sort_order,id',[id]),
+    readVehicleImageCollection(pool,id),
     query<RowDataPacket[]>('SELECT vf.id,vf.name FROM vehicle_features vf JOIN vehicle_feature_assignments vfa ON vfa.feature_id=vf.id WHERE vfa.vehicle_id=? ORDER BY vf.name',[id]),
     query<RowDataPacket[]>(`SELECT h.id,h.old_status,h.new_status,h.reason,h.changed_at,CONCAT_WS(' ',u.first_name,u.last_name) changed_by_name FROM vehicle_status_history h LEFT JOIN users u ON u.id=h.changed_by WHERE h.vehicle_id=? ORDER BY h.changed_at DESC`,[id]),
     query<RowDataPacket[]>(`SELECT vm.*,fvl.name from_location_name,tvl.name to_location_name,fvl.type from_location_type,tvl.type to_location_type,fa.name from_agency_name,ta.name to_agency_name,CONCAT_WS(' ',u.first_name,u.last_name) performed_by_name FROM vehicle_movements vm LEFT JOIN vehicle_locations fvl ON fvl.id=vm.from_vehicle_location_id LEFT JOIN vehicle_locations tvl ON tvl.id=vm.to_vehicle_location_id LEFT JOIN agencies fa ON fa.id=vm.from_agency_id LEFT JOIN agencies ta ON ta.id=vm.to_agency_id LEFT JOIN users u ON u.id=vm.performed_by WHERE vm.vehicle_id=? ORDER BY vm.moved_at DESC,vm.id DESC`,[id]),
@@ -344,6 +334,39 @@ vehicleRouter.get('/vehicle-interagency-transfers',requireAgencyBusinessPermissi
 async function insertVehicleImages(connection:PoolConnection,vehicleId:string,userId:string,files:StagedVehicleImage[],firstSort:number,makePrimary:boolean){for(let index=0;index<files.length;index++){const file=files[index]!;await connection.execute('INSERT INTO vehicle_images(vehicle_id,file_path,thumbnail_path,mime_type,file_size,sort_order,is_primary,uploaded_by) VALUES(?,?,?,?,?,?,?,?)',[vehicleId,file.publicPath,file.publicPath,file.mime,file.size,firstSort+index,makePrimary&&index===0,userId])}}
 async function lockAgencyVehicle(connection:PoolConnection,vehicleId:string,agencyId:string){const[rows]=await connection.execute<RowDataPacket[]>('SELECT agency_id,status FROM vehicles WHERE id=? FOR UPDATE',[vehicleId]),vehicle=rows[0];if(!vehicle||String(vehicle.agency_id)!==agencyId)throw new HttpError(404,'Véhicule introuvable');assertStockVehicleMutable(vehicle.status);return vehicle}
 async function vehicleImageFilesPersisted(files:StagedVehicleImage[],vehicleId?:string,vin?:string){const placeholders=files.map(()=>'?').join(','),params:unknown[]=[...files.map(file=>file.publicPath)];let owner='';if(vehicleId){owner=' AND vi.vehicle_id=?';params.push(vehicleId)}else if(vin){owner=' AND v.vin=?';params.push(vin)}const[row]=await query<RowDataPacket[]>(`SELECT COUNT(DISTINCT vi.file_path) total FROM vehicle_images vi JOIN vehicles v ON v.id=vi.vehicle_id WHERE vi.file_path IN (${placeholders})${owner}`,params);return Number(row?.total)===files.length}
-vehicleRouter.post('/vehicles/:id/images',requireAgencyBusinessPermission('vehicles.images.manage'),asyncHandler(async(request,response)=>{const id=idOf(request.params.id),row=await accessible(id,request,'vehicles.images.manage');assertStockVehicleMutable(row.status);const requested=jsonField<VehicleImageInput[]>(request.body.images,[]);validateVehicleImages(requested);const count=await withStagedVehicleImages(requested,staged=>withCurrentAgencyBusinessAuthorization(request,'vehicles.images.manage',async(connection,context)=>{await lockAgencyVehicle(connection,id,context.activeAgencyId!);const[images]=await connection.execute<RowDataPacket[]>('SELECT COUNT(*) total,COALESCE(MAX(sort_order),-1) max_sort FROM vehicle_images WHERE vehicle_id=?',[id]);if(Number(images[0]?.total??0)+staged.length>8)throw new HttpError(400,'Maximum 8 images par véhicule');await insertVehicleImages(connection,id,request.user!.sub,staged,Number(images[0]?.max_sort??-1)+1,Number(images[0]?.total??0)===0);await finalizeVehicleImages(staged);return staged.length}),{isPersisted:files=>vehicleImageFilesPersisted(files,id)});await notify(request,id,String(row.agency_id),'vehicles:image-added','Photos véhicule ajoutées',`${count} photo(s) ajoutée(s) à ${row.stock_number}`);response.status(201).json({success:true});}));
-vehicleRouter.patch('/vehicles/:id/images/:imageId/primary',requireAgencyBusinessPermission('vehicles.images.manage'),asyncHandler(async(request,response)=>{const id=idOf(request.params.id),imageId=idOf(request.params.imageId),vehicle=await accessible(id,request,'vehicles.images.manage');assertStockVehicleMutable(vehicle.status);await withCurrentAgencyBusinessAuthorization(request,'vehicles.images.manage',async(connection,context)=>{await lockAgencyVehicle(connection,id,context.activeAgencyId!);const [found]=await connection.execute<RowDataPacket[]>('SELECT id FROM vehicle_images WHERE id=? AND vehicle_id=?',[imageId,id]);if(!found[0])throw new HttpError(404,'Image introuvable');await connection.execute('UPDATE vehicle_images SET is_primary=FALSE WHERE vehicle_id=?',[id]);await connection.execute('UPDATE vehicle_images SET is_primary=TRUE WHERE id=?',[imageId])});emitToAgency(String(vehicle.agency_id),'vehicles:image-added',{vehicleId:id});response.json({success:true});}));
-vehicleRouter.delete('/vehicles/:id/images/:imageId',requireAgencyBusinessPermission('vehicles.images.manage'),asyncHandler(async(request,response)=>{const id=idOf(request.params.id),imageId=idOf(request.params.imageId),vehicle=await accessible(id,request,'vehicles.images.manage');assertStockVehicleMutable(vehicle.status);const image=await withCurrentAgencyBusinessAuthorization(request,'vehicles.images.manage',async(connection,context)=>{await lockAgencyVehicle(connection,id,context.activeAgencyId!);const[images]=await connection.execute<RowDataPacket[]>('SELECT * FROM vehicle_images WHERE id=? AND vehicle_id=? FOR UPDATE',[imageId,id]);const current=images[0];if(!current)throw new HttpError(404,'Image introuvable');await connection.execute('DELETE FROM vehicle_images WHERE id=?',[imageId]);if(current.is_primary)await connection.execute('UPDATE vehicle_images SET is_primary=TRUE WHERE vehicle_id=? ORDER BY sort_order,id LIMIT 1',[id]);return current});for(const file of new Set([image.file_path,image.thumbnail_path].filter(Boolean)))await deleteVehicleImageFile(file,{vehicleId:id,imageId});emitToAgency(String(vehicle.agency_id),'vehicles:image-added',{vehicleId:id});response.json({success:true});}));
+vehicleRouter.post('/vehicles/:id/images',requireAgencyBusinessPermission('vehicles.images.manage'),asyncHandler(async(request,response)=>{const id=idOf(request.params.id),row=await accessible(id,request,'vehicles.images.manage');assertStockVehicleMutable(row.status);const requested=jsonField<VehicleImageInput[]>(request.body.images,[]);validateVehicleImages(requested);const count=await withStagedVehicleImages(requested,staged=>withCurrentAgencyBusinessAuthorization(request,'vehicles.images.manage',async(connection,context)=>{await lockAgencyVehicle(connection,id,context.activeAgencyId!);const[images]=await connection.execute<RowDataPacket[]>('SELECT COUNT(*) total,COALESCE(MAX(sort_order),-1) max_sort FROM vehicle_images WHERE vehicle_id=?',[id]);if(Number(images[0]?.total??0)+staged.length>8)throw new HttpError(400,'Maximum 8 images par véhicule');await insertVehicleImages(connection,id,request.user!.sub,staged,Number(images[0]?.max_sort??-1)+1,Number(images[0]?.total??0)===0&&!(await readVehicleImageCollection(connection,id)).length);await finalizeVehicleImages(staged);return staged.length}),{isPersisted:files=>vehicleImageFilesPersisted(files,id)});await notify(request,id,String(row.agency_id),'vehicles:image-added','Photos véhicule ajoutées',`${count} photo(s) ajoutée(s) à ${row.stock_number}`);response.status(201).json({success:true});}));
+const galleryImageId=(value:string|string[]|undefined)=>{
+  if(typeof value!=='string'||!/^(?:(?:order|catalogue)-)?[1-9]\d*$/.test(value))throw new HttpError(400,'Identifiant de photo invalide');
+  return value;
+};
+
+async function updateGalleryImage(request:Request,preference:'PRIMARY'|'HIDDEN'){
+  const id=idOf(request.params.id),imageId=galleryImageId(request.params.imageId),vehicle=await accessible(id,request,'vehicles.images.manage');
+  await withCurrentAgencyBusinessAuthorization(request,'vehicles.images.manage',async(connection,context)=>{
+    await lockAgencyVehicle(connection,id,context.activeAgencyId!);
+    const current=(await readVehicleImageCollection(connection,id)).find(photo=>photo.id===imageId);
+    if(!current)throw new HttpError(404,'Image introuvable');
+    if(preference==='PRIMARY'){
+      await connection.execute('UPDATE vehicle_images SET is_primary=FALSE WHERE vehicle_id=?',[id]);
+      await connection.execute("DELETE FROM vehicle_reference_image_preferences WHERE vehicle_id=? AND preference='PRIMARY'",[id]);
+    }
+    if(current.source==='vehicle'){
+      if(preference==='PRIMARY')await connection.execute('UPDATE vehicle_images SET is_primary=TRUE WHERE id=? AND vehicle_id=?',[imageId,id]);
+      else await connection.execute('DELETE FROM vehicle_images WHERE id=? AND vehicle_id=?',[imageId,id]);
+    }else{
+      await connection.execute(`INSERT INTO vehicle_reference_image_preferences(vehicle_id,file_path,preference,updated_by)
+        VALUES(?,?,?,?) ON DUPLICATE KEY UPDATE preference=VALUES(preference),updated_by=VALUES(updated_by)`,
+      [id,current.file_path,preference,request.user!.sub]);
+    }
+  });
+  emitToAgency(String(vehicle.agency_id),'vehicles:image-added',{vehicleId:id});
+}
+
+vehicleRouter.patch('/vehicles/:id/images/:imageId/primary',requireAgencyBusinessPermission('vehicles.images.manage'),asyncHandler(async(request,response)=>{
+  await updateGalleryImage(request,'PRIMARY');
+  response.json({success:true});
+}));
+vehicleRouter.delete('/vehicles/:id/images/:imageId',requireAgencyBusinessPermission('vehicles.images.manage'),asyncHandler(async(request,response)=>{
+  await updateGalleryImage(request,'HIDDEN');
+  response.json({success:true});
+}));

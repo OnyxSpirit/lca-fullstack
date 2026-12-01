@@ -1,5 +1,6 @@
 import PDFDocument from 'pdfkit';
 import {createRequire} from 'node:module';
+import {HttpError} from '../../shared/http-error.js';
 
 const require=createRequire(import.meta.url);
 const {PNG}=require('pngjs') as {PNG:{sync:{read:(buffer:Buffer)=>{width:number;height:number;data:Buffer}}}};
@@ -154,17 +155,23 @@ function useMultiplyBlend(doc:PDFKit.PDFDocument){
 export function drawOfficialMarksInZone(doc:PDFKit.PDFDocument,marks:OfficialMarks|null|undefined,zone:OfficialMarkZone){
   if(!marks?.signatureBuffer&&!marks?.stampBuffer)return;
   const layout=calculateOfficialMarkPlacements(marks,zone);
+  if(marks.signatureBuffer&&!layout.signature)throw new HttpError(409,'Image de signature illisible');
+  if(marks.stampBuffer&&!layout.stamp)throw new HttpError(409,'Image de cachet illisible');
   doc.save();
-  doc.rect(zone.x,zone.y,zone.width,layout.markHeight).clip();
-  if(marks.signatureBuffer&&layout.signature)try{const p=layout.signature;doc.image(marks.signatureBuffer,p.drawX,p.drawY,{width:p.drawWidth,height:p.drawHeight})}catch{}
-  if(marks.stampBuffer&&layout.stamp)try{
-    doc.save();
-    try{
+  try{
+    doc.rect(zone.x,zone.y,zone.width,layout.markHeight).clip();
+    if(marks.signatureBuffer&&layout.signature){
+      const p=layout.signature;
+      doc.image(marks.signatureBuffer,p.drawX,p.drawY,{width:p.drawWidth,height:p.drawHeight});
+    }
+    if(marks.stampBuffer&&layout.stamp){
       useMultiplyBlend(doc);
-      const p=layout.stamp;doc.image(marks.stampBuffer,p.drawX,p.drawY,{width:p.drawWidth,height:p.drawHeight});
-    }finally{doc.restore()}
-  }catch{}
-  doc.restore();
+      const p=layout.stamp;
+      doc.image(marks.stampBuffer,p.drawX,p.drawY,{width:p.drawWidth,height:p.drawHeight});
+    }
+  }finally{
+    doc.restore();
+  }
   const identity=[documentText(marks.signatureIdentity),documentText(marks.signatureFunction)].filter(Boolean).join(' — ');
   if(identity)doc.fillColor(documentStyle.colors.text).font('Helvetica').fontSize(6.7).text(identity,zone.x+4,zone.y+layout.markHeight+5,{width:zone.width-8,height:18,align:'center',ellipsis:true});
 }

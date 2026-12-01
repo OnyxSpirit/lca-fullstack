@@ -542,7 +542,7 @@ export const useProformasQuery=(filters:{search?:string;status?:string;customerI
 export const useProformaQuery=(id?:string)=>useQuery({queryKey:['proformas',id],queryFn:()=>apiRequest<Proforma>(`/proformas/${id}`),enabled:enabled()&&Boolean(id)});
 export const useCreateProforma=()=>{const qc=useQueryClient();return useMutation({mutationFn:(body:Record<string,unknown>)=>apiRequest<Proforma>('/proformas',{method:'POST',body:JSON.stringify(body)}),onSuccess:()=>void qc.invalidateQueries({queryKey:['proformas']})})};
 export const useUpdateProforma=()=>{const qc=useQueryClient();return useMutation({mutationFn:({id,...body}:{id:string}&Record<string,unknown>)=>apiRequest<Proforma>(`/proformas/${id}`,{method:'PATCH',body:JSON.stringify(body)}),onSuccess:data=>{void qc.invalidateQueries({queryKey:['proformas']});void qc.invalidateQueries({queryKey:['proformas',data.id]})}})};
-export const useIssueProforma=()=>{const qc=useQueryClient();return useMutation({mutationFn:(id:string)=>apiRequest<Proforma>(`/proformas/${id}/issue`,{method:'POST'}),onSuccess:data=>{void qc.invalidateQueries({queryKey:['proformas']});void qc.invalidateQueries({queryKey:['proformas',data.id]});void qc.invalidateQueries({queryKey:['documents']})}})};
+export const useIssueProforma=()=>{const qc=useQueryClient();return useMutation({mutationFn:(id:string)=>apiRequest<Proforma>(`/proformas/${id}/issue`,{method:'POST'}),onSuccess:data=>{qc.setQueryData(['proformas',data.id],data);void qc.invalidateQueries({queryKey:['documents']})},onSettled:()=>qc.invalidateQueries({queryKey:['proformas']})})};
 export const useCancelProforma=()=>{const qc=useQueryClient();return useMutation({mutationFn:({id,reason}:{id:string;reason:string})=>apiRequest<Proforma>(`/proformas/${id}/cancel`,{method:'POST',body:JSON.stringify({reason})}),onSuccess:data=>{void qc.invalidateQueries({queryKey:['proformas']});void qc.invalidateQueries({queryKey:['proformas',data.id]})}})};
 export const useUpdateQuotation=()=>{const qc=useQueryClient();return useMutation({mutationFn:({id,...body}:{id:string;discount?:number;validUntil?:string;notes?:string})=>apiRequest<Quotation>(`/quotations/${id}`,{method:'PATCH',body:JSON.stringify(body)}),onSuccess:()=>{void qc.invalidateQueries({queryKey:erpKeys.quotations});void qc.invalidateQueries({queryKey:erpKeys.leads})}})};
 export const useValidateQuotation=()=>{const qc=useQueryClient();return useMutation({mutationFn:(id:string)=>apiRequest<Quotation>(`/quotations/${id}/validate`,{method:'POST'}),onSettled:()=>{void qc.invalidateQueries({queryKey:erpKeys.quotations});void qc.invalidateQueries({queryKey:erpKeys.leads})}})};
@@ -812,11 +812,15 @@ export const useCreateCustomer = () => {const qc=useQueryClient();return useMuta
 export const useCreateLead = () =>
   mutation<any>(() => "/leads", "POST", erpKeys.leads);
 export interface WarrantySelectionPayload{decision:'UNDETERMINED'|'APPLICABLE'|'NOT_APPLICABLE';durationMonths?:number;mileageLimit?:number|null}
-export interface WarrantyProposal{applicable:boolean;providerId:string|null;providerCode:string|null;providerName:string|null;durationMonths:number|null;mileageLimit:number|null}
+export interface WarrantyProposal{applicable:boolean;explicitlyNotApplicable?:boolean;providerId:string|null;providerCode:string|null;providerName:string|null;durationMonths:number|null;mileageLimit:number|null}
 export interface CreateSalePayload { customerId:string;vehicleId:string;agencyId:string;salespersonId?:string;discount:number;depositAmount:number;taxMode:'TAXABLE'|'TAX_EXEMPT';priceInputMode:'HT'|'TTC';notes:string;idempotencyKey:string;opportunityId?:string;quotationId?:string;warranty:WarrantySelectionPayload }
 export const useCreateSale = () => { const qc=useQueryClient();return useMutation({mutationFn:(body:CreateSalePayload)=>apiRequest('/sales',{method:'POST',body:JSON.stringify(body)}),onSuccess:()=>{void qc.invalidateQueries({queryKey:erpKeys.sales});void qc.invalidateQueries({queryKey:erpKeys.vehicles});void qc.invalidateQueries({queryKey:erpKeys.customers});void qc.invalidateQueries({queryKey:erpKeys.leads});void qc.invalidateQueries({queryKey:erpKeys.quotations})}}); };
 export const useSaleSalespersonCandidatesQuery=(agencyId:string,requestEnabled:boolean)=>useQuery({queryKey:['sales','salesperson-candidates',agencyId],queryFn:()=>apiRequest<Array<{id:string;name:string}>>('/sales/salesperson-candidates'),enabled:enabled()&&requestEnabled&&Boolean(agencyId)});
 export const useSaleDirectTaxConfigQuery=(agencyId?:string)=>useQuery({queryKey:['sales','direct-tax-config',agencyId],queryFn:()=>apiRequest<{defaultVatRate:number;currencyCode:string;defaultTaxMode:'TAXABLE';defaultPriceInputMode:'HT'}>(`/sales/config/direct-tax?agencyId=${encodeURIComponent(agencyId!)}`),enabled:enabled()&&Boolean(agencyId),staleTime:300_000});
+export const useLeadSaleVehiclesQuery=(leadId?:string,agencyId?:string)=>
+  useQuery({queryKey:[...erpKeys.leads,'sale-vehicles',leadId,agencyId],
+    queryFn:()=>apiRequest<{vehicleIds:string[]}>(`/leads/${leadId}/sale-vehicles`),
+    enabled:enabled()&&Boolean(leadId&&agencyId)});
 export const useVehicleWarrantyProposalQuery=(vehicleId?:string)=>useQuery({queryKey:['vehicle-warranty-proposal',vehicleId],queryFn:()=>apiRequest<WarrantyProposal>(`/vehicles/${vehicleId}/warranty-proposal`),enabled:enabled()&&Boolean(vehicleId)});
 export const useSaleVehiclePricingGuardQuery=(vehicleId?:string)=>useQuery({queryKey:['sales','vehicle-pricing-guard',vehicleId],queryFn:()=>apiRequest<{salePrice:number;maxDiscount:number}>(`/sales/vehicles/${vehicleId}/pricing-guard`),enabled:enabled()&&Boolean(vehicleId)});
 export const useUpdateSaleWarranty=()=>{const qc=useQueryClient();return useMutation({mutationFn:({id,...body}:{id:string}&WarrantySelectionPayload)=>apiRequest(`/sales/${id}/warranty`,{method:'PATCH',body:JSON.stringify(body)}),onSuccess:(_,input)=>{void qc.invalidateQueries({queryKey:erpKeys.sales});void qc.invalidateQueries({queryKey:[...erpKeys.sales,input.id]})}})};
@@ -1008,6 +1012,8 @@ const mapShowroom = (r: any) => ({
   queueNumber: n(r.queueNumber),
   outcome: r.outcome ?? "pending",
   partyHasActiveTestDrive: r.partyHasActiveTestDrive === true,
+  hasActiveTestDrive: Boolean(r.hasActiveTestDrive ?? r.activeTestDriveId),
+  activeTestDriveVehicleLabel: s(r.activeTestDriveVehicleLabel),
   activeTestDriveId: s(r.activeTestDriveId),
   activeTestDriveMileage:
     r.activeTestDriveMileage == null ? null : n(r.activeTestDriveMileage),
@@ -1018,7 +1024,7 @@ const mapShowroom = (r: any) => ({
       : r.status === "assigned"
         ? "Affecté"
         : r.status === "in_progress"
-          ? r.activeTestDriveId
+          ? (r.hasActiveTestDrive ?? r.activeTestDriveId)
             ? "En Essai"
             : "En Entretien"
           : r.status === "completed"
@@ -1081,8 +1087,8 @@ export function useShowroomActions() {
       onSuccess: visit => { updateVisit(visit);void done(); },
     }),
     takeOver: useMutation({
-      mutationFn: (id: string) =>
-        apiRequest(`/showroom/${id}/take-over`, { method: "PATCH" }),
+      mutationFn: ({id,vehicleId}: {id:string;vehicleId:string}) =>
+        apiRequest(`/showroom/${id}/take-over`, { method: "PATCH",body:JSON.stringify({vehicleId}) }),
       onSuccess: visit => { updateVisit(visit);void done(); },
     }),
     complete: useMutation({
@@ -1155,6 +1161,7 @@ export const useUpdateVehicle=()=>{
     onSuccess:(_,variables)=>{
       qc.invalidateQueries({queryKey:erpKeys.vehicles});
       qc.invalidateQueries({queryKey:['vehicles',variables.id]});
+      qc.invalidateQueries({queryKey:['vehicle-warranty-proposal',variables.id]});
       qc.invalidateQueries({queryKey:['dashboard']});
     },
   });

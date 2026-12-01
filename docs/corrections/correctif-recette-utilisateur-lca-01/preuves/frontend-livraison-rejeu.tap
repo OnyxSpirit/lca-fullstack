@@ -1,0 +1,16 @@
+TAP version 13
+# Subtest: DEL-CAND-UI vente agence 2 : le responsable apparaît et la planification envoie son identifiant
+ok 1 - DEL-CAND-UI vente agence 2 : le responsable apparaît et la planification envoie son identifiant
+  ---
+  duration_ms: 4435.5295
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 15077.792568

@@ -16,7 +16,7 @@ test('WARRANTY-MFR-01 constructeur sans marque associée rend la garantie indisp
 });
 
 test('WARRANTY-MFR-02 la marque associée détermine le constructeur disponible',()=>{
-  assert.match(warranty,/vehicles v JOIN versions ve ON ve\.id=v\.version_id JOIN models m ON m\.id=ve\.model_id JOIN brands b ON b\.id=m\.brand_id/);
+  assert.match(warranty,/vehicles v LEFT JOIN versions ve ON ve\.id=v\.version_id LEFT JOIN models m ON m\.id=ve\.model_id LEFT JOIN brands b ON b\.id=m\.brand_id/);
   assert.match(manufacturers,/UPDATE brands SET warranty_provider_id=\? WHERE id IN/);
 });
 
@@ -38,7 +38,7 @@ test('WARRANTY-MFR-05 un constructeur désactivé est exclu sans altérer les sn
 test('WARRANTY-MFR-06 les valeurs par défaut sont récupérées par la proposition',()=>{
   assert.match(warranty,/ELSE wp\.default_warranty_months END duration_months/);
   assert.match(warranty,/ELSE wp\.default_mileage_limit END mileage_limit/);
-  assert.match(warranty,/durationMonths:Number\(vehicle\.duration_months\)/);
+  assert.match(warranty,/durationMonths:vehicle\.duration_months==null\?null:Number\(vehicle\.duration_months\)/);
 });
 
 test('WARRANTY-MFR-07 le véhicule reste isolé par sa chaîne version-modèle-marque',()=>{

@@ -6,11 +6,12 @@ import{startPlannedTestDrive}from'../src/modules/showroom/showroom-test-drive.ts
 type Call={sql:string;params:unknown[]};
 const planned={id:42,status:'planned',scheduled_at:'2026-10-23 09:00:00',duration_minutes:30,vehicle_id:7,advisor_id:8,agency_id:9,visit_id:10,lead_id:11,opportunity_id:12,visitor_name:'Prospect Test'};
 
-function connectionFor(row:Record<string,unknown>,opportunityAffected=1){
+function connectionFor(row:Record<string,unknown>,opportunityAffected=1,partyHasActiveDrive=false){
   const calls:Call[]=[];
   const connection={execute:async(sql:string,params:unknown[]=[])=>{
     calls.push({sql,params});
-    if(sql.includes('FROM showroom_test_drives td'))return[[row],[]];
+    if(sql.includes('SELECT td.*,sv.visitor_name'))return[[row],[]];
+    if(sql.includes("td.status='in_progress'"))return[partyHasActiveDrive?[{id:99}]:[],[]];
     if(sql.includes('FROM vehicles WHERE'))return[[{id:7,mileage:100,status:'available',agency_id:9,is_commercial_stock:1,archived_at:null}],[]];
     if(sql.includes('FROM users WHERE'))return[[{id:8}],[]];
     if(sql.includes('FROM showroom_visits WHERE'))return[[{id:10}],[]];
@@ -55,4 +56,10 @@ test('le démarrage reste indépendant d’une transition CRM automatique absent
   await startPlannedTestDrive(connection,'42');
   assert.equal(calls.some(call=>call.sql.startsWith('UPDATE opportunities')),false);
   assert.equal(calls.some(call=>call.sql.startsWith('UPDATE showroom_test_drives')),true);
+});
+
+test('un essai actif du même prospect bloque le démarrage avant toute écriture',async()=>{
+  const {connection,calls}=connectionFor(planned,1,true);
+  await assert.rejects(()=>startPlannedTestDrive(connection,'42'),/Un essai est déjà en cours pour ce prospect/);
+  assert.equal(calls.some(call=>call.sql.startsWith('UPDATE ')),false);
 });

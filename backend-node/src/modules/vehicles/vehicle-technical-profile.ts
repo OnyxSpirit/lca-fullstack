@@ -1,4 +1,5 @@
 import type {PoolConnection, RowDataPacket} from 'mysql2/promise';
+import {readVehicleImageCollection} from './vehicle-image-collection.js';
 
 export const TECHNICAL_PROFILE_FIELDS = [
   'vehicle_type','technical_category','configuration','technical_body_type','engine_power','displacement_cc',
@@ -77,6 +78,15 @@ export async function resolveTechnicalProfileByVersion(executor: SqlExecutor, ve
   return rows[0] ? mapTechnicalProfile(rows[0]) : null;
 }
 
+export function assignedVehicleWarrantyFields(vehicle:RowDataPacket){
+  if(vehicle.warranty_assigned_at==null)return null;
+  return{
+    warranty_text:vehicle.warranty_provider_id==null?null:vehicle.warranty_terms_snapshot,
+    warranty_duration_months:vehicle.warranty_provider_id==null?null:vehicle.warranty_duration_months_snapshot,
+    warranty_mileage_limit_km:vehicle.warranty_provider_id==null?null:vehicle.warranty_mileage_limit_snapshot,
+  };
+}
+
 export async function resolveVehicleCommercialSnapshot(executor: SqlExecutor, vehicleId: string) {
   const [rows] = await executor.execute<RowDataPacket[]>(`
     SELECT v.*, COALESCE(ve.name,v.identity_version) version, COALESCE(m.name,v.identity_model) model,
@@ -84,11 +94,7 @@ export async function resolveVehicleCommercialSnapshot(executor: SqlExecutor, ve
       cm.availability_text, cm.warranty_text, cm.catalog_price profile_catalog_price,
       (SELECT JSON_ARRAYAGG(JSON_OBJECT('id', vf.id, 'name', vf.name))
        FROM vehicle_feature_assignments vfa JOIN vehicle_features vf ON vf.id=vfa.feature_id
-       WHERE vfa.vehicle_id=v.id) unit_features,
-      (SELECT JSON_ARRAYAGG(JSON_OBJECT('id', vi.id, 'url', vi.file_path, 'isPrimary', vi.is_primary, 'sortOrder', vi.sort_order))
-       FROM vehicle_images vi WHERE vi.vehicle_id=v.id) unit_images,
-      (SELECT JSON_ARRAYAGG(JSON_OBJECT('id', cmi.id, 'url', cmi.file_path, 'isPrimary', cmi.is_primary, 'sortOrder', cmi.sort_order))
-       FROM commercial_model_images cmi WHERE cmi.commercial_model_id=cm.id) profile_images
+       WHERE vfa.vehicle_id=v.id) unit_features
     FROM vehicles v
     LEFT JOIN versions ve ON ve.id=v.version_id
     LEFT JOIN models m ON m.id=ve.model_id
@@ -100,21 +106,21 @@ export async function resolveVehicleCommercialSnapshot(executor: SqlExecutor, ve
   const vehicle = rows[0];
   if (!vehicle) return null;
   const profile = vehicle.version_id == null ? null : await resolveTechnicalProfileByVersion(executor, String(vehicle.version_id));
-  const orderedImages=(value:unknown)=>(parseJson(value, []) as Array<{id:number;url:string;isPrimary:boolean;sortOrder:number}>).sort((a,b)=>Number(b.isPrimary)-Number(a.isPrimary)||Number(a.sortOrder)-Number(b.sortOrder)||Number(a.id)-Number(b.id));
-  const unitImages = orderedImages(vehicle.unit_images);
-  const profileImages = orderedImages(vehicle.profile_images);
+  const images=await readVehicleImageCollection(executor,vehicleId);
   return {
     vehicle,
     profile,
     technical: {
       ...(profile ?? {}),
+      ...assignedVehicleWarrantyFields(vehicle),
       brand: vehicle.brand, model: vehicle.model, version: vehicle.version, vin: vehicle.vin,
       fuelType: vehicle.fuel_type, engine: vehicle.engine, transmission: vehicle.transmission,
       realPower: vehicle.real_power, fiscalPower: vehicle.fiscal_power, bodyType: vehicle.body_type,
       color: vehicle.color, interiorColor: vehicle.interior_color, mileage: Number(vehicle.mileage ?? 0),
       equipment: parseJson(vehicle.unit_features, []),
+      _referenceImagePaths: images.filter(image=>image.source!=='vehicle').map(image=>image.file_path),
     },
-    images: [...unitImages, ...profileImages].map(image => image.url).filter(Boolean),
+    images: images.map(image=>image.file_path),
     availability: vehicle.availability_text ?? null,
     warranty: vehicle.warranty_text ?? null,
     price: Number(vehicle.sale_price ?? vehicle.catalog_price ?? vehicle.profile_catalog_price ?? 0),

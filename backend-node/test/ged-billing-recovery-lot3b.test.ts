@@ -28,7 +28,7 @@ test('LOT3B archive facture/reçu : reprise idempotente et concurrente sans reje
  }});
  mock.module('../src/realtime/socket.js',{namedExports:{emitToAgency:()=>undefined}});
  mock.module('../src/modules/documents/commercial-document.js',{namedExports:{
-  renderDeliveryDocument:async()=>Buffer.alloc(0),renderQuotationDocument:async()=>Buffer.alloc(0),renderSaleOrderDocument:async()=>Buffer.alloc(0),
+  renderDeliveryDocument:async()=>Buffer.alloc(0),renderQuotationDocument:async()=>Buffer.alloc(0),renderSaleOrderDocument:async()=>Buffer.alloc(0),renderProformaDocument:async()=>Buffer.alloc(0),
   renderInvoiceDocument:async()=>{renderInvoiceCount++;if(failInvoiceRender)throw new Error('rendu facture simulé');return Buffer.from(`%PDF-INVOICE-${renderInvoiceCount}`)},
   renderPaymentReceiptData:async()=>{renderReceiptCount++;if(failReceiptRender)throw new Error('rendu reçu simulé');return Buffer.from(`%PDF-RECEIPT-${renderReceiptCount}`)},
  }});

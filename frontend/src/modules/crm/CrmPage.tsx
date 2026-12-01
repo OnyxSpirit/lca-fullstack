@@ -1610,8 +1610,7 @@ export const CrmPage: React.FC = () => {
                   selectedLead.opportunityId &&
                   selectedLead.customerId &&
                   selectedLead.stage !== "PERDU" &&
-                  selectedLead.saleAssociation.state === "NONE" &&
-                  !(canConvertQuotation && convertibleQuotation) && (
+                  selectedLead.saleAssociation.state === "NONE" && (
                     <Button size="sm" variant="primary" onClick={() => setSaleLead(selectedLead)}>
                       Créer une vente directe
                     </Button>
@@ -1948,6 +1947,7 @@ export const CrmPage: React.FC = () => {
         }}
         initialCustomerId={saleQuotation?.customerId ?? saleLead?.customerId}
         initialVehicleId={saleQuotation?.vehicleId}
+        initialLeadId={saleLead?.id}
         initialOpportunityId={saleQuotation?.opportunityId ?? saleLead?.opportunityId}
         initialQuotationId={saleQuotation?.id}
         initialDiscount={saleQuotation?.discountTotal}

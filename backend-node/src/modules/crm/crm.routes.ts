@@ -75,6 +75,28 @@ crmRouter.get('/leads',requireAgencyBusinessPermission('crm.prospect.view'),asyn
 
 crmRouter.get('/leads/:id',requireAgencyBusinessPermission('crm.prospect.view'),asyncHandler(async(request,response)=>{response.json(mapLead(await accessibleLead(routeId(request.params.id),request),request));}));
 
+crmRouter.get('/leads/:id/sale-vehicles',requireAgencyBusinessPermission('crm.prospect.view'),asyncHandler(async(request,response)=>{
+  await assertAgencyBusinessPermission(request,'sales.create');
+  if(await assertAgencyBusinessPermission(request,'vehicles.view')!=='AGENCY')throw new HttpError(403,'Le stock véhicules requiert le périmètre agence');
+  const lead=await accessibleLead(routeId(request.params.id),request);
+  const agencyId=request.agencyRbac!.activeAgencyId;
+  if(String(lead.agency_id)!==agencyId)throw new HttpError(404,'Prospect introuvable');
+  const rows=await query<RowDataPacket[]>(`
+    SELECT DISTINCT v.id FROM vehicles v
+    JOIN (
+      SELECT sv.vehicle_id FROM showroom_visits sv WHERE sv.lead_id=? AND sv.agency_id=? AND sv.status<>'cancelled'
+      UNION
+      SELECT td.vehicle_id FROM showroom_test_drives td WHERE td.lead_id=? AND td.agency_id=? AND td.status<>'cancelled'
+      UNION
+      SELECT pi.vehicle_id FROM proforma_items pi JOIN proformas p ON p.id=pi.proforma_id
+      WHERE p.opportunity_id=? AND p.agency_id=? AND p.status IN ('draft','issued')
+        AND (p.valid_until IS NULL OR p.valid_until>=CURRENT_DATE)
+    ) associated ON associated.vehicle_id=v.id
+    WHERE v.agency_id=? ORDER BY v.id`,
+    [lead.lead_id,agencyId,lead.lead_id,agencyId,lead.opportunity_id,agencyId,agencyId]);
+  response.json({vehicleIds:rows.map(row=>String(row.id))});
+}));
+
 crmRouter.post('/leads/:id/archive',requireAgencyBusinessPermission('crm.prospect.update'),asyncHandler(async(request,response)=>{const leadId=routeId(request.params.id),reason=text(request.body?.reason,'reason',500,true)!;const current=await accessibleLead(leadId,request,'crm.prospect.update');await withLockedLeadAuthorization(request,'crm.prospect.update',leadId,async(connection,lead,context)=>{if(!lead.archived_at){await connection.execute('UPDATE leads SET archived_at=NOW(),archived_by=?,archive_reason=?,reactivated_at=NULL,reactivated_by=NULL WHERE id=?',[context.userId,reason,leadId]);await connection.execute(`INSERT INTO activities(customer_id,lead_id,opportunity_id,assigned_user_id,created_by,type,subject,description,status,completed_at) VALUES(?,?,?,?,?,'note','Prospect archivé',?,'completed',NOW())`,[lead.customer_id,leadId,lead.opportunity_id,lead.assigned_user_id,context.userId,reason])}},true);await publishCrmLeadUpdated({leadId,changeType:'archived'});await notifyCrm({leadId,agencyId:String(current.agency_id),assignedUserId:current.assigned_user_id==null?null:String(current.assigned_user_id),actorUserId:request.user!.sub,subject:'Prospect archivé',message:`Le prospect #${leadId} a été archivé.`});response.json(mapLead(await leadById(leadId),request));}));
 
 crmRouter.post('/leads/:id/reactivate',requireAgencyBusinessPermission('crm.prospect.update'),asyncHandler(async(request,response)=>{const leadId=routeId(request.params.id),current=await accessibleLead(leadId,request,'crm.prospect.update');await withLockedLeadAuthorization(request,'crm.prospect.update',leadId,async(connection,lead,context)=>{if(lead.archived_at){await connection.execute('UPDATE leads SET archived_at=NULL,reactivated_at=NOW(),reactivated_by=? WHERE id=?',[context.userId,leadId]);await connection.execute(`INSERT INTO activities(customer_id,lead_id,opportunity_id,assigned_user_id,created_by,type,subject,description,status,completed_at) VALUES(?,?,?,?,?,'note','Prospect réactivé','Réactivation administrative; historique commercial conservé','completed',NOW())`,[lead.customer_id,leadId,lead.opportunity_id,lead.assigned_user_id,context.userId])}},true);await publishCrmLeadUpdated({leadId,changeType:'reactivated'});await notifyCrm({leadId,agencyId:String(current.agency_id),assignedUserId:current.assigned_user_id==null?null:String(current.assigned_user_id),actorUserId:request.user!.sub,subject:'Prospect réactivé',message:`Le prospect #${leadId} a été réactivé.`});response.json(mapLead(await leadById(leadId),request));}));

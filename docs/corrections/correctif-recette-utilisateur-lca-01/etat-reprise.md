@@ -1,0 +1,29 @@
+# Point de reprise de la qualification
+
+Après l’interruption, le contrôle `git diff --check` réussit. MySQL 8.4 répond dans le conteneur dédié, avec zéro redémarrage Docker. L’API répond en HTTPS sur le point d’entrée local de recette. La trace de reprise de la migration 144 confirme le niveau 144 et la conservation des cinq clients de la copie utilisée pour le test.
+
+Le passage backend a enregistré 2 311 réussites et 110 cas conditionnels ignorés dans la suite standard. Le passage dédié des intégrations affectées a enregistré 24 réussites. Le passage frontend a enregistré 1 112 réussites et un échec dans le test de planification de livraison. Les tests frontend et navigateur restent à consolider avant le verdict.
+
+Le navigateur reprend la connexion avec le second facteur sur un compte fictif dédié. Les preuves MySQL et documentaires restent disponibles dans le dossier de qualification.
+
+Le test frontend de livraison a réussi lors du rejeu isolé et la suite complète a été relancée. Le contrôle navigateur a identifié une adresse API de développement incorporée dans le build initial. Le build de recette utilise maintenant `/api` via le proxy HTTPS existant, et le parcours Chromium reprend avec un compte fictif distinct. Les PDF de notes longues et effacées ont été relus. La dernière observation et la mention de notes absentes sont toutes deux confirmées sur les documents correspondants.
+
+Le build corrigé a permis deux connexions Chromium en HTTPS et l’ouverture de deux connexions WSS. Après émission depuis la première session, la seconde a retiré le document des brouillons et l’a affiché dans les émises. La première session a conservé le document dans la vue générale sans proposer Émettre ou Annuler. Le module Ventes a été ouvert et son onglet Devis est absent. [Journal Chromium](preuves/chromium-proformas-ventes.log)
+
+La suite frontend relancée s’est terminée avec 1 113 réussites et zéro échec. Chromium a ensuite confirmé le blocage de la prise en charge sans véhicule, le démarrage et la clôture immédiats d’un essai Showroom ainsi que la sélection et le retrait d’un PDF dans la zone de justificatif. Un format non autorisé y est refusé. Le contrôle REC-18 doit encore inclure l’enregistrement effectif de paiements avec et sans justificatif et la consultation du fichier rattaché. [Journal Chromium complet](preuves/chromium-recette-https.log)
+
+Le rejeu REC-18 a utilisé une caisse fictive explicitement rattachée à l’agence. Chromium a enregistré un paiement sans justificatif et un deuxième avec un PDF. Le téléchargement autorisé a renvoyé les mêmes octets que le fichier déposé. La première tentative avait correctement refusé la caisse fictive dont le rattachement manquait. Pour REC-02, trois pro formas générées avec des sources JPEG, PNG et WebP ont toutes restitué une image aux dimensions attendues. [Encaissements](preuves/chromium-paiements.log) · [Formats photo](preuves/rec02-formats-photo.log)
+
+REC-14 et REC-15 ont été rejoués avec une politique imposant les deux marques. Sans autorisation d’utiliser le cachet, la confirmation a renvoyé HTTP 409. La vente et le véhicule sont restés réservés, avec zéro archive. Après l’autorisation du rôle, la confirmation a produit un seul bon archivé, une réservation et une garantie. La relance a conservé le numéro et les octets du bon. [Journal MySQL et HTTP](preuves/rec14-15-autorisation-cachet.log) · [Bon archivé](preuves/vente-cachet-apres-autorisation.pdf)
+
+REC-13 a été vérifié via HTTPS et MySQL sur un véhicule sans version catalogue. L’affectation enregistrée dans le Stock est reprise par l’API de proposition de Ventes avec le constructeur fictif, une durée de 24 mois et un plafond de 60 000 km. Après sélection explicite de « Sans garantie », la même API a confirmé que la garantie est inapplicable et que le constructeur et la durée ont été effacés de la proposition. [Contrôle Stock vers Ventes](preuves/rec13-garantie-stock.log)
+
+Dans Chromium, l’assistant de vente directe affiche « Garantie applicable », 24 mois et 60 000 km pour le véhicule couvert. Après retour à l’étape de sélection et choix du véhicule déclaré sans garantie, la décision passe à « Garantie non applicable » et les champs de durée et de kilométrage disparaissent. [Contrôle de l’assistant Ventes](preuves/rec13-garantie-chromium.log)
+
+REC-07 a été vérifié dans Chromium depuis la fiche du prospect. L’assistant Ventes permet de passer l’étape du véhicule sans nouvelle sélection. À l’étape suivante, la garantie du véhicule associé est déjà renseignée avec les valeurs attendues. [Parcours CRM vers Ventes](preuves/rec07-crm-vente-chromium.log)
+
+REC-16 a été vérifié dans Chromium depuis Paramètres Concession, rubrique Signatures & Cachets. La facture pro forma est proposée pour une nouvelle affectation de cachet et dispose de sa règle d’émission. Le devis commercial est absent de ces choix actifs. L’API restitue toujours son type historique et identifie séparément la facture pro forma. [Contrôle du référentiel documentaire](preuves/rec16-referentiel-chromium.log)
+
+Le parcours Chromium REC-01 a ouvert la fiche d’un client fictif et cliqué sur « Fiche PDF ». La route officielle a répondu HTTP 200. Les octets transmis par l’interface à l’aperçu ont été relus avec Poppler et contiennent la note attendue avec les accents. [Journal](preuves/rec01-bouton-chromium.log) · [PDF issu de la fiche client](preuves/rec01-bouton-fiche-client.pdf)
+
+REC-09 a été vérifié de bout en bout. L’API CRM a ouvert un essai en cours après enregistrement du rendez-vous. Dans Chromium, le Showroom a proposé « Clôturer l’essai » et masqué « Planifier essai ». La clôture a renvoyé HTTP 200 et MySQL a confirmé que l’essai et sa visite d’origine CRM sont tous deux terminés. [Parcours CRM vers Showroom](preuves/rec09-crm-retour-chromium.log)

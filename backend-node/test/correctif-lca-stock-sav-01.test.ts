@@ -8,9 +8,13 @@ const workshopVehicles=read('../src/modules/workshop/workshop-vehicle.routes.ts'
 const workshop=read('../src/modules/workshop/workshop.routes.ts');
 const documents=read('../src/modules/documents/official-document.routes.ts');
 
-test('STOCK-SAV-API-01 image individuelle prioritaire sur illustration commune',()=>{
-  assert.match(vehicles,/COALESCE\(\(SELECT vi\.file_path[\s\S]*vo\.illustration_path\) primary_image/);
-  assert.match(vehicles,/primary_image_source/);
+test('STOCK-SAV-API-01 la galerie commune respecte la sélection de la photo principale',()=>{
+  const gallery=read('../src/modules/vehicles/vehicle-image-collection.ts');
+  assert.match(vehicles,/vehicleImageCollectionSql\('v'\)\} LIMIT 1/);
+  assert.match(vehicles,/primary_photo\.source primary_image_source/);
+  assert.match(gallery,/vo\.illustration_path/);
+  assert.match(gallery,/photos\.preference,photos\.sort_order,photos\.source_id/);
+  assert.match(gallery,/pref\.preference<>'HIDDEN'/);
 });
 
 test('STOCK-SAV-API-02 options et PDF couvrent commandes et filtres',()=>{

@@ -1,0 +1,219 @@
+TAP version 13
+# Résumé migrations: niveau 144, 0 avertissement(s) historique(s)
+# Subtest: PH2A contexte agence, isolation, invalidation et SUPER_ADMIN
+ok 1 - PH2A contexte agence, isolation, invalidation et SUPER_ADMIN
+  ---
+  duration_ms: 11564.176944
+  type: 'test'
+  ...
+# Subtest: annulation de règlement: neutralisation avant comptabilisation et contrepassation après
+ok 2 - annulation de règlement: neutralisation avant comptabilisation et contrepassation après
+  ---
+  duration_ms: 8644.424212
+  type: 'test'
+  ...
+# Résumé migrations: niveau 144, 0 avertissement(s) historique(s)
+# Subtest: RBAC CRM isole les agences et revalide les écritures
+ok 3 - RBAC CRM isole les agences et revalide les écritures
+  ---
+  duration_ms: 6638.548231
+  type: 'test'
+  ...
+# Résumé migrations: niveau 144, 0 avertissement(s) historique(s)
+# [GED] document généré {
+#   sourceKey: 'vehicle-movement:1:posted:v1',
+#   documentId: '1',
+#   entityType: 'vehicle_movement',
+#   entityId: '1'
+# }
+# [GED] document généré {
+#   sourceKey: 'vehicle-movement:2:posted:v1',
+#   documentId: '2',
+#   entityType: 'vehicle_movement',
+#   entityId: '2'
+# }
+# [GED] document généré {
+#   sourceKey: 'vehicle-movement:3:posted:v1',
+#   documentId: '3',
+#   entityType: 'vehicle_movement',
+#   entityId: '3'
+# }
+# [GED] document généré {
+#   sourceKey: 'vehicle-movement:4:posted:v1',
+#   documentId: '4',
+#   entityType: 'vehicle_movement',
+#   entityId: '4'
+# }
+# Subtest: clôture CRM Client Stock fonctionne réellement sur MySQL et HTTP
+ok 4 - clôture CRM Client Stock fonctionne réellement sur MySQL et HTTP
+  ---
+  duration_ms: 9388.353346
+  type: 'test'
+  ...
+# Subtest: contacts historisés et archivage CRM persistent via les API réelles
+ok 5 - contacts historisés et archivage CRM persistent via les API réelles
+  ---
+  duration_ms: 4145.540395
+  type: 'test'
+  ...
+# Subtest: B3.2.1 persistance multi-documents, HTTP, audit et RBAC sur MySQL 8.4
+ok 6 - B3.2.1 persistance multi-documents, HTTP, audit et RBAC sur MySQL 8.4
+  ---
+  duration_ms: 14448.939856
+  type: 'test'
+  ...
+# Subtest: LOT13-E2E production HTTP, sécurité, historique et concurrence MySQL
+    # Subtest: PNG/JPEG valides et formats falsifiés refusés
+    ok 1 - PNG/JPEG valides et formats falsifiés refusés
+      ---
+      duration_ms: 3298.83483
+      type: 'test'
+      ...
+    # Subtest: D archive A/X, reste byte-identique, D2 utilise B/Y
+    ok 2 - D archive A/X, reste byte-identique, D2 utilise B/Y
+      ---
+      duration_ms: 10519.251202
+      type: 'test'
+      ...
+# [GED] document déjà existant { sourceKey: 'delivery:3:finalized:v2', documentId: '7' }
+# [GED] document déjà existant { sourceKey: 'delivery:4:finalized:v2', documentId: '8' }
+# [GED] document déjà existant { sourceKey: 'delivery:5:finalized:v2', documentId: '9' }
+    # Subtest: double émission répétée reste canonique
+    ok 3 - double émission répétée reste canonique
+      ---
+      duration_ms: 13601.048137
+      type: 'test'
+      ...
+    # Subtest: signature et cachet inactifs ne sont pas réutilisés
+    ok 4 - signature et cachet inactifs ne sont pas réutilisés
+      ---
+      duration_ms: 2691.694267
+      type: 'test'
+      ...
+    # Subtest: IDOR signature et cachet inter-agence/inter-concession
+    ok 5 - IDOR signature et cachet inter-agence/inter-concession
+      ---
+      duration_ms: 2711.185791
+      type: 'test'
+      ...
+    # Subtest: scopes SELF, OWN et AGENCY sans ancien périmètre
+    ok 6 - scopes SELF, OWN et AGENCY sans ancien périmètre
+      ---
+      duration_ms: 10376.331051
+      type: 'test'
+      ...
+    # Subtest: livraison refuse un cachet au rôle non autorisé
+    ok 7 - livraison refuse un cachet au rôle non autorisé
+      ---
+      duration_ms: 5955.907326
+      type: 'test'
+      ...
+    # Subtest: émission gagnante fige A puis remplacement active B
+    ok 8 - émission gagnante fige A puis remplacement active B
+      ---
+      duration_ms: 3717.25898
+      type: 'test'
+      ...
+    # Subtest: remplacement gagnant est utilisé par émission suivante
+    ok 9 - remplacement gagnant est utilisé par émission suivante
+      ---
+      duration_ms: 4802.760712
+      type: 'test'
+      ...
+    # Subtest: émission/cachet désactivé respecte les deux ordres
+    ok 10 - émission/cachet désactivé respecte les deux ordres
+      ---
+      duration_ms: 4273.178469
+      type: 'test'
+      ...
+# {
+#   method: 'POST',
+#   route: '/api/deliveries/15/sign',
+#   code: undefined,
+#   errno: undefined,
+#   sqlState: undefined,
+#   message: 'LOT13_FORCED_ARCHIVE_FAILURE',
+#   stack: 'Error: LOT13_FORCED_ARCHIVE_FAILURE\\n' +
+#     '    at Object.businessArchiveTestHooks.afterDeliveryFileStored (/home/silva/Documents/Codex/2026-08-31/ch/outputs/lca-fullstack/backend-node/test/document-marks-lot13-mysql.integration.test.ts:30:915)\\n' +
+#     '    at async archiveDeliveryInTransaction (/home/silva/Documents/Codex/2026-08-31/ch/outputs/lca-fullstack/backend-node/src/modules/documents/business-document.service.ts:60:609)\\n' +
+#     '    at async <anonymous> (/home/silva/Documents/Codex/2026-08-31/ch/outputs/lca-fullstack/backend-node/src/modules/deliveries/delivery.routes.ts:704:22)\\n' +
+#     '    at async transaction (/home/silva/Documents/Codex/2026-08-31/ch/outputs/lca-fullstack/backend-node/src/config/database.ts:32:19)\\n' +
+#     '    at async <anonymous> (/home/silva/Documents/Codex/2026-08-31/ch/outputs/lca-fullstack/backend-node/src/modules/deliveries/delivery.routes.ts:672:141)'
+# }
+    # Subtest: rollback après écriture GED compense fichier, DB, snapshot, audit et realtime puis retry
+    ok 11 - rollback après écriture GED compense fichier, DB, snapshot, audit et realtime puis retry
+      ---
+      duration_ms: 5117.719049
+      type: 'test'
+      ...
+    1..11
+ok 7 - LOT13-E2E production HTTP, sécurité, historique et concurrence MySQL
+  ---
+  duration_ms: 70572.76874
+  type: 'test'
+  ...
+# Résumé migrations: niveau 144, 0 avertissement(s) historique(s)
+# Subtest: EVOLUTION-LCA-01 MySQL 8.4 et HTTP : commande, réceptions, concurrence, démonstration et pro forma
+ok 8 - EVOLUTION-LCA-01 MySQL 8.4 et HTTP : commande, réceptions, concurrence, démonstration et pro forma
+  ---
+  duration_ms: 44995.107184
+  type: 'test'
+  ...
+# [GED] document généré {
+#   sourceKey: 'b31:pdf-session:c0080d59-6376-4e8c-9a03-c0c629d5bcc0',
+#   documentId: '15',
+#   entityType: 'customer',
+#   entityId: '20'
+# }
+# Subtest: PDF GED : une session révoquée perd immédiatement le téléchargement, une nouvelle session légitime le retrouve
+ok 9 - PDF GED : une session révoquée perd immédiatement le téléchargement, une nouvelle session légitime le retrouve
+  ---
+  duration_ms: 14307.086454
+  type: 'test'
+  ...
+# Subtest: DUP-INT-06/07 créations concurrentes et confirmation explicite
+ok 10 - DUP-INT-06/07 créations concurrentes et confirmation explicite
+  ---
+  duration_ms: 8366.326331
+  type: 'test'
+  ...
+# Subtest: CONVERT-INT-10 conversion concurrente atomique
+ok 11 - CONVERT-INT-10 conversion concurrente atomique
+  ---
+  duration_ms: 3234.190404
+  type: 'test'
+  ...
+# {
+#   method: 'POST',
+#   route: '/api/showroom/4/convert-to-lead',
+#   code: 'ER_SIGNAL_EXCEPTION',
+#   errno: 1644,
+#   sqlState: '45000',
+#   message: 'B31 rollback',
+#   stack: 'Error: B31 rollback\\n' +
+#     '    at <anonymous> (/home/silva/Documents/Codex/2026-08-31/ch/outputs/lca-fullstack/backend-node/src/modules/showroom/showroom.routes.ts:187:1572)\\n' +
+#     '    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\\n' +
+#     '    at async transaction (/home/silva/Documents/Codex/2026-08-31/ch/outputs/lca-fullstack/backend-node/src/config/database.ts:32:19)\\n' +
+#     '    at async <anonymous> (/home/silva/Documents/Codex/2026-08-31/ch/outputs/lca-fullstack/backend-node/src/modules/showroom/showroom.routes.ts:187:406)'
+# }
+# Subtest: CONVERT-ROLLBACK conserve visite et annule le lead sur erreur opportunité
+ok 12 - CONVERT-ROLLBACK conserve visite et annule le lead sur erreur opportunité
+  ---
+  duration_ms: 1387.699704
+  type: 'test'
+  ...
+# Subtest: SCOPE/FK/TRANSITIONS isolent les agences et conservent les relations
+ok 13 - SCOPE/FK/TRANSITIONS isolent les agences et conservent les relations
+  ---
+  duration_ms: 748.99085
+  type: 'test'
+  ...
+1..13
+# tests 24
+# suites 0
+# pass 24
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 393754.166679

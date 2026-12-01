@@ -1,5 +1,6 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
+import { commercialQuotationsEnabled } from '../../navigation/routes';
 import { useAuthStore } from '../../stores/authStore';
 
 const tabClass = (active: boolean) =>
@@ -13,12 +14,12 @@ export function SalesSectionTabs({ active }: { active: 'sales' | 'quotations' })
   const can = useAuthStore((state) => state.can);
   const tabs = [
     can('sales.view') ? { key: 'sales', label: 'Ventes', to: '/sales' } : null,
-    can('quotations.view') ? { key: 'quotations', label: 'Devis', to: '/sales/quotations' } : null,
+    commercialQuotationsEnabled && can('quotations.view') ? { key: 'quotations', label: 'Devis', to: '/sales/quotations' } : null,
   ].filter((tab): tab is { key: 'sales' | 'quotations'; label: string; to: string } => Boolean(tab));
 
   return (
     <nav aria-label="Sections du module Ventes" className="overflow-x-auto border-b border-slate-200">
-      <div role="tablist" aria-label="Ventes et devis" className="flex min-w-max gap-1">
+      <div role="tablist" aria-label="Ventes" className="flex min-w-max gap-1">
         {tabs.map((tab) => (
           <NavLink
             key={tab.key}

@@ -34,7 +34,8 @@ test('visibilité et utilisation exigent une affectation explicite à l’agence
   assert.match(routes, /EXISTS\(SELECT 1 FROM service_stamp_agencies sa_scope/);
   assert.match(delivery, /JOIN service_stamp_agencies sa ON sa\.stamp_id=st\.id AND sa\.agency_id=\?/);
   assert.match(policy, /JOIN service_stamp_agencies sa ON sa\.stamp_id=st\.id AND sa\.agency_id=\?/);
-  assert.match(policy, /user_agency_roles/);
+  assert.match(policy, /resolveAgencyActorAuthority\(input.actorId,input.agencyId,connection\)/);
+  assert.match(policy, /auth\.role_id IN/);
 });
 
 test('les ressources centrales délégables reposent sur permission AGENCY', () => {

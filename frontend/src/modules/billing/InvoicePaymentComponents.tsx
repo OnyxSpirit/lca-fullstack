@@ -16,6 +16,7 @@ import { openOfficialPdf } from "../../services/businessPdf";
 import { useUiStore } from "../../stores/uiStore";
 import type { InvoicePayment } from "../../types";
 import { canCollectInvoicePayment } from "./invoicePaymentPolicy";
+import { DocumentFileDropField } from "../documents/DocumentFileDropField";
 import { useAuthStore } from "../../stores/authStore";
 
 type PaymentTarget = { id: string; status: string; remainingAmountTTC: number };
@@ -243,42 +244,26 @@ export const InvoicePaymentForm: React.FC<{
             </label>
           )}
           {form.paymentMethodId && (
-            <label className="text-xs font-semibold">
-              Justificatif externe{" "}
-              {selected?.requires_attachment ? "(obligatoire)" : "(facultatif)"}
-              <input
-                required={Boolean(selected?.requires_attachment)}
-                accept="application/pdf,image/png,image/jpeg"
-                type="file"
-                className="mt-1 w-full rounded border p-2"
-                onChange={(event) => {
-                  const file = event.target.files?.[0] ?? null;
+            <div className="space-y-1">
+              <DocumentFileDropField
+                file={attachmentFile}
+                onChange={(file) => {
                   setAttachmentFile(file);
                   setAttachmentName(file?.name ?? "");
-                  setForm({ ...form, attachmentDocumentId: "" });
+                  setForm((current) => ({ ...current, attachmentDocumentId: "" }));
                 }}
+                label={`Justificatif externe (${selected?.requires_attachment ? "obligatoire" : "facultatif"})`}
+                required={false}
+                disabled={uploading || payment.isPending}
+                rejectInvalid
+                invalidTypeMessage="Sélectionnez un fichier PDF, PNG ou JPEG."
               />
-              {attachmentName && (
-                <span className="mt-1 flex items-center justify-between font-normal">
-                  <span>
-                    {uploading ? "Téléversement en cours…" : attachmentName}
-                  </span>
-                  {!selected?.requires_attachment && !uploading && (
-                    <button
-                      type="button"
-                      className="text-red-700"
-                      onClick={() => {
-                        setAttachmentFile(null);
-                        setAttachmentName("");
-                        setForm({ ...form, attachmentDocumentId: "" });
-                      }}
-                    >
-                      Retirer
-                    </button>
-                  )}
-                </span>
+              {uploading && (
+                <p role="status" className="text-xs text-slate-500">
+                  Téléversement de {attachmentName} en cours…
+                </p>
               )}
-            </label>
+            </div>
           )}
           <label className="text-xs font-semibold">
             Notes

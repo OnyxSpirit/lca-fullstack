@@ -27,7 +27,7 @@ test('catalogue, pro forma directe et snapshots sont raccordés de bout en bout'
   const ui=read('../frontend/src/modules/proformas/ProformasPage.tsx');
   const catalogUi=read('../frontend/src/modules/vehicles/CommercialCatalogPage.tsx');
   for(const endpoint of ["post('/commercial-models'","post('/commercial-models/:id/images'","/primary'","/images/order'","delete('/commercial-models/:id/images/:imageId'"])assert.match(catalog,new RegExp(endpoint.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')));
-  assert.match(catalog,/validateVehicleImages/);assert.match(catalog,/withStagedVehicleImages/);assert.match(catalog,/deleteVehicleImageFile/);
+  assert.match(catalog,/validateVehicleImages/);assert.match(catalog,/withStagedVehicleImages/);assert.match(catalog,/DELETE FROM commercial_model_images WHERE id=/);assert.doesNotMatch(catalog,/deleteVehicleImageFile/);
   assert.match(proforma,/ensureCustomer\(connection,opportunity/);assert.match(proforma,/customer_snapshot/);assert.match(proforma,/if\(current\.status==='issued'\)return/);
   assert.match(pdf,/FACTURE PRO FORMA/);assert.match(pdf,/selected_images_snapshot/);assert.match(pdf,/customer_snapshot/);
   assert.match(ui,/Prospect CRM/);assert.match(ui,/Ajouter un autre véhicule/);assert.match(ui,/imageIds/);assert.match(ui,/document\(s\) récent/);

@@ -27,7 +27,7 @@ test('LOT1 reprise devis/vente : panne, idempotence, concurrence, immutabilité 
   }});
   mock.module('../src/realtime/socket.js',{namedExports:{emitToAgency:()=>undefined}});
   const render=async()=>{renderCount++;if(failRender)throw new Error('rendu PDF simulé');return Buffer.from(`%PDF-LOT1-${renderCount}`)};
-  mock.module('../src/modules/documents/commercial-document.js',{namedExports:{renderDeliveryDocument:render,renderInvoiceDocument:render,renderPaymentReceiptData:render,renderQuotationDocument:render,renderSaleOrderDocument:render}});
+  mock.module('../src/modules/documents/commercial-document.js',{namedExports:{renderDeliveryDocument:render,renderInvoiceDocument:render,renderPaymentReceiptData:render,renderQuotationDocument:render,renderSaleOrderDocument:render,renderProformaDocument:render}});
   mock.module('../src/modules/documents/document-storage.js',{namedExports:{
     documentHash:(buffer:Buffer)=>`hash-${buffer.toString()}`,
     inspectDocumentFile:async()=> 'AVAILABLE',

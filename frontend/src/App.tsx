@@ -1,7 +1,7 @@
 import React, { lazy, Suspense, useEffect } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { useAuthStore } from './stores/authStore';
-import { ROUTES } from './navigation/routes';
+import { ROUTES, commercialQuotationsEnabled } from './navigation/routes';
 import type { ModuleKey } from './navigation/routes';
 import { canAccessAccounting,canAccessSettings,SECURITY_CENTER_PERMISSIONS } from './navigation/permissions';
 import { AccessDeniedPage } from './modules/errors/AccessDeniedPage';
@@ -94,7 +94,7 @@ export default function App() {
           <Route path="vehicles/catalog" element={<Navigate to="/vehicles?section=models" replace />} />
           <Route path="vehicles/:id" element={<ModuleGuard module="vehicles">{lazyPage(<VehicleDetailPage />)}</ModuleGuard>} />
           <Route path="sales" element={<ModuleGuard module="sales">{lazyPage(<SalesListPage />)}</ModuleGuard>} />
-          <Route path="sales/quotations" element={<PermissionGuard permission="quotations.view">{lazyPage(<QuotationsPage />)}</PermissionGuard>} />
+          <Route path="sales/quotations" element={<PermissionGuard permission="quotations.view">{commercialQuotationsEnabled ? lazyPage(<QuotationsPage />) : <Navigate to={ROUTES.sales} replace />}</PermissionGuard>} />
           <Route path="proformas" element={<PermissionGuard permission="proformas.view">{lazyPage(<ProformasPage />)}</PermissionGuard>} />
           <Route path="sales/:id" element={<ModuleGuard module="sales">{lazyPage(<SaleDetailPage />)}</ModuleGuard>} />
           <Route path="deliveries" element={<ModuleGuard module="deliveries">{lazyPage(<DeliveriesPage />)}</ModuleGuard>} />

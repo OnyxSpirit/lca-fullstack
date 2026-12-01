@@ -1,6 +1,5 @@
 import {invoiceDocumentLines} from './invoice-document-lines.js';
 import PDFDocument from 'pdfkit';
-import path from 'node:path';
 import type{PoolConnection,RowDataPacket}from'mysql2/promise';
 import{query}from'../../config/database.js';
 import{HttpError}from'../../shared/http-error.js';
@@ -8,6 +7,8 @@ import{getBusinessIdentity}from'../settings/setting-resolver.js';
 import{formatDocumentAmount}from'./document-money.js';
 import{createDocument,documentStyle,drawCompanyIdentity,drawDocumentFooter,drawDocumentHeader,drawOfficialMarksInZone,drawSection}from'./document-layout.js';
 import{readDocumentFile}from'./document-storage.js';
+import{prepareVehicleDocumentImage}from'./vehicle-document-image.js';
+import type{ResolvedDocumentMarks}from'../document-marks/document-mark-policy.service.js';
 import{loadWarrantyDocumentContext,warrantyContextForDocument,type WarrantyDocumentContext}from'./warranty-document-context.js';
 import{renderWarrantyDocumentSections,type WarrantyRenderPolicy}from'./warranty-document-renderer.js';
 import{documentFieldLabel,documentPercent,documentPresentationValue,vehicleDocumentStatusLabel}from'../../shared/business-labels.js';
@@ -23,19 +24,83 @@ export async function documentIdentityForAgency(agencyId:string){return identity
 export async function defaultDocumentIdentity(){return{legalName:'La Congolaise de l’Automobile',tradeName:'LCA',logoCandidates:[]}}
 const drawIdentityHeader=drawCompanyIdentity;
 const parsedJson=(value:unknown,fallback:any)=>{if(value==null||value==='')return fallback;try{return typeof value==='string'?JSON.parse(value):value}catch{return fallback}};
-function drawProformaAppendices(doc:PDFKit.PDFDocument,items:RowDataPacket[],identity:any){const keys=items.map(item=>item.vehicle_id?`vehicle:${item.vehicle_id}`:item.commercial_model_id?`model:${item.commercial_model_id}`:`line:${item.id}`),multipleDistinct=new Set(keys).size>1,seen=new Set<string>();for(const[index,item]of items.entries()){const key=keys[index]!;if(seen.has(key))continue;seen.add(key);const specs=parsedJson(item.technical_specs_snapshot,null),storedImages=parsedJson(item.selected_images_snapshot,[]) as string[],images=multipleDistinct?storedImages.slice(0,1):storedImages;if(!specs&&!images.length)continue;doc.addPage();drawIdentityHeader(doc,identity);doc.fillColor('#8f1722').font('Helvetica-Bold').fontSize(16).text(`FICHE VÉHICULE ${seen.size}`,42,125);doc.fillColor('#111827').fontSize(11).text(safe(item.description),42,154,{width:511});let y=188;if(specs){const excluded=new Set(['id','version_id','created_by','created_at','updated_at','catalog_price','currency_code','is_commercially_available']),entries=Object.entries(specs).filter(([field,value])=>!excluded.has(field)&&value!=null&&value!=='').slice(0,28);doc.rect(42,y,511,22).fill('#8f1722');doc.fillColor('#fff').fontSize(8).text('CARACTÉRISTIQUES TECHNIQUES',52,y+7);y+=30;for(const[field,value]of entries){if(y>700){doc.addPage();drawIdentityHeader(doc,identity);y=135}const label=documentFieldLabel(field);doc.fillColor('#64748b').font('Helvetica-Bold').fontSize(7).text(label,52,y,{width:205});doc.fillColor('#111827').font('Helvetica').text(typeof value==='object'?JSON.stringify(value):safe(documentPresentationValue(label,value)),265,y,{width:278});y+=18}}if(images.length){if(y>520){doc.addPage();drawIdentityHeader(doc,identity);y=135}doc.fillColor('#8f1722').font('Helvetica-Bold').fontSize(9).text(multipleDistinct?'PHOTOGRAPHIE REPRÉSENTATIVE':'PHOTOGRAPHIES DU VÉHICULE',42,y);y+=22;for(const publicPath of images){const match=String(publicPath).match(/^\/uploads\/vehicles\/([0-9a-f-]{36}\.(?:jpg|png|webp))$/i);if(!match){console.warn('[PDF pro forma] photographie ignorée : chemin non reconnu',{publicPath});continue}const absolute=path.resolve(process.env.UPLOAD_DIR??'uploads','vehicles',match[1]!);try{if(y+300>700){doc.addPage();drawIdentityHeader(doc,identity);y=135}doc.image(absolute,42,y,{fit:[511,300],align:'center',valign:'center'});y+=312}catch(error){console.warn('[PDF pro forma] photographie indisponible',{publicPath,error});doc.fillColor('#64748b').font('Helvetica').fontSize(8).text('Photographie indisponible lors de la génération.',42,y);y+=18}}}}}
+const proformaVehicleKey=(item:RowDataPacket)=>item.vehicle_id?`vehicle:${item.vehicle_id}`:item.commercial_model_id?`model:${item.commercial_model_id}`:`line:${item.id}`;
+
+async function prepareProformaAppendices(items:RowDataPacket[]){
+ const uniqueItems=new Map<string,RowDataPacket>();
+ for(const item of items){
+  const key=proformaVehicleKey(item);
+  if(!uniqueItems.has(key))uniqueItems.set(key,item);
+ }
+ const representative=uniqueItems.size>1;
+ const appendices=[];
+ for(const item of uniqueItems.values()){
+  const photos:Array<{buffer:Buffer;illustration:boolean}>=[];
+  const specs=parsedJson(item.technical_specs_snapshot,null);
+  const references:unknown=parsedJson(item.selected_images_snapshot,[]);
+  if(Array.isArray(references)){
+   for(const reference of new Set(references)){
+    if(typeof reference!=='string'||!/^\/uploads\/vehicles\/[0-9a-f-]{36}\.(?:jpe?g|png|webp)$/i.test(reference))continue;
+    try{
+     photos.push({buffer:await prepareVehicleDocumentImage(await readDocumentFile(reference),1200,720),
+      illustration:Boolean(item.commercial_model_id)||Array.isArray(specs?._referenceImagePaths)&&specs._referenceImagePaths.includes(reference)});
+     if(representative)break;
+    }catch(error){
+     console.warn('[PDF pro forma] photographie illisible',{reference,code:(error as {code?:string}).code});
+    }
+   }
+  }
+  appendices.push({description:item.description,specs,photos});
+ }
+ return{representative,appendices};
+}
+
+function drawProformaAppendices(doc:PDFKit.PDFDocument,prepared:Awaited<ReturnType<typeof prepareProformaAppendices>>,identity:any){
+ const excluded=new Set(['id','version_id','created_by','created_at','updated_at','catalog_price','currency_code','is_commercially_available','_referenceImagePaths']);
+ for(const [index,{description,specs,photos}] of prepared.appendices.entries()){
+  doc.addPage();
+  drawIdentityHeader(doc,identity);
+  doc.fillColor('#8f1722').font('Helvetica-Bold').fontSize(16).text(`FICHE VÉHICULE ${index+1}`,42,125);
+  doc.fillColor('#111827').fontSize(11).text(safe(description),42,154,{width:511});
+  let y=188;
+  if(specs){
+   const entries=Object.entries(specs).filter(([field,value])=>!excluded.has(field)&&value!=null&&value!=='').slice(0,28);
+   doc.rect(42,y,511,22).fill('#8f1722');
+   doc.fillColor('#fff').fontSize(8).text('CARACTÉRISTIQUES TECHNIQUES',52,y+7);
+   y+=30;
+   for(const [field,value] of entries){
+    if(y>700){doc.addPage();drawIdentityHeader(doc,identity);y=135}
+    const label=documentFieldLabel(field);
+    doc.fillColor('#64748b').font('Helvetica-Bold').fontSize(7).text(label,52,y,{width:205});
+    doc.fillColor('#111827').font('Helvetica').text(typeof value==='object'?JSON.stringify(value):safe(documentPresentationValue(label,value)),265,y,{width:278});
+    y+=18;
+   }
+  }
+  if(y>520){doc.addPage();drawIdentityHeader(doc,identity);y=135}
+  doc.fillColor('#8f1722').font('Helvetica-Bold').fontSize(9).text(prepared.representative?'PHOTOGRAPHIE REPRÉSENTATIVE':'PHOTOGRAPHIES DU VÉHICULE',42,y);
+  y+=22;
+  if(!photos.length)doc.fillColor('#64748b').font('Helvetica').fontSize(8).text('Photographie indisponible lors de la génération.',42,y);
+  for(const {buffer,illustration} of photos){
+   if(y+300>700){doc.addPage();drawIdentityHeader(doc,identity);y=135}
+   doc.image(buffer,42,y,{fit:[511,280],align:'center',valign:'center'});
+   if(illustration)doc.fillColor('#64748b').font('Helvetica').fontSize(8).text('Photographie de référence du modèle',42,y+284);
+   y+=312;
+  }
+ }
+}
 async function render(kind:Kind,header:RowDataPacket,items:RowDataPacket[],warranty:WarrantyDocumentContext|null=null,policy:WarrantyRenderPolicy='CONTRACT_COMPACT',marks:any=null){
  const identity=await identityFor(String(header.agency_id),header.document_identity_snapshot);
  return renderCommercialDocument(kind,header,items,identity,warranty,policy,marks);
 }
 export async function renderCommercialDocument(kind:Kind,header:RowDataPacket,items:RowDataPacket[],identity:any,warranty:WarrantyDocumentContext|null=null,warrantyPolicy:WarrantyRenderPolicy='CONTRACT_COMPACT',marks:any=null){
+ const proformaAppendices=kind==='FACTURE PRO FORMA'?await prepareProformaAppendices(items):null;
  const currency=String(header.currency_code??identity.currencyCode??'XAF'),chunks:Buffer[]=[];
  return new Promise<Buffer>((resolve,reject)=>{const doc=new PDFDocument({size:'A4',margin:42,bufferPages:true,info:{Title:`${kind} ${header.number}`}});doc.on('data',(x:Buffer)=>chunks.push(x));doc.on('error',reject);doc.on('end',()=>resolve(Buffer.concat(chunks)));
 const headerBlock=()=>{drawIdentityHeader(doc,identity);doc.moveTo(42,110).lineTo(553,110).strokeColor('#8f1722').lineWidth(1.2).stroke();doc.fillColor('#8f1722').font('Helvetica-Bold').fontSize(kind==='BON DE COMMANDE'?17:22).text(kind,42,126,{width:280}).fillColor('#111827').fontSize(12).text(safe(header.number),42,153);doc.font('Helvetica').fontSize(8).text(`${kind==='DEVIS'?'Date':'Émission'} : ${safe(header.document_date)}${header.due_date?`   ·   Échéance : ${safe(header.due_date)}`:''}`,330,135,{width:223,align:'right'});doc.roundedRect(42,180,511,100,4).fillAndStroke('#f8fafc','#cbd5e1');doc.fillColor('#64748b').font('Helvetica-Bold').fontSize(8).text('CLIENT',55,192).fillColor('#111827').fontSize(11).text(safe(header.customer_name),55,207,{width:235,height:28}).font('Helvetica').fontSize(8).text([header.customer_code,header.customer_phone,header.customer_email,header.customer_address].filter(Boolean).map(safe).join('\n'),55,238,{width:235,height:34});doc.fillColor('#64748b').font('Helvetica-Bold').text('RÉFÉRENCES',330,192).fillColor('#111827').font('Helvetica').text([header.related_number&&`Vente / devis : ${header.related_number}`,header.salesperson_name&&`Commercial : ${header.salesperson_name}`,header.valid_until&&`Valable jusqu’au : ${header.valid_until}`].filter(Boolean).join('\n'),330,207,{width:205});};
  const tableHeader=(y:number)=>{doc.rect(42,y,511,24).fill('#8f1722');doc.fillColor('#fff').font('Helvetica-Bold').fontSize(7);[['Désignation',48,195],['Qté',246,32],['PU HT',281,75],['Remise',359,65],['TVA',427,42],['Total TTC',472,76]].forEach(([t,x,w])=>doc.text(String(t),Number(x),y+8,{width:Number(w),align:Number(x)>280?'right':'left'}));return y+24};
 headerBlock();let y=tableHeader(295);for(const item of items){const description=safe(item.description),height=Math.max(28,doc.heightOfString(description,{width:192})+12);if(y+height>690){doc.addPage();headerBlock();y=tableHeader(295)}doc.rect(42,y,511,height).strokeColor('#e2e8f0').stroke();doc.fillColor('#111827').font('Helvetica').fontSize(7.5).text(description,48,y+7,{width:232,height:height-10});doc.text(safe(item.quantity),246,y+7,{width:32,align:'right'}).text(money(item.unit_price,currency),281,y+7,{width:75,align:'right'}).text(money(item.discount,currency),359,y+7,{width:65,align:'right'}).text(header.tax_mode==='TAX_EXEMPT'?'—':documentPercent(item.tax_rate),427,y+7,{width:42,align:'right'}).font('Helvetica-Bold').text(money(item.line_total,currency),472,y+7,{width:76,align:'right'});y+=height}if(warranty){y+=12;y=renderWarrantyDocumentSections(doc,warranty,warrantyPolicy,y,(currentY,needed)=>{if(currentY+needed>710){doc.addPage();headerBlock();return 295}return currentY})}
  if(y>390){doc.addPage();headerBlock();y=295}doc.roundedRect(330,y+18,223,118,4).fillAndStroke('#f8fafc','#cbd5e1');const rows=header.tax_mode==='TAX_EXEMPT'?[['Sous-total',header.subtotal],['Remise',header.discount_total],['TVA','Sans TVA'],['TOTAL',header.total]]:[['Sous-total HT',header.subtotal],['Remise',header.discount_total],[`TVA ${documentPercent(header.tax_rate_snapshot)}`,header.tax_total],['TOTAL TTC',header.total]];rows.forEach(([label,value],i)=>{doc.fillColor(i===rows.length-1?'#8f1722':'#334155').font(i===rows.length-1?'Helvetica-Bold':'Helvetica').fontSize(i===rows.length-1?11:8).text(String(label),342,y+31+i*22,{width:95}).text(value==='Sans TVA'?value:money(value,currency),435,y+31+i*22,{width:105,align:'right'})});doc.fillColor('#111827').font('Helvetica').fontSize(8).text(header.notes?safe(header.notes):'',42,y+25,{width:260,height:75});doc.font('Helvetica-Bold').text('Signature client',42,y+154,{width:180,align:'center'}).text('Pour l’entreprise · Signature / Cachet',350,y+154,{width:203,align:'center'});doc.moveTo(42,y+310).lineTo(222,y+310).moveTo(350,y+310).lineTo(553,y+310).strokeColor('#94a3b8').stroke();
- drawOfficialMarksInZone(doc,marks,{x:350,y:y+169,width:203,height:140});if(kind==='FACTURE PRO FORMA'){drawProformaAppendices(doc,items,identity);const pages=doc.bufferedPageRange();for(let page=pages.start;page<pages.start+pages.count;page++){doc.switchToPage(page);drawDocumentFooter(doc,identity)}}else drawDocumentFooter(doc,identity);doc.end()})
+ drawOfficialMarksInZone(doc,marks,{x:350,y:y+169,width:203,height:140});if(proformaAppendices){drawProformaAppendices(doc,proformaAppendices,identity);const pages=doc.bufferedPageRange();for(let page=pages.start;page<pages.start+pages.count;page++){doc.switchToPage(page);drawDocumentFooter(doc,identity)}}else drawDocumentFooter(doc,identity);doc.end()})
 }
 
 const repairStatusLabel:Record<string,string>={planned:'Planifié',received:'Réceptionné',diagnosis:'Diagnostic',waiting_approval:'Attente validation client',in_progress:'En cours',quality_control:'Contrôle qualité',ready:'Prêt',invoiced:'Facturé',delivered:'Livré',closed:'Clôturé',cancelled:'Annulé'};
@@ -59,7 +124,7 @@ export async function renderRepairOrderDocument(order:any,identityOverride?:any)
  });
 }
 export async function renderQuotationDocument(id:string,marks:any=null){const[header]=await query<RowDataPacket[]>(`SELECT q.*,q.quotation_number number,q.created_at document_date,COALESCE(c.company_name,CONCAT_WS(' ',c.first_name,c.last_name)) customer_name,c.customer_code,c.phone customer_phone,c.email customer_email,c.address customer_address,CONCAT_WS(' ',u.first_name,u.last_name) salesperson_name,NULL related_number FROM quotations q JOIN customers c ON c.id=q.customer_id LEFT JOIN opportunities o ON o.id=q.opportunity_id LEFT JOIN users u ON u.id=o.assigned_user_id WHERE q.id=?`,[id]);if(!header)throw new HttpError(404,'Devis introuvable');const[items,raw]=await Promise.all([query<RowDataPacket[]>('SELECT * FROM quotation_items WHERE quotation_id=? ORDER BY id',[id]),loadWarrantyDocumentContext({quotationId:id})]);return render('DEVIS',header,items,warrantyContextForDocument(raw,'quotation'),'CONTRACT_COMPACT',marks)}
-export async function renderProformaDocument(id:string){const[header]=await query<RowDataPacket[]>(`SELECT p.*,COALESCE(p.proforma_number,CONCAT('BROUILLON-',p.id)) number,p.created_at document_date,CASE WHEN p.customer_snapshot IS NOT NULL THEN COALESCE(NULLIF(NULLIF(JSON_UNQUOTE(JSON_EXTRACT(p.customer_snapshot,'$.company_name')),'null'),''),NULLIF(TRIM(CONCAT_WS(' ',NULLIF(NULLIF(JSON_UNQUOTE(JSON_EXTRACT(p.customer_snapshot,'$.first_name')),'null'),''),NULLIF(NULLIF(JSON_UNQUOTE(JSON_EXTRACT(p.customer_snapshot,'$.last_name')),'null'),''))),'') ) ELSE COALESCE(NULLIF(c.company_name,''),NULLIF(TRIM(CONCAT_WS(' ',c.first_name,c.last_name)),'')) END customer_name,COALESCE(NULLIF(JSON_UNQUOTE(JSON_EXTRACT(p.customer_snapshot,'$.customer_code')),'null'),c.customer_code) customer_code,COALESCE(NULLIF(JSON_UNQUOTE(JSON_EXTRACT(p.customer_snapshot,'$.customer_type')),'null'),c.customer_type) customer_type,COALESCE(NULLIF(JSON_UNQUOTE(JSON_EXTRACT(p.customer_snapshot,'$.phone')),'null'),c.phone) customer_phone,COALESCE(NULLIF(JSON_UNQUOTE(JSON_EXTRACT(p.customer_snapshot,'$.email')),'null'),c.email) customer_email,COALESCE(NULLIF(JSON_UNQUOTE(JSON_EXTRACT(p.customer_snapshot,'$.address')),'null'),c.address) customer_address,CONCAT_WS(' ',u.first_name,u.last_name) salesperson_name,q.quotation_number related_number FROM proformas p JOIN customers c ON c.id=p.customer_id LEFT JOIN users u ON u.id=p.responsible_user_id LEFT JOIN quotations q ON q.id=p.source_quotation_id WHERE p.id=?`,[id]);if(!header)throw new HttpError(404,'Pro forma introuvable');if(!String(header.customer_name??'').trim())throw new HttpError(409,'Identité client absente du snapshot de la pro forma');const items=await query<RowDataPacket[]>('SELECT * FROM proforma_items WHERE proforma_id=? ORDER BY id',[id]);return render('FACTURE PRO FORMA',header,items)}
+export async function renderProformaDocument(id:string,marks:ResolvedDocumentMarks|null=null){const[header]=await query<RowDataPacket[]>(`SELECT p.*,COALESCE(p.proforma_number,CONCAT('BROUILLON-',p.id)) number,p.created_at document_date,CASE WHEN p.customer_snapshot IS NOT NULL THEN COALESCE(NULLIF(NULLIF(JSON_UNQUOTE(JSON_EXTRACT(p.customer_snapshot,'$.company_name')),'null'),''),NULLIF(TRIM(CONCAT_WS(' ',NULLIF(NULLIF(JSON_UNQUOTE(JSON_EXTRACT(p.customer_snapshot,'$.first_name')),'null'),''),NULLIF(NULLIF(JSON_UNQUOTE(JSON_EXTRACT(p.customer_snapshot,'$.last_name')),'null'),''))),'') ) ELSE COALESCE(NULLIF(c.company_name,''),NULLIF(TRIM(CONCAT_WS(' ',c.first_name,c.last_name)),'')) END customer_name,COALESCE(NULLIF(JSON_UNQUOTE(JSON_EXTRACT(p.customer_snapshot,'$.customer_code')),'null'),c.customer_code) customer_code,COALESCE(NULLIF(JSON_UNQUOTE(JSON_EXTRACT(p.customer_snapshot,'$.customer_type')),'null'),c.customer_type) customer_type,COALESCE(NULLIF(JSON_UNQUOTE(JSON_EXTRACT(p.customer_snapshot,'$.phone')),'null'),c.phone) customer_phone,COALESCE(NULLIF(JSON_UNQUOTE(JSON_EXTRACT(p.customer_snapshot,'$.email')),'null'),c.email) customer_email,COALESCE(NULLIF(JSON_UNQUOTE(JSON_EXTRACT(p.customer_snapshot,'$.address')),'null'),c.address) customer_address,CONCAT_WS(' ',u.first_name,u.last_name) salesperson_name,q.quotation_number related_number FROM proformas p JOIN customers c ON c.id=p.customer_id LEFT JOIN users u ON u.id=p.responsible_user_id LEFT JOIN quotations q ON q.id=p.source_quotation_id WHERE p.id=?`,[id]);if(!header)throw new HttpError(404,'Pro forma introuvable');if(!String(header.customer_name??'').trim())throw new HttpError(409,'Identité client absente du snapshot de la pro forma');const items=await query<RowDataPacket[]>('SELECT * FROM proforma_items WHERE proforma_id=? ORDER BY id',[id]);return render('FACTURE PRO FORMA',header,items,null,'CONTRACT_COMPACT',marks)}
 export async function renderInvoiceDocument(id:string,marks:any=null){const[header]=await query<RowDataPacket[]>(`SELECT i.*,i.invoice_number number,i.issue_date document_date,COALESCE(c.company_name,CONCAT_WS(' ',c.first_name,c.last_name),i.third_party_customer_name) customer_name,c.customer_code,COALESCE(c.phone,i.third_party_customer_phone) customer_phone,c.email customer_email,COALESCE(c.address,i.third_party_customer_address) customer_address,CONCAT_WS(' ',u.first_name,u.last_name) salesperson_name,CONCAT_WS(' / ',s.sale_number,q.quotation_number) related_number FROM invoices i LEFT JOIN customers c ON c.id=i.customer_id LEFT JOIN sales s ON s.id=i.sale_id LEFT JOIN quotations q ON q.id=s.quotation_id LEFT JOIN users u ON u.id=s.salesperson_id WHERE i.id=?`,[id]);if(!header)throw new HttpError(404,'Facture introuvable');const[items,raw]=await Promise.all([query<RowDataPacket[]>('SELECT * FROM invoice_items WHERE invoice_id=? ORDER BY id',[id]),loadWarrantyDocumentContext({invoiceId:id,asOf:header.issue_date?new Date(header.issue_date):undefined})]);const workshop=header.invoice_type==='workshop'||header.repair_order_id!=null;return render('FACTURE',header,invoiceDocumentLines(items),warrantyContextForDocument(raw,workshop?'workshop_invoice':'vehicle_invoice'),workshop?'WORKSHOP_INVOICE':header.sale_id?'CONTRACT_ACTIVE':'CONTRACT_COMPACT',marks)}
 export async function renderSaleOrderDocument(id:string,marks:any=null){const[header]=await query<RowDataPacket[]>(`SELECT s.*,s.sale_number number,s.created_at document_date,q.quotation_number related_number,COALESCE(c.company_name,CONCAT_WS(' ',c.first_name,c.last_name)) customer_name,c.customer_code,c.phone customer_phone,c.email customer_email,c.address customer_address,CONCAT_WS(' ',u.first_name,u.last_name) salesperson_name FROM sales s JOIN customers c ON c.id=s.customer_id LEFT JOIN quotations q ON q.id=s.quotation_id LEFT JOIN users u ON u.id=s.salesperson_id WHERE s.id=?`,[id]);if(!header)throw new HttpError(404,'Vente introuvable');const[items,raw]=await Promise.all([query<RowDataPacket[]>(`SELECT si.description,si.quantity,si.unit_price,si.discount,si.tax_rate,si.line_total FROM sale_items si WHERE si.sale_id=? ORDER BY si.id`,[id]),loadWarrantyDocumentContext({saleId:id,asOf:header.created_at?new Date(header.created_at):undefined})]);return render('BON DE COMMANDE',header,items,warrantyContextForDocument(raw,'sale'),'CONTRACT_COMPACT',marks)}
 

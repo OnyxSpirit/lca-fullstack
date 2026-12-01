@@ -1,0 +1,234 @@
+TAP version 13
+# [GED] archive officielle requise échouée { label: 'quotation:41:issued', reason: 'rendu PDF simulé' }
+# [GED] archive officielle requise échouée { label: 'quotation:41:issued', reason: 'insertion GED simulée' }
+# (node:1355943) ExperimentalWarning: Module mocking is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# [GED] document généré {
+#   sourceKey: 'quotation:41:issued:v2',
+#   documentId: '1',
+#   entityType: 'customer',
+#   entityId: '7'
+# }
+# [GED] document généré {
+#   sourceKey: 'sale:51:confirmed:v2',
+#   documentId: '2',
+#   entityType: 'sale',
+#   entityId: '51'
+# }
+# Subtest: LOT1 reprise devis/vente : panne, idempotence, concurrence, immutabilité et PDF historique
+ok 1 - LOT1 reprise devis/vente : panne, idempotence, concurrence, immutabilité et PDF historique
+  ---
+  duration_ms: 862.023778
+  type: 'test'
+  ...
+# Subtest: B3.3-01 document une page : zones client et entreprise distinctes
+ok 2 - B3.3-01 document une page : zones client et entreprise distinctes
+  ---
+  duration_ms: 99.794553
+  type: 'test'
+  ...
+# Subtest: B3.3-02 livraison trois pages : acceptation et marques sur page 3 sans page 4
+ok 3 - B3.3-02 livraison trois pages : acceptation et marques sur page 3 sans page 4
+  ---
+  duration_ms: 97.456267
+  type: 'test'
+  ...
+# Subtest: B3.3-03 un modèle quatre pages peut cibler explicitement sa zone page 3
+ok 4 - B3.3-03 un modèle quatre pages peut cibler explicitement sa zone page 3
+  ---
+  duration_ms: 76.079202
+  type: 'test'
+  ...
+# Subtest: B3.3-04 fonds blancs : deux ressources et cachet en Multiply
+ok 5 - B3.3-04 fonds blancs : deux ressources et cachet en Multiply
+  ---
+  duration_ms: 41.163893
+  type: 'test'
+  ...
+# Subtest: B3.3-05 transparence : proportions conservées et ressources indépendantes
+ok 6 - B3.3-05 transparence : proportions conservées et ressources indépendantes
+  ---
+  duration_ms: 90.033008
+  type: 'test'
+  ...
+# Subtest: B3.3-06/07 aucune marque non autorisée n’est ajoutée
+ok 7 - B3.3-06/07 aucune marque non autorisée n’est ajoutée
+  ---
+  duration_ms: 49.021671
+  type: 'test'
+  ...
+# Subtest: B3.3-08 signature client absente : zone conservée sans marque fictive
+ok 8 - B3.3-08 signature client absente : zone conservée sans marque fictive
+  ---
+  duration_ms: 54.551077
+  type: 'test'
+  ...
+# Subtest: B3.3-09 bloc proche du saut : acceptation indivisible
+ok 9 - B3.3-09 bloc proche du saut : acceptation indivisible
+  ---
+  duration_ms: 68.558756
+  type: 'test'
+  ...
+# Subtest: B3.3-10 livraison conserve les deux marques officielles et la traçabilité client sans exposer le hash
+ok 10 - B3.3-10 livraison conserve les deux marques officielles et la traçabilité client sans exposer le hash
+  ---
+  duration_ms: 35.613531
+  type: 'test'
+  ...
+# Subtest: B3.3.1-01 signature entreprise mesurée à 4 cm
+ok 11 - B3.3.1-01 signature entreprise mesurée à 4 cm
+  ---
+  duration_ms: 15.303804
+  type: 'test'
+  ...
+# Subtest: B3.3.1-02 signature très large : proportions conservées
+ok 12 - B3.3.1-02 signature très large : proportions conservées
+  ---
+  duration_ms: 11.905582
+  type: 'test'
+  ...
+# Subtest: B3.3.1-03 marges transparentes : contenu visible calibré à 4 cm
+ok 13 - B3.3.1-03 marges transparentes : contenu visible calibré à 4 cm
+  ---
+  duration_ms: 15.710815
+  type: 'test'
+  ...
+# Subtest: B3.3.1-04 cachet rond : zone 4 cm et empreinte 3,8 cm
+ok 14 - B3.3.1-04 cachet rond : zone 4 cm et empreinte 3,8 cm
+  ---
+  duration_ms: 4.145692
+  type: 'test'
+  ...
+# Subtest: B3.3.1-05 cachet rectangulaire non déformé dans le carré
+ok 15 - B3.3.1-05 cachet rectangulaire non déformé dans le carré
+  ---
+  duration_ms: 8.71675
+  type: 'test'
+  ...
+# Subtest: B3.3.1-06 grandes marges blanches : empreinte visible non réduite
+ok 16 - B3.3.1-06 grandes marges blanches : empreinte visible non réduite
+  ---
+  duration_ms: 27.618102
+  type: 'test'
+  ...
+# Subtest: B3.3.1-07 cachet transparent centré dans sa zone physique
+ok 17 - B3.3.1-07 cachet transparent centré dans sa zone physique
+  ---
+  duration_ms: 4.881431
+  type: 'test'
+  ...
+# Subtest: B3.3.1-08 superposition : ressources séparées et Multiply
+ok 18 - B3.3.1-08 superposition : ressources séparées et Multiply
+  ---
+  duration_ms: 85.516049
+  type: 'test'
+  ...
+# Subtest: B3.3.1-09 identité et fonction restent sous la zone des marques
+ok 19 - B3.3.1-09 identité et fonction restent sous la zone des marques
+  ---
+  duration_ms: 39.127164
+  type: 'test'
+  ...
+# Subtest: B3.3.1-10 livraison multipage : marques sur la page du bloc entreprise
+ok 20 - B3.3.1-10 livraison multipage : marques sur la page du bloc entreprise
+  ---
+  duration_ms: 102.030304
+  type: 'test'
+  ...
+# Subtest: B3.3.1-11 document commercial : zone client préservée
+ok 21 - B3.3.1-11 document commercial : zone client préservée
+  ---
+  duration_ms: 2405.788173
+  type: 'test'
+  ...
+# Subtest: B3.3.1-12 absence d’une marque : aucune ressource fictive
+ok 22 - B3.3.1-12 absence d’une marque : aucune ressource fictive
+  ---
+  duration_ms: 58.431602
+  type: 'test'
+  ...
+# [GED] archive officielle requise échouée { label: 'invoice:17:issued', reason: 'rendu simulé' }
+# [GED] archive officielle requise échouée { label: 'invoice:17:issued', reason: 'insertion GED simulée' }
+# [GED] document généré {
+#   sourceKey: 'invoice:17:issued:v2',
+#   documentId: '1',
+#   entityType: 'invoice',
+#   entityId: '17'
+# }
+# (node:1356339) ExperimentalWarning: Module mocking is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: ERP17 GED facture Atelier : échec rendu, échec insertion, reprise et rejeu sans doublon
+ok 23 - ERP17 GED facture Atelier : échec rendu, échec insertion, reprise et rejeu sans doublon
+  ---
+  duration_ms: 533.604085
+  type: 'test'
+  ...
+# [GED] document généré {
+#   sourceKey: 'invoice:17:issued:v2',
+#   documentId: '1',
+#   entityType: 'invoice',
+#   entityId: '17'
+# }
+# [GED] document généré {
+#   sourceKey: 'payment:27:confirmed:v1',
+#   documentId: '2',
+#   entityType: 'invoice',
+#   entityId: '17'
+# }
+# (node:1356376) ExperimentalWarning: Module mocking is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: LOT3B archive facture/reçu : reprise idempotente et concurrente sans rejeu financier
+ok 24 - LOT3B archive facture/reçu : reprise idempotente et concurrente sans rejeu financier
+  ---
+  duration_ms: 1013.586854
+  type: 'test'
+  ...
+# Subtest: LOT3B expose des reprises documentaires RBAC et refuse le rejeu métier
+ok 25 - LOT3B expose des reprises documentaires RBAC et refuse le rejeu métier
+  ---
+  duration_ms: 1.417416
+  type: 'test'
+  ...
+# (node:1356422) ExperimentalWarning: Module mocking is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: LOT3A résolution canonique, fallback historique explicite et diagnostics cohérents
+ok 26 - LOT3A résolution canonique, fallback historique explicite et diagnostics cohérents
+  ---
+  duration_ms: 1443.847714
+  type: 'test'
+  ...
+# (node:1356449) ExperimentalWarning: Module mocking is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# [GED] document généré {
+#   sourceKey: 'credit-note:31:issued:v1',
+#   documentId: '1',
+#   entityType: 'invoice',
+#   entityId: '17'
+# }
+# [GED] document généré {
+#   sourceKey: 'vehicle-return:41:closed:v1',
+#   documentId: '2',
+#   entityType: 'vehicle_return',
+#   entityId: '41'
+# }
+# Subtest: LOT3C avoir et retour : reprise idempotente concurrente sans rejeu financier, stock ou livraison
+ok 27 - LOT3C avoir et retour : reprise idempotente concurrente sans rejeu financier, stock ou livraison
+  ---
+  duration_ms: 547.262934
+  type: 'test'
+  ...
+# Subtest: LOT3C routes dédiées conservent RBAC, scopes et séparation documentaire
+ok 28 - LOT3C routes dédiées conservent RBAC, scopes et séparation documentaire
+  ---
+  duration_ms: 1.811611
+  type: 'test'
+  ...
+1..28
+# tests 28
+# suites 0
+# pass 28
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 18238.480182

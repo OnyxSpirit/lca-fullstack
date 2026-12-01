@@ -85,8 +85,7 @@ async function connectionQuery(sql:string,params:unknown[]=[]):Promise<any>{
   if(sql.startsWith('UPDATE vehicles SET ')&&sql.includes(' WHERE id=?')){const v=vehicles.find(x=>x.id===String(params.at(-1)));if(v){if(sql.includes('notes=?'))v.notes=String(params[0]);if(sql.includes('purchase_price=?'))v.purchase_price=Number(params[0])}return{affectedRows:v?1:0}}
   if(sql.startsWith('SELECT id FROM vehicles WHERE id=? FOR UPDATE'))return vehicles.some(v=>v.id===String(params[0]))?[{id:params[0]}]:[];
   if(sql.startsWith('SELECT COUNT(*) total')&&sql.includes('vehicle_images'))return[{total:0,max_sort:-1}];
-  if(sql.startsWith('SELECT id FROM vehicle_images WHERE'))return[{id:params[0]}];
-  if(sql.startsWith('SELECT * FROM vehicle_images WHERE'))return[{id:params[0],vehicle_id:params[1],file_path:null,thumbnail_path:null,is_primary:0}];
+  if(sql.includes('SELECT gallery.* FROM vehicles v'))return[{id:'1',source:'vehicle',file_path:'/uploads/vehicles/12345678-1234-1234-1234-123456789abc.jpg',is_primary:true}];
   if(sql.startsWith('DELETE FROM vehicle_images')||sql.startsWith('UPDATE vehicle_images'))return{affectedRows:1};
   if(sql.startsWith('INSERT INTO vehicle_movements')){if(failMovementInsert)throw new Error('forced movement failure');const movementId=String(nextMovementId++),vehicleId=String(params[0]),agencyId=String(params[2]??params[4]??vehicles.find(item=>item.id===vehicleId)?.agency_id??A1);movements.set(movementId,{vehicleId,agencyId});return{insertId:Number(movementId),affectedRows:1}}
   if(sql.startsWith('INSERT INTO documents'))return{insertId:9902,affectedRows:1};

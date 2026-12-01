@@ -1,0 +1,22 @@
+TAP version 13
+# Subtest: les étapes futures expliquent leur verrouillage et les étapes passées restent consultables
+ok 1 - les étapes futures expliquent leur verrouillage et les étapes passées restent consultables
+  ---
+  duration_ms: 39.30914
+  type: 'test'
+  ...
+# Subtest: PRET masque l’annulation et la saisie opérationnelle ne contient aucun tarif
+ok 2 - PRET masque l’annulation et la saisie opérationnelle ne contient aucun tarif
+  ---
+  duration_ms: 21.449983
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 97.276558

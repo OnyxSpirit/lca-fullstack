@@ -1,0 +1,53 @@
+TAP version 13
+# Subtest: CRM-02 MySQL 8.4 sérialise la réservation exclusive des véhicules
+ok 1 - CRM-02 MySQL 8.4 sérialise la réservation exclusive des véhicules
+  ---
+  duration_ms: 1135.920833
+  type: 'test'
+  ...
+# Subtest: DUP-INT-06/07 créations concurrentes et confirmation explicite
+ok 2 - DUP-INT-06/07 créations concurrentes et confirmation explicite
+  ---
+  duration_ms: 1709.90632
+  type: 'test'
+  ...
+# Subtest: CONVERT-INT-10 conversion concurrente atomique
+ok 3 - CONVERT-INT-10 conversion concurrente atomique
+  ---
+  duration_ms: 596.007525
+  type: 'test'
+  ...
+# {
+#   method: 'POST',
+#   route: '/api/showroom/7/convert-to-lead',
+#   code: 'ER_SIGNAL_EXCEPTION',
+#   errno: 1644,
+#   sqlState: '45000',
+#   message: 'B31 rollback',
+#   stack: 'Error: B31 rollback\\n' +
+#     '    at <anonymous> (/home/silva/Documents/Codex/2026-08-31/ch/outputs/lca-fullstack/backend-node/src/modules/showroom/showroom.routes.ts:152:1572)\\n' +
+#     '    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\\n' +
+#     '    at async transaction (/home/silva/Documents/Codex/2026-08-31/ch/outputs/lca-fullstack/backend-node/src/config/database.ts:32:19)\\n' +
+#     '    at async <anonymous> (/home/silva/Documents/Codex/2026-08-31/ch/outputs/lca-fullstack/backend-node/src/modules/showroom/showroom.routes.ts:152:406)'
+# }
+# Subtest: CONVERT-ROLLBACK conserve visite et annule le lead sur erreur opportunité
+ok 4 - CONVERT-ROLLBACK conserve visite et annule le lead sur erreur opportunité
+  ---
+  duration_ms: 295.913544
+  type: 'test'
+  ...
+# Subtest: SCOPE/FK/TRANSITIONS isolent les agences et conservent les relations
+ok 5 - SCOPE/FK/TRANSITIONS isolent les agences et conservent les relations
+  ---
+  duration_ms: 36.342854
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5394.339492

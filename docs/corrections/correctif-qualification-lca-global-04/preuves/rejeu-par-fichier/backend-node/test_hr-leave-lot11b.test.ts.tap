@@ -1,0 +1,40 @@
+TAP version 13
+# Subtest: HR11B types, snapshots et historique
+ok 1 - HR11B types, snapshots et historique
+  ---
+  duration_ms: 9.188541
+  type: 'test'
+  ...
+# Subtest: HR11B employee autonome, origines, dates et machine états
+ok 2 - HR11B employee autonome, origines, dates et machine états
+  ---
+  duration_ms: 0.612355
+  type: 'test'
+  ...
+# Subtest: HR11B transitions, chevauchement et approbation pilotée par permission
+ok 3 - HR11B transitions, chevauchement et approbation pilotée par permission
+  ---
+  duration_ms: 6.480556
+  type: 'test'
+  ...
+# Subtest: HR11B RBAC et GED confidentielle
+ok 4 - HR11B RBAC et GED confidentielle
+  ---
+  duration_ms: 0.470386
+  type: 'test'
+  ...
+# Subtest: HR11B migration sans backfill métier
+ok 5 - HR11B migration sans backfill métier
+  ---
+  duration_ms: 0.411155
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 370.713348

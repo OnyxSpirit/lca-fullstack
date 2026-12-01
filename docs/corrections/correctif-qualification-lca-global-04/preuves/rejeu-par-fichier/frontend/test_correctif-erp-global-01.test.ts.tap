@@ -1,0 +1,22 @@
+TAP version 13
+# Subtest: le formulaire cachet utilise des cases accessibles et verrouille le propriétaire
+ok 1 - le formulaire cachet utilise des cases accessibles et verrouille le propriétaire
+  ---
+  duration_ms: 1.974636
+  type: 'test'
+  ...
+# Subtest: le contrat frontend sérialise les affectations sans envoyer de propriétaire arbitraire
+ok 2 - le contrat frontend sérialise les affectations sans envoyer de propriétaire arbitraire
+  ---
+  duration_ms: 0.667048
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 21.277804

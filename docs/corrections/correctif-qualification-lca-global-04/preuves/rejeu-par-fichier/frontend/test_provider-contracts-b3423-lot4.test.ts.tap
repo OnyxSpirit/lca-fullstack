@@ -1,0 +1,40 @@
+TAP version 13
+# Subtest: LOT4 intègre les contrats dans la fiche prestataire sans module autonome
+ok 1 - LOT4 intègre les contrats dans la fiche prestataire sans module autonome
+  ---
+  duration_ms: 1.631812
+  type: 'test'
+  ...
+# Subtest: LOT4 présente agence, modalités XAF, échéancier et exigences
+ok 2 - LOT4 présente agence, modalités XAF, échéancier et exigences
+  ---
+  duration_ms: 0.411968
+  type: 'test'
+  ...
+# Subtest: LOT4 expose le cycle de vie et l’historique sans fenêtres natives
+ok 3 - LOT4 expose le cycle de vie et l’historique sans fenêtres natives
+  ---
+  duration_ms: 0.444132
+  type: 'test'
+  ...
+# Subtest: LOT4 réutilise la GED centrale avec aperçu, téléchargement et permissions
+ok 4 - LOT4 réutilise la GED centrale avec aperçu, téléchargement et permissions
+  ---
+  duration_ms: 0.337656
+  type: 'test'
+  ...
+# Subtest: LOT4 rappelle explicitement l’absence de flux financier
+ok 5 - LOT4 rappelle explicitement l’absence de flux financier
+  ---
+  duration_ms: 0.415971
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 27.90608

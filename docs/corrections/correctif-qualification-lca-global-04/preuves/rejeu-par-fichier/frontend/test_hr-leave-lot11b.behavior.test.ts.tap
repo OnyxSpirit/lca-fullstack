@@ -1,0 +1,58 @@
+TAP version 13
+# Subtest: UI-HR11B-01..04 fiche, employé autonome ou lié et création
+ok 1 - UI-HR11B-01..04 fiche, employé autonome ou lié et création
+  ---
+  duration_ms: 2.193057
+  type: 'test'
+  ...
+# Subtest: UI-HR11B-05..08 types actifs, dates, motif et GED sensible
+ok 2 - UI-HR11B-05..08 types actifs, dates, motif et GED sensible
+  ---
+  duration_ms: 0.416961
+  type: 'test'
+  ...
+# Subtest: UI-HR11B-09..14 transitions, historique et type inactif
+ok 3 - UI-HR11B-09..14 transitions, historique et type inactif
+  ---
+  duration_ms: 1.338606
+  type: 'test'
+  ...
+# Subtest: UI-HR11B-15..17 OWN et décision pilotée par permissions
+ok 4 - UI-HR11B-15..17 OWN et décision pilotée par permissions
+  ---
+  duration_ms: 0.295753
+  type: 'test'
+  ...
+# Subtest: UI-HR11B-18..19 filtres, pagination et état vide
+ok 5 - UI-HR11B-18..19 filtres, pagination et état vide
+  ---
+  duration_ms: 0.468469
+  type: 'test'
+  ...
+# Subtest: UI-HR11B-20 aucun faux solde et durée strictement calendaire
+ok 6 - UI-HR11B-20 aucun faux solde et durée strictement calendaire
+  ---
+  duration_ms: 0.606696
+  type: 'test'
+  ...
+# Subtest: UI-HR11B-21..22 confidentialité et design ERP
+ok 7 - UI-HR11B-21..22 confidentialité et design ERP
+  ---
+  duration_ms: 0.431445
+  type: 'test'
+  ...
+# Subtest: UI-HR11B types configurables et désactivation historique
+ok 8 - UI-HR11B types configurables et désactivation historique
+  ---
+  duration_ms: 0.257315
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 30.600596

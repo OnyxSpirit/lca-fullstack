@@ -1,0 +1,659 @@
+TAP version 13
+# Subtest: RBAC-PERMISSION-RECETTE-02 — matrice runtime Showroom
+    # Subtest: showroom.view OWN: collection filtrée et détails R1/R2/R3
+    ok 1 - showroom.view OWN: collection filtrée et détails R1/R2/R3
+      ---
+      duration_ms: 854.124131
+      type: 'test'
+      ...
+    # Subtest: showroom.view AGENCY: collection filtrée et détails R1/R2/R3
+    ok 2 - showroom.view AGENCY: collection filtrée et détails R1/R2/R3
+      ---
+      duration_ms: 151.759441
+      type: 'test'
+      ...
+    # Subtest: showroom.view CONCESSION: collection filtrée et détails R1/R2/R3
+    ok 3 - showroom.view CONCESSION: collection filtrée et détails R1/R2/R3
+      ---
+      duration_ms: 61.216427
+      type: 'test'
+      ...
+    # Subtest: showroom.view GLOBAL: collection filtrée et détails R1/R2/R3
+    ok 4 - showroom.view GLOBAL: collection filtrée et détails R1/R2/R3
+      ---
+      duration_ms: 65.501434
+      type: 'test'
+      ...
+    # Subtest: showroom.visitor.create OWN -> agence 11
+    ok 5 - showroom.visitor.create OWN -> agence 11
+      ---
+      duration_ms: 258.428642
+      type: 'test'
+      ...
+    # Subtest: showroom.visitor.create OWN -> agence 12
+    ok 6 - showroom.visitor.create OWN -> agence 12
+      ---
+      duration_ms: 70.862439
+      type: 'test'
+      ...
+    # Subtest: showroom.visitor.create OWN -> agence 21
+    ok 7 - showroom.visitor.create OWN -> agence 21
+      ---
+      duration_ms: 63.254305
+      type: 'test'
+      ...
+    # Subtest: showroom.visitor.create AGENCY -> agence 11
+    ok 8 - showroom.visitor.create AGENCY -> agence 11
+      ---
+      duration_ms: 91.582177
+      type: 'test'
+      ...
+    # Subtest: showroom.visitor.create AGENCY -> agence 12
+    ok 9 - showroom.visitor.create AGENCY -> agence 12
+      ---
+      duration_ms: 12.265294
+      type: 'test'
+      ...
+    # Subtest: showroom.visitor.create AGENCY -> agence 21
+    ok 10 - showroom.visitor.create AGENCY -> agence 21
+      ---
+      duration_ms: 31.049774
+      type: 'test'
+      ...
+    # Subtest: showroom.visitor.create CONCESSION -> agence 11
+    ok 11 - showroom.visitor.create CONCESSION -> agence 11
+      ---
+      duration_ms: 47.407879
+      type: 'test'
+      ...
+    # Subtest: showroom.visitor.create CONCESSION -> agence 12
+    ok 12 - showroom.visitor.create CONCESSION -> agence 12
+      ---
+      duration_ms: 51.809784
+      type: 'test'
+      ...
+    # Subtest: showroom.visitor.create CONCESSION -> agence 21
+    ok 13 - showroom.visitor.create CONCESSION -> agence 21
+      ---
+      duration_ms: 89.888919
+      type: 'test'
+      ...
+    # Subtest: showroom.visitor.create GLOBAL -> agence 11
+    ok 14 - showroom.visitor.create GLOBAL -> agence 11
+      ---
+      duration_ms: 24.384199
+      type: 'test'
+      ...
+    # Subtest: showroom.visitor.create GLOBAL -> agence 12
+    ok 15 - showroom.visitor.create GLOBAL -> agence 12
+      ---
+      duration_ms: 30.816631
+      type: 'test'
+      ...
+    # Subtest: showroom.visitor.create GLOBAL -> agence 21
+    ok 16 - showroom.visitor.create GLOBAL -> agence 21
+      ---
+      duration_ms: 42.117423
+      type: 'test'
+      ...
+    # Subtest: showroom.assign OWN -> R101 / commercial même agence
+    ok 17 - showroom.assign OWN -> R101 / commercial même agence
+      ---
+      duration_ms: 46.61791
+      type: 'test'
+      ...
+    # Subtest: showroom.assign OWN -> R102 / commercial même agence
+    ok 18 - showroom.assign OWN -> R102 / commercial même agence
+      ---
+      duration_ms: 26.046984
+      type: 'test'
+      ...
+    # Subtest: showroom.assign OWN -> R103 / commercial même agence
+    ok 19 - showroom.assign OWN -> R103 / commercial même agence
+      ---
+      duration_ms: 26.890789
+      type: 'test'
+      ...
+    # Subtest: showroom.assign AGENCY -> R101 / commercial même agence
+    ok 20 - showroom.assign AGENCY -> R101 / commercial même agence
+      ---
+      duration_ms: 38.369575
+      type: 'test'
+      ...
+    # Subtest: showroom.assign AGENCY -> R102 / commercial même agence
+    ok 21 - showroom.assign AGENCY -> R102 / commercial même agence
+      ---
+      duration_ms: 36.921142
+      type: 'test'
+      ...
+    # Subtest: showroom.assign AGENCY -> R103 / commercial même agence
+    ok 22 - showroom.assign AGENCY -> R103 / commercial même agence
+      ---
+      duration_ms: 36.601973
+      type: 'test'
+      ...
+    # Subtest: showroom.assign CONCESSION -> R101 / commercial même agence
+    ok 23 - showroom.assign CONCESSION -> R101 / commercial même agence
+      ---
+      duration_ms: 30.387107
+      type: 'test'
+      ...
+    # Subtest: showroom.assign CONCESSION -> R102 / commercial même agence
+    ok 24 - showroom.assign CONCESSION -> R102 / commercial même agence
+      ---
+      duration_ms: 31.083912
+      type: 'test'
+      ...
+    # Subtest: showroom.assign CONCESSION -> R103 / commercial même agence
+    ok 25 - showroom.assign CONCESSION -> R103 / commercial même agence
+      ---
+      duration_ms: 61.774661
+      type: 'test'
+      ...
+    # Subtest: showroom.assign GLOBAL -> R101 / commercial même agence
+    ok 26 - showroom.assign GLOBAL -> R101 / commercial même agence
+      ---
+      duration_ms: 47.254826
+      type: 'test'
+      ...
+    # Subtest: showroom.assign GLOBAL -> R102 / commercial même agence
+    ok 27 - showroom.assign GLOBAL -> R102 / commercial même agence
+      ---
+      duration_ms: 25.648776
+      type: 'test'
+      ...
+    # Subtest: showroom.assign GLOBAL -> R103 / commercial même agence
+    ok 28 - showroom.assign GLOBAL -> R103 / commercial même agence
+      ---
+      duration_ms: 28.302169
+      type: 'test'
+      ...
+    # Subtest: showroom.assign refuse l’ancien scope GLOBAL avant la contrainte métier
+    ok 29 - showroom.assign refuse l’ancien scope GLOBAL avant la contrainte métier
+      ---
+      duration_ms: 30.456021
+      type: 'test'
+      ...
+    # Subtest: ASSIGN-01/03/04/05 liste seulement les candidats éligibles de l’agence et respecte le scope
+    ok 30 - ASSIGN-01/03/04/05 liste seulement les candidats éligibles de l’agence et respecte le scope
+      ---
+      duration_ms: 81.03837
+      type: 'test'
+      ...
+    # Subtest: ASSIGN-06/07/08 affecte réellement puis conserve statut, compteurs et résultat après refetch paginé
+    ok 31 - ASSIGN-06/07/08 affecte réellement puis conserve statut, compteurs et résultat après refetch paginé
+      ---
+      duration_ms: 78.882295
+      type: 'test'
+      ...
+    # Subtest: showroom.status.update OWN -> annuler R101
+    ok 32 - showroom.status.update OWN -> annuler R101
+      ---
+      duration_ms: 7.412843
+      type: 'test'
+      ...
+    # Subtest: showroom.status.update OWN -> annuler R102
+    ok 33 - showroom.status.update OWN -> annuler R102
+      ---
+      duration_ms: 5.431421
+      type: 'test'
+      ...
+    # Subtest: showroom.status.update OWN -> annuler R103
+    ok 34 - showroom.status.update OWN -> annuler R103
+      ---
+      duration_ms: 7.14936
+      type: 'test'
+      ...
+    # Subtest: showroom.status.update AGENCY -> annuler R101
+    ok 35 - showroom.status.update AGENCY -> annuler R101
+      ---
+      duration_ms: 6.35065
+      type: 'test'
+      ...
+    # Subtest: showroom.status.update AGENCY -> annuler R102
+    ok 36 - showroom.status.update AGENCY -> annuler R102
+      ---
+      duration_ms: 5.437303
+      type: 'test'
+      ...
+    # Subtest: showroom.status.update AGENCY -> annuler R103
+    ok 37 - showroom.status.update AGENCY -> annuler R103
+      ---
+      duration_ms: 6.764229
+      type: 'test'
+      ...
+    # Subtest: showroom.status.update CONCESSION -> annuler R101
+    ok 38 - showroom.status.update CONCESSION -> annuler R101
+      ---
+      duration_ms: 6.918648
+      type: 'test'
+      ...
+    # Subtest: showroom.status.update CONCESSION -> annuler R102
+    ok 39 - showroom.status.update CONCESSION -> annuler R102
+      ---
+      duration_ms: 8.108188
+      type: 'test'
+      ...
+    # Subtest: showroom.status.update CONCESSION -> annuler R103
+    ok 40 - showroom.status.update CONCESSION -> annuler R103
+      ---
+      duration_ms: 4.983999
+      type: 'test'
+      ...
+    # Subtest: showroom.status.update GLOBAL -> annuler R101
+    ok 41 - showroom.status.update GLOBAL -> annuler R101
+      ---
+      duration_ms: 6.303172
+      type: 'test'
+      ...
+    # Subtest: showroom.status.update GLOBAL -> annuler R102
+    ok 42 - showroom.status.update GLOBAL -> annuler R102
+      ---
+      duration_ms: 23.126055
+      type: 'test'
+      ...
+    # Subtest: showroom.status.update GLOBAL -> annuler R103
+    ok 43 - showroom.status.update GLOBAL -> annuler R103
+      ---
+      duration_ms: 4.65215
+      type: 'test'
+      ...
+    # Subtest: showroom.visitor.update OWN -> conversion ordinaire R101
+    ok 44 - showroom.visitor.update OWN -> conversion ordinaire R101
+      ---
+      duration_ms: 44.91292
+      type: 'test'
+      ...
+    # Subtest: showroom.visitor.update OWN -> conversion ordinaire R102
+    ok 45 - showroom.visitor.update OWN -> conversion ordinaire R102
+      ---
+      duration_ms: 31.557415
+      type: 'test'
+      ...
+    # Subtest: showroom.visitor.update OWN -> conversion ordinaire R103
+    ok 46 - showroom.visitor.update OWN -> conversion ordinaire R103
+      ---
+      duration_ms: 66.605844
+      type: 'test'
+      ...
+    # Subtest: showroom.visitor.update AGENCY -> conversion ordinaire R101
+    ok 47 - showroom.visitor.update AGENCY -> conversion ordinaire R101
+      ---
+      duration_ms: 44.435412
+      type: 'test'
+      ...
+    # Subtest: showroom.visitor.update AGENCY -> conversion ordinaire R102
+    ok 48 - showroom.visitor.update AGENCY -> conversion ordinaire R102
+      ---
+      duration_ms: 15.263934
+      type: 'test'
+      ...
+    # Subtest: showroom.visitor.update AGENCY -> conversion ordinaire R103
+    ok 49 - showroom.visitor.update AGENCY -> conversion ordinaire R103
+      ---
+      duration_ms: 13.236126
+      type: 'test'
+      ...
+    # Subtest: showroom.visitor.update CONCESSION -> conversion ordinaire R101
+    ok 50 - showroom.visitor.update CONCESSION -> conversion ordinaire R101
+      ---
+      duration_ms: 45.315264
+      type: 'test'
+      ...
+    # Subtest: showroom.visitor.update CONCESSION -> conversion ordinaire R102
+    ok 51 - showroom.visitor.update CONCESSION -> conversion ordinaire R102
+      ---
+      duration_ms: 39.62618
+      type: 'test'
+      ...
+    # Subtest: showroom.visitor.update CONCESSION -> conversion ordinaire R103
+    ok 52 - showroom.visitor.update CONCESSION -> conversion ordinaire R103
+      ---
+      duration_ms: 55.87623
+      type: 'test'
+      ...
+    # Subtest: showroom.visitor.update GLOBAL -> conversion ordinaire R101
+    ok 53 - showroom.visitor.update GLOBAL -> conversion ordinaire R101
+      ---
+      duration_ms: 58.136918
+      type: 'test'
+      ...
+    # Subtest: showroom.visitor.update GLOBAL -> conversion ordinaire R102
+    ok 54 - showroom.visitor.update GLOBAL -> conversion ordinaire R102
+      ---
+      duration_ms: 67.995835
+      type: 'test'
+      ...
+    # Subtest: showroom.visitor.update GLOBAL -> conversion ordinaire R103
+    ok 55 - showroom.visitor.update GLOBAL -> conversion ordinaire R103
+      ---
+      duration_ms: 156.585863
+      type: 'test'
+      ...
+    # Subtest: CONVERT-INT-01..07 impose état, origine et idempotence côté backend
+    ok 56 - CONVERT-INT-01..07 impose état, origine et idempotence côté backend
+      ---
+      duration_ms: 508.560216
+      type: 'test'
+      ...
+    # Subtest: CONVERT-INT-08/09 dissimule le hors-scope et exige la permission
+    ok 57 - CONVERT-INT-08/09 dissimule le hors-scope et exige la permission
+      ---
+      duration_ms: 108.314977
+      type: 'test'
+      ...
+    # Subtest: OWN distingue une ressource possédée d’une ressource seulement située dans A1
+    ok 58 - OWN distingue une ressource possédée d’une ressource seulement située dans A1
+      ---
+      duration_ms: 109.543897
+      type: 'test'
+      ...
+    # Subtest: essai start OWN -> 11
+    ok 59 - essai start OWN -> 11
+      ---
+      duration_ms: 13.504784
+      type: 'test'
+      ...
+    # Subtest: essai start OWN -> 12
+    ok 60 - essai start OWN -> 12
+      ---
+      duration_ms: 18.158461
+      type: 'test'
+      ...
+    # Subtest: essai start OWN -> 21
+    ok 61 - essai start OWN -> 21
+      ---
+      duration_ms: 21.215494
+      type: 'test'
+      ...
+    # Subtest: essai start AGENCY -> 11
+    ok 62 - essai start AGENCY -> 11
+      ---
+      duration_ms: 12.34984
+      type: 'test'
+      ...
+    # Subtest: essai start AGENCY -> 12
+    ok 63 - essai start AGENCY -> 12
+      ---
+      duration_ms: 5.910869
+      type: 'test'
+      ...
+    # Subtest: essai start AGENCY -> 21
+    ok 64 - essai start AGENCY -> 21
+      ---
+      duration_ms: 5.654509
+      type: 'test'
+      ...
+    # Subtest: essai start CONCESSION -> 11
+    ok 65 - essai start CONCESSION -> 11
+      ---
+      duration_ms: 5.463437
+      type: 'test'
+      ...
+    # Subtest: essai start CONCESSION -> 12
+    ok 66 - essai start CONCESSION -> 12
+      ---
+      duration_ms: 5.223411
+      type: 'test'
+      ...
+    # Subtest: essai start CONCESSION -> 21
+    ok 67 - essai start CONCESSION -> 21
+      ---
+      duration_ms: 4.867099
+      type: 'test'
+      ...
+    # Subtest: essai start GLOBAL -> 11
+    ok 68 - essai start GLOBAL -> 11
+      ---
+      duration_ms: 6.539087
+      type: 'test'
+      ...
+    # Subtest: essai start GLOBAL -> 12
+    ok 69 - essai start GLOBAL -> 12
+      ---
+      duration_ms: 5.764009
+      type: 'test'
+      ...
+    # Subtest: essai start GLOBAL -> 21
+    ok 70 - essai start GLOBAL -> 21
+      ---
+      duration_ms: 4.253186
+      type: 'test'
+      ...
+[GED] document généré {
+  sourceKey: 'showroom-test-drive:301:completed:v1',
+  documentId: '9901',
+  entityType: 'showroom_test_drive',
+  entityId: '301'
+}
+    # Subtest: essai complete OWN -> 11
+    ok 71 - essai complete OWN -> 11
+      ---
+      duration_ms: 141.23024
+      type: 'test'
+      ...
+    # Subtest: essai complete OWN -> 12
+    ok 72 - essai complete OWN -> 12
+      ---
+      duration_ms: 41.811455
+      type: 'test'
+      ...
+    # Subtest: essai complete OWN -> 21
+    ok 73 - essai complete OWN -> 21
+      ---
+      duration_ms: 5.688559
+      type: 'test'
+      ...
+[GED] document généré {
+  sourceKey: 'showroom-test-drive:301:completed:v1',
+  documentId: '9901',
+  entityType: 'showroom_test_drive',
+  entityId: '301'
+}
+    # Subtest: essai complete AGENCY -> 11
+    ok 74 - essai complete AGENCY -> 11
+      ---
+      duration_ms: 25.732488
+      type: 'test'
+      ...
+    # Subtest: essai complete AGENCY -> 12
+    ok 75 - essai complete AGENCY -> 12
+      ---
+      duration_ms: 22.650018
+      type: 'test'
+      ...
+    # Subtest: essai complete AGENCY -> 21
+    ok 76 - essai complete AGENCY -> 21
+      ---
+      duration_ms: 12.645472
+      type: 'test'
+      ...
+    # Subtest: essai complete CONCESSION -> 11
+    ok 77 - essai complete CONCESSION -> 11
+      ---
+      duration_ms: 14.302892
+      type: 'test'
+      ...
+    # Subtest: essai complete CONCESSION -> 12
+    ok 78 - essai complete CONCESSION -> 12
+      ---
+      duration_ms: 19.707987
+      type: 'test'
+      ...
+    # Subtest: essai complete CONCESSION -> 21
+    ok 79 - essai complete CONCESSION -> 21
+      ---
+      duration_ms: 87.629788
+      type: 'test'
+      ...
+    # Subtest: essai complete GLOBAL -> 11
+    ok 80 - essai complete GLOBAL -> 11
+      ---
+      duration_ms: 19.729517
+      type: 'test'
+      ...
+    # Subtest: essai complete GLOBAL -> 12
+    ok 81 - essai complete GLOBAL -> 12
+      ---
+      duration_ms: 30.682236
+      type: 'test'
+      ...
+    # Subtest: essai complete GLOBAL -> 21
+    ok 82 - essai complete GLOBAL -> 21
+      ---
+      duration_ms: 33.241666
+      type: 'test'
+      ...
+    # Subtest: essai cancel OWN -> 11
+    ok 83 - essai cancel OWN -> 11
+      ---
+      duration_ms: 43.386276
+      type: 'test'
+      ...
+    # Subtest: essai cancel OWN -> 12
+    ok 84 - essai cancel OWN -> 12
+      ---
+      duration_ms: 33.343579
+      type: 'test'
+      ...
+    # Subtest: essai cancel OWN -> 21
+    ok 85 - essai cancel OWN -> 21
+      ---
+      duration_ms: 40.324127
+      type: 'test'
+      ...
+    # Subtest: essai cancel AGENCY -> 11
+    ok 86 - essai cancel AGENCY -> 11
+      ---
+      duration_ms: 27.521773
+      type: 'test'
+      ...
+    # Subtest: essai cancel AGENCY -> 12
+    ok 87 - essai cancel AGENCY -> 12
+      ---
+      duration_ms: 25.160465
+      type: 'test'
+      ...
+    # Subtest: essai cancel AGENCY -> 21
+    ok 88 - essai cancel AGENCY -> 21
+      ---
+      duration_ms: 31.439317
+      type: 'test'
+      ...
+    # Subtest: essai cancel CONCESSION -> 11
+    ok 89 - essai cancel CONCESSION -> 11
+      ---
+      duration_ms: 22.713475
+      type: 'test'
+      ...
+    # Subtest: essai cancel CONCESSION -> 12
+    ok 90 - essai cancel CONCESSION -> 12
+      ---
+      duration_ms: 14.229425
+      type: 'test'
+      ...
+    # Subtest: essai cancel CONCESSION -> 21
+    ok 91 - essai cancel CONCESSION -> 21
+      ---
+      duration_ms: 21.949602
+      type: 'test'
+      ...
+    # Subtest: essai cancel GLOBAL -> 11
+    ok 92 - essai cancel GLOBAL -> 11
+      ---
+      duration_ms: 19.96372
+      type: 'test'
+      ...
+    # Subtest: essai cancel GLOBAL -> 12
+    ok 93 - essai cancel GLOBAL -> 12
+      ---
+      duration_ms: 22.049328
+      type: 'test'
+      ...
+    # Subtest: essai cancel GLOBAL -> 21
+    ok 94 - essai cancel GLOBAL -> 21
+      ---
+      duration_ms: 18.894198
+      type: 'test'
+      ...
+    # Subtest: démarrage CRM composite AGENCY/AGENCY -> 11
+    ok 95 - démarrage CRM composite AGENCY/AGENCY -> 11
+      ---
+      duration_ms: 46.350648
+      type: 'test'
+      ...
+    # Subtest: démarrage CRM composite AGENCY/AGENCY -> 12
+    ok 96 - démarrage CRM composite AGENCY/AGENCY -> 12
+      ---
+      duration_ms: 32.211902
+      type: 'test'
+      ...
+    # Subtest: démarrage CRM composite AGENCY/AGENCY -> 21
+    ok 97 - démarrage CRM composite AGENCY/AGENCY -> 21
+      ---
+      duration_ms: 25.938269
+      type: 'test'
+      ...
+    # Subtest: démarrage CRM composite CONCESSION/CONCESSION -> 11
+    ok 98 - démarrage CRM composite CONCESSION/CONCESSION -> 11
+      ---
+      duration_ms: 44.823065
+      type: 'test'
+      ...
+    # Subtest: démarrage CRM composite CONCESSION/CONCESSION -> 12
+    ok 99 - démarrage CRM composite CONCESSION/CONCESSION -> 12
+      ---
+      duration_ms: 31.122129
+      type: 'test'
+      ...
+    # Subtest: démarrage CRM composite CONCESSION/CONCESSION -> 21
+    ok 100 - démarrage CRM composite CONCESSION/CONCESSION -> 21
+      ---
+      duration_ms: 29.74724
+      type: 'test'
+      ...
+    # Subtest: démarrage CRM composite GLOBAL/GLOBAL -> 11
+    ok 101 - démarrage CRM composite GLOBAL/GLOBAL -> 11
+      ---
+      duration_ms: 20.912384
+      type: 'test'
+      ...
+    # Subtest: démarrage CRM composite GLOBAL/GLOBAL -> 12
+    ok 102 - démarrage CRM composite GLOBAL/GLOBAL -> 12
+      ---
+      duration_ms: 22.296916
+      type: 'test'
+      ...
+    # Subtest: démarrage CRM composite GLOBAL/GLOBAL -> 21
+    ok 103 - démarrage CRM composite GLOBAL/GLOBAL -> 21
+      ---
+      duration_ms: 95.783798
+      type: 'test'
+      ...
+    # Subtest: démarrage CRM exige réellement la permission secondaire crm.test_drive.create
+    ok 104 - démarrage CRM exige réellement la permission secondaire crm.test_drive.create
+      ---
+      duration_ms: 106.987935
+      type: 'test'
+      ...
+    # Subtest: CRM-OWN-01 applique la propriété du commercial sans casser le démarrage autorisé
+    ok 105 - CRM-OWN-01 applique la propriété du commercial sans casser le démarrage autorisé
+      ---
+      duration_ms: 247.421673
+      type: 'test'
+      ...
+    1..105
+ok 1 - RBAC-PERMISSION-RECETTE-02 — matrice runtime Showroom
+  ---
+  duration_ms: 5636.3146
+  type: 'suite'
+  ...
+1..1
+# tests 105
+# suites 1
+# pass 105
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5734.418385

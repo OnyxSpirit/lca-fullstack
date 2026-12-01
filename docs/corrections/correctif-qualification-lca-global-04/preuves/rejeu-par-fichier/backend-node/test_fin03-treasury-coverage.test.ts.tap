@@ -1,0 +1,70 @@
+TAP version 13
+# Subtest: FIN03-01/02/17/18/21 calcule liquidités, réservations et engagements sans mélanger les devises
+ok 1 - FIN03-01/02/17/18/21 calcule liquidités, réservations et engagements sans mélanger les devises
+  ---
+  duration_ms: 2.57339
+  type: 'test'
+  ...
+# Subtest: FIN03-03/04/05/28/29/30 sérialise les contrôles de capacité
+ok 2 - FIN03-03/04/05/28/29/30 sérialise les contrôles de capacité
+  ---
+  duration_ms: 1.293898
+  type: 'test'
+  ...
+# Subtest: FIN03-06/22 refuse dépense non approuvée et compte non éligible
+ok 3 - FIN03-06/22 refuse dépense non approuvée et compte non éligible
+  ---
+  duration_ms: 0.285075
+  type: 'test'
+  ...
+# Subtest: FIN03-07/08/09/12/13 consomme explicitement et sans restauration automatique
+ok 4 - FIN03-07/08/09/12/13 consomme explicitement et sans restauration automatique
+  ---
+  duration_ms: 0.555017
+  type: 'test'
+  ...
+# Subtest: FIN03-10/11 libère une seule fois sans suppression physique
+ok 5 - FIN03-10/11 libère une seule fois sans suppression physique
+  ---
+  duration_ms: 26.014432
+  type: 'test'
+  ...
+# Subtest: FIN03-14/15/16/26 conserve Treasury comme registre unique
+ok 6 - FIN03-14/15/16/26 conserve Treasury comme registre unique
+  ---
+  duration_ms: 0.357039
+  type: 'test'
+  ...
+# Subtest: FIN03-19/20/23/24 applique RBAC OWN/AGENCY et périmètres serveur
+ok 7 - FIN03-19/20/23/24 applique RBAC OWN/AGENCY et périmètres serveur
+  ---
+  duration_ms: 0.918424
+  type: 'test'
+  ...
+# Subtest: FIN03-25/27 migration additive et soldes courants distincts des flux
+ok 8 - FIN03-25/27 migration additive et soldes courants distincts des flux
+  ---
+  duration_ms: 0.469793
+  type: 'test'
+  ...
+# Subtest: cycle, historique, idempotence et audit sont persistés
+ok 9 - cycle, historique, idempotence et audit sont persistés
+  ---
+  duration_ms: 13.740148
+  type: 'test'
+  ...
+# Subtest: FIN09 protège les réservations contre une sortie Treasury non liée
+ok 10 - FIN09 protège les réservations contre une sortie Treasury non liée
+  ---
+  duration_ms: 0.876594
+  type: 'test'
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 10
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 449.178382

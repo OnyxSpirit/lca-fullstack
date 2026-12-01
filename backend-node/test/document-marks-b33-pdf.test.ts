@@ -1,3 +1,6 @@
+import { mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
@@ -6,7 +9,7 @@ import test from 'node:test';
 import { createDocument, drawOfficialMarksInZone } from '../src/modules/documents/document-layout.js';
 import { renderCommercialDocument, renderDeliveryDocumentData, renderPaymentReceiptData } from '../src/modules/documents/commercial-document.js';
 
-const output='/tmp/pdfs/lca-b33';
+const output=mkdtempSync(join(tmpdir(),'lca-b33-'));
 let crcTable:number[]|null=null;
 const crc=(buffer:Buffer)=>{crcTable??=Array.from({length:256},(_,n)=>{let value=n;for(let bit=0;bit<8;bit+=1)value=value&1?0xedb88320^(value>>>1):value>>>1;return value>>>0});let value=0xffffffff;for(const byte of buffer)value=crcTable[(value^byte)&255]!^(value>>>8);return(value^0xffffffff)>>>0};
 const chunk=(name:string,data:Buffer)=>{const type=Buffer.from(name),result=Buffer.alloc(data.length+12);result.writeUInt32BE(data.length);type.copy(result,4);data.copy(result,8);result.writeUInt32BE(crc(Buffer.concat([type,data])),data.length+8);return result};

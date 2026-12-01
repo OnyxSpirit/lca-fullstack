@@ -1,0 +1,64 @@
+TAP version 13
+# Subtest: aucun véhicule: aucune sélection
+ok 1 - aucun véhicule: aucune sélection
+  ---
+  duration_ms: 1.937992
+  type: 'test'
+  ...
+# Subtest: véhicule unique: sélection automatique
+ok 2 - véhicule unique: sélection automatique
+  ---
+  duration_ms: 1.934631
+  type: 'test'
+  ...
+# Subtest: plusieurs véhicules: choix manuel
+ok 3 - plusieurs véhicules: choix manuel
+  ---
+  duration_ms: 1.790875
+  type: 'test'
+  ...
+# Subtest: contexte prérempli appartenant au client
+ok 4 - contexte prérempli appartenant au client
+  ---
+  duration_ms: 0.422482
+  type: 'test'
+  ...
+# Subtest: ancien véhicule absent après changement de client
+ok 5 - ancien véhicule absent après changement de client
+  ---
+  duration_ms: 0.27081
+  type: 'test'
+  ...
+# Subtest: nouveau client avec véhicule unique après changement
+ok 6 - nouveau client avec véhicule unique après changement
+  ---
+  duration_ms: 0.226243
+  type: 'test'
+  ...
+# Subtest: parcours interne: seuls les véhicules CONCESSION sont sélectionnables
+ok 7 - parcours interne: seuls les véhicules CONCESSION sont sélectionnables
+  ---
+  duration_ms: 5.410152
+  type: 'test'
+  ...
+# Subtest: parcours extérieur: seuls les véhicules EXTERNAL sont réutilisables
+ok 8 - parcours extérieur: seuls les véhicules EXTERNAL sont réutilisables
+  ---
+  duration_ms: 0.293132
+  type: 'test'
+  ...
+# Subtest: UNKNOWN ne déclenche aucune présélection interne
+ok 9 - UNKNOWN ne déclenche aucune présélection interne
+  ---
+  duration_ms: 0.675427
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 89.58683

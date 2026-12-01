@@ -1,0 +1,28 @@
+TAP version 13
+# Subtest: PREPROD-FRONT: la facture a un libellé explicite et les rôles une suppression sûre
+ok 1 - PREPROD-FRONT: la facture a un libellé explicite et les rôles une suppression sûre
+  ---
+  duration_ms: 3.903221
+  type: 'test'
+  ...
+# Subtest: PREPROD-FRONT: ventes et devis conservent les contrôles de remise et la validation serveur
+ok 2 - PREPROD-FRONT: ventes et devis conservent les contrôles de remise et la validation serveur
+  ---
+  duration_ms: 0.728238
+  type: 'test'
+  ...
+# Subtest: PREPROD-FRONT: les candidats locaux excluent le Super Admin et Livraison consomme la liste backend filtrée
+ok 3 - PREPROD-FRONT: les candidats locaux excluent le Super Admin et Livraison consomme la liste backend filtrée
+  ---
+  duration_ms: 7.442803
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 103.418407

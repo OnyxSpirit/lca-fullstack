@@ -5,6 +5,30 @@ export type PriceInputMode='HT'|'TTC';
 export interface TaxInput{quantity:unknown;unitPrice:unknown;discount?:unknown;taxMode:TaxMode;priceInputMode:PriceInputMode;taxRate:unknown}
 const rounded=(value:number)=>Math.round((value+Number.EPSILON)*100)/100;
 const numeric=(value:unknown,label:string)=>{const result=Number(value);if(!Number.isFinite(result)||result<0)throw new HttpError(400,`${label} invalide`);return result};
+export function calculateCommercialDiscount(grossHt: number, amount: unknown, percent: unknown) {
+  if (amount != null && percent != null) throw new HttpError(400, 'Sélectionnez un seul mode de remise');
+  const rate = percent == null ? null : numeric(percent, 'Pourcentage de remise');
+  if (rate != null && rate > 100) throw new HttpError(400, 'Le pourcentage de remise doit être compris entre 0 et 100');
+  if (!Number.isFinite(grossHt) || grossHt < 0) throw new HttpError(400, 'Base de remise invalide');
+  const discount = rate == null ? numeric(amount ?? 0, 'Montant de remise') : Math.min(grossHt, rounded(grossHt * rate / 100));
+  if (discount > grossHt) throw new HttpError(400, 'La remise dépasse le montant de la ligne');
+  return discount;
+}
+export function allocateCommercialDiscount(netAmounts: readonly number[], amount: unknown, percent: unknown) {
+  const lineCents = netAmounts.map(net => Math.round(numeric(net, 'Base de remise') * 100));
+  const totalCents = lineCents.reduce((total, line) => total + line, 0);
+  const discountCents = Math.round(calculateCommercialDiscount(totalCents / 100, amount, percent) * 100);
+  if (totalCents === 0 || discountCents === 0) return lineCents.map(() => 0);
+  let runningBase = 0;
+  let allocated = 0;
+  return lineCents.map(line => {
+    runningBase += line;
+    const next = Math.round(runningBase / totalCents * discountCents);
+    const share = (next - allocated) / 100;
+    allocated = next;
+    return share;
+  });
+}
 export function validateTaxChoice(taxMode:unknown,priceInputMode:unknown,taxRate:unknown){
   if(!['TAXABLE','TAX_EXEMPT'].includes(String(taxMode)))throw new HttpError(400,'Régime fiscal invalide');
   if(!['HT','TTC'].includes(String(priceInputMode)))throw new HttpError(400,'Mode de saisie du prix invalide');

@@ -1,0 +1,44 @@
+TAP version 13
+# [GED] document généré {
+#   sourceKey: 'part-quotation:17:issued:v1',
+#   documentId: '76',
+#   entityType: 'customer',
+#   entityId: '57'
+# }
+# {"id":"LIV-018","status":409,"receipts":0,"received":0,"movements":0}
+# {"id":"LIV-014","status":400,"receipts":0,"received":0,"movements":0}
+# {"id":"LIV-015","status":400,"receipts":0,"received":0,"movements":0}
+# {"id":"LIV-019","quantity":0,"status":400,"receipts":0,"received":0,"movements":0}
+# {"id":"LIV-020","quantity":-1,"status":400,"receipts":0,"received":0,"movements":0}
+# Subtest: SAV-MAGASIN-03 — devis Magasin HTTP/MySQL, rupture, concurrence, PDF GED et cloisonnement
+not ok 1 - SAV-MAGASIN-03 — devis Magasin HTTP/MySQL, rupture, concurrence, PDF GED et cloisonnement
+  ---
+  duration_ms: 2118.628461
+  type: 'test'
+  location: '/home/silva/Documents/Codex/2026-08-31/ch/outputs/lca-fullstack/backend-node/test/evolution-lca-sav-magasin-03-mysql.integration.test.ts:1:623'
+  failureType: 'testCodeFailure'
+  error: |-
+    {"statusCode":404,"message":"Ligne de commande introuvable"}
+    
+    404 !== 400
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 400
+  actual: 404
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/silva/Documents/Codex/2026-08-31/ch/outputs/lca-fullstack/backend-node/test/evolution-lca-sav-magasin-03-mysql.integration.test.ts:60:9)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4585.087096

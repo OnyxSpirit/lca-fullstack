@@ -1,0 +1,940 @@
+TAP version 13
+# Subtest: T001 champ brand présenté « Marque »
+ok 1 - T001 champ brand présenté « Marque »
+  ---
+  duration_ms: 22.846154
+  type: 'test'
+  ...
+# Subtest: T002 champ make présenté « Marque »
+ok 2 - T002 champ make présenté « Marque »
+  ---
+  duration_ms: 0.276106
+  type: 'test'
+  ...
+# Subtest: T003 champ manufacturer présenté « Constructeur »
+ok 3 - T003 champ manufacturer présenté « Constructeur »
+  ---
+  duration_ms: 0.215797
+  type: 'test'
+  ...
+# Subtest: T004 champ model présenté « Modèle »
+ok 4 - T004 champ model présenté « Modèle »
+  ---
+  duration_ms: 0.204568
+  type: 'test'
+  ...
+# Subtest: T005 champ version présenté « Version »
+ok 5 - T005 champ version présenté « Version »
+  ---
+  duration_ms: 18.369375
+  type: 'test'
+  ...
+# Subtest: T006 champ trim présenté « Finition »
+ok 6 - T006 champ trim présenté « Finition »
+  ---
+  duration_ms: 0.47907
+  type: 'test'
+  ...
+# Subtest: T007 champ color présenté « Couleur »
+ok 7 - T007 champ color présenté « Couleur »
+  ---
+  duration_ms: 1.864253
+  type: 'test'
+  ...
+# Subtest: T008 champ body_color présenté « Couleur carrosserie »
+ok 8 - T008 champ body_color présenté « Couleur carrosserie »
+  ---
+  duration_ms: 0.183941
+  type: 'test'
+  ...
+# Subtest: T009 champ interior_color présenté « Couleur intérieure »
+ok 9 - T009 champ interior_color présenté « Couleur intérieure »
+  ---
+  duration_ms: 13.909818
+  type: 'test'
+  ...
+# Subtest: T010 champ engine présenté « Motorisation »
+ok 10 - T010 champ engine présenté « Motorisation »
+  ---
+  duration_ms: 0.687299
+  type: 'test'
+  ...
+# Subtest: T011 champ engine_type présenté « Motorisation »
+ok 11 - T011 champ engine_type présenté « Motorisation »
+  ---
+  duration_ms: 0.177895
+  type: 'test'
+  ...
+# Subtest: T012 champ fuel_type présenté « Énergie »
+ok 12 - T012 champ fuel_type présenté « Énergie »
+  ---
+  duration_ms: 0.125966
+  type: 'test'
+  ...
+# Subtest: T013 champ transmission présenté « Transmission »
+ok 13 - T013 champ transmission présenté « Transmission »
+  ---
+  duration_ms: 0.112718
+  type: 'test'
+  ...
+# Subtest: T014 champ gearbox présenté « Boîte de vitesses »
+ok 14 - T014 champ gearbox présenté « Boîte de vitesses »
+  ---
+  duration_ms: 0.163594
+  type: 'test'
+  ...
+# Subtest: T015 champ mileage présenté « Kilométrage »
+ok 15 - T015 champ mileage présenté « Kilométrage »
+  ---
+  duration_ms: 0.111095
+  type: 'test'
+  ...
+# Subtest: T016 champ vin présenté « Numéro de châssis (VIN) »
+ok 16 - T016 champ vin présenté « Numéro de châssis (VIN) »
+  ---
+  duration_ms: 0.122195
+  type: 'test'
+  ...
+# Subtest: T017 champ chassis_number présenté « Numéro de châssis »
+ok 17 - T017 champ chassis_number présenté « Numéro de châssis »
+  ---
+  duration_ms: 0.11341
+  type: 'test'
+  ...
+# Subtest: T018 champ registration_number présenté « Immatriculation »
+ok 18 - T018 champ registration_number présenté « Immatriculation »
+  ---
+  duration_ms: 0.116027
+  type: 'test'
+  ...
+# Subtest: T019 champ year présenté « Année »
+ok 19 - T019 champ year présenté « Année »
+  ---
+  duration_ms: 0.120304
+  type: 'test'
+  ...
+# Subtest: T020 champ model_year présenté « Année modèle »
+ok 20 - T020 champ model_year présenté « Année modèle »
+  ---
+  duration_ms: 0.113074
+  type: 'test'
+  ...
+# Subtest: T021 champ doors présenté « Nombre de portes »
+ok 21 - T021 champ doors présenté « Nombre de portes »
+  ---
+  duration_ms: 0.216135
+  type: 'test'
+  ...
+# Subtest: T022 champ seats présenté « Nombre de places »
+ok 22 - T022 champ seats présenté « Nombre de places »
+  ---
+  duration_ms: 0.134402
+  type: 'test'
+  ...
+# Subtest: T023 champ power présenté « Puissance »
+ok 23 - T023 champ power présenté « Puissance »
+  ---
+  duration_ms: 0.119654
+  type: 'test'
+  ...
+# Subtest: T024 champ horsepower présenté « Puissance »
+ok 24 - T024 champ horsepower présenté « Puissance »
+  ---
+  duration_ms: 0.117138
+  type: 'test'
+  ...
+# Subtest: T025 champ displacement présenté « Cylindrée »
+ok 25 - T025 champ displacement présenté « Cylindrée »
+  ---
+  duration_ms: 0.130483
+  type: 'test'
+  ...
+# Subtest: T026 champ drive_type présenté « Transmission »
+ok 26 - T026 champ drive_type présenté « Transmission »
+  ---
+  duration_ms: 0.124312
+  type: 'test'
+  ...
+# Subtest: T027 champ wheel_drive présenté « Roues motrices »
+ok 27 - T027 champ wheel_drive présenté « Roues motrices »
+  ---
+  duration_ms: 0.118272
+  type: 'test'
+  ...
+# Subtest: T028 champ quantity présenté « Quantité »
+ok 28 - T028 champ quantity présenté « Quantité »
+  ---
+  duration_ms: 0.107434
+  type: 'test'
+  ...
+# Subtest: T029 champ unit_price présenté « Prix unitaire »
+ok 29 - T029 champ unit_price présenté « Prix unitaire »
+  ---
+  duration_ms: 0.105159
+  type: 'test'
+  ...
+# Subtest: T030 champ total_amount présenté « Montant total »
+ok 30 - T030 champ total_amount présenté « Montant total »
+  ---
+  duration_ms: 0.105987
+  type: 'test'
+  ...
+# Subtest: T031 statut DRAFT présenté « Brouillon »
+ok 31 - T031 statut DRAFT présenté « Brouillon »
+  ---
+  duration_ms: 0.42132
+  type: 'test'
+  ...
+# Subtest: T032 statut PENDING présenté « En attente »
+ok 32 - T032 statut PENDING présenté « En attente »
+  ---
+  duration_ms: 0.200723
+  type: 'test'
+  ...
+# Subtest: T033 statut SUBMITTED présenté « Soumis »
+ok 33 - T033 statut SUBMITTED présenté « Soumis »
+  ---
+  duration_ms: 0.115002
+  type: 'test'
+  ...
+# Subtest: T034 statut PROCESSING présenté « Traitement en cours »
+ok 34 - T034 statut PROCESSING présenté « Traitement en cours »
+  ---
+  duration_ms: 0.10774
+  type: 'test'
+  ...
+# Subtest: T035 statut VALIDATED présenté « Validé »
+ok 35 - T035 statut VALIDATED présenté « Validé »
+  ---
+  duration_ms: 0.10867
+  type: 'test'
+  ...
+# Subtest: T036 statut APPROVED présenté « Approuvé »
+ok 36 - T036 statut APPROVED présenté « Approuvé »
+  ---
+  duration_ms: 0.217304
+  type: 'test'
+  ...
+# Subtest: T037 statut REJECTED présenté « Refusé »
+ok 37 - T037 statut REJECTED présenté « Refusé »
+  ---
+  duration_ms: 0.126353
+  type: 'test'
+  ...
+# Subtest: T038 statut AUTHORIZED présenté « Autorisé »
+ok 38 - T038 statut AUTHORIZED présenté « Autorisé »
+  ---
+  duration_ms: 0.113945
+  type: 'test'
+  ...
+# Subtest: T039 statut REVOKED présenté « Révoqué »
+ok 39 - T039 statut REVOKED présenté « Révoqué »
+  ---
+  duration_ms: 0.203567
+  type: 'test'
+  ...
+# Subtest: T040 statut POSTED présenté « Comptabilisé »
+ok 40 - T040 statut POSTED présenté « Comptabilisé »
+  ---
+  duration_ms: 0.126796
+  type: 'test'
+  ...
+# Subtest: T041 statut REVERSED présenté « Contrepassé »
+ok 41 - T041 statut REVERSED présenté « Contrepassé »
+  ---
+  duration_ms: 0.116148
+  type: 'test'
+  ...
+# Subtest: T042 statut COMPLETED présenté « Terminé »
+ok 42 - T042 statut COMPLETED présenté « Terminé »
+  ---
+  duration_ms: 0.101813
+  type: 'test'
+  ...
+# Subtest: T043 statut CANCELLED présenté « Annulé »
+ok 43 - T043 statut CANCELLED présenté « Annulé »
+  ---
+  duration_ms: 0.103937
+  type: 'test'
+  ...
+# Subtest: T044 statut FAILED présenté « Échec »
+ok 44 - T044 statut FAILED présenté « Échec »
+  ---
+  duration_ms: 0.224746
+  type: 'test'
+  ...
+# Subtest: T045 statut ACTIVE présenté « Actif »
+ok 45 - T045 statut ACTIVE présenté « Actif »
+  ---
+  duration_ms: 0.12156
+  type: 'test'
+  ...
+# Subtest: T046 statut INACTIVE présenté « Inactif »
+ok 46 - T046 statut INACTIVE présenté « Inactif »
+  ---
+  duration_ms: 2.658065
+  type: 'test'
+  ...
+# Subtest: T047 statut OPEN présenté « Ouvert »
+ok 47 - T047 statut OPEN présenté « Ouvert »
+  ---
+  duration_ms: 0.14444
+  type: 'test'
+  ...
+# Subtest: T048 statut CLOSED présenté « Clôturé »
+ok 48 - T048 statut CLOSED présenté « Clôturé »
+  ---
+  duration_ms: 0.110758
+  type: 'test'
+  ...
+# Subtest: T049 statut ISSUED présenté « Émise »
+ok 49 - T049 statut ISSUED présenté « Émise »
+  ---
+  duration_ms: 0.10391
+  type: 'test'
+  ...
+# Subtest: T050 statut PARTIALLY_PAID présenté « Partiellement payée »
+ok 50 - T050 statut PARTIALLY_PAID présenté « Partiellement payée »
+  ---
+  duration_ms: 0.115019
+  type: 'test'
+  ...
+# Subtest: T051 statut PAID présenté « Payée »
+ok 51 - T051 statut PAID présenté « Payée »
+  ---
+  duration_ms: 0.105323
+  type: 'test'
+  ...
+# Subtest: T052 statut REFUNDED présenté « Remboursé »
+ok 52 - T052 statut REFUNDED présenté « Remboursé »
+  ---
+  duration_ms: 14.2223
+  type: 'test'
+  ...
+# Subtest: T053 statut APPLIED présenté « Appliqué »
+ok 53 - T053 statut APPLIED présenté « Appliqué »
+  ---
+  duration_ms: 0.154877
+  type: 'test'
+  ...
+# Subtest: T054 statut AVAILABLE présenté « Disponible »
+ok 54 - T054 statut AVAILABLE présenté « Disponible »
+  ---
+  duration_ms: 0.120109
+  type: 'test'
+  ...
+# Subtest: T055 statut RESERVED présenté « Réservé »
+ok 55 - T055 statut RESERVED présenté « Réservé »
+  ---
+  duration_ms: 0.107989
+  type: 'test'
+  ...
+# Subtest: T056 statut SOLD présenté « Vendu »
+ok 56 - T056 statut SOLD présenté « Vendu »
+  ---
+  duration_ms: 0.103233
+  type: 'test'
+  ...
+# Subtest: T057 statut DELIVERED présenté « Livré »
+ok 57 - T057 statut DELIVERED présenté « Livré »
+  ---
+  duration_ms: 0.121614
+  type: 'test'
+  ...
+# Subtest: T058 statut RECEIVED présenté « Réceptionné »
+ok 58 - T058 statut RECEIVED présenté « Réceptionné »
+  ---
+  duration_ms: 0.190194
+  type: 'test'
+  ...
+# Subtest: T059 statut IN_PROGRESS présenté « En cours »
+ok 59 - T059 statut IN_PROGRESS présenté « En cours »
+  ---
+  duration_ms: 0.108072
+  type: 'test'
+  ...
+# Subtest: T060 statut PARTIALLY_RECEIVED présenté « Partiellement réceptionné »
+ok 60 - T060 statut PARTIALLY_RECEIVED présenté « Partiellement réceptionné »
+  ---
+  duration_ms: 0.109197
+  type: 'test'
+  ...
+# Subtest: T061 statut PARTIALLY_RETURNED présenté « Partiellement retourné »
+ok 61 - T061 statut PARTIALLY_RETURNED présenté « Partiellement retourné »
+  ---
+  duration_ms: 0.102562
+  type: 'test'
+  ...
+# Subtest: T062 statut PLANNED présenté « Planifié »
+ok 62 - T062 statut PLANNED présenté « Planifié »
+  ---
+  duration_ms: 0.099476
+  type: 'test'
+  ...
+# Subtest: T063 statut READY présenté « Prêt »
+ok 63 - T063 statut READY présenté « Prêt »
+  ---
+  duration_ms: 0.10597
+  type: 'test'
+  ...
+# Subtest: T064 statut INVOICED présenté « Facturé »
+ok 64 - T064 statut INVOICED présenté « Facturé »
+  ---
+  duration_ms: 0.11271
+  type: 'test'
+  ...
+# Subtest: T065 statut ABANDONED présenté « Abandonné »
+ok 65 - T065 statut ABANDONED présenté « Abandonné »
+  ---
+  duration_ms: 0.120909
+  type: 'test'
+  ...
+# Subtest: T066 valeur CASH présentée « Espèces »
+ok 66 - T066 valeur CASH présentée « Espèces »
+  ---
+  duration_ms: 0.21355
+  type: 'test'
+  ...
+# Subtest: T067 valeur CARD présentée « Carte bancaire »
+ok 67 - T067 valeur CARD présentée « Carte bancaire »
+  ---
+  duration_ms: 22.508904
+  type: 'test'
+  ...
+# Subtest: T068 valeur BANK_TRANSFER présentée « Virement bancaire »
+ok 68 - T068 valeur BANK_TRANSFER présentée « Virement bancaire »
+  ---
+  duration_ms: 0.191331
+  type: 'test'
+  ...
+# Subtest: T069 valeur CHECK présentée « Chèque »
+ok 69 - T069 valeur CHECK présentée « Chèque »
+  ---
+  duration_ms: 0.127216
+  type: 'test'
+  ...
+# Subtest: T070 valeur CHEQUE présentée « Chèque »
+ok 70 - T070 valeur CHEQUE présentée « Chèque »
+  ---
+  duration_ms: 0.122083
+  type: 'test'
+  ...
+# Subtest: T071 valeur MOBILE_MONEY présentée « Mobile Money »
+ok 71 - T071 valeur MOBILE_MONEY présentée « Mobile Money »
+  ---
+  duration_ms: 0.123513
+  type: 'test'
+  ...
+# Subtest: T072 valeur OTHER présentée « Autre »
+ok 72 - T072 valeur OTHER présentée « Autre »
+  ---
+  duration_ms: 0.13867
+  type: 'test'
+  ...
+# Subtest: T073 valeur ENTRY présentée « Entrée de stock »
+ok 73 - T073 valeur ENTRY présentée « Entrée de stock »
+  ---
+  duration_ms: 0.125741
+  type: 'test'
+  ...
+# Subtest: T074 valeur EXIT présentée « Sortie de stock »
+ok 74 - T074 valeur EXIT présentée « Sortie de stock »
+  ---
+  duration_ms: 0.13019
+  type: 'test'
+  ...
+# Subtest: T075 valeur TRANSFER présentée « Transfert »
+ok 75 - T075 valeur TRANSFER présentée « Transfert »
+  ---
+  duration_ms: 0.248304
+  type: 'test'
+  ...
+# Subtest: T076 valeur ADJUSTMENT présentée « Ajustement »
+ok 76 - T076 valeur ADJUSTMENT présentée « Ajustement »
+  ---
+  duration_ms: 0.197499
+  type: 'test'
+  ...
+# Subtest: T077 valeur SALE présentée « Vente »
+ok 77 - T077 valeur SALE présentée « Vente »
+  ---
+  duration_ms: 0.153825
+  type: 'test'
+  ...
+# Subtest: T078 valeur SALE_RETURN présentée « Retour de vente »
+ok 78 - T078 valeur SALE_RETURN présentée « Retour de vente »
+  ---
+  duration_ms: 0.11438
+  type: 'test'
+  ...
+# Subtest: T079 valeur RETURN présentée « Retour »
+ok 79 - T079 valeur RETURN présentée « Retour »
+  ---
+  duration_ms: 0.110419
+  type: 'test'
+  ...
+# Subtest: T080 valeur SAV_RETURN présentée « Retour SAV »
+ok 80 - T080 valeur SAV_RETURN présentée « Retour SAV »
+  ---
+  duration_ms: 0.108169
+  type: 'test'
+  ...
+# Subtest: T081 valeur REPAIR_ORDER présentée « Consommation atelier »
+ok 81 - T081 valeur REPAIR_ORDER présentée « Consommation atelier »
+  ---
+  duration_ms: 0.113061
+  type: 'test'
+  ...
+# Subtest: T082 valeur INTERNAL_DELIVERY présentée « Livraison interne »
+ok 82 - T082 valeur INTERNAL_DELIVERY présentée « Livraison interne »
+  ---
+  duration_ms: 0.106084
+  type: 'test'
+  ...
+# Subtest: T083 valeur PURCHASE_RECEIPT présentée « Réception fournisseur »
+ok 83 - T083 valeur PURCHASE_RECEIPT présentée « Réception fournisseur »
+  ---
+  duration_ms: 25.405599
+  type: 'test'
+  ...
+# Subtest: T084 valeur INDIVIDUAL présentée « Particulier »
+ok 84 - T084 valeur INDIVIDUAL présentée « Particulier »
+  ---
+  duration_ms: 0.136097
+  type: 'test'
+  ...
+# Subtest: T085 valeur COMPANY présentée « Entreprise »
+ok 85 - T085 valeur COMPANY présentée « Entreprise »
+  ---
+  duration_ms: 0.111134
+  type: 'test'
+  ...
+# Subtest: T086 valeur LOW présentée « Faible »
+ok 86 - T086 valeur LOW présentée « Faible »
+  ---
+  duration_ms: 0.121117
+  type: 'test'
+  ...
+# Subtest: T087 valeur MEDIUM présentée « Moyenne »
+ok 87 - T087 valeur MEDIUM présentée « Moyenne »
+  ---
+  duration_ms: 0.109262
+  type: 'test'
+  ...
+# Subtest: T088 valeur HIGH présentée « Élevée »
+ok 88 - T088 valeur HIGH présentée « Élevée »
+  ---
+  duration_ms: 0.097996
+  type: 'test'
+  ...
+# Subtest: T089 valeur URGENT présentée « Urgente »
+ok 89 - T089 valeur URGENT présentée « Urgente »
+  ---
+  duration_ms: 0.097085
+  type: 'test'
+  ...
+# Subtest: T090 valeur FIXED_TERM présentée « Durée déterminée »
+ok 90 - T090 valeur FIXED_TERM présentée « Durée déterminée »
+  ---
+  duration_ms: 0.095187
+  type: 'test'
+  ...
+# Subtest: T091 valeur INDEFINITE présentée « Durée indéterminée »
+ok 91 - T091 valeur INDEFINITE présentée « Durée indéterminée »
+  ---
+  duration_ms: 0.095511
+  type: 'test'
+  ...
+# Subtest: T092 valeur RESTOCK_USED présentée « Remise en stock occasion »
+ok 92 - T092 valeur RESTOCK_USED présentée « Remise en stock occasion »
+  ---
+  duration_ms: 0.185186
+  type: 'test'
+  ...
+# Subtest: T093 valeur métier inconnue signalée sans substitution trompeuse
+ok 93 - T093 valeur métier inconnue signalée sans substitution trompeuse
+  ---
+  duration_ms: 2.690356
+  type: 'test'
+  ...
+# Subtest: T094 champ technique inconnu non exposé comme libellé
+ok 94 - T094 champ technique inconnu non exposé comme libellé
+  ---
+  duration_ms: 0.211107
+  type: 'test'
+  ...
+# Subtest: T095 pourcentage français avec virgule
+ok 95 - T095 pourcentage français avec virgule
+  ---
+  duration_ms: 338.51667
+  type: 'test'
+  ...
+# Subtest: T096 direction entrée traduite
+ok 96 - T096 direction entrée traduite
+  ---
+  duration_ms: 0.262996
+  type: 'test'
+  ...
+# Subtest: T097 direction sortie traduite
+ok 97 - T097 direction sortie traduite
+  ---
+  duration_ms: 0.145251
+  type: 'test'
+  ...
+# Subtest: T098 événement remboursement traduit
+ok 98 - T098 événement remboursement traduit
+  ---
+  duration_ms: 0.167519
+  type: 'test'
+  ...
+# Subtest: T099 statut financier comptabilisé traduit
+ok 99 - T099 statut financier comptabilisé traduit
+  ---
+  duration_ms: 0.158328
+  type: 'test'
+  ...
+# Subtest: T100 colonne financière solde traduite
+ok 100 - T100 colonne financière solde traduite
+  ---
+  duration_ms: 0.174399
+  type: 'test'
+  ...
+# Subtest: T101 mouvement entry traduit
+ok 101 - T101 mouvement entry traduit
+  ---
+  duration_ms: 0.165654
+  type: 'test'
+  ...
+# Subtest: T102 mouvement sale traduit
+ok 102 - T102 mouvement sale traduit
+  ---
+  duration_ms: 0.097848
+  type: 'test'
+  ...
+# Subtest: T103 mouvement repair_order traduit
+ok 103 - T103 mouvement repair_order traduit
+  ---
+  duration_ms: 0.091152
+  type: 'test'
+  ...
+# Subtest: T104 mouvement internal_delivery traduit
+ok 104 - T104 mouvement internal_delivery traduit
+  ---
+  duration_ms: 0.088368
+  type: 'test'
+  ...
+# Subtest: T105 mouvement sale_return traduit
+ok 105 - T105 mouvement sale_return traduit
+  ---
+  duration_ms: 0.084278
+  type: 'test'
+  ...
+# Subtest: T106 mouvement sav_return traduit
+ok 106 - T106 mouvement sav_return traduit
+  ---
+  duration_ms: 0.085769
+  type: 'test'
+  ...
+# Subtest: T107 CSV contient une BOM UTF-8
+ok 107 - T107 CSV contient une BOM UTF-8
+  ---
+  duration_ms: 26.239976
+  type: 'test'
+  ...
+# Subtest: T108 CSV utilise le séparateur contractuel point-virgule
+ok 108 - T108 CSV utilise le séparateur contractuel point-virgule
+  ---
+  duration_ms: 0.298509
+  type: 'test'
+  ...
+# Subtest: T109 CSV conserve la référence avec zéros initiaux
+ok 109 - T109 CSV conserve la référence avec zéros initiaux
+  ---
+  duration_ms: 0.170465
+  type: 'test'
+  ...
+# Subtest: T110 CSV conserve un montant négatif numérique
+ok 110 - T110 CSV conserve un montant négatif numérique
+  ---
+  duration_ms: 0.122633
+  type: 'test'
+  ...
+# Subtest: T111 CSV protège une formule utilisateur
+ok 111 - T111 CSV protège une formule utilisateur
+  ---
+  duration_ms: 0.146084
+  type: 'test'
+  ...
+# Subtest: T112 CSV échappe les guillemets
+ok 112 - T112 CSV échappe les guillemets
+  ---
+  duration_ms: 0.131581
+  type: 'test'
+  ...
+# Subtest: T113 CSV conserve les accents UTF-8
+ok 113 - T113 CSV conserve les accents UTF-8
+  ---
+  duration_ms: 0.134629
+  type: 'test'
+  ...
+# Subtest: T114 CSV conserve le retour à la ligne dans le champ cité
+ok 114 - T114 CSV conserve le retour à la ligne dans le champ cité
+  ---
+  duration_ms: 0.140142
+  type: 'test'
+  ...
+# Subtest: T115 pdf/pro-forma-francisee.pdf possède une signature PDF et un contenu substantiel
+ok 115 - T115 pdf/pro-forma-francisee.pdf possède une signature PDF et un contenu substantiel
+  ---
+  duration_ms: 13.361129
+  type: 'test'
+  ...
+# Subtest: T116 pdf/registre-multipage-francise.pdf possède une signature PDF et un contenu substantiel
+ok 116 - T116 pdf/registre-multipage-francise.pdf possède une signature PDF et un contenu substantiel
+  ---
+  duration_ms: 0.290697
+  type: 'test'
+  ...
+# Subtest: T117 pdf/document-accents-francais.pdf possède une signature PDF et un contenu substantiel
+ok 117 - T117 pdf/document-accents-francais.pdf possède une signature PDF et un contenu substantiel
+  ---
+  duration_ms: 0.174738
+  type: 'test'
+  ...
+# Subtest: T118 pro forma contient « FACTURE PRO FORMA »
+ok 118 - T118 pro forma contient « FACTURE PRO FORMA »
+  ---
+  duration_ms: 16.973601
+  type: 'test'
+  ...
+# Subtest: T119 pro forma contient « Marque »
+ok 119 - T119 pro forma contient « Marque »
+  ---
+  duration_ms: 0.167009
+  type: 'test'
+  ...
+# Subtest: T120 pro forma contient « Modèle »
+ok 120 - T120 pro forma contient « Modèle »
+  ---
+  duration_ms: 0.137051
+  type: 'test'
+  ...
+# Subtest: T121 pro forma contient « Motorisation »
+ok 121 - T121 pro forma contient « Motorisation »
+  ---
+  duration_ms: 0.11647
+  type: 'test'
+  ...
+# Subtest: T122 pro forma contient « Numéro de châssis (VIN) »
+ok 122 - T122 pro forma contient « Numéro de châssis (VIN) »
+  ---
+  duration_ms: 0.129731
+  type: 'test'
+  ...
+# Subtest: T123 pro forma contient « 18,9 % »
+ok 123 - T123 pro forma contient « 18,9 % »
+  ---
+  duration_ms: 0.115647
+  type: 'test'
+  ...
+# Subtest: T124 pro forma contient « TOTAL TTC »
+ok 124 - T124 pro forma contient « TOTAL TTC »
+  ---
+  duration_ms: 0.115857
+  type: 'test'
+  ...
+# Subtest: T125 pro forma contient « NIU »
+ok 125 - T125 pro forma contient « NIU »
+  ---
+  duration_ms: 0.1282
+  type: 'test'
+  ...
+# Subtest: T126 pro forma contient « Page 1 / 3 »
+ok 126 - T126 pro forma contient « Page 1 / 3 »
+  ---
+  duration_ms: 0.135641
+  type: 'test'
+  ...
+# Subtest: T127 pro forma contient « Photographie indisponible »
+ok 127 - T127 pro forma contient « Photographie indisponible »
+  ---
+  duration_ms: 0.127151
+  type: 'test'
+  ...
+# Subtest: T128 pro forma n’expose pas « Brand »
+ok 128 - T128 pro forma n’expose pas « Brand »
+  ---
+  duration_ms: 0.25914
+  type: 'test'
+  ...
+# Subtest: T129 pro forma n’expose pas « Model »
+ok 129 - T129 pro forma n’expose pas « Model »
+  ---
+  duration_ms: 0.15791
+  type: 'test'
+  ...
+# Subtest: T130 pro forma n’expose pas « unknown_factory_code »
+ok 130 - T130 pro forma n’expose pas « unknown_factory_code »
+  ---
+  duration_ms: 0.164366
+  type: 'test'
+  ...
+# Subtest: T131 pro forma n’expose pas « BANK_TRANSFER »
+ok 131 - T131 pro forma n’expose pas « BANK_TRANSFER »
+  ---
+  duration_ms: 24.730067
+  type: 'test'
+  ...
+# Subtest: T132 pro forma n’expose pas « APPROVED »
+ok 132 - T132 pro forma n’expose pas « APPROVED »
+  ---
+  duration_ms: 0.160351
+  type: 'test'
+  ...
+# Subtest: T133 registre multipage contient « En cours »
+ok 133 - T133 registre multipage contient « En cours »
+  ---
+  duration_ms: 0.172571
+  type: 'test'
+  ...
+# Subtest: T134 registre multipage contient « Durée déterminée »
+ok 134 - T134 registre multipage contient « Durée déterminée »
+  ---
+  duration_ms: 0.099915
+  type: 'test'
+  ...
+# Subtest: T135 registre multipage contient « Virement bancaire »
+ok 135 - T135 registre multipage contient « Virement bancaire »
+  ---
+  duration_ms: 0.100886
+  type: 'test'
+  ...
+# Subtest: T136 registre multipage contient « En attente »
+ok 136 - T136 registre multipage contient « En attente »
+  ---
+  duration_ms: 0.095468
+  type: 'test'
+  ...
+# Subtest: T137 registre multipage contient « Approuvé »
+ok 137 - T137 registre multipage contient « Approuvé »
+  ---
+  duration_ms: 0.111053
+  type: 'test'
+  ...
+# Subtest: T138 registre multipage contient « Annulé »
+ok 138 - T138 registre multipage contient « Annulé »
+  ---
+  duration_ms: 0.106177
+  type: 'test'
+  ...
+# Subtest: T139 registre multipage contient « Espèces »
+ok 139 - T139 registre multipage contient « Espèces »
+  ---
+  duration_ms: 0.118152
+  type: 'test'
+  ...
+# Subtest: T140 registre multipage contient « Page 4 / 4 »
+ok 140 - T140 registre multipage contient « Page 4 / 4 »
+  ---
+  duration_ms: 0.12049
+  type: 'test'
+  ...
+# Subtest: T141 PDF conserve les caractères français
+ok 141 - T141 PDF conserve les caractères français
+  ---
+  duration_ms: 0.158285
+  type: 'test'
+  ...
+# Subtest: T142 PDF traduit le résultat PASSED
+ok 142 - T142 PDF traduit le résultat PASSED
+  ---
+  duration_ms: 0.131443
+  type: 'test'
+  ...
+# Subtest: T143 PDF traduit le statut APPROVED
+ok 143 - T143 PDF traduit le statut APPROVED
+  ---
+  duration_ms: 0.136528
+  type: 'test'
+  ...
+# Subtest: T144 classeur contrôle structure 1
+ok 144 - T144 classeur contrôle structure 1
+  ---
+  duration_ms: 1090.729896
+  type: 'test'
+  ...
+# Subtest: T145 classeur contrôle structure 2
+ok 145 - T145 classeur contrôle structure 2
+  ---
+  duration_ms: 236.224376
+  type: 'test'
+  ...
+# Subtest: T146 classeur contrôle structure 3
+ok 146 - T146 classeur contrôle structure 3
+  ---
+  duration_ms: 90.242392
+  type: 'test'
+  ...
+# Subtest: T147 classeur contrôle structure 4
+ok 147 - T147 classeur contrôle structure 4
+  ---
+  duration_ms: 86.386244
+  type: 'test'
+  ...
+# Subtest: T148 classeur contrôle structure 5
+ok 148 - T148 classeur contrôle structure 5
+  ---
+  duration_ms: 72.433308
+  type: 'test'
+  ...
+# Subtest: T149 classeur contrôle structure 6
+ok 149 - T149 classeur contrôle structure 6
+  ---
+  duration_ms: 48.73227
+  type: 'test'
+  ...
+# Subtest: T150 classeur contrôle structure 7
+ok 150 - T150 classeur contrôle structure 7
+  ---
+  duration_ms: 67.931989
+  type: 'test'
+  ...
+# Subtest: T151 classeur contrôle structure 8
+ok 151 - T151 classeur contrôle structure 8
+  ---
+  duration_ms: 30.977037
+  type: 'test'
+  ...
+# Subtest: T152 classeur contrôle structure 9
+ok 152 - T152 classeur contrôle structure 9
+  ---
+  duration_ms: 24.72465
+  type: 'test'
+  ...
+# Subtest: T153 classeur contrôle structure 10
+ok 153 - T153 classeur contrôle structure 10
+  ---
+  duration_ms: 39.500967
+  type: 'test'
+  ...
+# Subtest: T154 classeur contrôle structure 11
+ok 154 - T154 classeur contrôle structure 11
+  ---
+  duration_ms: 27.267224
+  type: 'test'
+  ...
+# Subtest: T155 classeur contrôle structure 12
+ok 155 - T155 classeur contrôle structure 12
+  ---
+  duration_ms: 44.367366
+  type: 'test'
+  ...
+1..155
+# tests 155
+# suites 0
+# pass 155
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2817.621019

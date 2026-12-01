@@ -1,0 +1,52 @@
+TAP version 13
+# Subtest: DEL-MILE-01..04 refuse inférieur et accepte égal ou supérieur avec message métier
+ok 1 - DEL-MILE-01..04 refuse inférieur et accepte égal ou supérieur avec message métier
+  ---
+  duration_ms: 4.532452
+  type: 'test'
+  ...
+# Subtest: DEL-SIGN empreinte reproductible depuis un timestamp canonique
+ok 2 - DEL-SIGN empreinte reproductible depuis un timestamp canonique
+  ---
+  duration_ms: 0.508393
+  type: 'test'
+  ...
+# Subtest: DEL-CHK-01..06 catégories, phases, persistance et verrou post-livraison
+ok 3 - DEL-CHK-01..06 catégories, phases, persistance et verrou post-livraison
+  ---
+  duration_ms: 1.25611
+  type: 'test'
+  ...
+# Subtest: DEL-DOC-01..04 documents GED restent distincts des items snapshotés et immuables
+ok 4 - DEL-DOC-01..04 documents GED restent distincts des items snapshotés et immuables
+  ---
+  duration_ms: 9.244356
+  type: 'test'
+  ...
+# Subtest: DEL-SIGN-01..06 et DEL-FINAL-01..06 transaction unique et autoritaire
+ok 5 - DEL-SIGN-01..06 et DEL-FINAL-01..06 transaction unique et autoritaire
+  ---
+  duration_ms: 19.298477
+  type: 'test'
+  ...
+# Subtest: DEL-PDF prévoit les signatures manuscrites sans dessiner de capture client
+ok 6 - DEL-PDF prévoit les signatures manuscrites sans dessiner de capture client
+  ---
+  duration_ms: 14.429326
+  type: 'test'
+  ...
+# Subtest: DEL-PLAN responsable obligatoire de même agence et détenteur de permission
+ok 7 - DEL-PLAN responsable obligatoire de même agence et détenteur de permission
+  ---
+  duration_ms: 8.616555
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 186.075025

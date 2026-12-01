@@ -1,0 +1,34 @@
+TAP version 13
+# Subtest: FR-EXP-001 le journal SAV exporte des types métier français
+ok 1 - FR-EXP-001 le journal SAV exporte des types métier français
+  ---
+  duration_ms: 1.830335
+  type: 'test'
+  ...
+# Subtest: FR-EXP-002 le CSV français conserve accents, nombres et neutralisation des formules
+ok 2 - FR-EXP-002 le CSV français conserve accents, nombres et neutralisation des formules
+  ---
+  duration_ms: 8.88407
+  type: 'test'
+  ...
+# Subtest: FR-EXP-003 les codes financiers observés ont des libellés français exacts
+ok 3 - FR-EXP-003 les codes financiers observés ont des libellés français exacts
+  ---
+  duration_ms: 0.565496
+  type: 'test'
+  ...
+# Subtest: FR-EXP-004 le classeur conserve les cellules numériques et les formules
+ok 4 - FR-EXP-004 le classeur conserve les cellules numériques et les formules
+  ---
+  duration_ms: 451.660092
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 543.191025

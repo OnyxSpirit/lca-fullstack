@@ -1,0 +1,48 @@
+(node:133808) ExperimentalWarning: Module mocking is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+TAP version 13
+# Subtest: L1-L12/L17: logout révoque seulement la session A et la rotation conserve la session B
+ok 1 - L1-L12/L17: logout révoque seulement la session A et la rotation conserve la session B
+  ---
+  duration_ms: 1068.678029
+  type: 'test'
+  ...
+# Subtest: L13-L14: utilisateur désactivé et permissions retirées sont relus à chaque requête
+ok 2 - L13-L14: utilisateur désactivé et permissions retirées sont relus à chaque requête
+  ---
+  duration_ms: 544.801921
+  type: 'test'
+  ...
+# Subtest: LC2-LC4: tous les ordres refresh/logout finissent révoqués sans affecter B
+ok 3 - LC2-LC4: tous les ordres refresh/logout finissent révoqués sans affecter B
+  ---
+  duration_ms: 1237.734755
+  type: 'test'
+  ...
+# Subtest: LC1: la frontière est la vérification middleware, une requête déjà admise peut finir
+ok 4 - LC1: la frontière est la vérification middleware, une requête déjà admise peut finir
+  ---
+  duration_ms: 362.081455
+  type: 'test'
+  ...
+# Subtest: L15-L16/L18: downloads et nouvelles sockets passent par la session, sans fuite sensible
+ok 5 - L15-L16/L18: downloads et nouvelles sockets passent par la session, sans fuite sensible
+  ---
+  duration_ms: 1.382064
+  type: 'test'
+  ...
+# Subtest: JWT: HS256 est explicite et les anciens access tokens sans sid sont refusés
+ok 6 - JWT: HS256 est explicite et les anciens access tokens sans sid sont refusés
+  ---
+  duration_ms: 2.373436
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3305.763184

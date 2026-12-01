@@ -19,7 +19,6 @@ import { resourceStatusLabel } from "../../lib/userFacingLabels";
 const field = "rounded-md border border-slate-300 px-3 py-2 text-sm",
   emptySupplier: SupplierInput = {
     name: "",
-    contactName: "",
     email: "",
     phone: "",
     address: "",
@@ -55,7 +54,6 @@ export const SuppliersSettings = () => {
     setForm({
       name: s.name,
       code: s.code,
-      contactName: s.contact_name ?? "",
       email: s.email ?? "",
       phone: s.phone ?? "",
       address: s.address ?? "",
@@ -100,7 +98,6 @@ export const SuppliersSettings = () => {
           {(
             [
               ["name", "Nom"],
-              ["contactName", "Contact"],
               ["phone", "Téléphone"],
               ["email", "E-mail"],
               ["city", "Ville"],
@@ -164,7 +161,7 @@ export const SuppliersSettings = () => {
               <div>
                 <b>{s.name}</b>
                 <p className="text-xs text-slate-500">
-                  {s.code} · {s.contact_name || "Aucun contact"}
+                  {s.code}
                 </p>
               </div>
               <Badge variant={s.is_active ? "success" : "default"}>

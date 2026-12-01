@@ -1,0 +1,64 @@
+TAP version 13
+# Subtest: GED-FE-01 obligatoires et rattachement facultatif
+ok 1 - GED-FE-01 obligatoires et rattachement facultatif
+  ---
+  duration_ms: 3.106491
+  type: 'test'
+  ...
+# Subtest: GED-FE-02 recherche seulement avec rattachement non prérempli
+ok 2 - GED-FE-02 recherche seulement avec rattachement non prérempli
+  ---
+  duration_ms: 0.296105
+  type: 'test'
+  ...
+# Subtest: GED-FE-03 rattachements dépense budget employé
+ok 3 - GED-FE-03 rattachements dépense budget employé
+  ---
+  duration_ms: 0.395443
+  type: 'test'
+  ...
+# Subtest: GED-FE-04 métadonnées facultatives
+ok 4 - GED-FE-04 métadonnées facultatives
+  ---
+  duration_ms: 0.527986
+  type: 'test'
+  ...
+# Subtest: GED-FE-05 référentiels issus API
+ok 5 - GED-FE-05 référentiels issus API
+  ---
+  duration_ms: 0.326594
+  type: 'test'
+  ...
+# Subtest: GED-FE-06 filtres
+ok 6 - GED-FE-06 filtres
+  ---
+  duration_ms: 0.270948
+  type: 'test'
+  ...
+# Subtest: GED-FE-07 quatre états expiration
+ok 7 - GED-FE-07 quatre états expiration
+  ---
+  duration_ms: 0.254304
+  type: 'test'
+  ...
+# Subtest: GED-FE-08 administration Paramètres
+ok 8 - GED-FE-08 administration Paramètres
+  ---
+  duration_ms: 0.334168
+  type: 'test'
+  ...
+# Subtest: GED-FE-09 explication champs manquants
+ok 9 - GED-FE-09 explication champs manquants
+  ---
+  duration_ms: 0.579836
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 59.77673

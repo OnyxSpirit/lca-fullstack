@@ -1,0 +1,28 @@
+TAP version 13
+# Subtest: B343-UI-01 traduit les trois types sans exposer GARAGE
+ok 1 - B343-UI-01 traduit les trois types sans exposer GARAGE
+  ---
+  duration_ms: 1.684284
+  type: 'test'
+  ...
+# Subtest: B343-UI-02 expose Garage dans les paramètres et conserve les actions
+ok 2 - B343-UI-02 expose Garage dans les paramètres et conserve les actions
+  ---
+  duration_ms: 0.313797
+  type: 'test'
+  ...
+# Subtest: B343-UI-03 respecte l’ordre Tout, Parc, Showroom, Garage, Non affecté
+ok 3 - B343-UI-03 respecte l’ordre Tout, Parc, Showroom, Garage, Non affecté
+  ---
+  duration_ms: 0.428344
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 57.302049

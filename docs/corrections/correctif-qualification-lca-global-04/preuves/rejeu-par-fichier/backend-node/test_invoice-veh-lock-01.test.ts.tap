@@ -1,0 +1,40 @@
+TAP version 13
+# Subtest: LOCK-16 rejette un client incompatible avec la vente
+ok 1 - LOCK-16 rejette un client incompatible avec la vente
+  ---
+  duration_ms: 12.745634
+  type: 'test'
+  ...
+# Subtest: LOCK-17 impose une ligne de quantité 1
+ok 2 - LOCK-17 impose une ligne de quantité 1
+  ---
+  duration_ms: 0.268218
+  type: 'test'
+  ...
+# Subtest: LOCK-18/19 neutralise prix et remise forgés avec la ligne autoritative de vente
+ok 3 - LOCK-18/19 neutralise prix et remise forgés avec la ligne autoritative de vente
+  ---
+  duration_ms: 2.490959
+  type: 'test'
+  ...
+# Subtest: LOCK-20 conserve le snapshot fiscal et vérifie le total de la vente
+ok 4 - LOCK-20 conserve le snapshot fiscal et vérifie le total de la vente
+  ---
+  duration_ms: 0.332246
+  type: 'test'
+  ...
+# Subtest: LOCK-21/22 limite les nouvelles protections aux factures rattachées à une vente
+ok 5 - LOCK-21/22 limite les nouvelles protections aux factures rattachées à une vente
+  ---
+  duration_ms: 0.45502
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 229.66773

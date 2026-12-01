@@ -1,0 +1,22 @@
+TAP version 13
+# Subtest: CRM-02 refuse le véhicule, le commercial et la visite actifs
+ok 1 - CRM-02 refuse le véhicule, le commercial et la visite actifs
+  ---
+  duration_ms: 12.442117
+  type: 'test'
+  ...
+# Subtest: CORR-ERP-02D accepte des ressources indépendantes disponibles
+ok 2 - CORR-ERP-02D accepte des ressources indépendantes disponibles
+  ---
+  duration_ms: 10.691994
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 135.698039

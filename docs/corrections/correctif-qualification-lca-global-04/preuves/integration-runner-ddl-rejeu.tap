@@ -1,0 +1,20 @@
+TAP version 13
+# Migration 001_safe_retry.sql étape 1: RUNNING DDL
+# Migration 001_safe_retry.sql étape 1: RUNNING DDL
+# Migration 001_safe_retry.sql étape 1: APPLIED
+# Migration 001_safe_retry.sql: APPLIED
+# Subtest: Runner MySQL 8.4 : un DDL échoué sans effet est corrigeable et reprenable
+ok 1 - Runner MySQL 8.4 : un DDL échoué sans effet est corrigeable et reprenable
+  ---
+  duration_ms: 1119.116444
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1668.148597

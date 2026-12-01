@@ -1,0 +1,52 @@
+TAP version 13
+# Subtest: WORKFLOW-01 sans garantie atteint Validation client sans faux démarrage
+ok 1 - WORKFLOW-01 sans garantie atteint Validation client sans faux démarrage
+  ---
+  duration_ms: 35.811948
+  type: 'test'
+  ...
+# Subtest: WORKFLOW-02 Warranty PENDING bloque puis APPROVED et REJECTED libèrent
+ok 2 - WORKFLOW-02 Warranty PENDING bloque puis APPROVED et REJECTED libèrent
+  ---
+  duration_ms: 0.319748
+  type: 'test'
+  ...
+# Subtest: WORKFLOW-03 réception, diagnostic, chiffrage, acceptation, affectation, planification et réservation sans session restent non commencés
+ok 3 - WORKFLOW-03 réception, diagnostic, chiffrage, acceptation, affectation, planification et réservation sans session restent non commencés
+  ---
+  duration_ms: 0.448248
+  type: 'test'
+  ...
+# Subtest: WORKFLOW-04 seule une session persistée démarrée rend le fait irréversible après pause ou arrêt
+ok 4 - WORKFLOW-04 seule une session persistée démarrée rend le fait irréversible après pause ou arrêt
+  ---
+  duration_ms: 16.753966
+  type: 'test'
+  ...
+# Subtest: WORKFLOW-05 une entrée de temps isolée ne constitue pas une preuve autonome
+ok 5 - WORKFLOW-05 une entrée de temps isolée ne constitue pas une preuve autonome
+  ---
+  duration_ms: 0.291827
+  type: 'test'
+  ...
+# Subtest: WORKFLOW-06 deux OR reconstruisent leur preuve indépendamment
+ok 6 - WORKFLOW-06 deux OR reconstruisent leur preuve indépendamment
+  ---
+  duration_ms: 13.29345
+  type: 'test'
+  ...
+# Subtest: WORKFLOW-07 une API directe ne peut pas simuler le démarrage par le seul statut intervention
+ok 7 - WORKFLOW-07 une API directe ne peut pas simuler le démarrage par le seul statut intervention
+  ---
+  duration_ms: 8.837261
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 599.349462

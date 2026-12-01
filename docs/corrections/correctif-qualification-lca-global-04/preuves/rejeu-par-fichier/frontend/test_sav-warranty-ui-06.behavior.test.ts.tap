@@ -1,0 +1,106 @@
+TAP version 13
+# Subtest: UI06-FE-01 PENDING expose l’approbation
+ok 1 - UI06-FE-01 PENDING expose l’approbation
+  ---
+  duration_ms: 3.549117
+  type: 'test'
+  ...
+# Subtest: UI06-FE-02 PENDING expose le refus
+ok 2 - UI06-FE-02 PENDING expose le refus
+  ---
+  duration_ms: 0.477822
+  type: 'test'
+  ...
+# Subtest: UI06-FE-03 les choix TOTAL et PARTIEL sont libellés en français
+ok 3 - UI06-FE-03 les choix TOTAL et PARTIEL sont libellés en français
+  ---
+  duration_ms: 0.268127
+  type: 'test'
+  ...
+# Subtest: UI06-FE-04 approbation exige constructeur et autorisation
+ok 4 - UI06-FE-04 approbation exige constructeur et autorisation
+  ---
+  duration_ms: 0.243226
+  type: 'test'
+  ...
+# Subtest: UI06-FE-05 les motifs de désactivation sont visibles
+ok 5 - UI06-FE-05 les motifs de désactivation sont visibles
+  ---
+  duration_ms: 0.532443
+  type: 'test'
+  ...
+# Subtest: UI06-FE-06 APPROVED transmet le mode, le constructeur et la référence
+ok 6 - UI06-FE-06 APPROVED transmet le mode, le constructeur et la référence
+  ---
+  duration_ms: 10.611781
+  type: 'test'
+  ...
+# Subtest: UI06-FE-07 REJECTED demande confirmation métier et transmet le motif
+ok 7 - UI06-FE-07 REJECTED demande confirmation métier et transmet le motif
+  ---
+  duration_ms: 0.441775
+  type: 'test'
+  ...
+# Subtest: UI06-FE-08 APPROVED est reconstruit depuis la version serveur
+ok 8 - UI06-FE-08 APPROVED est reconstruit depuis la version serveur
+  ---
+  duration_ms: 0.31027
+  type: 'test'
+  ...
+# Subtest: UI06-FE-09 REJECTED reste rendu après refetch
+ok 9 - UI06-FE-09 REJECTED reste rendu après refetch
+  ---
+  duration_ms: 0.698861
+  type: 'test'
+  ...
+# Subtest: UI06-FE-10 PENDING reste traitable après refetch
+ok 10 - UI06-FE-10 PENDING reste traitable après refetch
+  ---
+  duration_ms: 0.887697
+  type: 'test'
+  ...
+# Subtest: UI06-FE-11 absence de permission expliquée sans actions
+ok 11 - UI06-FE-11 absence de permission expliquée sans actions
+  ---
+  duration_ms: 0.358041
+  type: 'test'
+  ...
+# Subtest: UI06-FE-12 un montant non alloué est À déterminer
+ok 12 - UI06-FE-12 un montant non alloué est À déterminer
+  ---
+  duration_ms: 0.199687
+  type: 'test'
+  ...
+# Subtest: UI06-FE-13 une allocation réelle zéro passe par formatCurrency
+ok 13 - UI06-FE-13 une allocation réelle zéro passe par formatCurrency
+  ---
+  duration_ms: 0.151422
+  type: 'test'
+  ...
+# Subtest: UI06-FE-14 la création OR ne réintroduit aucune checkbox garantie
+ok 14 - UI06-FE-14 la création OR ne réintroduit aucune checkbox garantie
+  ---
+  duration_ms: 0.746646
+  type: 'test'
+  ...
+# Subtest: UI06-FE-15 la mutation refetch le détail OR
+ok 15 - UI06-FE-15 la mutation refetch le détail OR
+  ---
+  duration_ms: 2.338888
+  type: 'test'
+  ...
+# Subtest: UI06-FE-16 PENDING seul verrouille la réception
+ok 16 - UI06-FE-16 PENDING seul verrouille la réception
+  ---
+  duration_ms: 1.456212
+  type: 'test'
+  ...
+1..16
+# tests 16
+# suites 0
+# pass 16
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 492.115014

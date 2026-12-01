@@ -1,0 +1,46 @@
+TAP version 13
+# Subtest: TEST-DRIVE-01/02 un essai démarré reste en cours et bloque le devis avec une erreur métier
+ok 1 - TEST-DRIVE-01/02 un essai démarré reste en cours et bloque le devis avec une erreur métier
+  ---
+  duration_ms: 1.538707
+  type: 'test'
+  ...
+# Subtest: TEST-DRIVE-04/05 un retour completed daté reste exposé sans coupler la disponibilité du devis
+ok 2 - TEST-DRIVE-04/05 un retour completed daté reste exposé sans coupler la disponibilité du devis
+  ---
+  duration_ms: 0.725015
+  type: 'test'
+  ...
+# Subtest: TEST-DRIVE-06 aucun essai terminé ne permet de créer un devis
+ok 3 - TEST-DRIVE-06 aucun essai terminé ne permet de créer un devis
+  ---
+  duration_ms: 0.422115
+  type: 'test'
+  ...
+# Subtest: TEST-DRIVE-07 un véhicule vendu reste refusé au lancement
+ok 4 - TEST-DRIVE-07 un véhicule vendu reste refusé au lancement
+  ---
+  duration_ms: 0.234322
+  type: 'test'
+  ...
+# Subtest: TEST-DRIVE-08 le commercial simple ne peut pas confirmer lui-même le retour physique
+ok 5 - TEST-DRIVE-08 le commercial simple ne peut pas confirmer lui-même le retour physique
+  ---
+  duration_ms: 93.226939
+  type: 'test'
+  ...
+# Subtest: la finalisation du retour et la création du devis revérifient leur état sous transaction
+ok 6 - la finalisation du retour et la création du devis revérifient leur état sous transaction
+  ---
+  duration_ms: 0.78459
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2818.708179

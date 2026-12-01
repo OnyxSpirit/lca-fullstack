@@ -1,0 +1,121 @@
+Identifiant	Intitulé	Domaine principal identifiable	Journal courant et ligne	Statut métier
+STKSAV-001	section simplifiée et bouton Nouvelle commande	À rapprocher	frontend-suite-vente-directe-final.tap:591	Contrôler les assertions et le mode de preuve
+STKSAV-002	formulaire limité aux cinq informations autorisées	À rapprocher	frontend-suite-vente-directe-final.tap:597	Contrôler les assertions et le mode de preuve
+STKSAV-003	tableau, filtres, détail, historique et navigation présents	À rapprocher	frontend-suite-vente-directe-final.tap:603	Contrôler les assertions et le mode de preuve
+STKSAV-004	six KPI sont présents avec les libellés validés sans KPI Démonstration	À rapprocher	frontend-suite-vente-directe-final.tap:609	Contrôler les assertions et le mode de preuve
+STKSAV-005	marque et modèle acceptent recherche, sélection et ajout explicite	À rapprocher	frontend-suite-vente-directe-final.tap:615	Contrôler les assertions et le mode de preuve
+STKSAV-006	STOCK-SAV-UI-01 illustration, navigation et points d’entrée corrigés	À rapprocher	frontend-suite-vente-directe-final.tap:621	Contrôler les assertions et le mode de preuve
+STKSAV-007	STOCK-SAV-UI-02 inventaire ouvert une seule fois sans téléchargement de secours	Inventaire PDF	frontend-suite-vente-directe-final.tap:627	Contrôler les assertions et le mode de preuve
+STKSAV-008	STOCK-SAV-UI-03 diagnostic strict et trois qualités seulement	Diagnostics SAV et VIN	frontend-suite-vente-directe-final.tap:633	Contrôler les assertions et le mode de preuve
+STKSAV-009	ERP19-FE-01 les opérations spécialisées existent sans service.order.update	À rapprocher	frontend-suite-vente-directe-final.tap:1671	Contrôler les assertions et le mode de preuve
+STKSAV-010	ERP19-FE-02 chaque action reste conditionnée par sa permission	À rapprocher	frontend-suite-vente-directe-final.tap:1677	Contrôler les assertions et le mode de preuve
+STKSAV-011	ERP19-FE-03 aucune autorisation ne dépend d’un nom de rôle	À rapprocher	frontend-suite-vente-directe-final.tap:1683	Contrôler les assertions et le mode de preuve
+STKSAV-012	ERP19-FE-04 un profil Pièces dispose d’une file dédiée sans service.order.update	À rapprocher	frontend-suite-vente-directe-final.tap:1689	Contrôler les assertions et le mode de preuve
+STKSAV-013	14C.3 sépare les modes et filtre les véhicules selon leur origine	À rapprocher	frontend-suite-vente-directe-final.tap:1779	Contrôler les assertions et le mode de preuve
+STKSAV-014	14C.3 recherche les candidats SAV et crée dans les référentiels centraux avec RBAC dynamique	À rapprocher	frontend-suite-vente-directe-final.tap:1785	Contrôler les assertions et le mode de preuve
+STKSAV-015	14C.3 gère détection, création, association et conflits véhicule	À rapprocher	frontend-suite-vente-directe-final.tap:1791	Contrôler les assertions et le mode de preuve
+STKSAV-016	14C.3 conserve auto-sélection interne et création OR avec verrou pending	À rapprocher	frontend-suite-vente-directe-final.tap:1797	Contrôler les assertions et le mode de preuve
+STKSAV-017	PARTS-FE-01 catalogue ne charge pas sans permission	À rapprocher	frontend-suite-vente-directe-final.tap:3189	Contrôler les assertions et le mode de preuve
+STKSAV-018	PARTS-FE-02 commandes ne chargent pas sans permission	À rapprocher	frontend-suite-vente-directe-final.tap:3195	Contrôler les assertions et le mode de preuve
+STKSAV-019	PARTS-FE-03 mouvements ne chargent pas sans stock.view	À rapprocher	frontend-suite-vente-directe-final.tap:3201	Contrôler les assertions et le mode de preuve
+STKSAV-020	PARTS-FE-04 inventaire utilise inventory.manage	À rapprocher	frontend-suite-vente-directe-final.tap:3207	Contrôler les assertions et le mode de preuve
+STKSAV-021	PARTS-FE-05 ajustement utilise stock.adjust	À rapprocher	frontend-suite-vente-directe-final.tap:3213	Contrôler les assertions et le mode de preuve
+STKSAV-022	PARTS-FE-06 retour utilise stock.adjust séparément	À rapprocher	frontend-suite-vente-directe-final.tap:3219	Contrôler les assertions et le mode de preuve
+STKSAV-023	PARTS-FE-07 transfert utilise stock.move	À rapprocher	frontend-suite-vente-directe-final.tap:3225	Contrôler les assertions et le mode de preuve
+STKSAV-024	PARTS-FE-08 approvisionnements nécessitent purchase_order.view	À rapprocher	frontend-suite-vente-directe-final.tap:3231	Contrôler les assertions et le mode de preuve
+STKSAV-025	PARTS-FE-09 actions de réservation proposées contrôlent leurs permissions dédiées	À rapprocher	frontend-suite-vente-directe-final.tap:3237	Contrôler les assertions et le mode de preuve
+STKSAV-026	PARTS-FE-10 les hooks Parts acceptent requestEnabled	À rapprocher	frontend-suite-vente-directe-final.tap:3243	Contrôler les assertions et le mode de preuve
+STKSAV-027	PR-04 affiche un emplacement, plusieurs emplacements ou Non affecté depuis stocks	À rapprocher	frontend-suite-vente-directe-final.tap:3273	Contrôler les assertions et le mode de preuve
+STKSAV-028	RH-STOCK-UX-02 clarifie l unité de mesure sans la convertir en nombre	À rapprocher	frontend-suite-vente-directe-final.tap:4023	Contrôler les assertions et le mode de preuve
+STKSAV-029	RH-STOCK-UX-02 laisse le seuil vide, conserve zéro explicite et les décimales	À rapprocher	frontend-suite-vente-directe-final.tap:4029	Contrôler les assertions et le mode de preuve
+STKSAV-030	RH-STOCK-UX-02 bloque avant API une unité purement numérique	À rapprocher	frontend-suite-vente-directe-final.tap:4035	Contrôler les assertions et le mode de preuve
+STKSAV-031	le Stock expose les unités et modèles sur commande sans entrée principale Catalogue	À rapprocher	frontend-suite-vente-directe-final.tap:5763	Contrôler les assertions et le mode de preuve
+STKSAV-032	la fiche véhicule lance une pro forma avec le véhicule préselectionné	À rapprocher	frontend-suite-vente-directe-final.tap:5769	Contrôler les assertions et le mode de preuve
+STKSAV-033	le CRM propose toutes les étapes et verrouille les cartes liées à une vente	À rapprocher	frontend-suite-vente-directe-final.tap:5775	Contrôler les assertions et le mode de preuve
+STKSAV-034	LIST UI compteurs, affectation précise, état vide et pagination serveur	Filtres et pagination	frontend-suite-vente-directe-final.tap:5781	Contrôler les assertions et le mode de preuve
+STKSAV-035	DETAIL UI transferts, workflows, dossiers, historique et photos	À rapprocher	frontend-suite-vente-directe-final.tap:5787	Contrôler les assertions et le mode de preuve
+STKSAV-036	FIN UI cinq coûts, devise concession et séparation de l’affectation	À rapprocher	frontend-suite-vente-directe-final.tap:5793	Contrôler les assertions et le mode de preuve
+STKSAV-037	ADMIN UI crée, renomme et active sans suppression physique	À rapprocher	frontend-suite-vente-directe-final.tap:5799	Contrôler les assertions et le mode de preuve
+STKSAV-038	R01 compteurs suivent la vue, restent hors pagination et sont invalidés après transfert	Filtres et pagination	frontend-suite-vente-directe-final.tap:5805	Contrôler les assertions et le mode de preuve
+STKSAV-039	R02 création, modification et filtre ne proposent que VN et VO	À rapprocher	frontend-suite-vente-directe-final.tap:5811	Contrôler les assertions et le mode de preuve
+STKSAV-040	R03 Modifier affiche l’affectation et réutilise le workflow protégé de transfert	À rapprocher	frontend-suite-vente-directe-final.tap:5817	Contrôler les assertions et le mode de preuve
+STKSAV-041	F01-F05 paramètres et sélecteurs exposent les deux qualifications	À rapprocher	frontend-suite-vente-directe-final.tap:5823	Contrôler les assertions et le mode de preuve
+STKSAV-042	S01-S20 création et changement manuel incluent Démonstration	À rapprocher	frontend-suite-vente-directe-final.tap:5829	Contrôler les assertions et le mode de preuve
+STKSAV-043	L01-L12 l’interface Stock devient consultative après vente	À rapprocher	frontend-suite-vente-directe-final.tap:5835	Contrôler les assertions et le mode de preuve
+STKSAV-044	STOCK-FILTER-02/03 Marque et Modèle utilisent les options accessibles du backend	Filtres et pagination	frontend-suite-vente-directe-final.tap:5841	Contrôler les assertions et le mode de preuve
+STKSAV-045	STOCK-FILTER-04 les nouveaux filtres participent au contrat, à la requête et au queryKey	Filtres et pagination	frontend-suite-vente-directe-final.tap:5847	Contrôler les assertions et le mode de preuve
+STKSAV-046	STOCK-FILTER-06 le reset rétablit Marque et Modèle à Tous	Filtres et pagination	frontend-suite-vente-directe-final.tap:5853	Contrôler les assertions et le mode de preuve
+STKSAV-047	STOCK-FILTER-07 le compteur utilise le total serveur et non la taille de la page	Filtres et pagination	frontend-suite-vente-directe-final.tap:5859	Contrôler les assertions et le mode de preuve
+STKSAV-048	STOCK-KPI-05 le KPI vient de MySQL et reste correct après rechargement	À rapprocher	frontend-suite-vente-directe-final.tap:5865	Contrôler les assertions et le mode de preuve
+STKSAV-049	la vente invalide liste, total, options et KPI en mutation locale et realtime	À rapprocher	frontend-suite-vente-directe-final.tap:5871	Contrôler les assertions et le mode de preuve
+STKSAV-050	B343-UI-01 traduit les trois types sans exposer GARAGE	À rapprocher	frontend-suite-vente-directe-final.tap:6345	Contrôler les assertions et le mode de preuve
+STKSAV-051	B343-UI-02 expose Garage dans les paramètres et conserve les actions	À rapprocher	frontend-suite-vente-directe-final.tap:6351	Contrôler les assertions et le mode de preuve
+STKSAV-052	B343-UI-03 respecte l’ordre Tout, Parc, Showroom, Garage, Non affecté	À rapprocher	frontend-suite-vente-directe-final.tap:6357	Contrôler les assertions et le mode de preuve
+STKSAV-053	B344 UI calcule toujours depuis le prix initial stable	À rapprocher	frontend-suite-vente-directe-final.tap:6363	Contrôler les assertions et le mode de preuve
+STKSAV-054	B344 UI restaure le prix lorsque le défaut est retiré	À rapprocher	frontend-suite-vente-directe-final.tap:6369	Contrôler les assertions et le mode de preuve
+STKSAV-055	B344 UI applique les champs conditionnels et affiche le récapitulatif	À rapprocher	frontend-suite-vente-directe-final.tap:6375	Contrôler les assertions et le mode de preuve
+STKSAV-056	B344 UI conserve le prix courant dans Stock sans remise parallèle	À rapprocher	frontend-suite-vente-directe-final.tap:6381	Contrôler les assertions et le mode de preuve
+STKSAV-057	liste: AGENCY impose toujours l’agence active	Sécurité	frontend-suite-vente-directe-final.tap:6387	Contrôler les assertions et le mode de preuve
+STKSAV-058	création: un payload non financier ne contient aucun champ financier caché	Sécurité	frontend-suite-vente-directe-final.tap:6393	Contrôler les assertions et le mode de preuve
+STKSAV-059	changement agence: toutes les valeurs financières sont effacées	Sécurité	frontend-suite-vente-directe-final.tap:6399	Contrôler les assertions et le mode de preuve
+STKSAV-060	UI: agences et finance proviennent du contexte scope-aware du backend	Sécurité	frontend-suite-vente-directe-final.tap:6405	Contrôler les assertions et le mode de preuve
+STKSAV-061	la sélection constructeur recopie exactement la configuration admissible	À rapprocher	frontend-suite-vente-directe-final.tap:6411	Contrôler les assertions et le mode de preuve
+STKSAV-062	les caractéristiques personnalisées restent dans la largeur de la modale	À rapprocher	frontend-suite-vente-directe-final.tap:6417	Contrôler les assertions et le mode de preuve
+STKSAV-063	le formulaire de modification ne rafraîchit pas le snapshot à la simple ouverture	À rapprocher	frontend-suite-vente-directe-final.tap:6423	Contrôler les assertions et le mode de preuve
+STKSAV-064	le formulaire reprend les valeurs communes et conserve les textes techniques	À rapprocher	frontend-suite-vente-directe-final.tap:6429	Contrôler les assertions et le mode de preuve
+STKSAV-065	seules les différences deviennent des surcharges individuelles	À rapprocher	frontend-suite-vente-directe-final.tap:6435	Contrôler les assertions et le mode de preuve
+STKSAV-066	supprimer une surcharge permet de revenir à la valeur commune	À rapprocher	frontend-suite-vente-directe-final.tap:6441	Contrôler les assertions et le mode de preuve
+STKSAV-067	VEH-17/18/19 : créer, modifier, images et statut dépendent de can(permission)	Sécurité	frontend-suite-vente-directe-final.tap:6447	Contrôler les assertions et le mode de preuve
+STKSAV-068	VEH-20 : la route et le portail utilisent les permissions dynamiques du profil	Sécurité	frontend-suite-vente-directe-final.tap:6453	Contrôler les assertions et le mode de preuve
+STKSAV-069	les actions rapides Véhicules ne contiennent plus de whitelist de rôles	Sécurité	frontend-suite-vente-directe-final.tap:6459	Contrôler les assertions et le mode de preuve
+STKSAV-070	le frontend résout les URL /uploads sur l’origine backend	Photographies des véhicules	frontend-suite-vente-directe-final.tap:6465	Contrôler les assertions et le mode de preuve
+STKSAV-071	les statuts réservée, vendue et livrée ne sont jamais proposés manuellement	À rapprocher	frontend-suite-vente-directe-final.tap:6471	Contrôler les assertions et le mode de preuve
+STKSAV-072	le formulaire bloque VIN techniquement invalide, traitement image et double clic	À rapprocher	frontend-suite-vente-directe-final.tap:6477	Contrôler les assertions et le mode de preuve
+STKSAV-073	VEH-STOCK-UX-01 limite aussi l’état VIN et le payload lors d’une saisie ou d’un collage long	À rapprocher	frontend-suite-vente-directe-final.tap:6483	Contrôler les assertions et le mode de preuve
+STKSAV-074	la création annonce le statut sélectionné et garde le doublon VIN dans le formulaire	À rapprocher	frontend-suite-vente-directe-final.tap:6489	Contrôler les assertions et le mode de preuve
+STKSAV-075	les filtres couvrent Réceptionné et En transit et les KPI viennent du backend	Filtres et pagination	frontend-suite-vente-directe-final.tap:6495	Contrôler les assertions et le mode de preuve
+STKSAV-076	le détail expose une modification autorisée hors statut terminal, un transfert séparé et les images ont un fallback	À rapprocher	frontend-suite-vente-directe-final.tap:6501	Contrôler les assertions et le mode de preuve
+STKSAV-077	VEH-STOCK-UX-01 sélectionne une image en rouge et centralise les actions sur son identifiant	Photographies des véhicules	frontend-suite-vente-directe-final.tap:6507	Contrôler les assertions et le mode de preuve
+STKSAV-078	VEH-STOCK-UX-01 conserve des clés stables et le reset cohérent des filtres sans manipulation DOM	Filtres et pagination	frontend-suite-vente-directe-final.tap:6513	Contrôler les assertions et le mode de preuve
+STKSAV-079	les prix publics restent visibles, utilisent la devise concession et les marges dépendent de vehicles.financials.view	Sécurité	frontend-suite-vente-directe-final.tap:6519	Contrôler les assertions et le mode de preuve
+STKSAV-080	la fiche détail protège tous les calculs internes par permission dynamique	Sécurité	frontend-suite-vente-directe-final.tap:6525	Contrôler les assertions et le mode de preuve
+STKSAV-081	Nginx donne la priorité au proxy uploads sur la regex des images	Photographies des véhicules	frontend-suite-vente-directe-final.tap:6531	Contrôler les assertions et le mode de preuve
+STKSAV-082	VIN-LCA-01 tronque toujours l’état à 17 caractères	Diagnostics SAV et VIN	frontend-suite-vente-directe-final.tap:6537	Contrôler les assertions et le mode de preuve
+STKSAV-083	VIN-LCA-02 les deux formulaires normalisent avant état et payload	Diagnostics SAV et VIN	frontend-suite-vente-directe-final.tap:6543	Contrôler les assertions et le mode de preuve
+STKSAV-084	DEL-LCA-01 la remise conserve le consentement textuel sans exiger de fac-similé PNG	À rapprocher	frontend-suite-vente-directe-final.tap:6549	Contrôler les assertions et le mode de preuve
+STKSAV-085	STOCK-01 utilise les réceptions comme source de vérité	À rapprocher	rejeu-par-fichier/backend-node/test_correctif-lca-stock-01.test.ts.tap:3	Contrôler les assertions et le mode de preuve
+STKSAV-086	STOCK-07 sélectionne les véhicules non encore présents dans les reçus	À rapprocher	rejeu-par-fichier/backend-node/test_correctif-lca-stock-01.test.ts.tap:9	Contrôler les assertions et le mode de preuve
+STKSAV-087	STOCK-09 restitue les identifiants lors du rejeu idempotent	À rapprocher	rejeu-par-fichier/backend-node/test_correctif-lca-stock-01.test.ts.tap:15	Contrôler les assertions et le mode de preuve
+STKSAV-088	STOCK-13 garde la pagination et les filtres serveur	Filtres et pagination	rejeu-par-fichier/backend-node/test_correctif-lca-stock-01.test.ts.tap:21	Contrôler les assertions et le mode de preuve
+STKSAV-089	STOCK-14 calcule total, physique et en commande sur le serveur	À rapprocher	rejeu-par-fichier/backend-node/test_correctif-lca-stock-01.test.ts.tap:27	Contrôler les assertions et le mode de preuve
+STKSAV-090	migration 138 reste additive et conserve les profils historiques	À rapprocher	rejeu-par-fichier/backend-node/test_correctif-lca-stock-01.test.ts.tap:33	Contrôler les assertions et le mode de preuve
+STKSAV-091	la saisie libre résout marque et modèle dans la transaction de commande	À rapprocher	rejeu-par-fichier/backend-node/test_correctif-lca-stock-01.test.ts.tap:39	Contrôler les assertions et le mode de preuve
+STKSAV-092	la concurrence de création de références réutilise la référence gagnante	À rapprocher	rejeu-par-fichier/backend-node/test_correctif-lca-stock-01.test.ts.tap:45	Contrôler les assertions et le mode de preuve
+STKSAV-093	STOCK-SAV-API-01 image individuelle prioritaire sur illustration commune	Photographies des véhicules	rejeu-par-fichier/backend-node/test_correctif-lca-stock-sav-01.test.ts.tap:3	Contrôler les assertions et le mode de preuve
+STKSAV-094	STOCK-SAV-API-02 options et PDF couvrent commandes et filtres	Filtres et pagination	rejeu-par-fichier/backend-node/test_correctif-lca-stock-sav-01.test.ts.tap:9	Contrôler les assertions et le mode de preuve
+STKSAV-095	STOCK-SAV-API-03 créations SAV strictes sans altérer les historiques	Diagnostics SAV et VIN	rejeu-par-fichier/backend-node/test_correctif-lca-stock-sav-01.test.ts.tap:15	Contrôler les assertions et le mode de preuve
+STKSAV-096	migration 127 est additive et conserve les références historiques	À rapprocher	rejeu-par-fichier/backend-node/test_crm-customer-stock-closure.test.ts.tap:3	Contrôler les assertions et le mode de preuve
+STKSAV-097	contacts utilisent désactivation, réactivation et historique sans suppression physique	À rapprocher	rejeu-par-fichier/backend-node/test_crm-customer-stock-closure.test.ts.tap:9	Contrôler les assertions et le mode de preuve
+STKSAV-098	prospects archivés sont exclus par défaut et gardent les doublons	À rapprocher	rejeu-par-fichier/backend-node/test_crm-customer-stock-closure.test.ts.tap:15	Contrôler les assertions et le mode de preuve
+STKSAV-099	plage de prix valide les bornes XAF	À rapprocher	rejeu-par-fichier/backend-node/test_crm-customer-stock-closure.test.ts.tap:21	Contrôler les assertions et le mode de preuve
+STKSAV-100	tri véhicule est une liste blanche stable	À rapprocher	rejeu-par-fichier/backend-node/test_crm-customer-stock-closure.test.ts.tap:27	Contrôler les assertions et le mode de preuve
+STKSAV-101	transfert inter-agences sépare initiation, expédition, réception et annulation	À rapprocher	rejeu-par-fichier/backend-node/test_crm-customer-stock-closure.test.ts.tap:33	Contrôler les assertions et le mode de preuve
+STKSAV-102	ERP19-BE-01 les routes de réservation utilisent le garde Pièces spécialisé	À rapprocher	rejeu-par-fichier/backend-node/test_erp19-parts-workflow.test.ts.tap:3	Contrôler les assertions et le mode de preuve
+STKSAV-103	ERP19-BE-02 le garde charge un contexte OR minimal et contrôle le scope spécialisé	À rapprocher	rejeu-par-fichier/backend-node/test_erp19-parts-workflow.test.ts.tap:9	Contrôler les assertions et le mode de preuve
+STKSAV-104	ERP19-BE-03 consommation et libération restent deux permissions distinctes	À rapprocher	rejeu-par-fichier/backend-node/test_erp19-parts-workflow.test.ts.tap:15	Contrôler les assertions et le mode de preuve
+STKSAV-105	ERP19-BE-04 OWN ne couvre jamais le stock collectif	À rapprocher	rejeu-par-fichier/backend-node/test_erp19-parts-workflow.test.ts.tap:21	Contrôler les assertions et le mode de preuve
+STKSAV-106	ERP19-BE-05 les chemins historiques restent doublement protégés	À rapprocher	rejeu-par-fichier/backend-node/test_erp19-parts-workflow.test.ts.tap:27	Contrôler les assertions et le mode de preuve
+STKSAV-107	ERP19-BE-06 verrous, idempotence et mouvements de stock sont conservés	Réservation Pièces sur OR et mouvements de stock	rejeu-par-fichier/backend-node/test_erp19-parts-workflow.test.ts.tap:33 | integrations-sav-or-rejeu.tap:3 | stock-sav-consommation-concurrente.tap:2	Idempotence, consommation concurrente unique et solde validés en HTTP/MySQL ; verrou et relance contrôlés dans le code
+STKSAV-108	ERP19-BE-07 la file Pièces est minimale et scopée par reservation.view	À rapprocher	rejeu-par-fichier/backend-node/test_erp19-parts-workflow.test.ts.tap:39	Contrôler les assertions et le mode de preuve
+STKSAV-109	RH-STOCK-UX-02 valide les unités textuelles et refuse les payloads numériques forgés	À rapprocher	rejeu-par-fichier/backend-node/test_hr-stock-ux02.test.ts.tap:3	Contrôler les assertions et le mode de preuve
+STKSAV-110	RH-STOCK-UX-02 conserve les validations obligatoires et la borne de 40 caractères	À rapprocher	rejeu-par-fichier/backend-node/test_hr-stock-ux02.test.ts.tap:9	Contrôler les assertions et le mode de preuve
+STKSAV-111	RH-STOCK-UX-02 branche la validation sur l endpoint et conserve le contrat décimal	À rapprocher	rejeu-par-fichier/backend-node/test_hr-stock-ux02.test.ts.tap:15	Contrôler les assertions et le mode de preuve
+STKSAV-112	LOT14A-A recherche globale et dashboard excluent seulement le stock véhicule archivé	À rapprocher	rejeu-par-fichier/backend-node/test_lot14a-active-stock-consistency.test.ts.tap:3	Contrôler les assertions et le mode de preuve
+STKSAV-113	LOT14A-B reporting et export filtrent le stock courant mais préservent les ventes historiques	À rapprocher	rejeu-par-fichier/backend-node/test_lot14a-active-stock-consistency.test.ts.tap:9	Contrôler les assertions et le mode de preuve
+STKSAV-114	LOT14A-C vente et devis refusent une archive sous verrou avant toute création	Sécurité	rejeu-par-fichier/backend-node/test_lot14a-active-stock-consistency.test.ts.tap:15	Contrôler les assertions et le mode de preuve
+STKSAV-115	LOT14A-D Stock conserve son filtre et les modules OR, GED et images restent historiquement ouverts	À rapprocher	rejeu-par-fichier/backend-node/test_lot14a-active-stock-consistency.test.ts.tap:21	Contrôler les assertions et le mode de preuve
+STKSAV-116	14C1-01 origine commerciale explicite et conservatrice	À rapprocher	rejeu-par-fichier/backend-node/test_lot14c1-vehicle-foundation.test.ts.tap:3	Contrôler les assertions et le mode de preuve
+STKSAV-117	14C1-02 stock commercial est indépendant de l’origine	À rapprocher	rejeu-par-fichier/backend-node/test_lot14c1-vehicle-foundation.test.ts.tap:9	Contrôler les assertions et le mode de preuve
+STKSAV-118	14C1-03 anciens véhicules restent visibles sans reclassification	À rapprocher	rejeu-par-fichier/backend-node/test_lot14c1-vehicle-foundation.test.ts.tap:15	Contrôler les assertions et le mode de preuve
+STKSAV-119	14C1-04 VIN nullable mais unicité réelle conservée	Diagnostics SAV et VIN	rejeu-par-fichier/backend-node/test_lot14c1-vehicle-foundation.test.ts.tap:21	Contrôler les assertions et le mode de preuve
+STKSAV-120	14C1-05 créations commerciale et atelier conservent un VIN alphanumérique strict	Diagnostics SAV et VIN	rejeu-par-fichier/backend-node/test_lot14c1-vehicle-foundation.test.ts.tap:27	Contrôler les assertions et le mode de preuve

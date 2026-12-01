@@ -1,0 +1,46 @@
+TAP version 13
+# Subtest: B347-NAV conserve le contrat de navigation et francise le tableau de bord
+ok 1 - B347-NAV conserve le contrat de navigation et francise le tableau de bord
+  ---
+  duration_ms: 48.138124
+  type: 'test'
+  ...
+# Subtest: B347-CRM présente les types et statuts connus sans modifier leurs codes
+ok 2 - B347-CRM présente les types et statuts connus sans modifier leurs codes
+  ---
+  duration_ms: 79.02509
+  type: 'test'
+  ...
+# Subtest: B347-SHOWROOM francise le mode tableau et tous les statuts d’essai connus
+ok 3 - B347-SHOWROOM francise le mode tableau et tous les statuts d’essai connus
+  ---
+  duration_ms: 6.646429
+  type: 'test'
+  ...
+# Subtest: B347-INCONNU rend les valeurs inconnues explicites et traçables
+ok 4 - B347-INCONNU rend les valeurs inconnues explicites et traçables
+  ---
+  duration_ms: 0.305534
+  type: 'test'
+  ...
+# Subtest: B347-GED conserve le libellé Aperçu et le gestionnaire existant
+ok 5 - B347-GED conserve le libellé Aperçu et le gestionnaire existant
+  ---
+  duration_ms: 3.182285
+  type: 'test'
+  ...
+# Subtest: B347-ABRÉVIATIONS développe le chiffre d’affaires dans les vues prioritaires
+ok 6 - B347-ABRÉVIATIONS développe le chiffre d’affaires dans les vues prioritaires
+  ---
+  duration_ms: 6.779095
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 186.580573

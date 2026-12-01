@@ -1,0 +1,64 @@
+TAP version 13
+# Subtest: SEC-01/02 la configuration collective exige une autorisation centrale
+ok 1 - SEC-01/02 la configuration collective exige une autorisation centrale
+  ---
+  duration_ms: 4.966003
+  type: 'test'
+  ...
+# Subtest: SEC-03/04 lecture et gestion exigent des permissions distinctes
+ok 2 - SEC-03/04 lecture et gestion exigent des permissions distinctes
+  ---
+  duration_ms: 0.424514
+  type: 'test'
+  ...
+# Subtest: SEC-05/06 catégories et éléments sont verrouillés dans la transaction centrale
+ok 3 - SEC-05/06 catégories et éléments sont verrouillés dans la transaction centrale
+  ---
+  duration_ms: 0.396606
+  type: 'test'
+  ...
+# Subtest: SEC-06B la modification d’un type restaure son association de catégorie sans sortir de la concession
+ok 4 - SEC-06B la modification d’un type restaure son association de catégorie sans sortir de la concession
+  ---
+  duration_ms: 0.313335
+  type: 'test'
+  ...
+# Subtest: SEC-07/08 le contexte central reste borné à la concession active
+ok 5 - SEC-07/08 le contexte central reste borné à la concession active
+  ---
+  duration_ms: 0.29005
+  type: 'test'
+  ...
+# Subtest: SEC-09/10 aucune permission non pertinente ni bypass de rôle local
+ok 6 - SEC-09/10 aucune permission non pertinente ni bypass de rôle local
+  ---
+  duration_ms: 0.333531
+  type: 'test'
+  ...
+# Subtest: RACE-01 finalisation gagnante: le PATCH attendu est refusé
+ok 7 - RACE-01 finalisation gagnante: le PATCH attendu est refusé
+  ---
+  duration_ms: 0.755393
+  type: 'test'
+  ...
+# Subtest: RACE-02 PATCH gagnant: la finalisation constate l item incomplet
+ok 8 - RACE-02 PATCH gagnant: la finalisation constate l item incomplet
+  ---
+  duration_ms: 0.351082
+  type: 'test'
+  ...
+# Subtest: RACE-03 le code verrouille toujours livraison puis instance et préserve l invariant
+ok 9 - RACE-03 le code verrouille toujours livraison puis instance et préserve l invariant
+  ---
+  duration_ms: 0.764736
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 94.845167

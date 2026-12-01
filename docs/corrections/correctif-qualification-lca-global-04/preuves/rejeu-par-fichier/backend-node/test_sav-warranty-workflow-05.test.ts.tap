@@ -1,0 +1,58 @@
+TAP version 13
+# Subtest: WW05-01 OR sans garantie conserve la réception normale
+ok 1 - WW05-01 OR sans garantie conserve la réception normale
+  ---
+  duration_ms: 14.891089
+  type: 'test'
+  ...
+# Subtest: WW05-02 PENDING bloque réception et inspection sous verrou
+ok 2 - WW05-02 PENDING bloque réception et inspection sous verrou
+  ---
+  duration_ms: 0.624518
+  type: 'test'
+  ...
+# Subtest: WW05-03 APPROVED et REJECTED sortent de l’attente
+ok 3 - WW05-03 APPROVED et REJECTED sortent de l’attente
+  ---
+  duration_ms: 0.334608
+  type: 'test'
+  ...
+# Subtest: WW05-04 GLOBAL et Super Admin ne contournent pas la précondition métier
+ok 4 - WW05-04 GLOBAL et Super Admin ne contournent pas la précondition métier
+  ---
+  duration_ms: 0.283158
+  type: 'test'
+  ...
+# Subtest: WW05-05 PENDING bloque toujours les travaux
+ok 5 - WW05-05 PENDING bloque toujours les travaux
+  ---
+  duration_ms: 0.286941
+  type: 'test'
+  ...
+# Subtest: WW05-06 REJECTED supprime les allocations mais conserve le dossier et son constructeur
+ok 6 - WW05-06 REJECTED supprime les allocations mais conserve le dossier et son constructeur
+  ---
+  duration_ms: 12.328376
+  type: 'test'
+  ...
+# Subtest: WW05-07 APPROVED ne demande aucun montant réel
+ok 7 - WW05-07 APPROVED ne demande aucun montant réel
+  ---
+  duration_ms: 0.43969
+  type: 'test'
+  ...
+# Subtest: WW05-08 validation client PENDING est bloquée transactionnellement
+ok 8 - WW05-08 validation client PENDING est bloquée transactionnellement
+  ---
+  duration_ms: 0.398268
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 372.307615

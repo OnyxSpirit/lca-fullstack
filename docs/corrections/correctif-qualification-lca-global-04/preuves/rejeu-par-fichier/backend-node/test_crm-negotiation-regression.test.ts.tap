@@ -1,0 +1,46 @@
+TAP version 13
+# Subtest: CRM-NEG-01 la vente réelle conserve sa transition Gagné, sans bloquer la matrice manuelle validée
+ok 1 - CRM-NEG-01 la vente réelle conserve sa transition Gagné, sans bloquer la matrice manuelle validée
+  ---
+  duration_ms: 10.705833
+  type: 'test'
+  ...
+# Subtest: CRM-NEG-02 Négociation vers Perdu reste autorisée et historisée
+ok 2 - CRM-NEG-02 Négociation vers Perdu reste autorisée et historisée
+  ---
+  duration_ms: 0.471352
+  type: 'test'
+  ...
+# Subtest: CRM-NEG-03 permission absente refusée sans exception de rôle
+ok 3 - CRM-NEG-03 permission absente refusée sans exception de rôle
+  ---
+  duration_ms: 6.469434
+  type: 'test'
+  ...
+# Subtest: CRM-NEG-04 OWN et AGENCY restent bornés et les anciens scopes sont refusés
+ok 4 - CRM-NEG-04 OWN et AGENCY restent bornés et les anciens scopes sont refusés
+  ---
+  duration_ms: 1.09736
+  type: 'test'
+  ...
+# Subtest: CRM-NEG-05/06 SUPER_ADMIN et rôle dynamique utilisent les mêmes permissions persistées
+ok 5 - CRM-NEG-05/06 SUPER_ADMIN et rôle dynamique utilisent les mêmes permissions persistées
+  ---
+  duration_ms: 0.508421
+  type: 'test'
+  ...
+# Subtest: CRM-NEG-07/08 succès persisté puis relu depuis MySQL
+ok 6 - CRM-NEG-07/08 succès persisté puis relu depuis MySQL
+  ---
+  duration_ms: 0.377859
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 96.925945

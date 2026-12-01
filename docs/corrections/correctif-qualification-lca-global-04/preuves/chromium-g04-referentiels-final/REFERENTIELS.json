@@ -1,0 +1,51 @@
+[
+  {
+    "step": "Réponse authentification",
+    "path": "/api/auth/login",
+    "status": 200
+  },
+  {
+    "step": "Réponse authentification",
+    "path": "/api/auth/2fa/challenge/setup",
+    "status": 200
+  },
+  {
+    "step": "Réponse authentification",
+    "path": "/api/auth/2fa/challenge/confirm",
+    "status": 200
+  },
+  {
+    "step": "Connexion officielle et enrôlement TOTP validés"
+  },
+  {
+    "step": "Réponse authentification",
+    "path": "/api/auth/me",
+    "status": 200
+  },
+  {
+    "step": "Codes français de la catégorie et du type GED affichés",
+    "category": "CLIENTS_IDENTITE",
+    "type": "PIECE_D_IDENTITE"
+  },
+  {
+    "step": "Réponse authentification",
+    "path": "/api/auth/me",
+    "status": 200
+  },
+  {
+    "step": "Codes français de la catégorie et du type Checklist affichés",
+    "category": "PREPARATION_DU_VEHICULE",
+    "type": "NETTOYAGE_INTERIEUR"
+  },
+  {
+    "step": "Réponse authentification",
+    "path": "/api/auth/me",
+    "status": 200
+  },
+  {
+    "step": "Fournisseur créé puis modifié depuis Chromium",
+    "supplierId": "19",
+    "code": "FOURNISSEUR_CHROMIUM_94110443",
+    "phone": "060000002"
+  }
+]

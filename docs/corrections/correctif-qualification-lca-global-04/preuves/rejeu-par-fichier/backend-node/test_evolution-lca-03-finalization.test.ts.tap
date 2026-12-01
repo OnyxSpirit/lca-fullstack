@@ -1,0 +1,34 @@
+TAP version 13
+# Subtest: EVO-39 vérifie le coût total côté serveur et conserve le coût par acquisition
+ok 1 - EVO-39 vérifie le coût total côté serveur et conserve le coût par acquisition
+  ---
+  duration_ms: 16.54995
+  type: 'test'
+  ...
+# Subtest: EVO-40 sérialise affectation et retour et refuse les dépassements
+ok 2 - EVO-40 sérialise affectation et retour et refuse les dépassements
+  ---
+  duration_ms: 14.578754
+  type: 'test'
+  ...
+# Subtest: EVO-41 protège une référence comptable unique et audite les modifications
+ok 3 - EVO-41 protège une référence comptable unique et audite les modifications
+  ---
+  duration_ms: 1.387326
+  type: 'test'
+  ...
+# Subtest: EVO-38 conserve les snapshots et ne déduit pas la part patronale
+ok 4 - EVO-38 conserve les snapshots et ne déduit pas la part patronale
+  ---
+  duration_ms: 8.283523
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 605.46701

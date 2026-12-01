@@ -1,0 +1,70 @@
+TAP version 13
+# Subtest: PARTS-FE-01 catalogue ne charge pas sans permission
+ok 1 - PARTS-FE-01 catalogue ne charge pas sans permission
+  ---
+  duration_ms: 7.550489
+  type: 'test'
+  ...
+# Subtest: PARTS-FE-02 commandes ne chargent pas sans permission
+ok 2 - PARTS-FE-02 commandes ne chargent pas sans permission
+  ---
+  duration_ms: 0.314338
+  type: 'test'
+  ...
+# Subtest: PARTS-FE-03 mouvements ne chargent pas sans stock.view
+ok 3 - PARTS-FE-03 mouvements ne chargent pas sans stock.view
+  ---
+  duration_ms: 0.686013
+  type: 'test'
+  ...
+# Subtest: PARTS-FE-04 inventaire utilise inventory.manage
+ok 4 - PARTS-FE-04 inventaire utilise inventory.manage
+  ---
+  duration_ms: 0.27903
+  type: 'test'
+  ...
+# Subtest: PARTS-FE-05 ajustement utilise stock.adjust
+ok 5 - PARTS-FE-05 ajustement utilise stock.adjust
+  ---
+  duration_ms: 0.459614
+  type: 'test'
+  ...
+# Subtest: PARTS-FE-06 retour utilise stock.adjust séparément
+ok 6 - PARTS-FE-06 retour utilise stock.adjust séparément
+  ---
+  duration_ms: 0.240571
+  type: 'test'
+  ...
+# Subtest: PARTS-FE-07 transfert utilise stock.move
+ok 7 - PARTS-FE-07 transfert utilise stock.move
+  ---
+  duration_ms: 1.240346
+  type: 'test'
+  ...
+# Subtest: PARTS-FE-08 approvisionnements nécessitent purchase_order.view
+ok 8 - PARTS-FE-08 approvisionnements nécessitent purchase_order.view
+  ---
+  duration_ms: 1.414494
+  type: 'test'
+  ...
+# Subtest: PARTS-FE-09 actions de réservation proposées contrôlent leurs permissions dédiées
+ok 9 - PARTS-FE-09 actions de réservation proposées contrôlent leurs permissions dédiées
+  ---
+  duration_ms: 3.581607
+  type: 'test'
+  ...
+# Subtest: PARTS-FE-10 les hooks Parts acceptent requestEnabled
+ok 10 - PARTS-FE-10 les hooks Parts acceptent requestEnabled
+  ---
+  duration_ms: 4.157377
+  type: 'test'
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 10
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 70.302869

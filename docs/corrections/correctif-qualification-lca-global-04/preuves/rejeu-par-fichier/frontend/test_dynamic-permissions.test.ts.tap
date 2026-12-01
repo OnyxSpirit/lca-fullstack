@@ -1,0 +1,58 @@
+TAP version 13
+# Subtest: un rôle personnalisé absent de ROLE_PERMISSIONS conserve ses droits dynamiques
+ok 1 - un rôle personnalisé absent de ROLE_PERMISSIONS conserve ses droits dynamiques
+  ---
+  duration_ms: 12.437407
+  type: 'test'
+  ...
+# Subtest: le frontend refuse toute permission absente sans fallback de rôle
+ok 2 - le frontend refuse toute permission absente sans fallback de rôle
+  ---
+  duration_ms: 0.291109
+  type: 'test'
+  ...
+# Subtest: la portée reste distincte de la présence de permission
+ok 3 - la portée reste distincte de la présence de permission
+  ---
+  duration_ms: 3.691975
+  type: 'test'
+  ...
+# Subtest: un simple nom de rôle historique ne crée aucun droit dynamique
+ok 4 - un simple nom de rôle historique ne crée aucun droit dynamique
+  ---
+  duration_ms: 0.417043
+  type: 'test'
+  ...
+# Subtest: RBAC-FE-01 un rôle inconnu obtient navigation et GED uniquement par permissions
+ok 5 - RBAC-FE-01 un rôle inconnu obtient navigation et GED uniquement par permissions
+  ---
+  duration_ms: 12.998013
+  type: 'test'
+  ...
+# Subtest: RBAC-FE-02 ajout et retrait de permission actualisent immédiatement la navigation
+ok 6 - RBAC-FE-02 ajout et retrait de permission actualisent immédiatement la navigation
+  ---
+  duration_ms: 0.314157
+  type: 'test'
+  ...
+# Subtest: RBAC-FE-03 GLOBAL ne crée pas de bypass Super Admin
+ok 7 - RBAC-FE-03 GLOBAL ne crée pas de bypass Super Admin
+  ---
+  duration_ms: 0.249832
+  type: 'test'
+  ...
+# Subtest: RBAC-04 les créations Client et budgets RH ne déduisent aucun droit du rôle système
+ok 8 - RBAC-04 les créations Client et budgets RH ne déduisent aucun droit du rôle système
+  ---
+  duration_ms: 210.424313
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 403.315119

@@ -4,10 +4,10 @@ import {test} from 'node:test';
 
 const read=(path:string)=>readFileSync(new URL(path,import.meta.url),'utf8');
 
-test('TEST-DRIVE-03 le CRM dissocie le devis de l’étape technique de l’essai',()=>{
+test('TEST-DRIVE-03 le CRM dissocie la pro forma de l’étape technique de l’essai',()=>{
   const page=read('../src/modules/crm/CrmPage.tsx');
   assert.match(page,/canCreateProforma=can\(['"]proformas\.create['"]\)/);
-  assert.match(page,/canCreateProforma\s*&&\s*selectedLead\.stage\s*!==\s*['"]GAGNE['"]\s*&&\s*selectedLead\.stage\s*!==\s*['"]PERDU['"]/);
+  assert.match(page,/canCreateProforma\s*&&\s*selectedLead\.stage\s*!==\s*['"]PERDU['"]\s*&&\s*\(selectedLead\.stage\s*!==\s*['"]GAGNE['"]\s*\|\|\s*selectedLead\.saleAssociation\.state\s*===\s*['"]NONE['"]\)/);
   assert.doesNotMatch(page,/disabled=\{!selectedLead\.canCreateQuotation\}/);
 });
 
@@ -17,8 +17,10 @@ test('TEST-DRIVE-05 le retour synchronise Showroom, CRM et véhicules sans pilot
   const completeDrive=hooks.slice(hooks.indexOf('completeDrive: useMutation'),hooks.indexOf('cancelDrive: useMutation'));
   assert.match(completeDrive,/erpKeys\.leads/);
   assert.match(completeDrive,/erpKeys\.vehicles/);
-  assert.match(bootstrap,/event==='showroom:test-drive-completed'/);
+  assert.match(bootstrap,/'showroom:test-drive-completed':\s*\['showroom'\]/);
+  assert.match(bootstrap,/event\.startsWith\('showroom:test-drive-'\)/);
   assert.match(bootstrap,/queryKey:erpKeys\.leads/);
+  assert.match(read('../src/modules/crm/CrmTestDriveModal.tsx'),/useLeadTestDriveStateQuery\(lead\?\.id\)/);
 });
 
 test('TEST-DRIVE-08 départ commercial et confirmation physique du retour utilisent des permissions distinctes',()=>{

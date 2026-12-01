@@ -1,0 +1,64 @@
+TAP version 13
+# Subtest: COM-01 Perdu utilise une modale contrôlée
+ok 1 - COM-01 Perdu utilise une modale contrôlée
+  ---
+  duration_ms: 3.77035
+  type: 'test'
+  ...
+# Subtest: COM-02 le pipeline libre coexiste avec les actions métier indépendantes
+ok 2 - COM-02 le pipeline libre coexiste avec les actions métier indépendantes
+  ---
+  duration_ms: 7.361818
+  type: 'test'
+  ...
+# Subtest: COM-03/05 le devis précharge l’opportunité et la vente transmet les deux FK
+ok 3 - COM-03/05 le devis précharge l’opportunité et la vente transmet les deux FK
+  ---
+  duration_ms: 0.518426
+  type: 'test'
+  ...
+# Subtest: COM-04 le sélecteur commercial suit sales.assign et exclut le Super Admin système
+ok 4 - COM-04 le sélecteur commercial suit sales.assign et exclut le Super Admin système
+  ---
+  duration_ms: 0.611107
+  type: 'test'
+  ...
+# Subtest: COM-06/07 la fiche permet l’édition et affiche la vraie timeline
+ok 5 - COM-06/07 la fiche permet l’édition et affiche la vraie timeline
+  ---
+  duration_ms: 1.011589
+  type: 'test'
+  ...
+# Subtest: COM-10 les mutations importantes exposent chargement et anti double clic
+ok 6 - COM-10 les mutations importantes exposent chargement et anti double clic
+  ---
+  duration_ms: 4.499778
+  type: 'test'
+  ...
+# Subtest: COM-09 la GED filtre les entités avec une politique de permissions partagée
+ok 7 - COM-09 la GED filtre les entités avec une politique de permissions partagée
+  ---
+  duration_ms: 1.072159
+  type: 'test'
+  ...
+# Subtest: le Showroom désactive un essai CRM sans rendez-vous et préserve les essais hors CRM
+ok 8 - le Showroom désactive un essai CRM sans rendez-vous et préserve les essais hors CRM
+  ---
+  duration_ms: 2.719494
+  type: 'test'
+  ...
+# Subtest: les vues devis distinguent le propriétaire commercial du créateur
+ok 9 - les vues devis distinguent le propriétaire commercial du créateur
+  ---
+  duration_ms: 8.648305
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 88.785035

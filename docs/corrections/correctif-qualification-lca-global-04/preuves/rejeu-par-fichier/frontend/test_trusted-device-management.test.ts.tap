@@ -1,0 +1,64 @@
+TAP version 13
+# Subtest: DEV-MGMT-FE-01 interfaces personnelle et administrative dédiées
+ok 1 - DEV-MGMT-FE-01 interfaces personnelle et administrative dédiées
+  ---
+  duration_ms: 17.417759
+  type: 'test'
+  ...
+# Subtest: DEV-MGMT-FE-02 états, pagination, recherche et lecture seule
+ok 2 - DEV-MGMT-FE-02 états, pagination, recherche et lecture seule
+  ---
+  duration_ms: 6.676504
+  type: 'test'
+  ...
+# Subtest: DEV-MGMT-FE-03 confirmation, step-up sans rejeu et action appareil courant
+ok 3 - DEV-MGMT-FE-03 confirmation, step-up sans rejeu et action appareil courant
+  ---
+  duration_ms: 0.433307
+  type: 'test'
+  ...
+# Subtest: DEV-MGMT-FE-04 endpoints et permissions sont séparés selon le mode
+ok 4 - DEV-MGMT-FE-04 endpoints et permissions sont séparés selon le mode
+  ---
+  duration_ms: 0.388142
+  type: 'test'
+  ...
+# Subtest: DEV-MGMT-FE-05 le mode personnel ne charge ni utilisateurs ni agences
+ok 5 - DEV-MGMT-FE-05 le mode personnel ne charge ni utilisateurs ni agences
+  ---
+  duration_ms: 0.654784
+  type: 'test'
+  ...
+# Subtest: DEV-DELETE-FE-01 action administrative visible par permission et interdite en personnel
+ok 6 - DEV-DELETE-FE-01 action administrative visible par permission et interdite en personnel
+  ---
+  duration_ms: 0.34702
+  type: 'test'
+  ...
+# Subtest: DEV-DELETE-FE-02 suppression désactivée tant que la révocation explicite manque
+ok 7 - DEV-DELETE-FE-02 suppression désactivée tant que la révocation explicite manque
+  ---
+  duration_ms: 6.744862
+  type: 'test'
+  ...
+# Subtest: DEV-DELETE-FE-03 confirmation irréversible et endpoint permanent
+ok 8 - DEV-DELETE-FE-03 confirmation irréversible et endpoint permanent
+  ---
+  duration_ms: 0.501361
+  type: 'test'
+  ...
+# Subtest: DEV-DELETE-FE-04 step-up reprend la suppression et invalide liste et compteurs
+ok 9 - DEV-DELETE-FE-04 step-up reprend la suppression et invalide liste et compteurs
+  ---
+  duration_ms: 0.92
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 123.320022

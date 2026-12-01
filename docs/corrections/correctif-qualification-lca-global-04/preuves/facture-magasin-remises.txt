@@ -1,0 +1,54 @@
+LCA Concession
+Remises de recette
+
+
+
+
+FACTURE                                                                        Émission : 2026-11-30 · Échéance : 2026-11-30
+
+FAC-RRMMX3GOOPG-2026-000001
+
+
+   CLIENT                                                          RÉFÉRENCES
+
+   Recette Remise
+
+   RRMmx3goopg
+
+
+
+
+ Désignation                         Qté                            PU HT             Remise        TVA             Total TTC
+
+
+ Pièce remise 0                            1.00                250.000 XAF         47.500 XAF    18,9 %       240.772,50 XAF
+
+
+ Pièce remise 1                            1.00                100.000 XAF         23.500 XAF    18,9 %        90.958,50 XAF
+
+
+
+
+Vente directe de pièces
+                                                                      Sous-total HT                           350.000 XAF
+
+                                                                      Remise                                   71.000 XAF
+
+                                                                      TVA 18,9 %                               52.731 XAF
+
+
+                                                                      TOTAL TTC                           331.731 XAF
+
+
+
+                  Signature client                                              Pour l’entreprise · Signature / Cachet
+
+
+
+
+                                             LCA Concession
+
+
+
+                                                  Page 1 / 1
+

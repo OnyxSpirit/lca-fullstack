@@ -1,0 +1,64 @@
+TAP version 13
+# Subtest: CRM-NEG-UI scope AGENCY compatible : bouton visible
+ok 1 - CRM-NEG-UI scope AGENCY compatible : bouton visible
+  ---
+  duration_ms: 1138.113902
+  type: 'test'
+  ...
+# Subtest: CRM-NEG-UI scope CONCESSION compatible : bouton visible
+ok 2 - CRM-NEG-UI scope CONCESSION compatible : bouton visible
+  ---
+  duration_ms: 238.88448
+  type: 'test'
+  ...
+# Subtest: CRM-NEG-UI scope GLOBAL compatible : bouton visible
+ok 3 - CRM-NEG-UI scope GLOBAL compatible : bouton visible
+  ---
+  duration_ms: 210.726506
+  type: 'test'
+  ...
+# Subtest: CRM-NEG-UI-01/07 utilisateur autorisé et devis convertible : bouton visible
+ok 4 - CRM-NEG-UI-01/07 utilisateur autorisé et devis convertible : bouton visible
+  ---
+  duration_ms: 251.660738
+  type: 'test'
+  ...
+# Subtest: CRM-NEG-UI permission absente quotations.convert : bouton absent
+ok 5 - CRM-NEG-UI permission absente quotations.convert : bouton absent
+  ---
+  duration_ms: 262.861101
+  type: 'test'
+  ...
+# Subtest: CRM-NEG-UI permission absente sales.create : bouton absent
+ok 6 - CRM-NEG-UI permission absente sales.create : bouton absent
+  ---
+  duration_ms: 238.679006
+  type: 'test'
+  ...
+# Subtest: CRM-NEG-UI-08 clic ouvre le parcours de conversion avec les identifiants liés
+ok 7 - CRM-NEG-UI-08 clic ouvre le parcours de conversion avec les identifiants liés
+  ---
+  duration_ms: 251.054603
+  type: 'test'
+  ...
+# Subtest: LOT1 archive absente : reprise visible, PDF et conversion bloqués
+ok 8 - LOT1 archive absente : reprise visible, PDF et conversion bloqués
+  ---
+  duration_ms: 213.224707
+  type: 'test'
+  ...
+# Subtest: CRM-NEG-UI F5 réhydrate les permissions serveur avant de décider l’action
+ok 9 - CRM-NEG-UI F5 réhydrate les permissions serveur avant de décider l’action
+  ---
+  duration_ms: 1311.289575
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4139.264202

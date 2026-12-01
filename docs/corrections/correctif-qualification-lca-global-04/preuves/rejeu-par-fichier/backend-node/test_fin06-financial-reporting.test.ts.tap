@@ -1,0 +1,58 @@
+TAP version 13
+# Subtest: FIN06-01..05 expose les domaines financiers sans inventer de comptabilité générale
+ok 1 - FIN06-01..05 expose les domaines financiers sans inventer de comptabilité générale
+  ---
+  duration_ms: 2.612599
+  type: 'test'
+  ...
+# Subtest: FIN06-06..10 applique périodes semi-ouvertes, date de référence et devises séparées
+ok 2 - FIN06-06..10 applique périodes semi-ouvertes, date de référence et devises séparées
+  ---
+  duration_ms: 0.783846
+  type: 'test'
+  ...
+# Subtest: FIN06-11..15 Treasury conserve les transferts visibles mais hors flux économiques
+ok 3 - FIN06-11..15 Treasury conserve les transferts visibles mais hors flux économiques
+  ---
+  duration_ms: 0.260461
+  type: 'test'
+  ...
+# Subtest: FIN06-16..20 facturation déduplique les remboursements modernes et historiques
+ok 4 - FIN06-16..20 facturation déduplique les remboursements modernes et historiques
+  ---
+  duration_ms: 0.360256
+  type: 'test'
+  ...
+# Subtest: FIN06-21..25 budgets ne consomment que les engagements approuvés
+ok 5 - FIN06-21..25 budgets ne consomment que les engagements approuvés
+  ---
+  duration_ms: 1.023135
+  type: 'test'
+  ...
+# Subtest: FIN06-26..30 fournisseurs utilisent validation, avoirs, mouvements et échéances
+ok 6 - FIN06-26..30 fournisseurs utilisent validation, avoirs, mouvements et échéances
+  ---
+  duration_ms: 0.923933
+  type: 'test'
+  ...
+# Subtest: FIN06-31..35 rémunérations restent agrégées et sous contrôle salaire
+ok 7 - FIN06-31..35 rémunérations restent agrégées et sous contrôle salaire
+  ---
+  duration_ms: 0.424824
+  type: 'test'
+  ...
+# Subtest: FIN06-36..40 RBAC, CSV et interface sont intégrés
+ok 8 - FIN06-36..40 RBAC, CSV et interface sont intégrés
+  ---
+  duration_ms: 0.337082
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 349.19527

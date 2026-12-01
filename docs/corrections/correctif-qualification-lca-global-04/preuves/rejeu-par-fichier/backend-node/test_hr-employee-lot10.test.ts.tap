@@ -1,0 +1,40 @@
+TAP version 13
+# Subtest: HR10-01..12 employé autonome, identité, salaire et GED sans user
+ok 1 - HR10-01..12 employé autonome, identité, salaire et GED sans user
+  ---
+  duration_ms: 62.499912
+  type: 'test'
+  ...
+# Subtest: HR10-LINK-01..14 liaison explicite conserve les ressources employé
+ok 2 - HR10-LINK-01..14 liaison explicite conserve les ressources employé
+  ---
+  duration_ms: 17.112317
+  type: 'test'
+  ...
+# Subtest: HR10-RBAC-01..12 scopes dynamiques et permission sensible persistée
+ok 3 - HR10-RBAC-01..12 scopes dynamiques et permission sensible persistée
+  ---
+  duration_ms: 31.061848
+  type: 'test'
+  ...
+# Subtest: HR10-MIG-01 historique conservé, backfill déterministe, unicité et FK sûre
+ok 4 - HR10-MIG-01 historique conservé, backfill déterministe, unicité et FK sûre
+  ---
+  duration_ms: 0.492763
+  type: 'test'
+  ...
+# Subtest: HR10-AUDIT-RT acteurs users et événements après transaction
+ok 5 - HR10-AUDIT-RT acteurs users et événements après transaction
+  ---
+  duration_ms: 10.318676
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 726.044046

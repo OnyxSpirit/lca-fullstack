@@ -6,6 +6,7 @@ import { asyncHandler } from '../../middleware/error-handler.js';
 import { emitToAgency } from '../../realtime/socket.js';
 import { HttpError } from '../../shared/http-error.js';
 import { notifyPermissions } from '../notifications/notification.service.js';
+import {prepareVehicleDocumentImage} from '../documents/vehicle-document-image.js';
 import {renderVehicleDocumentData} from '../documents/commercial-document.js';
 import {readDocumentFile} from '../documents/document-storage.js';
 import {archiveVehicleMovement,requireBusinessArchive} from '../documents/business-document.service.js';
@@ -137,7 +138,32 @@ vehicleRouter.get('/documents/business/vehicle/:id/pdf',requireAgencyBusinessPer
     query<RowDataPacket[]>('SELECT id,file_path,mime_type,sort_order,is_primary FROM vehicle_images WHERE vehicle_id=? ORDER BY is_primary DESC,sort_order,id',[id]),
     query<RowDataPacket[]>('SELECT vf.name FROM vehicle_feature_assignments vfa JOIN vehicle_features vf ON vf.id=vfa.feature_id WHERE vfa.vehicle_id=? ORDER BY vf.name',[id]),
   ]);
-  const images=await Promise.all(imageRows.map(async image=>{try{return{id:String(image.id),path:String(image.file_path),isPrimary:Boolean(image.is_primary),buffer:await readDocumentFile(String(image.file_path))}}catch(error){return{id:String(image.id),path:String(image.file_path),isPrimary:Boolean(image.is_primary),error:error instanceof Error?error.message:'Photographie illisible'}}}));
+  const images:Array<{id?:string;isPrimary?:boolean;buffer?:Buffer;error?:string;isIllustration?:boolean}>=[];
+  for (const image of imageRows) {
+    const metadata={id:String(image.id),isPrimary:Number(image.is_primary)===1};
+    try {
+      const buffer=await prepareVehicleDocumentImage(await readDocumentFile(String(image.file_path)),1200,720);
+      images.push({...metadata,buffer});
+    } catch {
+      images.push({...metadata,error:'Fichier indisponible ou illisible'});
+    }
+  }
+  if (!images.some(image=>image.buffer)) {
+    const [order]=row.vehicle_order_id==null?[]:await query<RowDataPacket[]>('SELECT illustration_path,version_id FROM vehicle_orders WHERE id=?',[row.vehicle_order_id]);
+    const illustrationProfile=profile??(order?.version_id==null?null:await resolveTechnicalProfileByVersion(pool,String(order.version_id)));
+    const catalogueImages=(Array.isArray(illustrationProfile?.images)?illustrationProfile.images:[]) as Array<{url:string;isPrimary:boolean;sortOrder:number;id:number}>;
+    const candidates=[order?.illustration_path,...catalogueImages.sort((a,b)=>Number(b.isPrimary)-Number(a.isPrimary)||a.sortOrder-b.sortOrder||a.id-b.id).map(image=>image.url)];
+    for (const candidate of candidates) {
+      if(!candidate)continue;
+      try {
+        const buffer=await prepareVehicleDocumentImage(await readDocumentFile(String(candidate)),1200,720);
+        images.push({buffer,isIllustration:true});
+        break;
+      } catch {
+        continue;
+      }
+    }
+  }
   const pdf=await renderVehicleDocumentData({...data,technicalValues:technical.values,features:featureRows.map(item=>String(item.name)),images});
   response.setHeader('Content-Type','application/pdf');response.setHeader('Content-Disposition',`${request.query.download==='true'?'attachment':'inline'}; filename="fiche-vehicule-${data.stockNumber}.pdf"`);response.send(pdf);
 }));

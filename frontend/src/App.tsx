@@ -66,13 +66,14 @@ function SessionBootstrap(){
 }
 const MODULE_PERMISSION: Record<ModuleKey, string> = { dashboard:'dashboard.view', modules:'dashboard.view', crm:'crm.prospect.view', showroom:'showroom.view', vehicles:'vehicles.view', sales:'sales.view', deliveries:'delivery.view', customers:'customers.view', service:'service.order.view', workshop:'workshop.view', parts:'parts.view', billing:'billing.view', treasury:'treasury.view', reports:'reporting.view', documents:'ged.view', hr:'hr.view', users:'users.view', settings:'settings.view', notifications:'notifications.view',activity:'activity.view' };
 function ModuleGuard({module,children}:{module:ModuleKey;children:React.ReactNode}) {
-  const can=useAuthStore(state=>state.can);
-  const allowed=module==='billing'?(can('billing.view')||can('billing.invoice.view')||can('billing.payment.view')||can('billing.payment.collect')):can(MODULE_PERMISSION[module]);
+  const allowed=useAuthStore(({can})=>module==='billing'
+    ? can('billing.view')||can('billing.invoice.view')||can('billing.payment.view')||can('billing.payment.collect')
+    : can(MODULE_PERMISSION[module]));
   return allowed?<>{children}</>:<AccessDeniedPage/>;
 }
-function PermissionGuard({permission,children}:{permission:string;children:React.ReactNode}){const can=useAuthStore(state=>state.can);return can(permission)?<>{children}</>:<AccessDeniedPage/>}
-function SecurityCenterGuard({children}:{children:React.ReactNode}){const can=useAuthStore(state=>state.can);return SECURITY_CENTER_PERMISSIONS.some(can)?<>{children}</>:<AccessDeniedPage/>}
-function UsersRbacGuard({children}:{children:React.ReactNode}){const can=useAuthStore(state=>state.can);return can('users.view')||can('roles.view')||SECURITY_CENTER_PERMISSIONS.some(can)?<>{children}</>:<AccessDeniedPage/>}
+function PermissionGuard({permission,children}:{permission:string;children:React.ReactNode}){const allowed=useAuthStore(state=>state.can(permission));return allowed?<>{children}</>:<AccessDeniedPage/>}
+function SecurityCenterGuard({children}:{children:React.ReactNode}){const allowed=useAuthStore(state=>SECURITY_CENTER_PERMISSIONS.some(state.can));return allowed?<>{children}</>:<AccessDeniedPage/>}
+function UsersRbacGuard({children}:{children:React.ReactNode}){const allowed=useAuthStore(({can})=>can('users.view')||can('roles.view')||SECURITY_CENTER_PERMISSIONS.some(can));return allowed?<>{children}</>:<AccessDeniedPage/>}
 function SettingsGuard({children}:{children:React.ReactNode}){const permissions=useAuthStore(state=>state.currentUser?.permissions);return canAccessSettings(permissions)?<>{children}</>:<AccessDeniedPage/>}
 function AccountingGuard({children}:{children:React.ReactNode}){const permissions=useAuthStore(state=>state.currentUser?.permissions);return canAccessAccounting(permissions)?<>{children}</>:<AccessDeniedPage/>}
 

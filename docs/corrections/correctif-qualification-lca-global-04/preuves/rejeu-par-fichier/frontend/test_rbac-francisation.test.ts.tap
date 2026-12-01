@@ -1,0 +1,58 @@
+TAP version 13
+# Subtest: RBAC-FR-01 les deux périmètres métier ont un libellé français
+ok 1 - RBAC-FR-01 les deux périmètres métier ont un libellé français
+  ---
+  duration_ms: 4.305373
+  type: 'test'
+  ...
+# Subtest: RBAC-FR-02 les regroupements sont traduits et dédupliqués
+ok 2 - RBAC-FR-02 les regroupements sont traduits et dédupliqués
+  ---
+  duration_ms: 0.556712
+  type: 'test'
+  ...
+# Subtest: RBAC-FR-03 chaque domaine technique présent dans le catalogue est francisé
+ok 3 - RBAC-FR-03 chaque domaine technique présent dans le catalogue est francisé
+  ---
+  duration_ms: 0.288876
+  type: 'test'
+  ...
+# Subtest: RBAC-FR-03 le vrai rôle système est présenté en français
+ok 4 - RBAC-FR-03 le vrai rôle système est présenté en français
+  ---
+  duration_ms: 0.321392
+  type: 'test'
+  ...
+# Subtest: RBAC-FR-04 aucun code technique n’est rendu dans la matrice
+ok 5 - RBAC-FR-04 aucun code technique n’est rendu dans la matrice
+  ---
+  duration_ms: 0.494672
+  type: 'test'
+  ...
+# Subtest: RBAC-FR-05 la création ne demande aucun code et délègue la génération
+ok 6 - RBAC-FR-05 la création ne demande aucun code et délègue la génération
+  ---
+  duration_ms: 0.298365
+  type: 'test'
+  ...
+# Subtest: RBAC-FR-06 le catalogue et les sélecteurs restent limités aux deux scopes
+ok 7 - RBAC-FR-06 le catalogue et les sélecteurs restent limités aux deux scopes
+  ---
+  duration_ms: 0.41504
+  type: 'test'
+  ...
+# Subtest: RBAC-FR-07 le sélecteur reste disponible pour corriger sans conversion automatique
+ok 8 - RBAC-FR-07 le sélecteur reste disponible pour corriger sans conversion automatique
+  ---
+  duration_ms: 0.286158
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 35.723403

@@ -1,0 +1,1420 @@
+TAP version 13
+# Subtest: test/accounting-treasury-global-corrections.test.ts
+ok 1 - test/accounting-treasury-global-corrections.test.ts
+  ---
+  duration_ms: 189.165522
+  type: 'test'
+  ...
+# Subtest: test/activity-lot12a.behavior.test.ts
+ok 2 - test/activity-lot12a.behavior.test.ts
+  ---
+  duration_ms: 220.223032
+  type: 'test'
+  ...
+# Subtest: test/activity-timezone.test.ts
+ok 3 - test/activity-timezone.test.ts
+  ---
+  duration_ms: 273.562211
+  type: 'test'
+  ...
+# Subtest: test/api-client-single-flight.test.ts
+ok 4 - test/api-client-single-flight.test.ts
+  ---
+  duration_ms: 7629.00128
+  type: 'test'
+  ...
+# Subtest: test/app-bootstrap-refresh-race.behavior.test.ts
+ok 5 - test/app-bootstrap-refresh-race.behavior.test.ts
+  ---
+  duration_ms: 4915.160452
+  type: 'test'
+  ...
+# Subtest: test/audit-final-corrections.test.ts
+ok 6 - test/audit-final-corrections.test.ts
+  ---
+  duration_ms: 226.604037
+  type: 'test'
+  ...
+# Subtest: test/avoir-remboursement-02.test.ts
+ok 7 - test/avoir-remboursement-02.test.ts
+  ---
+  duration_ms: 194.673142
+  type: 'test'
+  ...
+# Subtest: test/billing-creditnote-ux-01.test.ts
+ok 8 - test/billing-creditnote-ux-01.test.ts
+  ---
+  duration_ms: 178.072496
+  type: 'test'
+  ...
+# Subtest: test/billing-dynamic-rbac.test.ts
+ok 9 - test/billing-dynamic-rbac.test.ts
+  ---
+  duration_ms: 192.905534
+  type: 'test'
+  ...
+# Subtest: test/billing-pay-button.test.ts
+ok 10 - test/billing-pay-button.test.ts
+  ---
+  duration_ms: 193.822619
+  type: 'test'
+  ...
+# Subtest: test/billing-payment-destinations-cancellation.test.ts
+ok 11 - test/billing-payment-destinations-cancellation.test.ts
+  ---
+  duration_ms: 247.849148
+  type: 'test'
+  ...
+# Subtest: test/billing-stabilization.test.ts
+ok 12 - test/billing-stabilization.test.ts
+  ---
+  duration_ms: 186.334914
+  type: 'test'
+  ...
+# Subtest: test/budget-treasury-integration.test.ts
+ok 13 - test/budget-treasury-integration.test.ts
+  ---
+  duration_ms: 255.331747
+  type: 'test'
+  ...
+# Subtest: test/business-archive-status-lot3a.test.ts
+ok 14 - test/business-archive-status-lot3a.test.ts
+  ---
+  duration_ms: 201.15132
+  type: 'test'
+  ...
+# Subtest: test/business-timezone-formatting.test.ts
+ok 15 - test/business-timezone-formatting.test.ts
+  ---
+  duration_ms: 280.913492
+  type: 'test'
+  ...
+# Subtest: test/collaborator-hr-regression-b3420.test.ts
+ok 16 - test/collaborator-hr-regression-b3420.test.ts
+  ---
+  duration_ms: 214.807511
+  type: 'test'
+  ...
+# Subtest: test/commercial-final-workflow.test.ts
+ok 17 - test/commercial-final-workflow.test.ts
+  ---
+  duration_ms: 187.651148
+  type: 'test'
+  ...
+# Subtest: test/commercial-role-alignment.test.ts
+ok 18 - test/commercial-role-alignment.test.ts
+  ---
+  duration_ms: 210.167713
+  type: 'test'
+  ...
+# Subtest: test/commercial-tax.test.ts
+ok 19 - test/commercial-tax.test.ts
+  ---
+  duration_ms: 197.676508
+  type: 'test'
+  ...
+# Subtest: test/commercial-workflow.test.ts
+ok 20 - test/commercial-workflow.test.ts
+  ---
+  duration_ms: 238.099325
+  type: 'test'
+  ...
+# Subtest: test/concession-workflow-conformity.test.ts
+ok 21 - test/concession-workflow-conformity.test.ts
+  ---
+  duration_ms: 212.058224
+  type: 'test'
+  ...
+# Subtest: test/correctif-erp-global-01.test.ts
+ok 22 - test/correctif-erp-global-01.test.ts
+  ---
+  duration_ms: 203.808545
+  type: 'test'
+  ...
+# Subtest: test/correctif-lca-stock-01.behavior.test.ts
+ok 23 - test/correctif-lca-stock-01.behavior.test.ts
+  ---
+  duration_ms: 218.903483
+  type: 'test'
+  ...
+# Subtest: test/correctif-lca-stock-sav-01.behavior.test.ts
+ok 24 - test/correctif-lca-stock-sav-01.behavior.test.ts
+  ---
+  duration_ms: 167.161582
+  type: 'test'
+  ...
+# Subtest: test/crm-appointment-context-b3461.test.ts
+ok 25 - test/crm-appointment-context-b3461.test.ts
+  ---
+  duration_ms: 176.003449
+  type: 'test'
+  ...
+# Subtest: test/crm-appointment-duplicate-b341.behavior.test.ts
+ok 26 - test/crm-appointment-duplicate-b341.behavior.test.ts
+  ---
+  duration_ms: 9331.207117
+  type: 'test'
+  ...
+# Subtest: test/crm-appointment.behavior.test.ts
+ok 27 - test/crm-appointment.behavior.test.ts
+  ---
+  duration_ms: 9516.388048
+  type: 'test'
+  ...
+# Subtest: test/crm-business-timezone.test.ts
+ok 28 - test/crm-business-timezone.test.ts
+  ---
+  duration_ms: 207.994068
+  type: 'test'
+  ...
+# Subtest: test/crm-commercial-progress-b346.behavior.test.ts
+ok 29 - test/crm-commercial-progress-b346.behavior.test.ts
+  ---
+  duration_ms: 7011.867631
+  type: 'test'
+  ...
+# Subtest: test/crm-dynamic-rbac.test.ts
+ok 30 - test/crm-dynamic-rbac.test.ts
+  ---
+  duration_ms: 304.277729
+  type: 'test'
+  ...
+# Subtest: test/crm-functional-reliability.test.ts
+ok 31 - test/crm-functional-reliability.test.ts
+  ---
+  duration_ms: 264.864967
+  type: 'test'
+  ...
+# Subtest: test/crm-negotiation-regression.test.ts
+ok 32 - test/crm-negotiation-regression.test.ts
+  ---
+  duration_ms: 217.696649
+  type: 'test'
+  ...
+# Subtest: test/crm-negotiation-ui.behavior.test.ts
+ok 33 - test/crm-negotiation-ui.behavior.test.ts
+  ---
+  duration_ms: 10853.130104
+  type: 'test'
+  ...
+# Subtest: test/crm-pagination-final.test.ts
+ok 34 - test/crm-pagination-final.test.ts
+  ---
+  duration_ms: 245.517391
+  type: 'test'
+  ...
+# Subtest: test/crm-realtime-synchronization.test.ts
+ok 35 - test/crm-realtime-synchronization.test.ts
+  ---
+  duration_ms: 305.782956
+  type: 'test'
+  ...
+# Subtest: test/crm-reassignment.behavior.test.ts
+ok 36 - test/crm-reassignment.behavior.test.ts
+  ---
+  duration_ms: 11342.678104
+  type: 'test'
+  ...
+# Subtest: test/crm-receptionist-assignment.test.ts
+ok 37 - test/crm-receptionist-assignment.test.ts
+  ---
+  duration_ms: 277.69117
+  type: 'test'
+  ...
+# Subtest: test/crm-sales-simplification.test.ts
+ok 38 - test/crm-sales-simplification.test.ts
+  ---
+  duration_ms: 300.434922
+  type: 'test'
+  ...
+# Subtest: test/crm-search.behavior.test.ts
+ok 39 - test/crm-search.behavior.test.ts
+  ---
+  duration_ms: 6288.452462
+  type: 'test'
+  ...
+# Subtest: test/crm-stabilization.test.ts
+ok 40 - test/crm-stabilization.test.ts
+  ---
+  duration_ms: 254.097087
+  type: 'test'
+  ...
+# Subtest: test/crm02-test-drive-availability.test.ts
+ok 41 - test/crm02-test-drive-availability.test.ts
+  ---
+  duration_ms: 235.564116
+  type: 'test'
+  ...
+# Subtest: test/customer-360-pagination-b345.test.ts
+ok 42 - test/customer-360-pagination-b345.test.ts
+  ---
+  duration_ms: 629.168548
+  type: 'test'
+  ...
+# Subtest: test/customers-360-stabilization.test.ts
+ok 43 - test/customers-360-stabilization.test.ts
+  ---
+  duration_ms: 543.980375
+  type: 'test'
+  ...
+# Subtest: test/customers-dynamic-rbac.test.ts
+ok 44 - test/customers-dynamic-rbac.test.ts
+  ---
+  duration_ms: 336.839579
+  type: 'test'
+  ...
+# Subtest: test/customers-list-pagination-b3451.test.ts
+ok 45 - test/customers-list-pagination-b3451.test.ts
+  ---
+  duration_ms: 6375.210148
+  type: 'test'
+  ...
+# Subtest: test/customers-search.behavior.test.ts
+ok 46 - test/customers-search.behavior.test.ts
+  ---
+  duration_ms: 5147.814855
+  type: 'test'
+  ...
+# Subtest: test/dashboard-corrections.test.ts
+ok 47 - test/dashboard-corrections.test.ts
+  ---
+  duration_ms: 1339.929012
+  type: 'test'
+  ...
+# Subtest: test/dashboard-navigation-search-transversal.test.ts
+ok 48 - test/dashboard-navigation-search-transversal.test.ts
+  ---
+  duration_ms: 210.546949
+  type: 'test'
+  ...
+# Subtest: test/delivery-candidate.behavior.test.ts
+ok 49 - test/delivery-candidate.behavior.test.ts
+  ---
+  duration_ms: 7274.696131
+  type: 'test'
+  ...
+# Subtest: test/delivery-checklist-configurable.test.ts
+ok 50 - test/delivery-checklist-configurable.test.ts
+  ---
+  duration_ms: 138.388807
+  type: 'test'
+  ...
+# Subtest: test/delivery-document-security.test.ts
+ok 51 - test/delivery-document-security.test.ts
+  ---
+  duration_ms: 2222.960931
+  type: 'test'
+  ...
+# Subtest: test/delivery-financial-authorization.test.ts
+ok 52 - test/delivery-financial-authorization.test.ts
+  ---
+  duration_ms: 230.820839
+  type: 'test'
+  ...
+# Subtest: test/delivery-services.test.ts
+ok 53 - test/delivery-services.test.ts
+  ---
+  duration_ms: 200.274625
+  type: 'test'
+  ...
+# Subtest: test/delivery-stabilization.test.ts
+ok 54 - test/delivery-stabilization.test.ts
+  ---
+  duration_ms: 201.749177
+  type: 'test'
+  ...
+# Subtest: test/document-identity-settings.test.ts
+ok 55 - test/document-identity-settings.test.ts
+  ---
+  duration_ms: 195.497506
+  type: 'test'
+  ...
+# Subtest: test/document-logo-final.test.ts
+ok 56 - test/document-logo-final.test.ts
+  ---
+  duration_ms: 222.757635
+  type: 'test'
+  ...
+# Subtest: test/document-marks-lot13.behavior.test.ts
+ok 57 - test/document-marks-lot13.behavior.test.ts
+  ---
+  duration_ms: 241.868328
+  type: 'test'
+  ...
+# Subtest: test/document-policy-form-correctif.test.ts
+ok 58 - test/document-policy-form-correctif.test.ts
+  ---
+  duration_ms: 1824.744336
+  type: 'test'
+  ...
+# Subtest: test/document-preview.test.ts
+ok 59 - test/document-preview.test.ts
+  ---
+  duration_ms: 288.703781
+  type: 'test'
+  ...
+# Subtest: test/dynamic-permissions.test.ts
+ok 60 - test/dynamic-permissions.test.ts
+  ---
+  duration_ms: 1795.048863
+  type: 'test'
+  ...
+# Subtest: test/erp-form-ux02.behavior.test.ts
+ok 61 - test/erp-form-ux02.behavior.test.ts
+  ---
+  duration_ms: 251.633253
+  type: 'test'
+  ...
+# Subtest: test/erp-pagination-lot-01.test.ts
+ok 62 - test/erp-pagination-lot-01.test.ts
+  ---
+  duration_ms: 183.676503
+  type: 'test'
+  ...
+# Subtest: test/erp-pagination-lot-03.test.ts
+ok 63 - test/erp-pagination-lot-03.test.ts
+  ---
+  duration_ms: 212.342494
+  type: 'test'
+  ...
+# Subtest: test/erp-warranty-lifecycle-01.behavior.test.ts
+ok 64 - test/erp-warranty-lifecycle-01.behavior.test.ts
+  ---
+  duration_ms: 172.059905
+  type: 'test'
+  ...
+# Subtest: test/erp-warranty-lifecycle-02.behavior.test.ts
+ok 65 - test/erp-warranty-lifecycle-02.behavior.test.ts
+  ---
+  duration_ms: 164.052731
+  type: 'test'
+  ...
+# Subtest: test/erp-warranty-lifecycle-03.behavior.test.ts
+ok 66 - test/erp-warranty-lifecycle-03.behavior.test.ts
+  ---
+  duration_ms: 306.168284
+  type: 'test'
+  ...
+# Subtest: test/erp19-parts-workflow.behavior.test.ts
+ok 67 - test/erp19-parts-workflow.behavior.test.ts
+  ---
+  duration_ms: 190.432204
+  type: 'test'
+  ...
+# Subtest: test/evolution-lca-01.behavior.test.ts
+ok 68 - test/evolution-lca-01.behavior.test.ts
+  ---
+  duration_ms: 186.588749
+  type: 'test'
+  ...
+# Subtest: test/evolution-lca-03-finalization.test.ts
+ok 69 - test/evolution-lca-03-finalization.test.ts
+  ---
+  duration_ms: 286.33788
+  type: 'test'
+  ...
+# Subtest: test/evolution-lca-sav-02.behavior.test.ts
+ok 70 - test/evolution-lca-sav-02.behavior.test.ts
+  ---
+  duration_ms: 243.895933
+  type: 'test'
+  ...
+# Subtest: test/external-vehicle-reception.behavior.test.ts
+ok 71 - test/external-vehicle-reception.behavior.test.ts
+  ---
+  duration_ms: 293.622921
+  type: 'test'
+  ...
+# Subtest: test/external-workshop-customers.behavior.test.ts
+ok 72 - test/external-workshop-customers.behavior.test.ts
+  ---
+  duration_ms: 383.722741
+  type: 'test'
+  ...
+# Subtest: test/fin01-billing-export.test.ts
+ok 73 - test/fin01-billing-export.test.ts
+  ---
+  duration_ms: 535.396646
+  type: 'test'
+  ...
+# Subtest: test/fin02-budget-approval.test.ts
+ok 74 - test/fin02-budget-approval.test.ts
+  ---
+  duration_ms: 404.172621
+  type: 'test'
+  ...
+# Subtest: test/fin03-treasury-coverage.test.ts
+ok 75 - test/fin03-treasury-coverage.test.ts
+  ---
+  duration_ms: 234.049222
+  type: 'test'
+  ...
+# Subtest: test/fin04-remunerations.test.ts
+ok 76 - test/fin04-remunerations.test.ts
+  ---
+  duration_ms: 345.626272
+  type: 'test'
+  ...
+# Subtest: test/fin08-financial-ux.test.ts
+ok 77 - test/fin08-financial-ux.test.ts
+  ---
+  duration_ms: 330.280727
+  type: 'test'
+  ...
+# Subtest: test/final-corrections-lot1.behavior.test.ts
+ok 78 - test/final-corrections-lot1.behavior.test.ts
+  ---
+  duration_ms: 360.517136
+  type: 'test'
+  ...
+# Subtest: test/fiscal-enterprise.behavior.test.ts
+ok 79 - test/fiscal-enterprise.behavior.test.ts
+  ---
+  duration_ms: 263.390489
+  type: 'test'
+  ...
+# Subtest: test/ged-billing-recovery-lot3b.test.ts
+ok 80 - test/ged-billing-recovery-lot3b.test.ts
+  ---
+  duration_ms: 251.871618
+  type: 'test'
+  ...
+# Subtest: test/ged-business-documents.test.ts
+ok 81 - test/ged-business-documents.test.ts
+  ---
+  duration_ms: 269.518236
+  type: 'test'
+  ...
+# Subtest: test/ged-credit-return-recovery-lot3c.test.ts
+ok 82 - test/ged-credit-return-recovery-lot3c.test.ts
+  ---
+  duration_ms: 272.436751
+  type: 'test'
+  ...
+# Subtest: test/ged-final-security.test.ts
+ok 83 - test/ged-final-security.test.ts
+  ---
+  duration_ms: 262.103119
+  type: 'test'
+  ...
+# Subtest: test/ged-ux-02.behavior.test.ts
+ok 84 - test/ged-ux-02.behavior.test.ts
+  ---
+  duration_ms: 303.792135
+  type: 'test'
+  ...
+# Subtest: test/ged-ux-03.behavior.test.ts
+ok 85 - test/ged-ux-03.behavior.test.ts
+  ---
+  duration_ms: 246.088104
+  type: 'test'
+  ...
+# Subtest: test/harmonisation-fr-b347.test.ts
+ok 86 - test/harmonisation-fr-b347.test.ts
+  ---
+  duration_ms: 301.960442
+  type: 'test'
+  ...
+# Subtest: test/hr-administration.test.ts
+ok 87 - test/hr-administration.test.ts
+  ---
+  duration_ms: 327.862537
+  type: 'test'
+  ...
+# Subtest: test/hr-bonus-lot11c.behavior.test.ts
+ok 88 - test/hr-bonus-lot11c.behavior.test.ts
+  ---
+  duration_ms: 309.287496
+  type: 'test'
+  ...
+# Subtest: test/hr-contract-lot11a.behavior.test.ts
+ok 89 - test/hr-contract-lot11a.behavior.test.ts
+  ---
+  duration_ms: 338.976443
+  type: 'test'
+  ...
+# Subtest: test/hr-employee-lot10.behavior.test.ts
+ok 90 - test/hr-employee-lot10.behavior.test.ts
+  ---
+  duration_ms: 2276.06762
+  type: 'test'
+  ...
+# Subtest: test/hr-employee-photos-b3421.test.ts
+ok 91 - test/hr-employee-photos-b3421.test.ts
+  ---
+  duration_ms: 394.465826
+  type: 'test'
+  ...
+# Subtest: test/hr-empty-database.behavior.test.ts
+ok 92 - test/hr-empty-database.behavior.test.ts
+  ---
+  duration_ms: 456.744953
+  type: 'test'
+  ...
+# Subtest: test/hr-expense-cancellation-kpi.test.ts
+ok 93 - test/hr-expense-cancellation-kpi.test.ts
+  ---
+  duration_ms: 423.501666
+  type: 'test'
+  ...
+# Subtest: test/hr-lazy-sections-lot14b2a.test.ts
+ok 94 - test/hr-lazy-sections-lot14b2a.test.ts
+  ---
+  duration_ms: 585.811851
+  type: 'test'
+  ...
+# Subtest: test/hr-leave-lot11b.behavior.test.ts
+ok 95 - test/hr-leave-lot11b.behavior.test.ts
+  ---
+  duration_ms: 438.220803
+  type: 'test'
+  ...
+# Subtest: test/hr-treasury-corrections.behavior.test.ts
+ok 96 - test/hr-treasury-corrections.behavior.test.ts
+  ---
+  duration_ms: 329.526874
+  type: 'test'
+  ...
+# Subtest: test/initial-loading-lot14b1.test.ts
+ok 97 - test/initial-loading-lot14b1.test.ts
+  ---
+  duration_ms: 2315.255009
+  type: 'test'
+  ...
+# Subtest: test/invoice-veh-lock-01.test.ts
+ok 98 - test/invoice-veh-lock-01.test.ts
+  ---
+  duration_ms: 202.918947
+  type: 'test'
+  ...
+# Subtest: test/lot1-treasury-modernization.test.ts
+ok 99 - test/lot1-treasury-modernization.test.ts
+  ---
+  duration_ms: 331.626847
+  type: 'test'
+  ...
+# Subtest: test/lot2-accounting-ui.test.ts
+ok 100 - test/lot2-accounting-ui.test.ts
+  ---
+  duration_ms: 475.876377
+  type: 'test'
+  ...
+# Subtest: test/lot3-accounting-ui.test.ts
+ok 101 - test/lot3-accounting-ui.test.ts
+  ---
+  duration_ms: 352.365347
+  type: 'test'
+  ...
+# Subtest: test/lot4-accounting-automation-ui.test.ts
+ok 102 - test/lot4-accounting-automation-ui.test.ts
+  ---
+  duration_ms: 215.60979
+  type: 'test'
+  ...
+# Subtest: test/multi-agency-user-finalization.test.ts
+ok 103 - test/multi-agency-user-finalization.test.ts
+  ---
+  duration_ms: 288.978839
+  type: 'test'
+  ...
+# Subtest: test/navigation.test.ts
+ok 104 - test/navigation.test.ts
+  ---
+  duration_ms: 1315.250159
+  type: 'test'
+  ...
+# Subtest: test/no-native-browser-dialogs.test.ts
+ok 105 - test/no-native-browser-dialogs.test.ts
+  ---
+  duration_ms: 196.132336
+  type: 'test'
+  ...
+# Subtest: test/notif-rbac02.behavior.test.ts
+ok 106 - test/notif-rbac02.behavior.test.ts
+  ---
+  duration_ms: 168.183981
+  type: 'test'
+  ...
+# Subtest: test/notif-ux01.behavior.test.ts
+ok 107 - test/notif-ux01.behavior.test.ts
+  ---
+  duration_ms: 179.127498
+  type: 'test'
+  ...
+# Subtest: test/notification-center-p0-p1.test.ts
+ok 108 - test/notification-center-p0-p1.test.ts
+  ---
+  duration_ms: 164.232048
+  type: 'test'
+  ...
+# Subtest: test/notification-presentation.test.ts
+ok 109 - test/notification-presentation.test.ts
+  ---
+  duration_ms: 695.206603
+  type: 'test'
+  ...
+# Subtest: test/notifications-historical-context.test.ts
+ok 110 - test/notifications-historical-context.test.ts
+  ---
+  duration_ms: 276.472171
+  type: 'test'
+  ...
+# Subtest: test/notifications-reliability.test.ts
+ok 111 - test/notifications-reliability.test.ts
+  ---
+  duration_ms: 216.787502
+  type: 'test'
+  ...
+# Subtest: test/numeric-input-ux.behavior.test.ts
+ok 112 - test/numeric-input-ux.behavior.test.ts
+  ---
+  duration_ms: 246.77851
+  type: 'test'
+  ...
+# Subtest: test/operational-settings-compliance.test.ts
+ok 113 - test/operational-settings-compliance.test.ts
+  ---
+  duration_ms: 257.273905
+  type: 'test'
+  ...
+# Subtest: test/ops-ux01.behavior.test.ts
+ok 114 - test/ops-ux01.behavior.test.ts
+  ---
+  duration_ms: 375.402049
+  type: 'test'
+  ...
+# Subtest: test/pagination-global-foundation.test.ts
+ok 115 - test/pagination-global-foundation.test.ts
+  ---
+  duration_ms: 237.516775
+  type: 'test'
+  ...
+# Subtest: test/pagination-lot02.behavior.test.ts
+ok 116 - test/pagination-lot02.behavior.test.ts
+  ---
+  duration_ms: 362.683573
+  type: 'test'
+  ...
+# Subtest: test/pagination-server-finalization.test.ts
+ok 117 - test/pagination-server-finalization.test.ts
+  ---
+  duration_ms: 321.649919
+  type: 'test'
+  ...
+# Subtest: test/parts-rbac.test.ts
+ok 118 - test/parts-rbac.test.ts
+  ---
+  duration_ms: 321.176395
+  type: 'test'
+  ...
+# Subtest: test/personnel-unified-b3423-lot3.test.ts
+ok 119 - test/personnel-unified-b3423-lot3.test.ts
+  ---
+  duration_ms: 264.835209
+  type: 'test'
+  ...
+# Subtest: test/pr04-parts-location-list.behavior.test.ts
+ok 120 - test/pr04-parts-location-list.behavior.test.ts
+  ---
+  duration_ms: 323.130851
+  type: 'test'
+  ...
+# Subtest: test/pr06-purchase-order-cancellation.behavior.test.ts
+ok 121 - test/pr06-purchase-order-cancellation.behavior.test.ts
+  ---
+  duration_ms: 319.959125
+  type: 'test'
+  ...
+# Subtest: test/preproduction-corrections.test.ts
+ok 122 - test/preproduction-corrections.test.ts
+  ---
+  duration_ms: 222.761212
+  type: 'test'
+  ...
+# Subtest: test/provider-contracts-b3423-lot4-1.test.ts
+ok 123 - test/provider-contracts-b3423-lot4-1.test.ts
+  ---
+  duration_ms: 197.796914
+  type: 'test'
+  ...
+# Subtest: test/provider-contracts-b3423-lot4.test.ts
+ok 124 - test/provider-contracts-b3423-lot4.test.ts
+  ---
+  duration_ms: 204.826532
+  type: 'test'
+  ...
+# Subtest: test/provider-finance-selectors-b3423-lot7.test.ts
+ok 125 - test/provider-finance-selectors-b3423-lot7.test.ts
+  ---
+  duration_ms: 235.409614
+  type: 'test'
+  ...
+# Subtest: test/provider-media-upload-harmonization.test.ts
+ok 126 - test/provider-media-upload-harmonization.test.ts
+  ---
+  duration_ms: 207.373569
+  type: 'test'
+  ...
+# Subtest: test/provider-profiles-b3423-lot2.test.ts
+ok 127 - test/provider-profiles-b3423-lot2.test.ts
+  ---
+  duration_ms: 378.065545
+  type: 'test'
+  ...
+# Subtest: test/provider-remuneration-finance-b3423-lot6.test.ts
+ok 128 - test/provider-remuneration-finance-b3423-lot6.test.ts
+  ---
+  duration_ms: 238.808323
+  type: 'test'
+  ...
+# Subtest: test/provider-remunerations-b3423-lot5.test.ts
+ok 129 - test/provider-remunerations-b3423-lot5.test.ts
+  ---
+  duration_ms: 197.872952
+  type: 'test'
+  ...
+# Subtest: test/pwa.test.ts
+ok 130 - test/pwa.test.ts
+  ---
+  duration_ms: 213.754576
+  type: 'test'
+  ...
+# Subtest: test/qgp-server-pagination.test.ts
+ok 131 - test/qgp-server-pagination.test.ts
+  ---
+  duration_ms: 223.01054
+  type: 'test'
+  ...
+# Subtest: test/quotations-dynamic-rbac.test.ts
+ok 132 - test/quotations-dynamic-rbac.test.ts
+  ---
+  duration_ms: 527.678998
+  type: 'test'
+  ...
+# Subtest: test/rbac-francisation.test.ts
+ok 133 - test/rbac-francisation.test.ts
+  ---
+  duration_ms: 304.476111
+  type: 'test'
+  ...
+# Subtest: test/rbac-role-edit.test.ts
+ok 134 - test/rbac-role-edit.test.ts
+  ---
+  duration_ms: 320.783862
+  type: 'test'
+  ...
+# Subtest: test/rbac-scope-interface.test.ts
+ok 135 - test/rbac-scope-interface.test.ts
+  ---
+  duration_ms: 219.531278
+  type: 'test'
+  ...
+# Subtest: test/receptionist-rbac.test.ts
+ok 136 - test/receptionist-rbac.test.ts
+  ---
+  duration_ms: 237.887384
+  type: 'test'
+  ...
+# Subtest: test/recette-corr01-financial-dialogs.test.ts
+ok 137 - test/recette-corr01-financial-dialogs.test.ts
+  ---
+  duration_ms: 218.964888
+  type: 'test'
+  ...
+# Subtest: test/recette-critique-01.test.ts
+ok 138 - test/recette-critique-01.test.ts
+  ---
+  duration_ms: 629.289372
+  type: 'test'
+  ...
+# Subtest: test/recette-critique-02.test.ts
+ok 139 - test/recette-critique-02.test.ts
+  ---
+  duration_ms: 346.411416
+  type: 'test'
+  ...
+# Subtest: test/recette-critique-03.test.ts
+ok 140 - test/recette-critique-03.test.ts
+  ---
+  duration_ms: 1006.70397
+  type: 'test'
+  ...
+# Subtest: test/remuneration-budget-dialog.test.ts
+ok 141 - test/remuneration-budget-dialog.test.ts
+  ---
+  duration_ms: 202.740092
+  type: 'test'
+  ...
+# Subtest: test/repair-order-paths.behavior.test.ts
+ok 142 - test/repair-order-paths.behavior.test.ts
+  ---
+  duration_ms: 200.492808
+  type: 'test'
+  ...
+# Subtest: test/repair-order-vehicle-selection.test.ts
+ok 143 - test/repair-order-vehicle-selection.test.ts
+  ---
+  duration_ms: 196.840125
+  type: 'test'
+  ...
+# Subtest: test/reporting-bi-permissions.test.ts
+ok 144 - test/reporting-bi-permissions.test.ts
+  ---
+  duration_ms: 187.312619
+  type: 'test'
+  ...
+# Subtest: test/reporting-consolidated.behavior.test.ts
+ok 145 - test/reporting-consolidated.behavior.test.ts
+  ---
+  duration_ms: 195.143461
+  type: 'test'
+  ...
+# Subtest: test/rh-stock-ux02.behavior.test.ts
+ok 146 - test/rh-stock-ux02.behavior.test.ts
+  ---
+  duration_ms: 272.770647
+  type: 'test'
+  ...
+# Subtest: test/rh-treasury-pagination-reservations.test.ts
+ok 147 - test/rh-treasury-pagination-reservations.test.ts
+  ---
+  duration_ms: 265.859007
+  type: 'test'
+  ...
+# Subtest: test/rh-treasury-ux-corrections.test.ts
+ok 148 - test/rh-treasury-ux-corrections.test.ts
+  ---
+  duration_ms: 345.55225
+  type: 'test'
+  ...
+# Subtest: test/role-status-rbac.behavior.test.ts
+ok 149 - test/role-status-rbac.behavior.test.ts
+  ---
+  duration_ms: 7894.776831
+  type: 'test'
+  ...
+# Subtest: test/route-lazy-loading.test.ts
+ok 150 - test/route-lazy-loading.test.ts
+  ---
+  duration_ms: 166.842582
+  type: 'test'
+  ...
+# Subtest: test/sale-cancel-finance-01.test.ts
+ok 151 - test/sale-cancel-finance-01.test.ts
+  ---
+  duration_ms: 174.019133
+  type: 'test'
+  ...
+# Subtest: test/sale-direct-tax-01.test.ts
+ok 152 - test/sale-direct-tax-01.test.ts
+  ---
+  duration_ms: 181.060244
+  type: 'test'
+  ...
+# Subtest: test/sale-financial-gate.test.ts
+ok 153 - test/sale-financial-gate.test.ts
+  ---
+  duration_ms: 189.493535
+  type: 'test'
+  ...
+# Subtest: test/sale-payment-label.test.ts
+ok 154 - test/sale-payment-label.test.ts
+  ---
+  duration_ms: 203.450275
+  type: 'test'
+  ...
+# Subtest: test/sale-wizard.behavior.test.ts
+ok 155 - test/sale-wizard.behavior.test.ts
+  ---
+  duration_ms: 3166.297387
+  type: 'test'
+  ...
+# Subtest: test/sales-dynamic-rbac.test.ts
+ok 156 - test/sales-dynamic-rbac.test.ts
+  ---
+  duration_ms: 239.63626
+  type: 'test'
+  ...
+# Subtest: test/sales-sections-navigation.test.ts
+ok 157 - test/sales-sections-navigation.test.ts
+  ---
+  duration_ms: 244.62471
+  type: 'test'
+  ...
+# Subtest: test/sav-abandon-or-02.test.ts
+ok 158 - test/sav-abandon-or-02.test.ts
+  ---
+  duration_ms: 304.809603
+  type: 'test'
+  ...
+# Subtest: test/sav-encaissement-02.test.ts
+ok 159 - test/sav-encaissement-02.test.ts
+  ---
+  duration_ms: 220.661539
+  type: 'test'
+  ...
+# Subtest: test/sav-finance-03.test.ts
+ok 160 - test/sav-finance-03.test.ts
+  ---
+  duration_ms: 239.298003
+  type: 'test'
+  ...
+# Subtest: test/sav-journal-reporting-final.behavior.test.ts
+ok 161 - test/sav-journal-reporting-final.behavior.test.ts
+  ---
+  duration_ms: 199.588666
+  type: 'test'
+  ...
+# Subtest: test/sav-or-restore-01.behavior.test.ts
+ok 162 - test/sav-or-restore-01.behavior.test.ts
+  ---
+  duration_ms: 200.631035
+  type: 'test'
+  ...
+# Subtest: test/sav-or-ux03.behavior.test.ts
+ok 163 - test/sav-or-ux03.behavior.test.ts
+  ---
+  duration_ms: 200.271713
+  type: 'test'
+  ...
+# Subtest: test/sav-or-ux04.behavior.test.ts
+ok 164 - test/sav-or-ux04.behavior.test.ts
+  ---
+  duration_ms: 232.845115
+  type: 'test'
+  ...
+# Subtest: test/sav-or-ux05.behavior.test.ts
+ok 165 - test/sav-or-ux05.behavior.test.ts
+  ---
+  duration_ms: 276.170367
+  type: 'test'
+  ...
+# Subtest: test/sav-or-ux06.behavior.test.ts
+ok 166 - test/sav-or-ux06.behavior.test.ts
+  ---
+  duration_ms: 215.258295
+  type: 'test'
+  ...
+# Subtest: test/sav-or-workflow-01.behavior.test.ts
+ok 167 - test/sav-or-workflow-01.behavior.test.ts
+  ---
+  duration_ms: 206.991488
+  type: 'test'
+  ...
+# Subtest: test/sav-or10-13.behavior.test.ts
+ok 168 - test/sav-or10-13.behavior.test.ts
+  ---
+  duration_ms: 241.7796
+  type: 'test'
+  ...
+# Subtest: test/sav-or16-18.behavior.test.ts
+ok 169 - test/sav-or16-18.behavior.test.ts
+  ---
+  duration_ms: 211.615818
+  type: 'test'
+  ...
+# Subtest: test/sav-or19.behavior.test.ts
+ok 170 - test/sav-or19.behavior.test.ts
+  ---
+  duration_ms: 302.212904
+  type: 'test'
+  ...
+# Subtest: test/sav-or20.behavior.test.ts
+ok 171 - test/sav-or20.behavior.test.ts
+  ---
+  duration_ms: 216.796665
+  type: 'test'
+  ...
+# Subtest: test/sav-or21.behavior.test.ts
+ok 172 - test/sav-or21.behavior.test.ts
+  ---
+  duration_ms: 247.499576
+  type: 'test'
+  ...
+# Subtest: test/sav-or22.behavior.test.ts
+ok 173 - test/sav-or22.behavior.test.ts
+  ---
+  duration_ms: 202.853343
+  type: 'test'
+  ...
+# Subtest: test/sav-or23.behavior.test.ts
+ok 174 - test/sav-or23.behavior.test.ts
+  ---
+  duration_ms: 209.576592
+  type: 'test'
+  ...
+# Subtest: test/sav-or24.behavior.test.ts
+ok 175 - test/sav-or24.behavior.test.ts
+  ---
+  duration_ms: 403.883335
+  type: 'test'
+  ...
+# Subtest: test/sav-or25.behavior.test.ts
+ok 176 - test/sav-or25.behavior.test.ts
+  ---
+  duration_ms: 206.932245
+  type: 'test'
+  ...
+# Subtest: test/sav-warranty-ui-06.behavior.test.ts
+ok 177 - test/sav-warranty-ui-06.behavior.test.ts
+  ---
+  duration_ms: 341.007333
+  type: 'test'
+  ...
+# Subtest: test/sav-warranty-ui-07.behavior.test.ts
+ok 178 - test/sav-warranty-ui-07.behavior.test.ts
+  ---
+  duration_ms: 229.493037
+  type: 'test'
+  ...
+# Subtest: test/sav-warranty-ui-08.behavior.test.ts
+ok 179 - test/sav-warranty-ui-08.behavior.test.ts
+  ---
+  duration_ms: 396.811385
+  type: 'test'
+  ...
+# Subtest: test/sav-warranty-v1.behavior.test.ts
+ok 180 - test/sav-warranty-v1.behavior.test.ts
+  ---
+  duration_ms: 257.143112
+  type: 'test'
+  ...
+# Subtest: test/sav-warranty-workflow-05.behavior.test.ts
+ok 181 - test/sav-warranty-workflow-05.behavior.test.ts
+  ---
+  duration_ms: 266.145419
+  type: 'test'
+  ...
+# Subtest: test/service-dynamic-rbac.test.ts
+ok 182 - test/service-dynamic-rbac.test.ts
+  ---
+  duration_ms: 335.074153
+  type: 'test'
+  ...
+# Subtest: test/session-isolation.behavior.test.ts
+ok 183 - test/session-isolation.behavior.test.ts
+  ---
+  duration_ms: 6827.715151
+  type: 'test'
+  ...
+# Subtest: test/settings-automatic-codes.test.ts
+ok 184 - test/settings-automatic-codes.test.ts
+  ---
+  duration_ms: 276.996819
+  type: 'test'
+  ...
+# Subtest: test/settings-concession-dynamic.test.ts
+ok 185 - test/settings-concession-dynamic.test.ts
+  ---
+  duration_ms: 229.063417
+  type: 'test'
+  ...
+# Subtest: test/settings-document-marks-separation-b349.test.ts
+ok 186 - test/settings-document-marks-separation-b349.test.ts
+  ---
+  duration_ms: 200.663678
+  type: 'test'
+  ...
+# Subtest: test/settings-lazy-sections-lot14b2b.test.ts
+ok 187 - test/settings-lazy-sections-lot14b2b.test.ts
+  ---
+  duration_ms: 313.883101
+  type: 'test'
+  ...
+# Subtest: test/settings-rbac-crm-quotation-evolution.test.ts
+ok 188 - test/settings-rbac-crm-quotation-evolution.test.ts
+  ---
+  duration_ms: 325.79705
+  type: 'test'
+  ...
+# Subtest: test/settings-users-notifications-compliance.test.ts
+ok 189 - test/settings-users-notifications-compliance.test.ts
+  ---
+  duration_ms: 219.898456
+  type: 'test'
+  ...
+# Subtest: test/showroom-classification.test.ts
+ok 190 - test/showroom-classification.test.ts
+  ---
+  duration_ms: 282.492049
+  type: 'test'
+  ...
+# Subtest: test/showroom-conversion-rbac.test.ts
+ok 191 - test/showroom-conversion-rbac.test.ts
+  ---
+  duration_ms: 1562.541534
+  type: 'test'
+  ...
+# Subtest: test/showroom-crm-essai-fix.behavior.test.ts
+ok 192 - test/showroom-crm-essai-fix.behavior.test.ts
+  ---
+  duration_ms: 261.898991
+  type: 'test'
+  ...
+# Subtest: test/showroom-duplicate-detection.test.ts
+ok 193 - test/showroom-duplicate-detection.test.ts
+  ---
+  duration_ms: 230.524663
+  type: 'test'
+  ...
+# Subtest: test/showroom-list.test.ts
+ok 194 - test/showroom-list.test.ts
+  ---
+  duration_ms: 285.433938
+  type: 'test'
+  ...
+# Subtest: test/showroom-pagination.test.ts
+ok 195 - test/showroom-pagination.test.ts
+  ---
+  duration_ms: 304.836211
+  type: 'test'
+  ...
+# Subtest: test/showroom-planned-drive-action.test.ts
+ok 196 - test/showroom-planned-drive-action.test.ts
+  ---
+  duration_ms: 382.956797
+  type: 'test'
+  ...
+# Subtest: test/showroom-scope-ux.behavior.test.ts
+ok 197 - test/showroom-scope-ux.behavior.test.ts
+  ---
+  duration_ms: 224.519993
+  type: 'test'
+  ...
+# Subtest: test/showroom-test-drive-timing.test.ts
+ok 198 - test/showroom-test-drive-timing.test.ts
+  ---
+  duration_ms: 2099.186709
+  type: 'test'
+  ...
+# Subtest: test/sidebar-settings-final.test.ts
+ok 199 - test/sidebar-settings-final.test.ts
+  ---
+  duration_ms: 280.567179
+  type: 'test'
+  ...
+# Subtest: test/stamp-file-drop-b3491.behavior.test.ts
+ok 200 - test/stamp-file-drop-b3491.behavior.test.ts
+  ---
+  duration_ms: 3904.572623
+  type: 'test'
+  ...
+# Subtest: test/stamp-file-drop-integration-b3491.test.ts
+ok 201 - test/stamp-file-drop-integration-b3491.test.ts
+  ---
+  duration_ms: 219.962785
+  type: 'test'
+  ...
+# Subtest: test/stock-crm-proforma-restructure.test.ts
+ok 202 - test/stock-crm-proforma-restructure.test.ts
+  ---
+  duration_ms: 247.663964
+  type: 'test'
+  ...
+# Subtest: test/stock-parc-implementation.behavior.test.ts
+ok 203 - test/stock-parc-implementation.behavior.test.ts
+  ---
+  duration_ms: 312.772059
+  type: 'test'
+  ...
+# Subtest: test/stock-parc-recette-fix.behavior.test.ts
+ok 204 - test/stock-parc-recette-fix.behavior.test.ts
+  ---
+  duration_ms: 280.056996
+  type: 'test'
+  ...
+# Subtest: test/stock-parc-recette-fix02.behavior.test.ts
+ok 205 - test/stock-parc-recette-fix02.behavior.test.ts
+  ---
+  duration_ms: 257.547615
+  type: 'test'
+  ...
+# Subtest: test/stock-vehicle-filters.test.ts
+ok 206 - test/stock-vehicle-filters.test.ts
+  ---
+  duration_ms: 212.763787
+  type: 'test'
+  ...
+# Subtest: test/table-empty-states.test.ts
+ok 207 - test/table-empty-states.test.ts
+  ---
+  duration_ms: 254.529398
+  type: 'test'
+  ...
+# Subtest: test/test-drive-return-gate.test.ts
+ok 208 - test/test-drive-return-gate.test.ts
+  ---
+  duration_ms: 382.026698
+  type: 'test'
+  ...
+# Subtest: test/treasury-accounts-ux.test.ts
+ok 209 - test/treasury-accounts-ux.test.ts
+  ---
+  duration_ms: 488.727223
+  type: 'test'
+  ...
+# Subtest: test/treasury-categories-ux.test.ts
+ok 210 - test/treasury-categories-ux.test.ts
+  ---
+  duration_ms: 289.408969
+  type: 'test'
+  ...
+# Subtest: test/treasury-flow-integration.test.ts
+ok 211 - test/treasury-flow-integration.test.ts
+  ---
+  duration_ms: 462.3117
+  type: 'test'
+  ...
+# Subtest: test/treasury-foundation.test.ts
+ok 212 - test/treasury-foundation.test.ts
+  ---
+  duration_ms: 494.908908
+  type: 'test'
+  ...
+# Subtest: test/treasury-functional-corrections.test.ts
+ok 213 - test/treasury-functional-corrections.test.ts
+  ---
+  duration_ms: 1837.554998
+  type: 'test'
+  ...
+# Subtest: test/treasury-manual-closure.test.ts
+ok 214 - test/treasury-manual-closure.test.ts
+  ---
+  duration_ms: 255.362894
+  type: 'test'
+  ...
+# Subtest: test/treasury-manual-operations.test.ts
+ok 215 - test/treasury-manual-operations.test.ts
+  ---
+  duration_ms: 273.163711
+  type: 'test'
+  ...
+# Subtest: test/treasury-realtime-attachment.test.ts
+ok 216 - test/treasury-realtime-attachment.test.ts
+  ---
+  duration_ms: 171.032782
+  type: 'test'
+  ...
+# Subtest: test/tres-financial-workflows.test.ts
+ok 217 - test/tres-financial-workflows.test.ts
+  ---
+  duration_ms: 230.285853
+  type: 'test'
+  ...
+# Subtest: test/trusted-device-management.test.ts
+ok 218 - test/trusted-device-management.test.ts
+  ---
+  duration_ms: 236.687806
+  type: 'test'
+  ...
+# Subtest: test/trusted-devices.test.ts
+ok 219 - test/trusted-devices.test.ts
+  ---
+  duration_ms: 204.672565
+  type: 'test'
+  ...
+# Subtest: test/two-factor-authentication.test.ts
+ok 220 - test/two-factor-authentication.test.ts
+  ---
+  duration_ms: 178.385976
+  type: 'test'
+  ...
+# Subtest: test/two-factor-governance.test.ts
+ok 221 - test/two-factor-governance.test.ts
+  ---
+  duration_ms: 202.707394
+  type: 'test'
+  ...
+# Subtest: test/two-factor-security-center.test.ts
+ok 222 - test/two-factor-security-center.test.ts
+  ---
+  duration_ms: 239.221122
+  type: 'test'
+  ...
+# Subtest: test/two-factor-security-navigation.test.ts
+ok 223 - test/two-factor-security-navigation.test.ts
+  ---
+  duration_ms: 295.859743
+  type: 'test'
+  ...
+# Subtest: test/vehicle-garages-b343.test.ts
+ok 224 - test/vehicle-garages-b343.test.ts
+  ---
+  duration_ms: 275.752609
+  type: 'test'
+  ...
+# Subtest: test/vehicle-reception-defect-b344.test.ts
+ok 225 - test/vehicle-reception-defect-b344.test.ts
+  ---
+  duration_ms: 299.173772
+  type: 'test'
+  ...
+# Subtest: test/vehicle-scope-fix02.behavior.test.ts
+ok 226 - test/vehicle-scope-fix02.behavior.test.ts
+  ---
+  duration_ms: 243.924137
+  type: 'test'
+  ...
+# Subtest: test/vehicle-stock-warranty-form.test.ts
+ok 227 - test/vehicle-stock-warranty-form.test.ts
+  ---
+  duration_ms: 336.00669
+  type: 'test'
+  ...
+# Subtest: test/vehicle-technical-form.test.ts
+ok 228 - test/vehicle-technical-form.test.ts
+  ---
+  duration_ms: 303.530074
+  type: 'test'
+  ...
+# Subtest: test/vehicles-dynamic-rbac.test.ts
+ok 229 - test/vehicles-dynamic-rbac.test.ts
+  ---
+  duration_ms: 349.057925
+  type: 'test'
+  ...
+# Subtest: test/vehicles-stabilization.test.ts
+ok 230 - test/vehicles-stabilization.test.ts
+  ---
+  duration_ms: 421.501472
+  type: 'test'
+  ...
+# Subtest: test/vin-documentation-lca.test.ts
+ok 231 - test/vin-documentation-lca.test.ts
+  ---
+  duration_ms: 1408.478802
+  type: 'test'
+  ...
+# Subtest: test/vin-stock-sav-harmonization.test.ts
+ok 232 - test/vin-stock-sav-harmonization.test.ts
+  ---
+  duration_ms: 420.78991
+  type: 'test'
+  ...
+# Subtest: test/warranty-manufacturer-sale.behavior.test.ts
+ok 233 - test/warranty-manufacturer-sale.behavior.test.ts
+  ---
+  duration_ms: 1294.926448
+  type: 'test'
+  ...
+# Subtest: test/workshop-dynamic-rbac.test.ts
+ok 234 - test/workshop-dynamic-rbac.test.ts
+  ---
+  duration_ms: 255.648729
+  type: 'test'
+  ...
+# Subtest: test/workshop-origin-reporting.behavior.test.ts
+ok 235 - test/workshop-origin-reporting.behavior.test.ts
+  ---
+  duration_ms: 225.865481
+  type: 'test'
+  ...
+1..235
+# tests 235
+# suites 0
+# pass 235
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 186338.083079

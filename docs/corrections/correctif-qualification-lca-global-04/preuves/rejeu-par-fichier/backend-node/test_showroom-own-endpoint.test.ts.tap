@@ -1,0 +1,46 @@
+TAP version 13
+# Subtest: SHOW-OWN-01/02/07 : POST puis GET indépendant conserve la visite chez A, sans la montrer à B
+ok 1 - SHOW-OWN-01/02/07 : POST puis GET indépendant conserve la visite chez A, sans la montrer à B
+  ---
+  duration_ms: 911.927972
+  type: 'test'
+  ...
+# Subtest: SHOW-OWN-03/04 : l’affectation à A puis à B transfère la visibilité OWN
+ok 2 - SHOW-OWN-03/04 : l’affectation à A puis à B transfère la visibilité OWN
+  ---
+  duration_ms: 735.745088
+  type: 'test'
+  ...
+# Subtest: SHOW-OWN-05/06 : AGENCY garde les visites de son agence, OWN ne traverse pas une agence forgée
+ok 3 - SHOW-OWN-05/06 : AGENCY garde les visites de son agence, OWN ne traverse pas une agence forgée
+  ---
+  duration_ms: 172.786807
+  type: 'test'
+  ...
+# Subtest: le scope de mutation OWN reste indépendant de showroom.view AGENCY
+ok 4 - le scope de mutation OWN reste indépendant de showroom.view AGENCY
+  ---
+  duration_ms: 51.500463
+  type: 'test'
+  ...
+# Subtest: showroom.visitor.update AGENCY charge la visite même avec showroom.view OWN
+ok 5 - showroom.visitor.update AGENCY charge la visite même avec showroom.view OWN
+  ---
+  duration_ms: 82.048118
+  type: 'test'
+  ...
+# Subtest: un conseiller OWN ne peut ni annuler ni terminer l’essai d’un autre
+ok 6 - un conseiller OWN ne peut ni annuler ni terminer l’essai d’un autre
+  ---
+  duration_ms: 108.949141
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2101.670791

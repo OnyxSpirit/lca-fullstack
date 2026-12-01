@@ -1,0 +1,40 @@
+TAP version 13
+# Subtest: SHOWROOM-AGENCY-01 toutes les routes métier exigent un scope agence OWN/AGENCY
+ok 1 - SHOWROOM-AGENCY-01 toutes les routes métier exigent un scope agence OWN/AGENCY
+  ---
+  duration_ms: 19.010941
+  type: 'test'
+  ...
+# Subtest: SHOWROOM-AGENCY-02 aucun scope historique ne peut élargir les données
+ok 2 - SHOWROOM-AGENCY-02 aucun scope historique ne peut élargir les données
+  ---
+  duration_ms: 0.490016
+  type: 'test'
+  ...
+# Subtest: SHOWROOM-AGENCY-03 les affectations commerciales sont propres à agence
+ok 3 - SHOWROOM-AGENCY-03 les affectations commerciales sont propres à agence
+  ---
+  duration_ms: 0.481318
+  type: 'test'
+  ...
+# Subtest: SHOWROOM-AGENCY-04 les écritures revalident le contexte dans leur transaction
+ok 4 - SHOWROOM-AGENCY-04 les écritures revalident le contexte dans leur transaction
+  ---
+  duration_ms: 8.34371
+  type: 'test'
+  ...
+# Subtest: SHOWROOM-AGENCY-05 les prospects CRM portent une provenance agence directe
+ok 5 - SHOWROOM-AGENCY-05 les prospects CRM portent une provenance agence directe
+  ---
+  duration_ms: 6.935026
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 507.361338

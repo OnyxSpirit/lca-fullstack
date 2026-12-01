@@ -42,6 +42,7 @@ async function insertItems(connection:PoolConnection,proformaId:string,rawItems:
       const resolved=await resolveVehicleCommercialSnapshot(connection,vehicleId);
       if(!resolved)throw new HttpError(404,'Véhicule introuvable');
       await assertVehicleAccess(connection,resolved.vehicle,request);
+      if(Number(resolved.vehicle.is_commercial_stock)!==1)throw new HttpError(409,'Ce véhicule Atelier ne peut pas figurer sur une pro forma');
       snapshot=resolved.technical;images=resolved.images;availability=resolved.availability;description=resolved.description;
       if(item.unitPrice==null||item.unitPrice==='')item.unitPrice=resolved.price;
     }else{

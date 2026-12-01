@@ -1,0 +1,34 @@
+TAP version 13
+# Subtest: LOT1 dashboard sépare devises, transferts et périmètres
+ok 1 - LOT1 dashboard sépare devises, transferts et périmètres
+  ---
+  duration_ms: 20.287267
+  type: 'test'
+  ...
+# Subtest: LOT1 domaines sensibles restent conditionnés par leurs permissions
+ok 2 - LOT1 domaines sensibles restent conditionnés par leurs permissions
+  ---
+  duration_ms: 10.502291
+  type: 'test'
+  ...
+# Subtest: LOT1 journal transversal est paginé et filtré serveur
+ok 3 - LOT1 journal transversal est paginé et filtré serveur
+  ---
+  duration_ms: 0.297749
+  type: 'test'
+  ...
+# Subtest: LOT1 exports synthétique et détaillé couvrent PDF XLSX CSV
+ok 4 - LOT1 exports synthétique et détaillé couvrent PDF XLSX CSV
+  ---
+  duration_ms: 14.644601
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 427.216732

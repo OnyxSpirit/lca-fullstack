@@ -1,0 +1,53 @@
+[
+  {
+    "step": "Réponse authentification",
+    "path": "/api/auth/login",
+    "status": 200
+  },
+  {
+    "step": "Réponse authentification",
+    "path": "/api/auth/2fa/challenge/setup",
+    "status": 200
+  },
+  {
+    "step": "Réponse authentification",
+    "path": "/api/auth/2fa/challenge/confirm",
+    "status": 200
+  },
+  {
+    "step": "Connexion officielle et enrôlement TOTP validés"
+  },
+  {
+    "step": "Réponse authentification",
+    "path": "/api/auth/me",
+    "status": 200
+  },
+  {
+    "step": "Réponse authentification",
+    "path": "/api/auth/me",
+    "status": 200
+  },
+  {
+    "step": "Une remise de 101 % est refusée avant l’ajout de la ligne"
+  },
+  {
+    "step": "Émission et postconditions SQL",
+    "id": "10",
+    "number": "DEV-PR-FCB3B988-032",
+    "stock": 0,
+    "missing": 4,
+    "status": "ISSUED",
+    "quantity": "4.00",
+    "unit_price": "25000.00",
+    "movements": "0",
+    "reserved": "0.00"
+  },
+  {
+    "step": "Remise de ligne de 10 % et remise globale de 5 000 FCFA vérifiées",
+    "id": "10",
+    "subtotal": "85000.00",
+    "discount_total": "15000.00",
+    "discount": "15000.00",
+    "line_total": "85000.00"
+  }
+]

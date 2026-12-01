@@ -1,0 +1,76 @@
+TAP version 13
+# Subtest: B344 sans défaut conserve le prix initial
+ok 1 - B344 sans défaut conserve le prix initial
+  ---
+  duration_ms: 11.024882
+  type: 'test'
+  ...
+# Subtest: B344 défaut sans réduction conserve le constat et le prix
+ok 2 - B344 défaut sans réduction conserve le constat et le prix
+  ---
+  duration_ms: 0.409474
+  type: 'test'
+  ...
+# Subtest: B344 déduit une fois 2 000 000 de 25 000 000
+ok 3 - B344 déduit une fois 2 000 000 de 25 000 000
+  ---
+  duration_ms: 2.322577
+  type: 'test'
+  ...
+# Subtest: B344 refuse réduction supérieure
+ok 4 - B344 refuse réduction supérieure
+  ---
+  duration_ms: 2.700313
+  type: 'test'
+  ...
+# Subtest: B344 refuse réduction négative
+ok 5 - B344 refuse réduction négative
+  ---
+  duration_ms: 0.279462
+  type: 'test'
+  ...
+# Subtest: B344 refuse description absente
+ok 6 - B344 refuse description absente
+  ---
+  duration_ms: 0.220382
+  type: 'test'
+  ...
+# Subtest: B344 refuse motif absent
+ok 7 - B344 refuse motif absent
+  ---
+  duration_ms: 0.358649
+  type: 'test'
+  ...
+# Subtest: B344 refuse réduction sans défaut
+ok 8 - B344 refuse réduction sans défaut
+  ---
+  duration_ms: 0.225345
+  type: 'test'
+  ...
+# Subtest: B344 refuse prix inférieur au minimum
+ok 9 - B344 refuse prix inférieur au minimum
+  ---
+  duration_ms: 0.610335
+  type: 'test'
+  ...
+# Subtest: B344 migration 095 est additive et sans backfill spéculatif
+ok 10 - B344 migration 095 est additive et sans backfill spéculatif
+  ---
+  duration_ms: 7.393982
+  type: 'test'
+  ...
+# Subtest: B344 stock, devis et ventes consomment toujours le prix courant canonique
+ok 11 - B344 stock, devis et ventes consomment toujours le prix courant canonique
+  ---
+  duration_ms: 7.738533
+  type: 'test'
+  ...
+1..11
+# tests 11
+# suites 0
+# pass 11
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 261.23697

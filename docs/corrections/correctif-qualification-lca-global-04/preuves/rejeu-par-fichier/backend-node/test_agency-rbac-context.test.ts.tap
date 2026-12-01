@@ -1,0 +1,22 @@
+TAP version 13
+# Subtest: PH2A fusion déterministe des permissions et scopes
+ok 1 - PH2A fusion déterministe des permissions et scopes
+  ---
+  duration_ms: 8.99022
+  type: 'test'
+  ...
+# Subtest: PH2A authentifie désormais depuis le contexte agence et garde un adaptateur historique restrictif
+ok 2 - PH2A authentifie désormais depuis le contexte agence et garde un adaptateur historique restrictif
+  ---
+  duration_ms: 1.990258
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 52.101606

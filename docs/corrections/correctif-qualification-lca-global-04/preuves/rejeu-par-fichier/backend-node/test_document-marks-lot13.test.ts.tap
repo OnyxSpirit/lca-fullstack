@@ -1,0 +1,58 @@
+TAP version 13
+# Subtest: LOT13-SCHEMA versionne séparément signatures User, cachets et snapshots
+ok 1 - LOT13-SCHEMA versionne séparément signatures User, cachets et snapshots
+  ---
+  duration_ms: 2.231003
+  type: 'test'
+  ...
+# Subtest: LOT13-RBAC permissions canoniques et seul SUPER_ADMIN système initial
+ok 2 - LOT13-RBAC permissions canoniques et seul SUPER_ADMIN système initial
+  ---
+  duration_ms: 0.645668
+  type: 'test'
+  ...
+# Subtest: SIG-02/03/04/10 sécurité raster privée, contenu et taille contrôlés
+ok 3 - SIG-02/03/04/10 sécurité raster privée, contenu et taille contrôlés
+  ---
+  duration_ms: 0.414034
+  type: 'test'
+  ...
+# Subtest: SIG-05/06/07 remplacement et révocation conservent les fichiers historiques
+ok 4 - SIG-05/06/07 remplacement et révocation conservent les fichiers historiques
+  ---
+  duration_ms: 0.349839
+  type: 'test'
+  ...
+# Subtest: SIG-08/09 signature propre seulement et User actif à l’utilisation
+ok 5 - SIG-08/09 signature propre seulement et User actif à l’utilisation
+  ---
+  duration_ms: 0.266442
+  type: 'test'
+  ...
+# Subtest: STAMP-04/05/07 cachet actif, versionné et borné par scopes dynamiques
+ok 6 - STAMP-04/05/07 cachet actif, versionné et borné par scopes dynamiques
+  ---
+  duration_ms: 0.332901
+  type: 'test'
+  ...
+# Subtest: DOCSIG PV seulement, versions figées, archive et snapshot immuables
+ok 7 - DOCSIG PV seulement, versions figées, archive et snapshot immuables
+  ---
+  duration_ms: 0.463653
+  type: 'test'
+  ...
+# Subtest: AUDIT aucun binaire dans metadata et aucune mutation financière Lot13
+ok 8 - AUDIT aucun binaire dans metadata et aucune mutation financière Lot13
+  ---
+  duration_ms: 0.621051
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 28.924175

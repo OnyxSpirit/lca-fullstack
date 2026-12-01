@@ -1,0 +1,16 @@
+TAP version 13
+# Subtest: SAV-OR-20 sépare chiffrage, décision client et exécution réelle
+ok 1 - SAV-OR-20 sépare chiffrage, décision client et exécution réelle
+  ---
+  duration_ms: 212.837774
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 603.148199

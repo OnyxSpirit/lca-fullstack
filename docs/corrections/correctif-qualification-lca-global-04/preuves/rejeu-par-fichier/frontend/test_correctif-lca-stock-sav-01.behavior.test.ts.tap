@@ -1,0 +1,28 @@
+TAP version 13
+# Subtest: STOCK-SAV-UI-01 illustration, navigation et points d’entrée corrigés
+ok 1 - STOCK-SAV-UI-01 illustration, navigation et points d’entrée corrigés
+  ---
+  duration_ms: 1.715065
+  type: 'test'
+  ...
+# Subtest: STOCK-SAV-UI-02 inventaire ouvert une seule fois sans téléchargement de secours
+ok 2 - STOCK-SAV-UI-02 inventaire ouvert une seule fois sans téléchargement de secours
+  ---
+  duration_ms: 0.495507
+  type: 'test'
+  ...
+# Subtest: STOCK-SAV-UI-03 diagnostic strict et trois qualités seulement
+ok 3 - STOCK-SAV-UI-03 diagnostic strict et trois qualités seulement
+  ---
+  duration_ms: 0.383322
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 21.521746

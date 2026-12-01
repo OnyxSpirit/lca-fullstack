@@ -1,0 +1,94 @@
+TAP version 13
+# Subtest: UI08-BE-01 le contrat est recherché par véhicule
+ok 1 - UI08-BE-01 le contrat est recherché par véhicule
+  ---
+  duration_ms: 3.809471
+  type: 'test'
+  ...
+# Subtest: UI08-BE-02 le nom snapshoté est prioritaire
+ok 2 - UI08-BE-02 le nom snapshoté est prioritaire
+  ---
+  duration_ms: 0.396875
+  type: 'test'
+  ...
+# Subtest: UI08-BE-03 le code snapshoté est prioritaire avec relation en repli
+ok 3 - UI08-BE-03 le code snapshoté est prioritaire avec relation en repli
+  ---
+  duration_ms: 0.240084
+  type: 'test'
+  ...
+# Subtest: UI08-BE-04 le provider ID contractuel reste exposé
+ok 4 - UI08-BE-04 le provider ID contractuel reste exposé
+  ---
+  duration_ms: 0.24379
+  type: 'test'
+  ...
+# Subtest: UI08-BE-05 la limite NULL reste NULL
+ok 5 - UI08-BE-05 la limite NULL reste NULL
+  ---
+  duration_ms: 0.283419
+  type: 'test'
+  ...
+# Subtest: UI08-BE-06 les dates et le kilométrage initial viennent du contrat
+ok 6 - UI08-BE-06 les dates et le kilométrage initial viennent du contrat
+  ---
+  duration_ms: 0.464947
+  type: 'test'
+  ...
+# Subtest: UI08-BE-07 les états métier restent distincts
+ok 7 - UI08-BE-07 les états métier restent distincts
+  ---
+  duration_ms: 20.817279
+  type: 'test'
+  ...
+# Subtest: UI08-BE-08 le kilométrage de réception est comparé à la limite contractuelle
+ok 8 - UI08-BE-08 le kilométrage de réception est comparé à la limite contractuelle
+  ---
+  duration_ms: 0.393982
+  type: 'test'
+  ...
+# Subtest: UI08-BE-09 un OR éligible crée automatiquement une Warranty PENDING
+ok 9 - UI08-BE-09 un OR éligible crée automatiquement une Warranty PENDING
+  ---
+  duration_ms: 3.989253
+  type: 'test'
+  ...
+# Subtest: UI08-BE-10 la Warranty créée conserve le provider du contrat
+ok 10 - UI08-BE-10 la Warranty créée conserve le provider du contrat
+  ---
+  duration_ms: 0.83536
+  type: 'test'
+  ...
+# Subtest: UI08-BE-11 le détail Warranty privilégie le snapshot contractuel
+ok 11 - UI08-BE-11 le détail Warranty privilégie le snapshot contractuel
+  ---
+  duration_ms: 0.303387
+  type: 'test'
+  ...
+# Subtest: UI08-BE-12 le détail Warranty reste isolé par OR
+ok 12 - UI08-BE-12 le détail Warranty reste isolé par OR
+  ---
+  duration_ms: 0.200627
+  type: 'test'
+  ...
+# Subtest: UI08-BE-13 les paramètres constructeur courants ne pilotent pas l’éligibilité
+ok 13 - UI08-BE-13 les paramètres constructeur courants ne pilotent pas l’éligibilité
+  ---
+  duration_ms: 3.619374
+  type: 'test'
+  ...
+# Subtest: UI08-BE-14 aucun moteur RBAC central n’est contourné
+ok 14 - UI08-BE-14 aucun moteur RBAC central n’est contourné
+  ---
+  duration_ms: 0.291858
+  type: 'test'
+  ...
+1..14
+# tests 14
+# suites 0
+# pass 14
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 313.576117

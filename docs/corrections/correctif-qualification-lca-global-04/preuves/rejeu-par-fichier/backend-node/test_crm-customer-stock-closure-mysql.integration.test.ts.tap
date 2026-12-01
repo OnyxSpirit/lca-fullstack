@@ -1,0 +1,22 @@
+TAP version 13
+# Subtest: clôture CRM Client Stock fonctionne réellement sur MySQL et HTTP
+ok 1 - clôture CRM Client Stock fonctionne réellement sur MySQL et HTTP # SKIP
+  ---
+  duration_ms: 5.429288
+  type: 'test'
+  ...
+# Subtest: contacts historisés et archivage CRM persistent via les API réelles
+ok 2 - contacts historisés et archivage CRM persistent via les API réelles # SKIP
+  ---
+  duration_ms: 0.311576
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 0
+# fail 0
+# cancelled 0
+# skipped 2
+# todo 0
+# duration_ms 152.852524

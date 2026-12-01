@@ -1,0 +1,35 @@
+TAP version 13
+# [GED] document généré {
+#   sourceKey: 'invoice:3:issued:v2',
+#   documentId: '5',
+#   entityType: 'invoice',
+#   entityId: '3'
+# }
+# [GED] document généré {
+#   sourceKey: 'repair-order:13:quality-control:5:v1',
+#   documentId: '6',
+#   entityType: 'repair_order',
+#   entityId: '13'
+# }
+# EVOLUTION_LCA_SAV_02_EVIDENCE {"diagnosticId":"3","requestReplay":true,"employeeWithoutAccount":"6","diagnosticSteps":["D02","D03","D04","D05","CLOSED"],"decisionRace":[201,200],"orderId":"13","orderSteps":["OR01","OR02","OR03","OR04","OR02","OR03","OR04","OR05","COMPLETED"],"qualityRetry":true,"rejectedDiagnostic":"4","history":8}
+# Subtest: EVOLUTION-LCA-SAV-02 MySQL 8.4 : parcours séquentiel D02-D05 et OR01-OR05
+ok 1 - EVOLUTION-LCA-SAV-02 MySQL 8.4 : parcours séquentiel D02-D05 et OR01-OR05
+  ---
+  duration_ms: 8093.65134
+  type: 'test'
+  ...
+# Subtest: SAV-OR-04 à 09 : techniciens, stock et main-d’œuvre sur MySQL 8.4
+ok 2 - SAV-OR-04 à 09 : techniciens, stock et main-d’œuvre sur MySQL 8.4
+  ---
+  duration_ms: 23445.638054
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 35951.005847

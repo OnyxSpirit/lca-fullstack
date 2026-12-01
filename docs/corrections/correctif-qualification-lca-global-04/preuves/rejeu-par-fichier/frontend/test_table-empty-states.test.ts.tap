@@ -1,0 +1,40 @@
+TAP version 13
+# Subtest: CRM conserve son tableau et distingue vide, filtres et chargement
+ok 1 - CRM conserve son tableau et distingue vide, filtres et chargement
+  ---
+  duration_ms: 59.357539
+  type: 'test'
+  ...
+# Subtest: Clients conserve son tableau et distingue vide, filtres et chargement
+ok 2 - Clients conserve son tableau et distingue vide, filtres et chargement
+  ---
+  duration_ms: 24.999693
+  type: 'test'
+  ...
+# Subtest: Ventes conserve son tableau et distingue vide, filtres et chargement
+ok 3 - Ventes conserve son tableau et distingue vide, filtres et chargement
+  ---
+  duration_ms: 2.49652
+  type: 'test'
+  ...
+# Subtest: SAV conserve son tableau et distingue vide, filtres et chargement
+ok 4 - SAV conserve son tableau et distingue vide, filtres et chargement
+  ---
+  duration_ms: 4.38435
+  type: 'test'
+  ...
+# Subtest: la ligne vide produit une structure HTML de tableau valide
+ok 5 - la ligne vide produit une structure HTML de tableau valide
+  ---
+  duration_ms: 0.497976
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 119.798571

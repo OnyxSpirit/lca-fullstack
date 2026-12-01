@@ -1,0 +1,40 @@
+TAP version 13
+# Subtest: B3420 crée une seule fiche RH liée avec identité territoriale et fonction
+ok 1 - B3420 crée une seule fiche RH liée avec identité territoriale et fonction
+  ---
+  duration_ms: 3.755477
+  type: 'test'
+  ...
+# Subtest: B3420 met à jour la fiche liée sans créer de doublon
+ok 2 - B3420 met à jour la fiche liée sans créer de doublon
+  ---
+  duration_ms: 0.771266
+  type: 'test'
+  ...
+# Subtest: B3420 le passage à Non conserve la fiche historique et la marque sortie
+ok 3 - B3420 le passage à Non conserve la fiche historique et la marque sortie
+  ---
+  duration_ms: 0.648686
+  type: 'test'
+  ...
+# Subtest: B3420 le dossier RH lit toujours la photographie du profil ERP
+ok 4 - B3420 le dossier RH lit toujours la photographie du profil ERP
+  ---
+  duration_ms: 1.199404
+  type: 'test'
+  ...
+# Subtest: B3420 le service utilisateurs impose permission RH et synchronisation atomique
+ok 5 - B3420 le service utilisateurs impose permission RH et synchronisation atomique
+  ---
+  duration_ms: 0.543021
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 26.37447

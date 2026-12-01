@@ -1,0 +1,122 @@
+{"id":"SAV-009","status":409,"step":"D04","quotation":null}
+{"id":"SAV-010","status":409,"step":"D04","quotation":null,"order":null}
+{"id":"SAV-011","status":409,"step":"D04","quotation":null,"order":null}
+{"id":"SAV-017","status":409,"documentUnavailable":true}
+{"id":"SAV-018","step":"D05","quotation":null}
+{"id":"SAV-012","status":400,"issuedPreserved":true,"order":null}
+{"id":"SAV-013","status":200,"sameNumber":true,"sameAmounts":true}
+{"id":"SAV-014","status":409,"acceptedPreserved":true,"sameOrder":true}
+{"id":"SAV-015","status":200,"sameOrder":true,"acceptedPreserved":true}
+{"id":"SAV-016","status":409,"sameNumber":true,"sameOrder":true}
+{"id":"SAV-019","status":409,"refusedPreserved":true,"order":null}
+{"id":"SAV-020","status":409,"refusedPreserved":true,"order":null}
+[GED] document généré {
+  sourceKey: 'invoice:314:issued:v2',
+  documentId: '580',
+  entityType: 'invoice',
+  entityId: '314'
+}
+{"id":"DED-002-OR","quote":{"quotation_number":"DEV-SAV-473-1796121516058","subtotal":"10000.00","tax_total":"0.00","total":"0.00","quoted_diagnostic_deduction_ht":"10000.00"},"order":{"diagnostic_deduction_ht":"10000.00","diagnostic_deduction_source_id":"473","estimated_total":"0.00"},"receivable":{"total":"29500.00","amount_paid":"0.00","balance_due":"29500.00"}}
+[GED] document généré {
+  sourceKey: 'invoice:315:issued:v2',
+  documentId: '581',
+  entityType: 'invoice',
+  entityId: '315'
+}
+{"id":"DED-011","quote":{"quotation_number":"DEV-SAV-474-1796121516630","subtotal":"25000.00","tax_total":"0.00","total":"0.00","quoted_diagnostic_deduction_ht":"25000.00"},"order":{"diagnostic_deduction_ht":"25000.00","diagnostic_deduction_source_id":"474","estimated_total":"0.00"},"receivable":{"total":"29500.00","amount_paid":"0.00","balance_due":"29500.00"}}
+[GED] document généré {
+  sourceKey: 'invoice:316:issued:v2',
+  documentId: '582',
+  entityType: 'invoice',
+  entityId: '316'
+}
+{"id":"DED-012-MAIN-OEUVRE","quantity":1,"unitPrice":50000}
+{"id":"DED-012-LIGNE","quantity":1,"unitPrice":25000}
+{"id":"DED-012-STOCK","stocks":0,"movements":0,"purchases":0}
+{"id":"DED-012","quote":{"quotation_number":"DEV-SAV-475-1796121517539","subtotal":"75000.00","tax_total":"9000.00","total":"59000.00","quoted_diagnostic_deduction_ht":"25000.00"},"order":{"diagnostic_deduction_ht":"25000.00","diagnostic_deduction_source_id":"475","estimated_total":"59000.00"},"receivable":{"total":"29500.00","amount_paid":"0.00","balance_due":"29500.00"}}
+[GED] document généré {
+  sourceKey: 'invoice:317:issued:v2',
+  documentId: '583',
+  entityType: 'invoice',
+  entityId: '317'
+}
+{"id":"DED-013-LIGNE","quantity":2,"unitPrice":25000}
+{"id":"DED-013-STOCK","stocks":0,"movements":0,"purchases":0}
+{"id":"DED-013","quote":{"quotation_number":"DEV-SAV-476-1796121518479","subtotal":"50000.00","tax_total":"4500.00","total":"29500.00","quoted_diagnostic_deduction_ht":"25000.00"},"order":{"diagnostic_deduction_ht":"25000.00","diagnostic_deduction_source_id":"476","estimated_total":"29500.00"},"receivable":{"total":"29500.00","amount_paid":"0.00","balance_due":"29500.00"}}
+[GED] document généré {
+  sourceKey: 'invoice:318:issued:v2',
+  documentId: '584',
+  entityType: 'invoice',
+  entityId: '318'
+}
+{"id":"DED-014-LIGNE","quantity":2,"unitPrice":25000}
+{"id":"DED-014-STOCK","stocks":0,"movements":0,"purchases":0}
+{"id":"DED-014","quote":{"quotation_number":"DEV-SAV-477-1796121519025","subtotal":"50000.00","tax_total":"9000.00","total":"59000.00","quoted_diagnostic_deduction_ht":"0.00"},"order":{"diagnostic_deduction_ht":"0.00","diagnostic_deduction_source_id":null,"estimated_total":"59000.00"},"receivable":{"total":"29500.00","amount_paid":"0.00","balance_due":"29500.00"}}
+[GED] document généré {
+  sourceKey: 'invoice:319:issued:v2',
+  documentId: '585',
+  entityType: 'invoice',
+  entityId: '319'
+}
+{"id":"DED-015-LIGNE","quantity":2,"unitPrice":5000}
+{"id":"DED-015-STOCK","stocks":0,"movements":0,"purchases":0}
+{"id":"DED-015","quote":{"quotation_number":"DEV-SAV-478-1796121519417","subtotal":"10000.00","tax_total":"0.00","total":"0.00","quoted_diagnostic_deduction_ht":"10000.00"},"order":{"diagnostic_deduction_ht":"10000.00","diagnostic_deduction_source_id":"478","estimated_total":"0.00"},"receivable":{"total":"29500.00","amount_paid":"0.00","balance_due":"29500.00"}}
+[GED] document généré {
+  sourceKey: 'invoice:320:issued:v2',
+  documentId: '586',
+  entityType: 'invoice',
+  entityId: '320'
+}
+[GED] document généré {
+  sourceKey: 'payment:110:confirmed:v1',
+  documentId: '587',
+  entityType: 'invoice',
+  entityId: '320'
+}
+{"id":"DED-003","quote":{"quotation_number":"DEV-SAV-479-1796121519985","subtotal":"250000.00","tax_total":"40500.00","total":"265500.00","quoted_diagnostic_deduction_ht":"25000.00"},"order":{"diagnostic_deduction_ht":"25000.00","diagnostic_deduction_source_id":"479","estimated_total":"265500.00"},"receivable":{"total":"29500.00","amount_paid":"29500.00","balance_due":"0.00"}}
+[GED] document généré {
+  sourceKey: 'invoice:321:issued:v2',
+  documentId: '588',
+  entityType: 'invoice',
+  entityId: '321'
+}
+[GED] document généré {
+  sourceKey: 'payment:111:confirmed:v1',
+  documentId: '589',
+  entityType: 'invoice',
+  entityId: '321'
+}
+{"id":"DED-004","quote":{"quotation_number":"DEV-SAV-480-1796121520465","subtotal":"250000.00","tax_total":"40500.00","total":"265500.00","quoted_diagnostic_deduction_ht":"25000.00"},"order":{"diagnostic_deduction_ht":"25000.00","diagnostic_deduction_source_id":"480","estimated_total":"265500.00"},"receivable":{"total":"29500.00","amount_paid":"10000.00","balance_due":"19500.00"}}
+[GED] document généré {
+  sourceKey: 'invoice:322:issued:v2',
+  documentId: '590',
+  entityType: 'invoice',
+  entityId: '322'
+}
+{"id":"DED-009","quote":{"quotation_number":"DEV-SAV-481-1796121520854","subtotal":"250000.00","tax_total":"45000.00","total":"295000.00","quoted_diagnostic_deduction_ht":"0.00"},"order":{"diagnostic_deduction_ht":"0.00","diagnostic_deduction_source_id":null,"estimated_total":"295000.00"},"receivable":{"total":"29500.00","amount_paid":"0.00","balance_due":"29500.00"}}
+[GED] document généré {
+  sourceKey: 'invoice:323:issued:v2',
+  documentId: '591',
+  entityType: 'invoice',
+  entityId: '323'
+}
+[GED] document généré {
+  sourceKey: 'payment:112:confirmed:v1',
+  documentId: '592',
+  entityType: 'invoice',
+  entityId: '323'
+}
+{"id":"DED-010","quote":{"quotation_number":"DEV-SAV-482-1796121521403","subtotal":"250000.00","tax_total":"45000.00","total":"295000.00","quoted_diagnostic_deduction_ht":"0.00"},"order":{"diagnostic_deduction_ht":"0.00","diagnostic_deduction_source_id":null,"estimated_total":"295000.00"},"receivable":{"total":"29500.00","amount_paid":"10000.00","balance_due":"19500.00"}}
+[GED] document généré {
+  sourceKey: 'invoice:324:issued:v2',
+  documentId: '593',
+  entityType: 'invoice',
+  entityId: '324'
+}
+[GED] document généré {
+  sourceKey: 'payment:113:confirmed:v1',
+  documentId: '594',
+  entityType: 'invoice',
+  entityId: '324'
+}
+{"id":"DED-005","quote":{"quotation_number":"DEV-SAV-483-1796121522079","subtotal":"250000.00","tax_total":"45000.00","total":"295000.00","quoted_diagnostic_deduction_ht":"0.00"},"order":{"diagnostic_deduction_ht":"0.00","diagnostic_deduction_source_id":null,"estimated_total":"295000.00"},"receivable":{"total":"29500.00","amount_paid":"29500.00","balance_due":"0.00"}}

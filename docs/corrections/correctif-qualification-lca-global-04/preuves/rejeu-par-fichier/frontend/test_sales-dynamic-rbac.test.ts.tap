@@ -1,0 +1,40 @@
+TAP version 13
+# Subtest: SALE-23/24/25/26 : toutes les actions Ventes utilisent can(permission)
+ok 1 - SALE-23/24/25/26 : toutes les actions Ventes utilisent can(permission)
+  ---
+  duration_ms: 15.894988
+  type: 'test'
+  ...
+# Subtest: SALE-27 : garde de route basé sur sales.view et rôle arbitraire non énuméré
+ok 2 - SALE-27 : garde de route basé sur sales.view et rôle arbitraire non énuméré
+  ---
+  duration_ms: 6.410591
+  type: 'test'
+  ...
+# Subtest: le wizard utilise scopes, sales.assign et permissions du commercial cible
+ok 3 - le wizard utilise scopes, sales.assign et permissions du commercial cible
+  ---
+  duration_ms: 8.148815
+  type: 'test'
+  ...
+# Subtest: SALE-29/30 : paiements et livraison restent sous leurs permissions propres
+ok 4 - SALE-29/30 : paiements et livraison restent sous leurs permissions propres
+  ---
+  duration_ms: 0.532126
+  type: 'test'
+  ...
+# Subtest: l’action rapide de vente accepte une permission dynamique sans whitelist de rôle
+ok 5 - l’action rapide de vente accepte une permission dynamique sans whitelist de rôle
+  ---
+  duration_ms: 0.374578
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1769.458119

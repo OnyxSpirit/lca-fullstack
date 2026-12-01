@@ -1,0 +1,70 @@
+const {randomUUID}=require('node:crypto');
+const assert=require('node:assert/strict');
+const {createRequire}=require('node:module');
+const {pathToFileURL}=require('node:url');
+const load=file=>import(pathToFileURL(process.cwd()+'/'+file).href);
+const supertest=createRequire(process.cwd()+'/package.json')('supertest');
+async function main(){
+ assert.match(process.env.DB_NAME,/^lca_sav_magasin_03_test_reprise_[0-9]+$/);
+ assert.equal(process.env.DB_HOST+':'+process.env.DB_PORT,'127.0.0.1:33403');
+ const {createApp}=await load('src/app.ts');
+ const {query,pool}=await load('src/config/database.ts');
+ const {createMysqlActor}=await load('test/helpers/mysql-auth-session-fixture.ts');
+ try{
+  const [concession]=await query('SELECT id FROM concessions ORDER BY id LIMIT 1');
+  const suffix=Date.now().toString(36),insert=async(sql,args)=>String((await pool.execute(sql,args))[0].insertId);
+  const agencyId=await insert('INSERT INTO agencies(concession_id,name,code) VALUES(?,?,?)',[concession.id,'Remises SAV de recette','RSV'+suffix]);
+  const permissions=['service.diagnostic.prepare','service.diagnostic.decide','service.diagnostic.view','service.order.invoice','service.order.quality_control','service.order.view'].map(code=>({code,scope:'AGENCY'}));
+  const actor=await createMysqlActor({label:'Remises SAV '+suffix,agencyId,twoFactorVerified:true,permissions});
+  const customerId=await insert("INSERT INTO customers(customer_code,agency_id,first_name,last_name,created_by) VALUES(?,?,'Recette','Diagnostic',?)",['RSV'+suffix,agencyId,actor.userId]);
+  const vehicleId=await insert("INSERT INTO vehicles(agency_id,vin,commercial_origin,status,identity_brand,identity_model) VALUES(?,?,'EXTERNAL','sold','Recette','Diagnostic')",[agencyId,'RSV'+suffix]);
+  const diagnosticId=await insert(`INSERT INTO service_diagnostics(diagnostic_number,customer_id,vehicle_id,agency_id,advisor_id,vehicle_commercial_origin,mileage_in,complaint,diagnosis_summary,
+  vat_rate_snapshot,created_by,status,active_step,pricing_mode,diagnostic_fee_ht,diagnostic_fee_tax_rate,diagnostic_fee_tax,diagnostic_fee_total,diagnostic_fee_deductible,pricing_accepted_at,diagnostic_completed_at)
+  VALUES(?,?,?,?,?,'EXTERNAL',100,'Recette','Compte rendu',20,?,'FINALIZED','D04','PAID',25000,20,5000,30000,TRUE,NOW(),NOW())`,['RSV'+suffix,customerId,vehicleId,agencyId,actor.userId,actor.userId]);
+  const api=supertest(createApp()),http=(route,body)=>api.post('/api/service-diagnostics/'+diagnosticId+route).set('Authorization','Bearer '+actor.accessToken).send(body);
+  const base={itemType:'labor',quantity:1,description:'Prestation SAV de recette'};
+  const percent=await http('/items',{...base,unitPrice:250000,discountPercent:10});
+  const fixed=await http('/items',{...base,unitPrice:100000,discount:15000});
+  assert.equal(percent.status,201,percent.text); assert.equal(fixed.status,201,fixed.text);
+  const invalid=await http('/items',{...base,unitPrice:10000,discount:10001});
+  assert.equal(invalid.status,400,invalid.text);
+  const ready=await http('/pricing/validate',{});
+  assert.equal(ready.status,200,ready.text);
+  const issued=await http('/issue',{taxMode:'TAXABLE',globalDiscountPercent:10});
+  assert.equal(issued.status,200,issued.text);
+  const [quote]=await query('SELECT subtotal,tax_total,total,quoted_diagnostic_deduction_ht FROM service_diagnostics WHERE id=?',[diagnosticId]);
+  assert.deepEqual([Number(quote.subtotal),Number(quote.total),Number(quote.quoted_diagnostic_deduction_ht)],[279000,304800,25000]);
+  const replay=await http('/issue',{taxMode:'TAXABLE',globalDiscountPercent:10});
+  assert.deepEqual(replay.body,issued.body);
+  const accepted=await http('/accept',{});
+  assert.ok([200,201].includes(accepted.status),accepted.text);
+  const [persisted]=await query('SELECT repair_order_id FROM service_diagnostics WHERE id=?',[diagnosticId]);
+  const items=await query('SELECT discount,line_total FROM repair_order_estimate_items WHERE repair_order_id=? ORDER BY id',[persisted.repair_order_id]);
+  assert.deepEqual(items.map(i=>[Number(i.discount),Number(i.line_total)]),[[47500,202500],[23500,76500]]);
+  const repairId=String(persisted.repair_order_id);
+  await pool.execute("UPDATE repair_orders SET status='in_progress',workflow_step='OR03' WHERE id=?",[repairId]);
+  await pool.execute("INSERT INTO repair_order_items(repair_order_id,estimate_item_id,item_type,description,quantity,unit_price,discount,tax_rate,line_total) SELECT repair_order_id,id,item_type,description,quantity,unit_price,discount,tax_rate,line_total FROM repair_order_estimate_items WHERE repair_order_id=?",[repairId]);
+  const orderHttp=(path,body)=>api.post('/api/repair-orders/'+repairId+path).set('Authorization','Bearer '+actor.accessToken).send(body);
+  const additional={discountPercent:10,reason:'Remise complémentaire de recette',requestKey:randomUUID()};
+  const [first,second]=await Promise.all([orderHttp('/commercial-discounts',additional),orderHttp('/commercial-discounts',additional)]);
+  assert.deepEqual([first.status,second.status],[200,200]);
+  assert.deepEqual([first.body.duplicate,second.body.duplicate].sort(),[false,true]);
+  const [adjustment]=await query("SELECT JSON_EXTRACT(new_values,'$.amount') amount FROM audit_logs WHERE entity_type='repair_order' AND entity_id=? AND action='workshop.commercial_discount.applied'",[repairId]);
+  assert.equal(Number(adjustment.amount),27900);
+  await pool.execute("UPDATE repair_orders SET status='quality_control',workflow_step='OR04' WHERE id=?",[repairId]);
+  const billed=await orderHttp('/quality-control',{result:'passed',plannedWorkCompleted:true,defectCorrected:true,noLeaks:true,levelsChecked:true,cleanlinessChecked:true});
+  assert.equal(billed.status,201,billed.text);
+  const [invoice]=await query('SELECT id,subtotal,discount_total,tax_total,total FROM invoices WHERE repair_order_id=?',[repairId]);
+  assert.deepEqual([Number(invoice.subtotal),Number(invoice.discount_total),Number(invoice.tax_total),Number(invoice.total)],[350000,123900,45220,271320]);
+  const invoiceItems=await query('SELECT discount,source_type FROM invoice_items WHERE invoice_id=? ORDER BY id',[invoice.id]);
+  assert.deepEqual(invoiceItems.map(line=>Number(line.discount)),[67750,31150,25000]);
+  assert.equal(invoiceItems[2].source_type,'DIAGNOSTIC_DEDUCTION');
+  const locked=await orderHttp('/commercial-discounts',{...additional,requestKey:randomUUID()});
+  assert.equal(locked.status,409,locked.text);
+  const untouched=await query('SELECT discount,line_total FROM repair_order_estimate_items WHERE repair_order_id=? ORDER BY id',[repairId]);
+  assert.deepEqual(untouched,items);
+  console.log(JSON.stringify({case:'COR-01 remise OR et facture',additional:27900,invoice,invoiceItems,immutableEstimate:true,blockedAfterIssue:locked.status}));
+  console.log(JSON.stringify({case:'COR-01 SAV',quote,accept:accepted.status,immutableReplay:replay.status,items}));
+ }finally{await pool.end();}
+}
+main().catch(error=>{console.error(error);process.exitCode=1;});

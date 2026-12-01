@@ -1,0 +1,52 @@
+TAP version 13
+# Subtest: DEL-FIN-01/02/03/04 politique normale soldée et impayé sans autorisation
+ok 1 - DEL-FIN-01/02/03/04 politique normale soldée et impayé sans autorisation
+  ---
+  duration_ms: 3.162999
+  type: 'test'
+  ...
+# Subtest: DEL-FIN-12/13/31/32/33 snapshot couvre une baisse mais pas une hausse
+ok 2 - DEL-FIN-12/13/31/32/33 snapshot couvre une baisse mais pas une hausse
+  ---
+  duration_ms: 0.794463
+  type: 'test'
+  ...
+# Subtest: DEL-FIN-30 finalisation marque USED dans la transaction
+ok 3 - DEL-FIN-30 finalisation marque USED dans la transaction
+  ---
+  duration_ms: 0.828391
+  type: 'test'
+  ...
+# Subtest: DEL-FIN-05..24 RBAC, idempotence, audit et neutralité financière
+ok 4 - DEL-FIN-05..24 RBAC, idempotence, audit et neutralité financière
+  ---
+  duration_ms: 0.944679
+  type: 'test'
+  ...
+# Subtest: DEL-FIN-18/19/20/34/35/36/37 validations et historique
+ok 5 - DEL-FIN-18/19/20/34/35/36/37 validations et historique
+  ---
+  duration_ms: 0.531476
+  type: 'test'
+  ...
+# Subtest: DEL-FIN-21/43/44/45/46 GED et PV officiel réutilisés
+ok 6 - DEL-FIN-21/43/44/45/46 GED et PV officiel réutilisés
+  ---
+  duration_ms: 0.666084
+  type: 'test'
+  ...
+# Subtest: DEL-FIN migration 060 et baseline convergent
+ok 7 - DEL-FIN migration 060 et baseline convergent
+  ---
+  duration_ms: 0.572689
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 30.480835

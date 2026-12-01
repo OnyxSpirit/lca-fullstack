@@ -189,7 +189,7 @@ export const VehicleDetailPage: React.FC = () => {
   const handleStatusChange = async (newStatus: VehicleStatus) => {
     const status = vehicleStatusToDb[newStatus],
       reason = (
-        await promptAction("Motif obligatoire du changement de statut")
+        await promptAction("Motif obligatoire du changement de statut", { label: "Motif" })
       )?.trim();
     if (!reason) return;
     try {

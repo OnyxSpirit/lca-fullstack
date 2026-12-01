@@ -1,0 +1,34 @@
+TAP version 13
+# Subtest: F01-F05 qualification centrale et compatibilité historique fournisseurs
+ok 1 - F01-F05 qualification centrale et compatibilité historique fournisseurs
+  ---
+  duration_ms: 2.109333
+  type: 'test'
+  ...
+# Subtest: S01-S20 les états logistiques et Démonstration sont administrables dans les deux sens
+ok 2 - S01-S20 les états logistiques et Démonstration sont administrables dans les deux sens
+  ---
+  duration_ms: 1.8466
+  type: 'test'
+  ...
+# Subtest: L01-L12 sold et delivered sont consultables mais verrouillés dans Stock
+ok 3 - L01-L12 sold et delivered sont consultables mais verrouillés dans Stock
+  ---
+  duration_ms: 0.938607
+  type: 'test'
+  ...
+# Subtest: Vente et Livraison conservent leurs transitions système
+ok 4 - Vente et Livraison conservent leurs transitions système
+  ---
+  duration_ms: 0.332632
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 166.314258

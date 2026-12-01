@@ -1,0 +1,124 @@
+TAP version 13
+# Subtest: GED-01 les routes utilisent les trois permissions dynamiques
+ok 1 - GED-01 les routes utilisent les trois permissions dynamiques
+  ---
+  duration_ms: 16.187911
+  type: 'test'
+  ...
+# Subtest: GED-02 la liste intersecte scope GED et scope métier
+ok 2 - GED-02 la liste intersecte scope GED et scope métier
+  ---
+  duration_ms: 8.955415
+  type: 'test'
+  ...
+# Subtest: GED-03 OWN est uploaded_by et reste intersecté avec le scope métier
+ok 3 - GED-03 OWN est uploaded_by et reste intersecté avec le scope métier
+  ---
+  duration_ms: 0.387111
+  type: 'test'
+  ...
+# Subtest: GED-04 OWN métier sans ownership fiable est refusé
+ok 4 - GED-04 OWN métier sans ownership fiable est refusé
+  ---
+  duration_ms: 0.280954
+  type: 'test'
+  ...
+# Subtest: GED-05/06 les anciens scopes ne créent aucun bypass
+ok 5 - GED-05/06 les anciens scopes ne créent aucun bypass
+  ---
+  duration_ms: 0.40012
+  type: 'test'
+  ...
+# Subtest: GED-07 un faux SUPER_ADMIN ne reçoit aucun droit
+ok 6 - GED-07 un faux SUPER_ADMIN ne reçoit aucun droit
+  ---
+  duration_ms: 0.368629
+  type: 'test'
+  ...
+# Subtest: GED-08 chaque accès direct recharge document puis ressource
+ok 7 - GED-08 chaque accès direct recharge document puis ressource
+  ---
+  duration_ms: 0.541947
+  type: 'test'
+  ...
+# Subtest: GED-09 upload dérive auteur et ressource côté serveur
+ok 8 - GED-09 upload dérive auteur et ressource côté serveur
+  ---
+  duration_ms: 9.770738
+  type: 'test'
+  ...
+# Subtest: GED-10 archive et version utilisent leur propre scope
+ok 9 - GED-10 archive et version utilisent leur propre scope
+  ---
+  duration_ms: 0.888521
+  type: 'test'
+  ...
+# Subtest: GED-11 les formats exécutables et incohérents sont refusés
+ok 10 - GED-11 les formats exécutables et incohérents sont refusés
+  ---
+  duration_ms: 15.057439
+  type: 'test'
+  ...
+# Subtest: GED-12 zéro octet et dépassement de taille sont refusés
+ok 11 - GED-12 zéro octet et dépassement de taille sont refusés
+  ---
+  duration_ms: 7.815085
+  type: 'test'
+  ...
+# Subtest: GED-13 traversal est bloqué dans les clés GED et legacy
+ok 12 - GED-13 traversal est bloqué dans les clés GED et legacy
+  ---
+  duration_ms: 0.541944
+  type: 'test'
+  ...
+# Subtest: GED-14 stockage génère des noms UUID sans nom original
+ok 13 - GED-14 stockage génère des noms UUID sans nom original
+  ---
+  duration_ms: 0.980719
+  type: 'test'
+  ...
+# Subtest: GED-15 un échec INSERT nettoie le fichier écrit
+ok 14 - GED-15 un échec INSERT nettoie le fichier écrit
+  ---
+  duration_ms: 0.669028
+  type: 'test'
+  ...
+# Subtest: GED-16 la GED et les documents Livraison privés ne sont pas montés en statique
+ok 15 - GED-16 la GED et les documents Livraison privés ne sont pas montés en statique
+  ---
+  duration_ms: 0.46057
+  type: 'test'
+  ...
+# Subtest: GED-17 download contrôle avant lecture vérifiée et force attachment
+ok 16 - GED-17 download contrôle avant lecture vérifiée et force attachment
+  ---
+  duration_ms: 4.207386
+  type: 'test'
+  ...
+# Subtest: GED-18 archivage conserve le fichier et trace le serveur
+ok 17 - GED-18 archivage conserve le fichier et trace le serveur
+  ---
+  duration_ms: 0.45801
+  type: 'test'
+  ...
+# Subtest: GED-19 stockage Docker et sauvegarde sont persistants
+ok 18 - GED-19 stockage Docker et sauvegarde sont persistants
+  ---
+  duration_ms: 0.336725
+  type: 'test'
+  ...
+# Subtest: GED-20 filtres, pagination et SQL sont bornés
+ok 19 - GED-20 filtres, pagination et SQL sont bornés
+  ---
+  duration_ms: 0.401247
+  type: 'test'
+  ...
+1..19
+# tests 19
+# suites 0
+# pass 19
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 580.146923

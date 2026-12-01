@@ -1,0 +1,64 @@
+TAP version 13
+# Subtest: B345-PAG-01 initialise indépendamment les sept collections
+ok 1 - B345-PAG-01 initialise indépendamment les sept collections
+  ---
+  duration_ms: 3.710734
+  type: 'test'
+  ...
+# Subtest: B345-PAG-02 accepte uniquement les tailles discrètes prévues par le contrat
+ok 2 - B345-PAG-02 accepte uniquement les tailles discrètes prévues par le contrat
+  ---
+  duration_ms: 0.4605
+  type: 'test'
+  ...
+# Subtest: B345-PAG-03 recale une page supprimée sur la page normalisée du serveur
+ok 3 - B345-PAG-03 recale une page supprimée sur la page normalisée du serveur
+  ---
+  duration_ms: 0.487655
+  type: 'test'
+  ...
+# Subtest: B345-PAG-04 ne boucle pas quand les pages sont déjà synchronisées
+ok 4 - B345-PAG-04 ne boucle pas quand les pages sont déjà synchronisées
+  ---
+  duration_ms: 0.333232
+  type: 'test'
+  ...
+# Subtest: B345-PAG-05 ignore les listes courtes et les métadonnées invalides
+ok 5 - B345-PAG-05 ignore les listes courtes et les métadonnées invalides
+  ---
+  duration_ms: 0.425565
+  type: 'test'
+  ...
+# Subtest: B345-PAG-06 la navigation utilise les pages serveur et couvre les bornes
+ok 6 - B345-PAG-06 la navigation utilise les pages serveur et couvre les bornes
+  ---
+  duration_ms: 4.446524
+  type: 'test'
+  ...
+# Subtest: B345-PAG-07 contacts et documents restent volontairement hors pagination 360
+ok 7 - B345-PAG-07 contacts et documents restent volontairement hors pagination 360
+  ---
+  duration_ms: 0.539429
+  type: 'test'
+  ...
+# Subtest: B345-PAG-08 change de client sans conserver les anciennes pages
+ok 8 - B345-PAG-08 change de client sans conserver les anciennes pages
+  ---
+  duration_ms: 0.28449
+  type: 'test'
+  ...
+# Subtest: B345-PAG-09 masque le sélecteur pour une liste courte à la taille par défaut
+ok 9 - B345-PAG-09 masque le sélecteur pour une liste courte à la taille par défaut
+  ---
+  duration_ms: 0.657216
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 129.696746

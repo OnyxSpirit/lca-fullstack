@@ -1,0 +1,64 @@
+TAP version 13
+# Subtest: SAV-TEST-01/02 remise refusée si facture impayée ou partielle
+ok 1 - SAV-TEST-01/02 remise refusée si facture impayée ou partielle
+  ---
+  duration_ms: 235.093072
+  type: 'test'
+  ...
+# Subtest: SAV-TEST-03 remise autorisée si facture soldée
+ok 2 - SAV-TEST-03 remise autorisée si facture soldée
+  ---
+  duration_ms: 0.349806
+  type: 'test'
+  ...
+# Subtest: SAV-TEST-04/05 kilométrage inférieur refusé et égal autorisé
+ok 3 - SAV-TEST-04/05 kilométrage inférieur refusé et égal autorisé
+  ---
+  duration_ms: 0.730645
+  type: 'test'
+  ...
+# Subtest: SAV-TEST-06 contrôle qualité valide obligatoire
+ok 4 - SAV-TEST-06 contrôle qualité valide obligatoire
+  ---
+  duration_ms: 0.593431
+  type: 'test'
+  ...
+# Subtest: ATELIER-TEST-01/02 collisions technicien et pont
+ok 5 - ATELIER-TEST-01/02 collisions technicien et pont
+  ---
+  duration_ms: 0.909351
+  type: 'test'
+  ...
+# Subtest: ATELIER-TEST-03 pont optionnel
+ok 6 - ATELIER-TEST-03 pont optionnel
+  ---
+  duration_ms: 0.360864
+  type: 'test'
+  ...
+# Subtest: ATELIER-TEST-04/05 pont inactif exclu mais historique joint
+ok 7 - ATELIER-TEST-04/05 pont inactif exclu mais historique joint
+  ---
+  duration_ms: 0.495555
+  type: 'test'
+  ...
+# Subtest: SUP-TEST-01..09 CRUD central, actif, historique et permissions dynamiques
+ok 8 - SUP-TEST-01..09 CRUD central, actif, historique et permissions dynamiques
+  ---
+  duration_ms: 0.93573
+  type: 'test'
+  ...
+# Subtest: PARTS-TEST-01..06 stock, réservations et réception idempotente
+ok 9 - PARTS-TEST-01..06 stock, réservations et réception idempotente
+  ---
+  duration_ms: 0.889989
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 666.941067

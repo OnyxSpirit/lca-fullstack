@@ -1,0 +1,73 @@
+[GED] document généré {
+  sourceKey: 'invoice:83:issued:v2',
+  documentId: '233',
+  entityType: 'invoice',
+  entityId: '83'
+}
+{"id":"DED-002-OR","quote":{"quotation_number":"DEV-SAV-192-1796119981861","subtotal":"10000.00","tax_total":"0.00","total":"0.00","quoted_diagnostic_deduction_ht":"10000.00"},"order":{"diagnostic_deduction_ht":"10000.00","diagnostic_deduction_source_id":"192","estimated_total":"0.00"},"receivable":{"total":"29500.00","amount_paid":"0.00","balance_due":"29500.00"}}
+[GED] document généré {
+  sourceKey: 'invoice:84:issued:v2',
+  documentId: '234',
+  entityType: 'invoice',
+  entityId: '84'
+}
+{"id":"DED-011","quote":{"quotation_number":"DEV-SAV-193-1796119982371","subtotal":"25000.00","tax_total":"0.00","total":"0.00","quoted_diagnostic_deduction_ht":"25000.00"},"order":{"diagnostic_deduction_ht":"25000.00","diagnostic_deduction_source_id":"193","estimated_total":"0.00"},"receivable":{"total":"29500.00","amount_paid":"0.00","balance_due":"29500.00"}}
+[GED] document généré {
+  sourceKey: 'invoice:85:issued:v2',
+  documentId: '235',
+  entityType: 'invoice',
+  entityId: '85'
+}
+[GED] document généré {
+  sourceKey: 'payment:30:confirmed:v1',
+  documentId: '236',
+  entityType: 'invoice',
+  entityId: '85'
+}
+{"id":"DED-003","quote":{"quotation_number":"DEV-SAV-194-1796119982982","subtotal":"250000.00","tax_total":"40500.00","total":"265500.00","quoted_diagnostic_deduction_ht":"25000.00"},"order":{"diagnostic_deduction_ht":"25000.00","diagnostic_deduction_source_id":"194","estimated_total":"265500.00"},"receivable":{"total":"29500.00","amount_paid":"29500.00","balance_due":"0.00"}}
+[GED] document généré {
+  sourceKey: 'invoice:86:issued:v2',
+  documentId: '237',
+  entityType: 'invoice',
+  entityId: '86'
+}
+[GED] document généré {
+  sourceKey: 'payment:31:confirmed:v1',
+  documentId: '238',
+  entityType: 'invoice',
+  entityId: '86'
+}
+{"id":"DED-004","quote":{"quotation_number":"DEV-SAV-195-1796119983447","subtotal":"250000.00","tax_total":"40500.00","total":"265500.00","quoted_diagnostic_deduction_ht":"25000.00"},"order":{"diagnostic_deduction_ht":"25000.00","diagnostic_deduction_source_id":"195","estimated_total":"265500.00"},"receivable":{"total":"29500.00","amount_paid":"10000.00","balance_due":"19500.00"}}
+[GED] document généré {
+  sourceKey: 'invoice:87:issued:v2',
+  documentId: '239',
+  entityType: 'invoice',
+  entityId: '87'
+}
+{"id":"DED-009","quote":{"quotation_number":"DEV-SAV-196-1796119983793","subtotal":"250000.00","tax_total":"45000.00","total":"295000.00","quoted_diagnostic_deduction_ht":"0.00"},"order":{"diagnostic_deduction_ht":"0.00","diagnostic_deduction_source_id":null,"estimated_total":"295000.00"},"receivable":{"total":"29500.00","amount_paid":"0.00","balance_due":"29500.00"}}
+[GED] document généré {
+  sourceKey: 'invoice:88:issued:v2',
+  documentId: '240',
+  entityType: 'invoice',
+  entityId: '88'
+}
+[GED] document généré {
+  sourceKey: 'payment:32:confirmed:v1',
+  documentId: '241',
+  entityType: 'invoice',
+  entityId: '88'
+}
+{"id":"DED-010","quote":{"quotation_number":"DEV-SAV-197-1796119984249","subtotal":"250000.00","tax_total":"45000.00","total":"295000.00","quoted_diagnostic_deduction_ht":"0.00"},"order":{"diagnostic_deduction_ht":"0.00","diagnostic_deduction_source_id":null,"estimated_total":"295000.00"},"receivable":{"total":"29500.00","amount_paid":"10000.00","balance_due":"19500.00"}}
+[GED] document généré {
+  sourceKey: 'invoice:89:issued:v2',
+  documentId: '242',
+  entityType: 'invoice',
+  entityId: '89'
+}
+[GED] document généré {
+  sourceKey: 'payment:33:confirmed:v1',
+  documentId: '243',
+  entityType: 'invoice',
+  entityId: '89'
+}
+{"id":"DED-005","quote":{"quotation_number":"DEV-SAV-198-1796119986186","subtotal":"250000.00","tax_total":"45000.00","total":"295000.00","quoted_diagnostic_deduction_ht":"0.00"},"order":{"diagnostic_deduction_ht":"0.00","diagnostic_deduction_source_id":null,"estimated_total":"295000.00"},"receivable":{"total":"29500.00","amount_paid":"29500.00","balance_due":"0.00"}}

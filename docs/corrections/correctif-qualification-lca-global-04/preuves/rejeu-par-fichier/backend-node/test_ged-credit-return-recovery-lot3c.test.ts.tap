@@ -1,0 +1,36 @@
+(node:151911) ExperimentalWarning: Module mocking is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+TAP version 13
+[GED] document généré {
+  sourceKey: 'credit-note:31:issued:v1',
+  documentId: '1',
+  entityType: 'invoice',
+  entityId: '17'
+}
+[GED] document généré {
+  sourceKey: 'vehicle-return:41:closed:v1',
+  documentId: '2',
+  entityType: 'vehicle_return',
+  entityId: '41'
+}
+# Subtest: LOT3C avoir et retour : reprise idempotente concurrente sans rejeu financier, stock ou livraison
+ok 1 - LOT3C avoir et retour : reprise idempotente concurrente sans rejeu financier, stock ou livraison
+  ---
+  duration_ms: 7809.929614
+  type: 'test'
+  ...
+# Subtest: LOT3C routes dédiées conservent RBAC, scopes et séparation documentaire
+ok 2 - LOT3C routes dédiées conservent RBAC, scopes et séparation documentaire
+  ---
+  duration_ms: 34.882123
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 8408.414638

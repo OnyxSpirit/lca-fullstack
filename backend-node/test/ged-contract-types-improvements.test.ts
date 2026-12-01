@@ -23,7 +23,8 @@ test('GED : les modifications catégorie/type utilisent les modales accessibles'
 test('RH : le référentiel existant est administrable sans liste juridique codée en dur', () => {
   for (const label of ['Types de contrats', 'Nouveau type de contrat', 'Modifier', 'Désactiver', 'Réactiver']) assert.match(contractManager, new RegExp(label));
   assert.doesNotMatch(contractManager, /\bCDI\b|\bCDD\b|Apprentissage|Prestation/);
-  assert.match(contractManager, /editing\?\.is_used/);
+  assert.match(contractManager, /type\.is_used/);
+  assert.doesNotMatch(contractManager, /value=\{form\.code\}/);
   assert.match(contractManager, /actions\.contractType\.isPending/);
   assert.match(routes, /hr\.contract\.type\.manage/);
   assert.match(routes, /scope==='AGENCY'.*agency_id=\?/s);

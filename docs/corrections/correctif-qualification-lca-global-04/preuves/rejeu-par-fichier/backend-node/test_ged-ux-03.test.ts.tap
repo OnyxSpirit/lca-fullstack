@@ -1,0 +1,52 @@
+TAP version 13
+# Subtest: GED-UX03-B01 succès HTTP après persistance atomique
+ok 1 - GED-UX03-B01 succès HTTP après persistance atomique
+  ---
+  duration_ms: 1.836333
+  type: 'test'
+  ...
+# Subtest: GED-UX03-B02/B04/B06 autonome et valeurs NULL préservés
+ok 2 - GED-UX03-B02/B04/B06 autonome et valeurs NULL préservés
+  ---
+  duration_ms: 0.294173
+  type: 'test'
+  ...
+# Subtest: GED-UX03-B03 document rattaché toujours résolu, contrôlé et mutable
+ok 3 - GED-UX03-B03 document rattaché toujours résolu, contrôlé et mutable
+  ---
+  duration_ms: 0.209335
+  type: 'test'
+  ...
+# Subtest: GED-UX03-B05 réponse expose catégorie, type et titre
+ok 4 - GED-UX03-B05 réponse expose catégorie, type et titre
+  ---
+  duration_ms: 0.40908
+  type: 'test'
+  ...
+# Subtest: GED-UX03-B07/B08 audit cohérent, rollback DB et cleanup fichier
+ok 5 - GED-UX03-B07/B08 audit cohérent, rollback DB et cleanup fichier
+  ---
+  duration_ms: 0.347998
+  type: 'test'
+  ...
+# Subtest: GED-UX03-B09 téléchargement créé inchangé et hash vérifié
+ok 6 - GED-UX03-B09 téléchargement créé inchangé et hash vérifié
+  ---
+  duration_ms: 0.317836
+  type: 'test'
+  ...
+# Subtest: GED-UX03-B10 sécurité upload historique préservée
+ok 7 - GED-UX03-B10 sécurité upload historique préservée
+  ---
+  duration_ms: 0.405711
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 430.872084

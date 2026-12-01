@@ -1,0 +1,22 @@
+TAP version 13
+# Subtest: vehicle creation INSERT has one value for every column
+ok 1 - vehicle creation INSERT has one value for every column
+  ---
+  duration_ms: 15.254653
+  type: 'test'
+  ...
+# Subtest: vehicle creation can execute atomically without an image
+ok 2 - vehicle creation can execute atomically without an image
+  ---
+  duration_ms: 3.798925
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 287.3551

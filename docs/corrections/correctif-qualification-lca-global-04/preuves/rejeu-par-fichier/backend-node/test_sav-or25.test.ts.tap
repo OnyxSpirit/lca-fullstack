@@ -1,0 +1,82 @@
+TAP version 13
+# Subtest: OR25-01 GET détail expose un contrat de décision reconstructible
+ok 1 - OR25-01 GET détail expose un contrat de décision reconstructible
+  ---
+  duration_ms: 2.122155
+  type: 'test'
+  ...
+# Subtest: OR25-02 waiting_approval sans blocage reste décidable
+ok 2 - OR25-02 waiting_approval sans blocage reste décidable
+  ---
+  duration_ms: 0.283767
+  type: 'test'
+  ...
+# Subtest: OR25-03 acceptation et refus sont restitués depuis repair_approvals
+ok 3 - OR25-03 acceptation et refus sont restitués depuis repair_approvals
+  ---
+  duration_ms: 0.287898
+  type: 'test'
+  ...
+# Subtest: OR25-04 montant soumis vient du devis serveur ou de la décision persistée
+ok 4 - OR25-04 montant soumis vient du devis serveur ou de la décision persistée
+  ---
+  duration_ms: 2.160566
+  type: 'test'
+  ...
+# Subtest: OR25-05 aucune décision interdit toujours le démarrage
+ok 5 - OR25-05 aucune décision interdit toujours le démarrage
+  ---
+  duration_ms: 0.416745
+  type: 'test'
+  ...
+# Subtest: OR25-06 refus interdit toujours tous les démarrages protégés
+ok 6 - OR25-06 refus interdit toujours tous les démarrages protégés
+  ---
+  duration_ms: 0.251097
+  type: 'test'
+  ...
+# Subtest: OR25-07 états multi-OR sont filtrés par identifiant
+ok 7 - OR25-07 états multi-OR sont filtrés par identifiant
+  ---
+  duration_ms: 0.451589
+  type: 'test'
+  ...
+# Subtest: OR25-08 Garantie PENDING interdit explicitement la décision
+ok 8 - OR25-08 Garantie PENDING interdit explicitement la décision
+  ---
+  duration_ms: 0.232864
+  type: 'test'
+  ...
+# Subtest: OR25-09 décision est persistante et indépendante du frontend
+ok 9 - OR25-09 décision est persistante et indépendante du frontend
+  ---
+  duration_ms: 2.718387
+  type: 'test'
+  ...
+# Subtest: OR25-10 double soumission est protégée sous verrou
+ok 10 - OR25-10 double soumission est protégée sous verrou
+  ---
+  duration_ms: 0.747042
+  type: 'test'
+  ...
+# Subtest: OR25-11 décisions concurrentes verrouillent d’abord le même OR
+ok 11 - OR25-11 décisions concurrentes verrouillent d’abord le même OR
+  ---
+  duration_ms: 0.219389
+  type: 'test'
+  ...
+# Subtest: OR25-12 GET restitue auteur date signature et notes existants
+ok 12 - OR25-12 GET restitue auteur date signature et notes existants
+  ---
+  duration_ms: 6.198214
+  type: 'test'
+  ...
+1..12
+# tests 12
+# suites 0
+# pass 12
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 248.391425

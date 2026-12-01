@@ -1,0 +1,46 @@
+TAP version 13
+# Subtest: LOT6 relie une rémunération validée à une dépense centrale unique
+ok 1 - LOT6 relie une rémunération validée à une dépense centrale unique
+  ---
+  duration_ms: 29.316557
+  type: 'test'
+  ...
+# Subtest: LOT6 réutilise approbation, décaissement et trésorerie centraux
+ok 2 - LOT6 réutilise approbation, décaissement et trésorerie centraux
+  ---
+  duration_ms: 0.429306
+  type: 'test'
+  ...
+# Subtest: LOT6 laisse le service Treasury résoudre le rejeu idempotent avant le contrôle du solde
+ok 3 - LOT6 laisse le service Treasury résoudre le rejeu idempotent avant le contrôle du solde
+  ---
+  duration_ms: 0.418577
+  type: 'test'
+  ...
+# Subtest: LOT6 protège justificatifs et exceptions selon les permissions
+ok 4 - LOT6 protège justificatifs et exceptions selon les permissions
+  ---
+  duration_ms: 0.387501
+  type: 'test'
+  ...
+# Subtest: LOT6 chiffre les coordonnées et fige un snapshot transactionnel
+ok 5 - LOT6 chiffre les coordonnées et fige un snapshot transactionnel
+  ---
+  duration_ms: 4.403728
+  type: 'test'
+  ...
+# Subtest: LOT6 sépare les permissions et refuse OWN
+ok 6 - LOT6 sépare les permissions et refuse OWN
+  ---
+  duration_ms: 0.389339
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 585.897466

@@ -114,7 +114,14 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   can: (permissionCode) => hasDynamicPermission(get().currentUser?.permissions,permissionCode),
   permissionScope: (permissionCode) => get().currentUser?.permissions?.[permissionCode],
   refreshPermissions: async () => {
-    const [{ user: profile },directory] = await Promise.all([apiRequest<{ user: AuthProfile }>('/auth/me'),apiRequest<{activeAgencyId:string;agencies:{agencyId:string;code:string;name:string;isPrimary:boolean}[]}>('/rbac/agencies')]);
+    const [profileResult,directoryResult] = await Promise.allSettled([
+      apiRequest<{ user: AuthProfile }>('/auth/me'),
+      apiRequest<{activeAgencyId:string;agencies:{agencyId:string;code:string;name:string;isPrimary:boolean}[]}>('/rbac/agencies'),
+    ]);
+    if(profileResult.status==='rejected')throw profileResult.reason;
+    if(directoryResult.status==='rejected')throw directoryResult.reason;
+    const {user:profile}=profileResult.value;
+    const directory=directoryResult.value;
     const user = toUser(profile);
     localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(user));
     set((state) => {const accesses=Array.isArray(directory?.agencies)&&directory.agencies.length?directory.agencies:[{agencyId:user.agencyId,name:user.agencyName,code:profile.agencyCode,isPrimary:true}],allAgencies=accesses.map(access=>{const known=state.allAgencies.find(agency=>agency.id===access.agencyId);return known?{...known,name:access.name,code:access.code,isMain:access.isPrimary}:{id:access.agencyId,name:access.name,code:access.code,city:'',address:'',phone:'',email:'',isMain:access.isPrimary,isActive:true}});return{currentUser:user,currentAgency:allAgencies.find(agency=>agency.id===(directory?.activeAgencyId??user.agencyId))??allAgencies[0]!,allAgencies,allUsers:state.allUsers.map(entry=>entry.id===user.id?user:entry)}});

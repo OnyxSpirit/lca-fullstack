@@ -27,6 +27,7 @@ function boundedInteger(name: string, fallback: number, maximum: number): number
 export const env = {
   nodeEnv: process.env.NODE_ENV ?? 'development',
   port: positiveInteger('PORT', 3001),
+  bindHost: process.env.HTTP_BIND_HOST?.trim() || undefined,
   frontendUrl: process.env.FRONTEND_URL ?? 'http://localhost:3000',
   db: {
     host: required('DB_HOST'), port: positiveInteger('DB_PORT', 3306), user: required('DB_USER'),

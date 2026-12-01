@@ -1,0 +1,58 @@
+TAP version 13
+# Subtest: LOT4 crée un modèle contractuel distinct sans modifier employee_contracts
+ok 1 - LOT4 crée un modèle contractuel distinct sans modifier employee_contracts
+  ---
+  duration_ms: 9.252125
+  type: 'test'
+  ...
+# Subtest: LOT4 porte rattachement, XAF, modalités et historique immuable
+ok 2 - LOT4 porte rattachement, XAF, modalités et historique immuable
+  ---
+  duration_ms: 0.54188
+  type: 'test'
+  ...
+# Subtest: LOT4 autorise les contrats simultanés distincts mais refuse un doublon manifeste
+ok 3 - LOT4 autorise les contrats simultanés distincts mais refuse un doublon manifeste
+  ---
+  duration_ms: 0.348306
+  type: 'test'
+  ...
+# Subtest: LOT4 protège les transitions, la concurrence et la suspension globale
+ok 4 - LOT4 protège les transitions, la concurrence et la suspension globale
+  ---
+  duration_ms: 6.296672
+  type: 'test'
+  ...
+# Subtest: LOT4 applique le RBAC territorial dédié et refuse OWN
+ok 5 - LOT4 applique le RBAC territorial dédié et refuse OWN
+  ---
+  duration_ms: 0.357161
+  type: 'test'
+  ...
+# Subtest: LOT4 applique le scope à la bonne table lors de la création
+ok 6 - LOT4 applique le scope à la bonne table lors de la création
+  ---
+  duration_ms: 1.407627
+  type: 'test'
+  ...
+# Subtest: LOT4 branche exclusivement la GED centrale et les exigences typées
+ok 7 - LOT4 branche exclusivement la GED centrale et les exigences typées
+  ---
+  duration_ms: 0.452122
+  type: 'test'
+  ...
+# Subtest: LOT4 ne crée aucune dette, dépense ou paiement
+ok 8 - LOT4 ne crée aucune dette, dépense ou paiement
+  ---
+  duration_ms: 0.429856
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 395.428723

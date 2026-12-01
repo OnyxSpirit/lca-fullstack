@@ -1,0 +1,52 @@
+TAP version 13
+# Subtest: RBAC-01 le contexte est relu en base et exclut utilisateurs et rôles inactifs
+ok 1 - RBAC-01 le contexte est relu en base et exclut utilisateurs et rôles inactifs
+  ---
+  duration_ms: 17.647054
+  type: 'test'
+  ...
+# Subtest: RBAC-02 SUPER_ADMIN est validé depuis le rôle système persistant
+ok 2 - RBAC-02 SUPER_ADMIN est validé depuis le rôle système persistant
+  ---
+  duration_ms: 0.374652
+  type: 'test'
+  ...
+# Subtest: RBAC-03 les utilisateurs respectent exclusivement OWN et AGENCY
+ok 3 - RBAC-03 les utilisateurs respectent exclusivement OWN et AGENCY
+  ---
+  duration_ms: 15.801745
+  type: 'test'
+  ...
+# Subtest: RBAC-04 les opérations sensibles utilisent leur permission propre
+ok 4 - RBAC-04 les opérations sensibles utilisent leur permission propre
+  ---
+  duration_ms: 0.674399
+  type: 'test'
+  ...
+# Subtest: RBAC-05 un rôle affecté doit être entièrement délégable par l’acteur
+ok 5 - RBAC-05 un rôle affecté doit être entièrement délégable par l’acteur
+  ---
+  duration_ms: 0.521759
+  type: 'test'
+  ...
+# Subtest: RBAC-06 la protection du dernier SUPER_ADMIN et la désactivation logique restent actives
+ok 6 - RBAC-06 la protection du dernier SUPER_ADMIN et la désactivation logique restent actives
+  ---
+  duration_ms: 13.684728
+  type: 'test'
+  ...
+# Subtest: RBAC-07 les modifications de permissions exigent le droit dédié et respectent la délégation
+ok 7 - RBAC-07 les modifications de permissions exigent le droit dédié et respectent la délégation
+  ---
+  duration_ms: 0.730482
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 346.223869

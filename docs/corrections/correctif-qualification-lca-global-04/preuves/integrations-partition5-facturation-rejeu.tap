@@ -1,0 +1,58 @@
+TAP version 13
+# [GED] document généré {
+#   sourceKey: 'payment-refund:1:finalized:v1',
+#   documentId: '6',
+#   entityType: 'invoice',
+#   entityId: '2'
+# }
+# [GED] document généré {
+#   sourceKey: 'payment-refund:2:finalized:v1',
+#   documentId: '7',
+#   entityType: 'invoice',
+#   entityId: '3'
+# }
+# [GED] document généré {
+#   sourceKey: 'payment-refund:3:finalized:v1',
+#   documentId: '8',
+#   entityType: 'invoice',
+#   entityId: '5'
+# }
+# [GED] document généré {
+#   sourceKey: 'payment-refund:4:finalized:v1',
+#   documentId: '9',
+#   entityType: 'invoice',
+#   entityId: '5'
+# }
+# [GED] document généré {
+#   sourceKey: 'payment-refund:5:finalized:v1',
+#   documentId: '10',
+#   entityType: 'invoice',
+#   entityId: '5'
+# }
+# [GED] document généré {
+#   sourceKey: 'payment-refund:6:finalized:v1',
+#   documentId: '11',
+#   entityType: 'invoice',
+#   entityId: '6'
+# }
+# Subtest: AVOIR-REMBOURSEMENT-02 MySQL 8.4 : partiels, idempotence, concurrence et journal
+ok 1 - AVOIR-REMBOURSEMENT-02 MySQL 8.4 : partiels, idempotence, concurrence et journal
+  ---
+  duration_ms: 3378.105268
+  type: 'test'
+  ...
+# Subtest: PREPROD-MYSQL: facture créée/idempotente et suppression transactionnelle de rôle
+ok 2 - PREPROD-MYSQL: facture créée/idempotente et suppression transactionnelle de rôle
+  ---
+  duration_ms: 2683.07979
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 10912.592663

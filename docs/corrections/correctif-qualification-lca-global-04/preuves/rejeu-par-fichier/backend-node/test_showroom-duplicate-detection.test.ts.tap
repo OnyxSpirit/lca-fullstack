@@ -1,0 +1,64 @@
+TAP version 13
+# Subtest: DUP-PHONE-01/02 téléphone normalisé du jour produit une correspondance forte
+ok 1 - DUP-PHONE-01/02 téléphone normalisé du jour produit une correspondance forte
+  ---
+  duration_ms: 425.517341
+  type: 'test'
+  ...
+# Subtest: DUP-PHONE-03 et DUP-NAME-06 ignorent les visites des jours précédents
+ok 2 - DUP-PHONE-03 et DUP-NAME-06 ignorent les visites des jours précédents
+  ---
+  duration_ms: 179.788066
+  type: 'test'
+  ...
+# Subtest: DUP-PHONE-04/05 ne révèle ni ressource OWN étrangère ni autre agence hors scope
+ok 3 - DUP-PHONE-04/05 ne révèle ni ressource OWN étrangère ni autre agence hors scope
+  ---
+  duration_ms: 139.431025
+  type: 'test'
+  ...
+# Subtest: DUP-NAME-01/02/03 nom normalisé du jour produit une correspondance potentielle
+ok 4 - DUP-NAME-01/02/03 nom normalisé du jour produit une correspondance potentielle
+  ---
+  duration_ms: 176.21566
+  type: 'test'
+  ...
+# Subtest: DUP-NAME-04/05 même nom avec téléphone différent reste enregistrable
+ok 5 - DUP-NAME-04/05 même nom avec téléphone différent reste enregistrable
+  ---
+  duration_ms: 147.442964
+  type: 'test'
+  ...
+# Subtest: DUP-CONFIRM-01/02 une correspondance forte bloque la première création sans modifier les visites
+ok 6 - DUP-CONFIRM-01/02 une correspondance forte bloque la première création sans modifier les visites
+  ---
+  duration_ms: 60.637438
+  type: 'test'
+  ...
+# Subtest: DUP-CONFIRM-03 confirmation explicite crée une seconde visite légitime
+ok 7 - DUP-CONFIRM-03 confirmation explicite crée une seconde visite légitime
+  ---
+  duration_ms: 47.728066
+  type: 'test'
+  ...
+# Subtest: DUP-CONFIRM-04 confirmation ne contourne pas le scope agence
+ok 8 - DUP-CONFIRM-04 confirmation ne contourne pas le scope agence
+  ---
+  duration_ms: 51.036754
+  type: 'test'
+  ...
+# Subtest: DUP-CONFIRM-05 création confirmée invalide le Board paginé et ses agrégats
+ok 9 - DUP-CONFIRM-05 création confirmée invalide le Board paginé et ses agrégats
+  ---
+  duration_ms: 16.916122
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1292.626604

@@ -1,0 +1,82 @@
+TAP version 13
+# Subtest: FIN-FIX-01 confirmed sans facture refuse preparation
+ok 1 - FIN-FIX-01 confirmed sans facture refuse preparation
+  ---
+  duration_ms: 20.655324
+  type: 'test'
+  ...
+# Subtest: FIN-FIX-02 facture draft refuse preparation
+ok 2 - FIN-FIX-02 facture draft refuse preparation
+  ---
+  duration_ms: 0.351473
+  type: 'test'
+  ...
+# Subtest: FIN-FIX-03/04 soldes 33M et 23M refusent preparation
+ok 3 - FIN-FIX-03/04 soldes 33M et 23M refusent preparation
+  ---
+  duration_ms: 0.292845
+  type: 'test'
+  ...
+# Subtest: FIN-FIX-05 facture payee autorise preparation
+ok 4 - FIN-FIX-05 facture payee autorise preparation
+  ---
+  duration_ms: 0.47486
+  type: 'test'
+  ...
+# Subtest: FIN-FIX-06 paiements fractionnes autorisent une fois le solde nul
+ok 5 - FIN-FIX-06 paiements fractionnes autorisent une fois le solde nul
+  ---
+  duration_ms: 0.316694
+  type: 'test'
+  ...
+# Subtest: FIN-FIX-07 solde nul legitime par avoir suit le statut autoritaire paid
+ok 6 - FIN-FIX-07 solde nul legitime par avoir suit le statut autoritaire paid
+  ---
+  duration_ms: 4.528393
+  type: 'test'
+  ...
+# Subtest: FIN-FIX-08 appel direct est protege dans la transaction Vente
+ok 7 - FIN-FIX-08 appel direct est protege dans la transaction Vente
+  ---
+  duration_ms: 0.579043
+  type: 'test'
+  ...
+# Subtest: FIN-FIX-09/10 planification exige dynamiquement une facture soldee
+ok 8 - FIN-FIX-09/10 planification exige dynamiquement une facture soldee
+  ---
+  duration_ms: 0.588555
+  type: 'test'
+  ...
+# Subtest: FIN-FIX-11 progression Livraison reverifie la finance
+ok 9 - FIN-FIX-11 progression Livraison reverifie la finance
+  ---
+  duration_ms: 0.852449
+  type: 'test'
+  ...
+# Subtest: FIN-FIX-12 signature conserve la garde centralisee
+ok 10 - FIN-FIX-12 signature conserve la garde centralisee
+  ---
+  duration_ms: 0.889663
+  type: 'test'
+  ...
+# Subtest: FIN-FIX-13 regularisation permet la reprise
+ok 11 - FIN-FIX-13 regularisation permet la reprise
+  ---
+  duration_ms: 0.299492
+  type: 'test'
+  ...
+# Subtest: RACE-FIN-01/02/03 ordre Vente puis Facture conserve par transitions, planification, remboursement et signature
+ok 12 - RACE-FIN-01/02/03 ordre Vente puis Facture conserve par transitions, planification, remboursement et signature
+  ---
+  duration_ms: 8.103782
+  type: 'test'
+  ...
+1..12
+# tests 12
+# suites 0
+# pass 12
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 430.265668

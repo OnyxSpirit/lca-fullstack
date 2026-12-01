@@ -1,0 +1,58 @@
+TAP version 13
+# Subtest: SALE-TAX-01/02/05/06 accepte les deux régimes et modes existants
+ok 1 - SALE-TAX-01/02/05/06 accepte les deux régimes et modes existants
+  ---
+  duration_ms: 31.897521
+  type: 'test'
+  ...
+# Subtest: SALE-TAX-03/04 utilise le taux configuré et le contrat fiscal commun
+ok 2 - SALE-TAX-03/04 utilise le taux configuré et le contrat fiscal commun
+  ---
+  duration_ms: 0.806919
+  type: 'test'
+  ...
+# Subtest: SALE-TAX-07/08 préserve strictement le snapshot du devis
+ok 3 - SALE-TAX-07/08 préserve strictement le snapshot du devis
+  ---
+  duration_ms: 29.558436
+  type: 'test'
+  ...
+# Subtest: SALE-TAX-09/10 protège les dérogations directes par sales.tax.override
+ok 4 - SALE-TAX-09/10 protège les dérogations directes par sales.tax.override
+  ---
+  duration_ms: 0.356847
+  type: 'test'
+  ...
+# Subtest: SALE-TAX-11 conserve les verrous marge et minimum
+ok 5 - SALE-TAX-11 conserve les verrous marge et minimum
+  ---
+  duration_ms: 0.439253
+  type: 'test'
+  ...
+# Subtest: SALE-TAX-12 conserve la machine de statuts Vente
+ok 6 - SALE-TAX-12 conserve la machine de statuts Vente
+  ---
+  duration_ms: 0.22485
+  type: 'test'
+  ...
+# Subtest: INVOICE-VEH-05/06/07/08 la facture relit le snapshot fiscal de la vente
+ok 7 - INVOICE-VEH-05/06/07/08 la facture relit le snapshot fiscal de la vente
+  ---
+  duration_ms: 0.339399
+  type: 'test'
+  ...
+# Subtest: INVOICE-VEH-01/09 impose quantity 1 seulement aux factures liées à une vente
+ok 8 - INVOICE-VEH-01/09 impose quantity 1 seulement aux factures liées à une vente
+  ---
+  duration_ms: 0.636857
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 567.656148

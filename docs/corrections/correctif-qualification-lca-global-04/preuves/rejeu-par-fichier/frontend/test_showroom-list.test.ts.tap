@@ -1,0 +1,58 @@
+TAP version 13
+# Subtest: LIST-VIEW-01..04 absence, board et valeur invalide utilisent Board; list utilise Liste
+ok 1 - LIST-VIEW-01..04 absence, board et valeur invalide utilisent Board; list utilise Liste
+  ---
+  duration_ms: 1.705219
+  type: 'test'
+  ...
+# Subtest: LIST-VIEW-05/06 persiste le choix dans view et partage exactement visits
+ok 2 - LIST-VIEW-05/06 persiste le choix dans view et partage exactement visits
+  ---
+  duration_ms: 0.459875
+  type: 'test'
+  ...
+# Subtest: LIST-TABLE-01..10 expose les dix colonnes et toutes les visites dont Annulé
+ok 3 - LIST-TABLE-01..10 expose les dix colonnes et toutes les visites dont Annulé
+  ---
+  duration_ms: 0.669837
+  type: 'test'
+  ...
+# Subtest: LIST-ACTION-01..08 Board et Liste appellent un seul builder métier
+ok 4 - LIST-ACTION-01..08 Board et Liste appellent un seul builder métier
+  ---
+  duration_ms: 0.429423
+  type: 'test'
+  ...
+# Subtest: LIST-SEARCH-01..13 transmet search au même endpoint et réinitialise la page
+ok 5 - LIST-SEARCH-01..13 transmet search au même endpoint et réinitialise la page
+  ---
+  duration_ms: 0.38385
+  type: 'test'
+  ...
+# Subtest: LIST-PAG-01..06 partage page six, contrôle et resynchronisation serveur
+ok 6 - LIST-PAG-01..06 partage page six, contrôle et resynchronisation serveur
+  ---
+  duration_ms: 0.413269
+  type: 'test'
+  ...
+# Subtest: LIST-DETAIL/REALTIME réutilise le détail et le préfixe cache Showroom
+ok 7 - LIST-DETAIL/REALTIME réutilise le détail et le préfixe cache Showroom
+  ---
+  duration_ms: 0.328516
+  type: 'test'
+  ...
+# Subtest: LIST-EMPTY distingue recherche vide et absence de résultat
+ok 8 - LIST-EMPTY distingue recherche vide et absence de résultat
+  ---
+  duration_ms: 0.255653
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 44.418588

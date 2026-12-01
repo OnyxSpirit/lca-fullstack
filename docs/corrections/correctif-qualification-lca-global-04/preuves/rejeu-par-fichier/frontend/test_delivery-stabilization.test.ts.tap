@@ -1,0 +1,46 @@
+TAP version 13
+# Subtest: DEL-27..30 frontend piloté par permissions dynamiques
+ok 1 - DEL-27..30 frontend piloté par permissions dynamiques
+  ---
+  duration_ms: 12.467543
+  type: 'test'
+  ...
+# Subtest: DEL-CAND le formulaire charge les responsables éligibles pour la vente et refuse une sélection périmée
+ok 2 - DEL-CAND le formulaire charge les responsables éligibles pour la vente et refuse une sélection périmée
+  ---
+  duration_ms: 1.458256
+  type: 'test'
+  ...
+# Subtest: DEL checklist affiche les étapes snapshotées et verrouille après finalisation
+ok 3 - DEL checklist affiche les étapes snapshotées et verrouille après finalisation
+  ---
+  duration_ms: 0.621239
+  type: 'test'
+  ...
+# Subtest: DEL signature exige capture et finalisation, bloque le double clic
+ok 4 - DEL signature exige capture et finalisation, bloque le double clic
+  ---
+  duration_ms: 9.638709
+  type: 'test'
+  ...
+# Subtest: DEL documents et finance respectent leurs permissions propres
+ok 5 - DEL documents et finance respectent leurs permissions propres
+  ---
+  duration_ms: 0.561218
+  type: 'test'
+  ...
+# Subtest: DEL annulation utilise action et permission dédiées
+ok 6 - DEL annulation utilise action et permission dédiées
+  ---
+  duration_ms: 8.399022
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 151.883392

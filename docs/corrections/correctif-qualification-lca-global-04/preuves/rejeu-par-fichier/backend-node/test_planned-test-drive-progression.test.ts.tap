@@ -1,0 +1,40 @@
+TAP version 13
+# Subtest: un essai planifié démarre sans déplacer automatiquement le pipeline CRM
+ok 1 - un essai planifié démarre sans déplacer automatiquement le pipeline CRM
+  ---
+  duration_ms: 9.353582
+  type: 'test'
+  ...
+# Subtest: un essai peut démarrer avant son horaire planifié
+ok 2 - un essai peut démarrer avant son horaire planifié
+  ---
+  duration_ms: 2.018172
+  type: 'test'
+  ...
+# Subtest: un essai planifié la veille peut démarrer tardivement
+ok 3 - un essai planifié la veille peut démarrer tardivement
+  ---
+  duration_ms: 1.620713
+  type: 'test'
+  ...
+# Subtest: un double démarrage est refusé sans aucune écriture
+ok 4 - un double démarrage est refusé sans aucune écriture
+  ---
+  duration_ms: 1.034617
+  type: 'test'
+  ...
+# Subtest: le démarrage reste indépendant d’une transition CRM automatique absente
+ok 5 - le démarrage reste indépendant d’une transition CRM automatique absente
+  ---
+  duration_ms: 0.584606
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 56.446897

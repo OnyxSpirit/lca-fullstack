@@ -1,0 +1,40 @@
+TAP version 13
+# Subtest: ORIGIN-01..05 origine explicite, déterministe et sans heuristique
+ok 1 - ORIGIN-01..05 origine explicite, déterministe et sans heuristique
+  ---
+  duration_ms: 8.581081
+  type: 'test'
+  ...
+# Subtest: SHOWROOM-01/05 et CRM-01/10 clôturent uniquement une origine CRM
+ok 2 - SHOWROOM-01/05 et CRM-01/10 clôturent uniquement une origine CRM
+  ---
+  duration_ms: 7.164231
+  type: 'test'
+  ...
+# Subtest: TX-01..04 retour, activité CRM et clôture partagent la transaction existante
+ok 3 - TX-01..04 retour, activité CRM et clôture partagent la transaction existante
+  ---
+  duration_ms: 0.567983
+  type: 'test'
+  ...
+# Subtest: HIST-01..03 migration additive et conservatrice
+ok 4 - HIST-01..03 migration additive et conservatrice
+  ---
+  duration_ms: 0.447858
+  type: 'test'
+  ...
+# Subtest: RBAC-01..03 permission et scopes existants restent autoritaires
+ok 5 - RBAC-01..03 permission et scopes existants restent autoritaires
+  ---
+  duration_ms: 0.423151
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 430.615986

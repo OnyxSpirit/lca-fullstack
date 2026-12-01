@@ -1,0 +1,22 @@
+TAP version 13
+# Subtest: CRM distingue absence, accès et vente non accessible
+ok 1 - CRM distingue absence, accès et vente non accessible
+  ---
+  duration_ms: 9.83308
+  type: 'test'
+  ...
+# Subtest: Ventes affiche une confirmation directe tout en conservant ordered historique
+ok 2 - Ventes affiche une confirmation directe tout en conservant ordered historique
+  ---
+  duration_ms: 0.584612
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 78.732996

@@ -1,0 +1,52 @@
+TAP version 13
+# Subtest: ERP19-BE-01 les routes de réservation utilisent le garde Pièces spécialisé
+ok 1 - ERP19-BE-01 les routes de réservation utilisent le garde Pièces spécialisé
+  ---
+  duration_ms: 16.079546
+  type: 'test'
+  ...
+# Subtest: ERP19-BE-02 le garde charge un contexte OR minimal et contrôle le scope spécialisé
+ok 2 - ERP19-BE-02 le garde charge un contexte OR minimal et contrôle le scope spécialisé
+  ---
+  duration_ms: 0.424498
+  type: 'test'
+  ...
+# Subtest: ERP19-BE-03 consommation et libération restent deux permissions distinctes
+ok 3 - ERP19-BE-03 consommation et libération restent deux permissions distinctes
+  ---
+  duration_ms: 12.018841
+  type: 'test'
+  ...
+# Subtest: ERP19-BE-04 OWN ne couvre jamais le stock collectif
+ok 4 - ERP19-BE-04 OWN ne couvre jamais le stock collectif
+  ---
+  duration_ms: 0.324537
+  type: 'test'
+  ...
+# Subtest: ERP19-BE-05 les chemins historiques restent doublement protégés
+ok 5 - ERP19-BE-05 les chemins historiques restent doublement protégés
+  ---
+  duration_ms: 0.405811
+  type: 'test'
+  ...
+# Subtest: ERP19-BE-06 verrous, idempotence et mouvements de stock sont conservés
+ok 6 - ERP19-BE-06 verrous, idempotence et mouvements de stock sont conservés
+  ---
+  duration_ms: 0.602438
+  type: 'test'
+  ...
+# Subtest: ERP19-BE-07 la file Pièces est minimale et scopée par reservation.view
+ok 7 - ERP19-BE-07 la file Pièces est minimale et scopée par reservation.view
+  ---
+  duration_ms: 0.453408
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 372.56321

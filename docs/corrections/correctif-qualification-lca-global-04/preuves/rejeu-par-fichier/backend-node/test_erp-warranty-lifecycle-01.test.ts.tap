@@ -1,0 +1,58 @@
+TAP version 13
+# Subtest: WL01-A création, modification, désactivation et réactivation existent
+ok 1 - WL01-A création, modification, désactivation et réactivation existent
+  ---
+  duration_ms: 10.055986
+  type: 'test'
+  ...
+# Subtest: WL01-B aucune suppression destructive
+ok 2 - WL01-B aucune suppression destructive
+  ---
+  duration_ms: 0.31352
+  type: 'test'
+  ...
+# Subtest: WL01-C inactifs exclus des nouvelles sélections mais historiques conservés
+ok 3 - WL01-C inactifs exclus des nouvelles sélections mais historiques conservés
+  ---
+  duration_ms: 0.351028
+  type: 'test'
+  ...
+# Subtest: WL01-D code unique et valeurs défaut validées
+ok 4 - WL01-D code unique et valeurs défaut validées
+  ---
+  duration_ms: 0.249165
+  type: 'test'
+  ...
+# Subtest: WL01-E marque et constructeur sont distincts et reliés
+ok 5 - WL01-E marque et constructeur sont distincts et reliés
+  ---
+  duration_ms: 0.342246
+  type: 'test'
+  ...
+# Subtest: WL01-F permissions dynamiques granulaires sans delete
+ok 6 - WL01-F permissions dynamiques granulaires sans delete
+  ---
+  duration_ms: 0.44839
+  type: 'test'
+  ...
+# Subtest: WL01-G aucune logique par nom de rôle
+ok 7 - WL01-G aucune logique par nom de rôle
+  ---
+  duration_ms: 0.359152
+  type: 'test'
+  ...
+# Subtest: WL01-H Warranty V1 conserve provider_id et RESTRICT
+ok 8 - WL01-H Warranty V1 conserve provider_id et RESTRICT
+  ---
+  duration_ms: 0.294978
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 235.891193

@@ -1,0 +1,40 @@
+TAP version 13
+# Subtest: RBAC-TEST-01/02 le backend exige exactement un rôle métier
+ok 1 - RBAC-TEST-01/02 le backend exige exactement un rôle métier
+  ---
+  duration_ms: 9.773811
+  type: 'test'
+  ...
+# Subtest: RBAC-TEST-03..09 routes utilisateurs cloisonnées par agence et hiérarchie
+ok 2 - RBAC-TEST-03..09 routes utilisateurs cloisonnées par agence et hiérarchie
+  ---
+  duration_ms: 1.555862
+  type: 'test'
+  ...
+# Subtest: RBAC-TEST-10 protège le dernier super administrateur
+ok 3 - RBAC-TEST-10 protège le dernier super administrateur
+  ---
+  duration_ms: 0.485123
+  type: 'test'
+  ...
+# Subtest: NOTIF-TEST-04/05/06/07 isolation, idempotence et événements financiers
+ok 4 - NOTIF-TEST-04/05/06/07 isolation, idempotence et événements financiers
+  ---
+  duration_ms: 5.566258
+  type: 'test'
+  ...
+# Subtest: la migration permissions est additive et idempotente
+ok 5 - la migration permissions est additive et idempotente
+  ---
+  duration_ms: 0.551916
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 248.851266

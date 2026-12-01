@@ -1,0 +1,94 @@
+TAP version 13
+# Subtest: UI07-FE-01 PENDING affiche la raison serveur
+ok 1 - UI07-FE-01 PENDING affiche la raison serveur
+  ---
+  duration_ms: 5.165967
+  type: 'test'
+  ...
+# Subtest: UI07-FE-02/03/04 APPROVED FULL, PARTIAL et REJECTED ne sont pas recalculés dans React
+ok 2 - UI07-FE-02/03/04 APPROVED FULL, PARTIAL et REJECTED ne sont pas recalculés dans React
+  ---
+  duration_ms: 0.518912
+  type: 'test'
+  ...
+# Subtest: UI07-FE-05 OR sans garantie ne reçoit aucune condition additionnelle
+ok 3 - UI07-FE-05 OR sans garantie ne reçoit aucune condition additionnelle
+  ---
+  duration_ms: 0.73831
+  type: 'test'
+  ...
+# Subtest: UI07-FE-06 canDecide vient du serveur
+ok 4 - UI07-FE-06 canDecide vient du serveur
+  ---
+  duration_ms: 0.248252
+  type: 'test'
+  ...
+# Subtest: UI07-FE-07/08/09 refetch mappe canDecide et blockReason
+ok 5 - UI07-FE-07/08/09 refetch mappe canDecide et blockReason
+  ---
+  duration_ms: 1.257781
+  type: 'test'
+  ...
+# Subtest: UI07-FE-10 permission absente reçoit une explication distincte
+ok 6 - UI07-FE-10 permission absente reçoit une explication distincte
+  ---
+  duration_ms: 0.331967
+  type: 'test'
+  ...
+# Subtest: UI07-FE-11 acceptation utilise toujours la mutation persistée
+ok 7 - UI07-FE-11 acceptation utilise toujours la mutation persistée
+  ---
+  duration_ms: 0.225971
+  type: 'test'
+  ...
+# Subtest: UI07-FE-12 refus est déterminé par le bouton submit
+ok 8 - UI07-FE-12 refus est déterminé par le bouton submit
+  ---
+  duration_ms: 0.319567
+  type: 'test'
+  ...
+# Subtest: UI07-FE-13 démarrage exige toujours APPROVED
+ok 9 - UI07-FE-13 démarrage exige toujours APPROVED
+  ---
+  duration_ms: 0.565205
+  type: 'test'
+  ...
+# Subtest: UI07-FE-14 code constructeur est en lecture seule
+ok 10 - UI07-FE-14 code constructeur est en lecture seule
+  ---
+  duration_ms: 2.745711
+  type: 'test'
+  ...
+# Subtest: UI07-FE-15 N° autorisation est un champ distinct saisissable
+ok 11 - UI07-FE-15 N° autorisation est un champ distinct saisissable
+  ---
+  duration_ms: 0.374512
+  type: 'test'
+  ...
+# Subtest: UI07-FE-16 aucune comparaison code/autorisation
+ok 12 - UI07-FE-16 aucune comparaison code/autorisation
+  ---
+  duration_ms: 0.241343
+  type: 'test'
+  ...
+# Subtest: UI07-FE-17 UI-06 conserve décisions et double soumission
+ok 13 - UI07-FE-17 UI-06 conserve décisions et double soumission
+  ---
+  duration_ms: 0.199906
+  type: 'test'
+  ...
+# Subtest: UI07-FE-18 SAV-OR-25 conserve le contrat typé
+ok 14 - UI07-FE-18 SAV-OR-25 conserve le contrat typé
+  ---
+  duration_ms: 0.168301
+  type: 'test'
+  ...
+1..14
+# tests 14
+# suites 0
+# pass 14
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 129.545219

@@ -1,0 +1,31 @@
+TAP version 13
+# Subtest: SAV-OR-04 à 09 : techniciens, stock et main-d’œuvre sur MySQL 8.4
+ok 1 - SAV-OR-04 à 09 : techniciens, stock et main-d’œuvre sur MySQL 8.4
+  ---
+  duration_ms: 16021.774002
+  type: 'test'
+  ...
+# SAV_OR19_API_EVIDENCE [{"id":"11","description":"Intervention C","technician":"tech1 SAV19","bay":"Pont 1 d611846e","status":"completed","durationHours":1},{"id":"10","description":"Intervention B","technician":"tech2 SAV19","bay":"Pont 2 d611846e","status":"completed","durationHours":1},{"id":"9","description":"Intervention A","technician":"tech1 SAV19","bay":"Pont 1 d611846e","status":"completed","durationHours":1}]
+# SAV_OR19_SCOPE_EVIDENCE {"agencyVisible":11,"concessionVisible":11,"ownMainDescriptions":["Intervention C","Intervention A"]}
+# Subtest: SAV-OR-19 : toutes les interventions restent dans l’historique avec leurs scopes
+ok 2 - SAV-OR-19 : toutes les interventions restent dans l’historique avec leurs scopes
+  ---
+  duration_ms: 8407.765037
+  type: 'test'
+  ...
+# SAV_OR20_EVIDENCE {"labor":75000,"parts":120000,"total":195000,"submittedSnapshot":195000,"refusedSnapshot":195000,"stock":10,"reserved":0,"movements":0,"actualBillableHours":2,"prematureSessionHttp":409}
+# Subtest: SAV-OR-20 chiffre côté serveur avant décision sans toucher au stock
+ok 3 - SAV-OR-20 chiffre côté serveur avant décision sans toucher au stock
+  ---
+  duration_ms: 6258.922422
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 37991.106094

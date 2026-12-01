@@ -1,0 +1,64 @@
+TAP version 13
+# Subtest: B3.3-01 document une page : zones client et entreprise distinctes
+ok 1 - B3.3-01 document une page : zones client et entreprise distinctes
+  ---
+  duration_ms: 1058.614488
+  type: 'test'
+  ...
+# Subtest: B3.3-02 livraison trois pages : acceptation et marques sur page 3 sans page 4
+ok 2 - B3.3-02 livraison trois pages : acceptation et marques sur page 3 sans page 4
+  ---
+  duration_ms: 537.244877
+  type: 'test'
+  ...
+# Subtest: B3.3-03 un modèle quatre pages peut cibler explicitement sa zone page 3
+ok 3 - B3.3-03 un modèle quatre pages peut cibler explicitement sa zone page 3
+  ---
+  duration_ms: 228.683245
+  type: 'test'
+  ...
+# Subtest: B3.3-04 fonds blancs : deux ressources et cachet en Multiply
+ok 4 - B3.3-04 fonds blancs : deux ressources et cachet en Multiply
+  ---
+  duration_ms: 2170.699176
+  type: 'test'
+  ...
+# Subtest: B3.3-05 transparence : proportions conservées et ressources indépendantes
+ok 5 - B3.3-05 transparence : proportions conservées et ressources indépendantes
+  ---
+  duration_ms: 252.247106
+  type: 'test'
+  ...
+# Subtest: B3.3-06/07 aucune marque non autorisée n’est ajoutée
+ok 6 - B3.3-06/07 aucune marque non autorisée n’est ajoutée
+  ---
+  duration_ms: 3111.325504
+  type: 'test'
+  ...
+# Subtest: B3.3-08 signature client absente : zone conservée sans marque fictive
+ok 7 - B3.3-08 signature client absente : zone conservée sans marque fictive
+  ---
+  duration_ms: 135.147564
+  type: 'test'
+  ...
+# Subtest: B3.3-09 bloc proche du saut : acceptation indivisible
+ok 8 - B3.3-09 bloc proche du saut : acceptation indivisible
+  ---
+  duration_ms: 166.922097
+  type: 'test'
+  ...
+# Subtest: B3.3-10 livraison conserve les deux marques officielles et la traçabilité client sans exposer le hash
+ok 9 - B3.3-10 livraison conserve les deux marques officielles et la traçabilité client sans exposer le hash
+  ---
+  duration_ms: 130.156574
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 7805.727219

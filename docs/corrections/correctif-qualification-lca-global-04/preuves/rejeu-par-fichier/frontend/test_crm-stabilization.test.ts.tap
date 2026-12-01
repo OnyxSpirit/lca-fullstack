@@ -1,0 +1,52 @@
+TAP version 13
+# Subtest: le formulaire CRM possède un état initial vierge et un reset explicite
+ok 1 - le formulaire CRM possède un état initial vierge et un reset explicite
+  ---
+  duration_ms: 5.080694
+  type: 'test'
+  ...
+# Subtest: le reset arrive seulement après le succès et une erreur conserve la saisie
+ok 2 - le reset arrive seulement après le succès et une erreur conserve la saisie
+  ---
+  duration_ms: 0.694669
+  type: 'test'
+  ...
+# Subtest: un nouveau prospect commence à Nouveau et crm.prospect.assign permet de choisir son commercial
+ok 3 - un nouveau prospect commence à Nouveau et crm.prospect.assign permet de choisir son commercial
+  ---
+  duration_ms: 0.732321
+  type: 'test'
+  ...
+# Subtest: la validation contrôlée conserve téléphone et email avec messages français
+ok 4 - la validation contrôlée conserve téléphone et email avec messages français
+  ---
+  duration_ms: 0.556591
+  type: 'test'
+  ...
+# Subtest: aucun budget ou score fictif n’est envoyé
+ok 5 - aucun budget ou score fictif n’est envoyé
+  ---
+  duration_ms: 0.597023
+  type: 'test'
+  ...
+# Subtest: la recherche reste contrôlée, temporisée et combinable à la priorité
+ok 6 - la recherche reste contrôlée, temporisée et combinable à la priorité
+  ---
+  duration_ms: 2.908677
+  type: 'test'
+  ...
+# Subtest: un prospect sans commercial possède un libellé métier explicite
+ok 7 - un prospect sans commercial possède un libellé métier explicite
+  ---
+  duration_ms: 1.301564
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 52.994952

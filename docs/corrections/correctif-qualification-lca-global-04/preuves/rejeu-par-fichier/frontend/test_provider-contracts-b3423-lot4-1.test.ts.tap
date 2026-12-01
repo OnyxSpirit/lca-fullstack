@@ -1,0 +1,40 @@
+TAP version 13
+# Subtest: LOT4.1 affiche Modifier uniquement pour un brouillon administrable
+ok 1 - LOT4.1 affiche Modifier uniquement pour un brouillon administrable
+  ---
+  duration_ms: 4.807426
+  type: 'test'
+  ...
+# Subtest: LOT4.1 charge et préremplit tous les champs modifiables
+ok 2 - LOT4.1 charge et préremplit tous les champs modifiables
+  ---
+  duration_ms: 0.535842
+  type: 'test'
+  ...
+# Subtest: LOT4.1 réutilise PATCH, conserve le formulaire sur erreur et actualise sur succès
+ok 3 - LOT4.1 réutilise PATCH, conserve le formulaire sur erreur et actualise sur succès
+  ---
+  duration_ms: 0.375732
+  type: 'test'
+  ...
+# Subtest: LOT4.1 conserve création, modalités, échéancier et GED
+ok 4 - LOT4.1 conserve création, modalités, échéancier et GED
+  ---
+  duration_ms: 0.297332
+  type: 'test'
+  ...
+# Subtest: LOT4.1 verrouille agence et référence pendant une modification
+ok 5 - LOT4.1 verrouille agence et référence pendant une modification
+  ---
+  duration_ms: 0.482401
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 79.769789

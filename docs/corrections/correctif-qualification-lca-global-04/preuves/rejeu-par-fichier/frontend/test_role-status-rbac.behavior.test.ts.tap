@@ -1,0 +1,28 @@
+TAP version 13
+# Subtest: RBAC-R05..R11 désactive, actualise le badge puis réactive le rôle
+ok 1 - RBAC-R05..R11 désactive, actualise le badge puis réactive le rôle
+  ---
+  duration_ms: 1170.697636
+  type: 'test'
+  ...
+# Subtest: RBAC-R14 un double clic ne soumet qu’une désactivation
+ok 2 - RBAC-R14 un double clic ne soumet qu’une désactivation
+  ---
+  duration_ms: 488.984022
+  type: 'test'
+  ...
+# Subtest: RBAC-R39 un échec API conserve le dernier statut confirmé
+ok 3 - RBAC-R39 un échec API conserve le dernier statut confirmé
+  ---
+  duration_ms: 512.428806
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 6140.985721

@@ -1,0 +1,40 @@
+TAP version 13
+# Subtest: LOT3 agrège les identités avant pagination sans concaténer deux listes
+ok 1 - LOT3 agrège les identités avant pagination sans concaténer deux listes
+  ---
+  duration_ms: 4.852731
+  type: 'test'
+  ...
+# Subtest: LOT3 applique séparément les permissions salarié et prestataire sans salaire
+ok 2 - LOT3 applique séparément les permissions salarié et prestataire sans salaire
+  ---
+  duration_ms: 1.616712
+  type: 'test'
+  ...
+# Subtest: LOT3 filtre catégorie, recherche, agence, statut et refuse OWN prestataire
+ok 3 - LOT3 filtre catégorie, recherche, agence, statut et refuse OWN prestataire
+  ---
+  duration_ms: 0.383193
+  type: 'test'
+  ...
+# Subtest: LOT3 gère les rattachements sans suppression physique
+ok 4 - LOT3 gère les rattachements sans suppression physique
+  ---
+  duration_ms: 1.580139
+  type: 'test'
+  ...
+# Subtest: LOT3 conserve la concession, contrôle chaque agence cible et journalise
+ok 5 - LOT3 conserve la concession, contrôle chaque agence cible et journalise
+  ---
+  duration_ms: 1.783567
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 256.564066

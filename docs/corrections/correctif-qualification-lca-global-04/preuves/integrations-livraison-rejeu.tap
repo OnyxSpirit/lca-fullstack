@@ -1,0 +1,347 @@
+TAP version 13
+# Résumé migrations: niveau 143, 0 avertissement(s) historique(s)
+# Subtest: CONC-CHK-01..08 transactions MySQL 8.4 réelles
+    # Subtest: CONC-CHK-01 double démarrage crée un seul snapshot
+    ok 1 - CONC-CHK-01 double démarrage crée un seul snapshot
+      ---
+      duration_ms: 89.12771
+      type: 'test'
+      ...
+    # Subtest: CONC-CHK-02 snapshot vs catégorie produit un snapshot cohérent
+    ok 2 - CONC-CHK-02 snapshot vs catégorie produit un snapshot cohérent
+      ---
+      duration_ms: 2929.113857
+      type: 'test'
+      ...
+    # Subtest: CONC-CHK-03 snapshot vs item ne crée aucun hybride
+    ok 3 - CONC-CHK-03 snapshot vs item ne crée aucun hybride
+      ---
+      duration_ms: 2856.840835
+      type: 'test'
+      ...
+    # Subtest: CONC-CHK-04 deux mutations du même item sont sérialisées
+    ok 4 - CONC-CHK-04 deux mutations du même item sont sérialisées
+      ---
+      duration_ms: 484.97692
+      type: 'test'
+      ...
+    # Subtest: CONC-CHK-05 réordonnements concurrents gardent des positions uniques
+    ok 5 - CONC-CHK-05 réordonnements concurrents gardent des positions uniques
+      ---
+      duration_ms: 93.002289
+      type: 'test'
+      ...
+    # Subtest: CONC-CHK-06 décomplétion vs finalisation préserve l invariant
+    ok 6 - CONC-CHK-06 décomplétion vs finalisation préserve l invariant
+      ---
+      duration_ms: 597.999786
+      type: 'test'
+      ...
+    # Subtest: CONC-CHK-07 dernier obligatoire vs finalisation est cohérent
+    ok 7 - CONC-CHK-07 dernier obligatoire vs finalisation est cohérent
+      ---
+      duration_ms: 134.19418
+      type: 'test'
+      ...
+    # Subtest: CONC-CHK-08 finalisation ignore une modification ultérieure du catalogue
+    ok 8 - CONC-CHK-08 finalisation ignore une modification ultérieure du catalogue
+      ---
+      duration_ms: 158.983435
+      type: 'test'
+      ...
+    1..8
+ok 1 - CONC-CHK-01..08 transactions MySQL 8.4 réelles
+  ---
+  duration_ms: 9066.866037
+  type: 'test'
+  ...
+# Résumé migrations: niveau 143, 0 avertissement(s) historique(s)
+# Subtest: CONC-DEL-01..05 et CLOSE-DEL-01..04 transactions MySQL réelles
+    # Subtest: CONC-DEL-01 double autorisation sérialisée
+    ok 1 - CONC-DEL-01 double autorisation sérialisée
+      ---
+      duration_ms: 1627.279927
+      type: 'test'
+      ...
+    # Subtest: CONC-DEL-02 autorisation puis paiement, et paiement puis autorisation
+    ok 2 - CONC-DEL-02 autorisation puis paiement, et paiement puis autorisation
+      ---
+      duration_ms: 706.59368
+      type: 'test'
+      ...
+    # Subtest: CONC-DEL-03 finalisation et paiement sérialisés sans double effet
+    ok 3 - CONC-DEL-03 finalisation et paiement sérialisés sans double effet
+      ---
+      duration_ms: 758.540259
+      type: 'test'
+      ...
+    # Subtest: CONC-DEL-04 exposition gagnante bloque; finalisation gagnante précède légitimement le refund
+    ok 4 - CONC-DEL-04 exposition gagnante bloque; finalisation gagnante précède légitimement le refund
+      ---
+      duration_ms: 912.145611
+      type: 'test'
+      ...
+    # Subtest: CONC-DEL-05 révocation et finalisation ont deux issues cohérentes
+    ok 5 - CONC-DEL-05 révocation et finalisation ont deux issues cohérentes
+      ---
+      duration_ms: 2534.988007
+      type: 'test'
+      ...
+    # Subtest: CLOSE-DEL-01 USED et finalisation rollbackent ensemble
+    ok 6 - CLOSE-DEL-01 USED et finalisation rollbackent ensemble
+      ---
+      duration_ms: 75.689156
+      type: 'test'
+      ...
+# CONCURRENCY_TIMELINE
+# 2026-12-01T04:43:03.557Z FIXTURE BEGIN
+# 2026-12-01T04:43:04.117Z FIXTURE COMMIT
+# 2026-12-01T04:43:04.125Z T1-AUTH BEGIN
+# 2026-12-01T04:43:04.126Z T2-AUTH BEGIN
+# 2026-12-01T04:43:04.244Z AUTH lock sale 22
+# 2026-12-01T04:43:04.249Z AUTH lock invoice 22
+# 2026-12-01T04:43:04.719Z AUTH lock authorization none
+# 2026-12-01T04:43:05.163Z T1-AUTH COMMIT
+# 2026-12-01T04:43:05.164Z AUTH lock sale 22
+# 2026-12-01T04:43:05.167Z AUTH lock invoice 22
+# 2026-12-01T04:43:05.168Z AUTH lock authorization 1
+# 2026-12-01T04:43:05.170Z T2-AUTH ROLLBACK ACTIVE_AUTHORIZATION_EXISTS
+# 2026-12-01T04:43:05.179Z FIXTURE BEGIN
+# 2026-12-01T04:43:05.229Z FIXTURE COMMIT
+# 2026-12-01T04:43:05.230Z T1-AUTH BEGIN
+# 2026-12-01T04:43:05.231Z AUTH lock sale 23
+# 2026-12-01T04:43:05.232Z AUTH lock invoice 23
+# 2026-12-01T04:43:05.350Z T2-PAY BEGIN
+# 2026-12-01T04:43:05.471Z AUTH lock authorization none
+# 2026-12-01T04:43:05.525Z T1-AUTH COMMIT
+# 2026-12-01T04:43:05.525Z PAY lock sale 23
+# 2026-12-01T04:43:05.526Z PAY lock invoice 23
+# 2026-12-01T04:43:05.553Z T2-PAY COMMIT
+# 2026-12-01T04:43:05.559Z FIXTURE BEGIN
+# 2026-12-01T04:43:05.595Z FIXTURE COMMIT
+# 2026-12-01T04:43:05.595Z T1-PAY BEGIN
+# 2026-12-01T04:43:05.596Z PAY lock sale 24
+# 2026-12-01T04:43:05.597Z PAY lock invoice 24
+# 2026-12-01T04:43:05.716Z T2-AUTH BEGIN
+# 2026-12-01T04:43:05.857Z AUTH lock sale 24
+# 2026-12-01T04:43:05.857Z T1-PAY COMMIT
+# 2026-12-01T04:43:05.859Z AUTH lock invoice 24
+# 2026-12-01T04:43:05.860Z AUTH lock authorization none
+# 2026-12-01T04:43:05.876Z T2-AUTH COMMIT
+# 2026-12-01T04:43:05.885Z FIXTURE BEGIN
+# 2026-12-01T04:43:05.911Z FIXTURE COMMIT
+# 2026-12-01T04:43:05.911Z SETUP-AUTH BEGIN
+# 2026-12-01T04:43:05.912Z AUTH lock sale 25
+# 2026-12-01T04:43:05.913Z AUTH lock invoice 25
+# 2026-12-01T04:43:05.913Z AUTH lock authorization none
+# 2026-12-01T04:43:05.931Z SETUP-AUTH COMMIT
+# 2026-12-01T04:43:05.931Z T1-FINAL BEGIN
+# 2026-12-01T04:43:05.934Z FINAL lock delivery 16
+# 2026-12-01T04:43:05.935Z FINAL lock sale 25
+# 2026-12-01T04:43:05.942Z FINAL lock invoice 25 and authorization 4
+# 2026-12-01T04:43:06.053Z T2-PAY BEGIN
+# 2026-12-01T04:43:06.612Z T1-FINAL COMMIT
+# 2026-12-01T04:43:06.612Z PAY lock sale 25
+# 2026-12-01T04:43:06.613Z PAY lock invoice 25
+# 2026-12-01T04:43:06.636Z T2-PAY COMMIT
+# 2026-12-01T04:43:06.644Z FIXTURE BEGIN
+# 2026-12-01T04:43:06.676Z FIXTURE COMMIT
+# 2026-12-01T04:43:06.676Z SETUP-AUTH BEGIN
+# 2026-12-01T04:43:06.677Z AUTH lock sale 26
+# 2026-12-01T04:43:06.678Z AUTH lock invoice 26
+# 2026-12-01T04:43:06.680Z AUTH lock authorization none
+# 2026-12-01T04:43:06.698Z SETUP-AUTH COMMIT
+# 2026-12-01T04:43:06.698Z T1-REFUND BEGIN
+# 2026-12-01T04:43:06.699Z REFUND lock sale 26
+# 2026-12-01T04:43:06.701Z REFUND lock invoice 26
+# 2026-12-01T04:43:06.719Z T1-REFUND COMMIT
+# 2026-12-01T04:43:06.719Z T2-FINAL BEGIN
+# 2026-12-01T04:43:06.720Z FINAL lock delivery 17
+# 2026-12-01T04:43:06.720Z FINAL lock sale 26
+# 2026-12-01T04:43:06.723Z T2-FINAL ROLLBACK Autorisation financière insuffisante — une nouvelle autorisation est requise.
+# 2026-12-01T04:43:06.725Z FIXTURE BEGIN
+# 2026-12-01T04:43:06.750Z FIXTURE COMMIT
+# 2026-12-01T04:43:06.750Z SETUP-AUTH BEGIN
+# 2026-12-01T04:43:06.751Z AUTH lock sale 27
+# 2026-12-01T04:43:06.752Z AUTH lock invoice 27
+# 2026-12-01T04:43:06.753Z AUTH lock authorization none
+# 2026-12-01T04:43:06.770Z SETUP-AUTH COMMIT
+# 2026-12-01T04:43:06.771Z T1-FINAL BEGIN
+# 2026-12-01T04:43:06.772Z FINAL lock delivery 18
+# 2026-12-01T04:43:06.773Z FINAL lock sale 27
+# 2026-12-01T04:43:06.775Z FINAL lock invoice 27 and authorization 6
+# 2026-12-01T04:43:06.891Z T2-REFUND BEGIN
+# 2026-12-01T04:43:07.524Z T1-FINAL COMMIT
+# 2026-12-01T04:43:07.524Z REFUND lock sale 27
+# 2026-12-01T04:43:07.525Z REFUND lock invoice 27
+# 2026-12-01T04:43:07.548Z T2-REFUND COMMIT
+# 2026-12-01T04:43:07.558Z FIXTURE BEGIN
+# 2026-12-01T04:43:07.620Z FIXTURE COMMIT
+# 2026-12-01T04:43:07.620Z SETUP-AUTH BEGIN
+# 2026-12-01T04:43:07.621Z AUTH lock sale 28
+# 2026-12-01T04:43:07.623Z AUTH lock invoice 28
+# 2026-12-01T04:43:07.624Z AUTH lock authorization none
+# 2026-12-01T04:43:07.648Z SETUP-AUTH COMMIT
+# 2026-12-01T04:43:07.648Z T1-REVOKE BEGIN
+# 2026-12-01T04:43:07.651Z REVOKE lock authorization 7
+# 2026-12-01T04:43:07.668Z T1-REVOKE COMMIT
+# 2026-12-01T04:43:07.668Z T2-FINAL BEGIN
+# 2026-12-01T04:43:07.670Z FINAL lock delivery 19
+# 2026-12-01T04:43:07.671Z FINAL lock sale 28
+# 2026-12-01T04:43:07.676Z T2-FINAL ROLLBACK La livraison est impossible tant que la facture n'est pas intégralement réglée.
+# 2026-12-01T04:43:07.676Z FIXTURE BEGIN
+# 2026-12-01T04:43:07.710Z FIXTURE COMMIT
+# 2026-12-01T04:43:07.710Z SETUP-AUTH BEGIN
+# 2026-12-01T04:43:07.711Z AUTH lock sale 29
+# 2026-12-01T04:43:07.712Z AUTH lock invoice 29
+# 2026-12-01T04:43:07.715Z AUTH lock authorization none
+# 2026-12-01T04:43:07.736Z SETUP-AUTH COMMIT
+# 2026-12-01T04:43:07.736Z T1-FINAL BEGIN
+# 2026-12-01T04:43:07.737Z FINAL lock delivery 20
+# 2026-12-01T04:43:07.739Z FINAL lock sale 29
+# 2026-12-01T04:43:07.742Z FINAL lock invoice 29 and authorization 8
+# 2026-12-01T04:43:07.857Z T2-REVOKE BEGIN
+# 2026-12-01T04:43:10.090Z T1-FINAL COMMIT
+# 2026-12-01T04:43:10.091Z REVOKE lock authorization 8
+# 2026-12-01T04:43:10.091Z T2-REVOKE ROLLBACK NOT_REVOKABLE_USED
+# 2026-12-01T04:43:10.093Z FIXTURE BEGIN
+# 2026-12-01T04:43:10.124Z FIXTURE COMMIT
+# 2026-12-01T04:43:10.124Z SETUP-AUTH BEGIN
+# 2026-12-01T04:43:10.125Z AUTH lock sale 30
+# 2026-12-01T04:43:10.126Z AUTH lock invoice 30
+# 2026-12-01T04:43:10.129Z AUTH lock authorization none
+# 2026-12-01T04:43:10.152Z SETUP-AUTH COMMIT
+# 2026-12-01T04:43:10.152Z T1-FINAL-FAIL BEGIN
+# 2026-12-01T04:43:10.154Z FINAL lock delivery 21
+# 2026-12-01T04:43:10.155Z FINAL lock sale 30
+# 2026-12-01T04:43:10.157Z FINAL lock invoice 30 and authorization 9
+# 2026-12-01T04:43:10.165Z T1-FINAL-FAIL ROLLBACK INJECTED_AFTER_USED
+# 2026-12-01T04:43:10.169Z FIXTURE BEGIN
+# 2026-12-01T04:43:10.416Z FIXTURE COMMIT
+# 2026-12-01T04:43:10.416Z SETUP-AUTH BEGIN
+# 2026-12-01T04:43:10.417Z AUTH lock sale 31
+# 2026-12-01T04:43:10.417Z AUTH lock invoice 31
+# 2026-12-01T04:43:10.418Z AUTH lock authorization none
+# 2026-12-01T04:43:10.436Z SETUP-AUTH COMMIT
+# 2026-12-01T04:43:10.436Z T1-FINAL BEGIN
+# 2026-12-01T04:43:10.437Z FINAL lock delivery 22
+# 2026-12-01T04:43:10.439Z FINAL lock sale 31
+# 2026-12-01T04:43:10.441Z FINAL lock invoice 31 and authorization 10
+# 2026-12-01T04:43:10.459Z T1-FINAL COMMIT
+# 2026-12-01T04:43:10.459Z T2-PAY-AFTER BEGIN
+# 2026-12-01T04:43:10.460Z PAY lock sale 31
+# 2026-12-01T04:43:10.460Z PAY lock invoice 31
+# 2026-12-01T04:43:10.479Z T2-PAY-AFTER COMMIT
+# 2026-12-01T04:43:10.482Z RETRY BEGIN
+# 2026-12-01T04:43:10.483Z RETRY COMMIT
+    # Subtest: CLOSE-DEL-02/03/04 snapshot PV et retry sans double usage
+    ok 7 - CLOSE-DEL-02/03/04 snapshot PV et retry sans double usage
+      ---
+      duration_ms: 315.50044
+      type: 'test'
+      ...
+    1..7
+ok 2 - CONC-DEL-01..05 et CLOSE-DEL-01..04 transactions MySQL réelles
+  ---
+  duration_ms: 7228.445165
+  type: 'test'
+  ...
+# Subtest: LOT13-E2E production HTTP, sécurité, historique et concurrence MySQL
+    # Subtest: PNG/JPEG valides et formats falsifiés refusés
+    ok 1 - PNG/JPEG valides et formats falsifiés refusés
+      ---
+      duration_ms: 878.332536
+      type: 'test'
+      ...
+    # Subtest: D archive A/X, reste byte-identique, D2 utilise B/Y
+    ok 2 - D archive A/X, reste byte-identique, D2 utilise B/Y
+      ---
+      duration_ms: 1954.85162
+      type: 'test'
+      ...
+# [GED] document déjà existant { sourceKey: 'delivery:25:finalized:v2', documentId: '96' }
+# [GED] document déjà existant { sourceKey: 'delivery:26:finalized:v2', documentId: '97' }
+# [GED] document déjà existant { sourceKey: 'delivery:27:finalized:v2', documentId: '98' }
+    # Subtest: double émission répétée reste canonique
+    ok 3 - double émission répétée reste canonique
+      ---
+      duration_ms: 1844.733259
+      type: 'test'
+      ...
+    # Subtest: signature et cachet inactifs ne sont pas réutilisés
+    ok 4 - signature et cachet inactifs ne sont pas réutilisés
+      ---
+      duration_ms: 830.096942
+      type: 'test'
+      ...
+    # Subtest: IDOR signature et cachet inter-agence/inter-concession
+    ok 5 - IDOR signature et cachet inter-agence/inter-concession
+      ---
+      duration_ms: 296.807244
+      type: 'test'
+      ...
+    # Subtest: scopes SELF, OWN et AGENCY sans ancien périmètre
+    ok 6 - scopes SELF, OWN et AGENCY sans ancien périmètre
+      ---
+      duration_ms: 1781.038748
+      type: 'test'
+      ...
+    # Subtest: livraison refuse un cachet au rôle non autorisé
+    ok 7 - livraison refuse un cachet au rôle non autorisé
+      ---
+      duration_ms: 972.829923
+      type: 'test'
+      ...
+    # Subtest: émission gagnante fige A puis remplacement active B
+    ok 8 - émission gagnante fige A puis remplacement active B
+      ---
+      duration_ms: 1344.545414
+      type: 'test'
+      ...
+    # Subtest: remplacement gagnant est utilisé par émission suivante
+    ok 9 - remplacement gagnant est utilisé par émission suivante
+      ---
+      duration_ms: 880.84841
+      type: 'test'
+      ...
+    # Subtest: émission/cachet désactivé respecte les deux ordres
+    ok 10 - émission/cachet désactivé respecte les deux ordres
+      ---
+      duration_ms: 3844.01539
+      type: 'test'
+      ...
+# {
+#   method: 'POST',
+#   route: '/api/deliveries/37/sign',
+#   code: undefined,
+#   errno: undefined,
+#   sqlState: undefined,
+#   message: 'LOT13_FORCED_ARCHIVE_FAILURE',
+#   stack: 'Error: LOT13_FORCED_ARCHIVE_FAILURE\\n' +
+#     '    at Object.businessArchiveTestHooks.afterDeliveryFileStored (/home/silva/Documents/Codex/2026-08-31/ch/outputs/lca-fullstack/backend-node/test/document-marks-lot13-mysql.integration.test.ts:30:915)\\n' +
+#     '    at async archiveDeliveryInTransaction (/home/silva/Documents/Codex/2026-08-31/ch/outputs/lca-fullstack/backend-node/src/modules/documents/business-document.service.ts:44:609)\\n' +
+#     '    at async <anonymous> (/home/silva/Documents/Codex/2026-08-31/ch/outputs/lca-fullstack/backend-node/src/modules/deliveries/delivery.routes.ts:704:22)\\n' +
+#     '    at async transaction (/home/silva/Documents/Codex/2026-08-31/ch/outputs/lca-fullstack/backend-node/src/config/database.ts:32:19)\\n' +
+#     '    at async <anonymous> (/home/silva/Documents/Codex/2026-08-31/ch/outputs/lca-fullstack/backend-node/src/modules/deliveries/delivery.routes.ts:672:141)'
+# }
+    # Subtest: rollback après écriture GED compense fichier, DB, snapshot, audit et realtime puis retry
+    ok 11 - rollback après écriture GED compense fichier, DB, snapshot, audit et realtime puis retry
+      ---
+      duration_ms: 941.965546
+      type: 'test'
+      ...
+    1..11
+ok 3 - LOT13-E2E production HTTP, sécurité, historique et concurrence MySQL
+  ---
+  duration_ms: 16237.689596
+  type: 'test'
+  ...
+1..3
+# tests 29
+# suites 0
+# pass 29
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 36410.429445

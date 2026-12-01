@@ -1,0 +1,58 @@
+TAP version 13
+# Subtest: planning exige workshop.view avant ses requêtes
+ok 1 - planning exige workshop.view avant ses requêtes
+  ---
+  duration_ms: 4.925755
+  type: 'test'
+  ...
+# Subtest: édition planning exige workshop.plan
+ok 2 - édition planning exige workshop.plan
+  ---
+  duration_ms: 0.299351
+  type: 'test'
+  ...
+# Subtest: sélecteur technicien dépend de assign_technician
+ok 3 - sélecteur technicien dépend de assign_technician
+  ---
+  duration_ms: 0.272347
+  type: 'test'
+  ...
+# Subtest: sélecteur pont dépend de assign_bay
+ok 4 - sélecteur pont dépend de assign_bay
+  ---
+  duration_ms: 0.277301
+  type: 'test'
+  ...
+# Subtest: productivité non autorisée ne lance pas de requête
+ok 5 - productivité non autorisée ne lance pas de requête
+  ---
+  duration_ms: 3.652309
+  type: 'test'
+  ...
+# Subtest: KPI productivité sont masqués sans permission
+ok 6 - KPI productivité sont masqués sans permission
+  ---
+  duration_ms: 0.246033
+  type: 'test'
+  ...
+# Subtest: requêtes de ressources sont conditionnelles
+ok 7 - requêtes de ressources sont conditionnelles
+  ---
+  duration_ms: 0.357776
+  type: 'test'
+  ...
+# Subtest: commandes session sont pilotées par session.track
+ok 8 - commandes session sont pilotées par session.track
+  ---
+  duration_ms: 2.533084
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 76.209108

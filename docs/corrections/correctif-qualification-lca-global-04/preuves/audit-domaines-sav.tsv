@@ -1,0 +1,201 @@
+Identifiant	Intitulé	Domaine principal identifiable	Journal courant et ligne	Statut métier
+SAV02-001	EVOLUTION-LCA-SAV-02 : la réception expose les libellés et validations demandés	Réception	frontend-suite-vente-directe-final.tap:1749	Contrôler les assertions et le mode de preuve
+SAV02-002	EVOLUTION-LCA-SAV-02 : Diagnostics SAV et Devis SAV sont des vues séparées	À rapprocher	frontend-suite-vente-directe-final.tap:1755	Contrôler les assertions et le mode de preuve
+SAV02-003	EVOLUTION-LCA-SAV-02 : un OR séquentiel n’affiche qu’une carte opérationnelle dédiée	À rapprocher	frontend-suite-vente-directe-final.tap:1761	Contrôler les assertions et le mode de preuve
+SAV02-004	EVOLUTION-LCA-SAV-02 : la permission spécialisée affiche la préparation des pièces	RBAC, persistance, concurrence et temps réel	frontend-suite-vente-directe-final.tap:1767	Contrôler les assertions et le mode de preuve
+SAV02-005	EVOLUTION-LCA-SAV-02 : le temps réel actualise diagnostics, pièces et techniciens	RBAC, persistance, concurrence et temps réel	frontend-suite-vente-directe-final.tap:1773	Contrôler les assertions et le mode de preuve
+SAV02-006	14C4-FE-01 onglet interne au SAV et permissionné dynamiquement	À rapprocher	frontend-suite-vente-directe-final.tap:1803	Contrôler les assertions et le mode de preuve
+SAV02-007	14C4-FE-02 liste API réelle avec recherche temporisée, pagination et états	À rapprocher	frontend-suite-vente-directe-final.tap:1809	Contrôler les assertions et le mode de preuve
+SAV02-008	14C4-FE-03 détail expose véhicules et OR extérieurs sans montant	À rapprocher	frontend-suite-vente-directe-final.tap:1815	Contrôler les assertions et le mode de preuve
+SAV02-009	14C4-FE-04 réutilise Client 360 et Nouvel OR présélectionné	À rapprocher	frontend-suite-vente-directe-final.tap:1821	Contrôler les assertions et le mode de preuve
+SAV02-010	14C4-FE-05 query keys suivent repair-orders pour invalidation ciblée	À rapprocher	frontend-suite-vente-directe-final.tap:1827	Contrôler les assertions et le mode de preuve
+SAV02-011	OR-PATH-01 le parcours interne utilise les candidats SAV et filtre CONCESSION	Réception	frontend-suite-vente-directe-final.tap:3849	Contrôler les assertions et le mode de preuve
+SAV02-012	OR-PATH-02 UNKNOWN est écarté explicitement sans reclassement	Réception	frontend-suite-vente-directe-final.tap:3855	Contrôler les assertions et le mode de preuve
+SAV02-013	OR-PATH-03 le parcours extérieur impose confirmation client et véhicule	Réception	frontend-suite-vente-directe-final.tap:3861	Contrôler les assertions et le mode de preuve
+SAV02-014	OR-PATH-04 le changement de parcours purge les états spécifiques	Réception	frontend-suite-vente-directe-final.tap:3867	Contrôler les assertions et le mode de preuve
+SAV02-015	OR-PATH-05 le contrat d’origine est transmis à la création	À rapprocher	frontend-suite-vente-directe-final.tap:3873	Contrôler les assertions et le mode de preuve
+SAV02-016	OR-PATH-06 la recherche client est temporisée et utilise identité ou société	Réception	frontend-suite-vente-directe-final.tap:3879	Contrôler les assertions et le mode de preuve
+SAV02-017	aucun véhicule: aucune sélection	Réception	frontend-suite-vente-directe-final.tap:3885	Contrôler les assertions et le mode de preuve
+SAV02-018	véhicule unique: sélection automatique	Réception	frontend-suite-vente-directe-final.tap:3891	Contrôler les assertions et le mode de preuve
+SAV02-019	plusieurs véhicules: choix manuel	Réception	frontend-suite-vente-directe-final.tap:3897	Contrôler les assertions et le mode de preuve
+SAV02-020	contexte prérempli appartenant au client	Réception	frontend-suite-vente-directe-final.tap:3903	Contrôler les assertions et le mode de preuve
+SAV02-021	ancien véhicule absent après changement de client	Réception	frontend-suite-vente-directe-final.tap:3909	Contrôler les assertions et le mode de preuve
+SAV02-022	nouveau client avec véhicule unique après changement	Réception	frontend-suite-vente-directe-final.tap:3915	Contrôler les assertions et le mode de preuve
+SAV02-023	parcours interne: seuls les véhicules CONCESSION sont sélectionnables	Réception	frontend-suite-vente-directe-final.tap:3921	Contrôler les assertions et le mode de preuve
+SAV02-024	parcours extérieur: seuls les véhicules EXTERNAL sont réutilisables	Réception	frontend-suite-vente-directe-final.tap:3927	Contrôler les assertions et le mode de preuve
+SAV02-025	UNKNOWN ne déclenche aucune présélection interne	Réception	frontend-suite-vente-directe-final.tap:3933	Contrôler les assertions et le mode de preuve
+SAV02-026	abandon est une action dédiée sans dialogue navigateur natif	À rapprocher	frontend-suite-vente-directe-final.tap:4353	Contrôler les assertions et le mode de preuve
+SAV02-027	diagnostic serveur et CTA facture sont affichés	Finalisation et facturation	frontend-suite-vente-directe-final.tap:4359	Contrôler les assertions et le mode de preuve
+SAV02-028	pending, finalisation et restitution sont câblés	Finalisation et facturation	frontend-suite-vente-directe-final.tap:4365	Contrôler les assertions et le mode de preuve
+SAV02-029	SAV-ENCAISSEMENT-02 A-F applique exactement la policy centrale du bouton Encaisser	À rapprocher	frontend-suite-vente-directe-final.tap:4371	Contrôler les assertions et le mode de preuve
+SAV02-030	SAV-ENCAISSEMENT-02 réserve formulaire, historique et reçu à Facturation	À rapprocher	frontend-suite-vente-directe-final.tap:4377	Contrôler les assertions et le mode de preuve
+SAV02-031	SAV-ENCAISSEMENT-02 pending, erreur et reconstruction restent pilotés par mutation et serveur	À rapprocher	frontend-suite-vente-directe-final.tap:4383	Contrôler les assertions et le mode de preuve
+SAV02-032	SAV-ENCAISSEMENT-02 conserve le résumé financier en lecture seule avant la remise	À rapprocher	frontend-suite-vente-directe-final.tap:4389	Contrôler les assertions et le mode de preuve
+SAV02-033	SAV-FINANCE-03 affiche les trois montants SAV absolus	Finalisation et facturation	frontend-suite-vente-directe-final.tap:4395	Contrôler les assertions et le mode de preuve
+SAV02-034	SAV-FINANCE-03 présente et relie une facture Atelier à son vrai OR selon permission	Finalisation et facturation	frontend-suite-vente-directe-final.tap:4401	Contrôler les assertions et le mode de preuve
+SAV02-035	SAV-FINAL-FE-01 journal expose filtres pagination standard tris et export permissionné	À rapprocher	frontend-suite-vente-directe-final.tap:4407	Contrôler les assertions et le mode de preuve
+SAV02-036	SAV-FINAL-FE-02 reporting change agence via le contexte RBAC et exporte	À rapprocher	frontend-suite-vente-directe-final.tap:4413	Contrôler les assertions et le mode de preuve
+SAV02-037	RESTORE-FE-01 contrat serveur ouvert + service.order.approve: formulaire disponible	RBAC, persistance, concurrence et temps réel	frontend-suite-vente-directe-final.tap:4419	Contrôler les assertions et le mode de preuve
+SAV02-038	RESTORE-FE-02 contrat serveur ouvert sans service.order.approve: formulaire indisponible	RBAC, persistance, concurrence et temps réel	frontend-suite-vente-directe-final.tap:4425	Contrôler les assertions et le mode de preuve
+SAV02-039	RESTORE-FE-03 permission présente mais verrou métier: formulaire indisponible	RBAC, persistance, concurrence et temps réel	frontend-suite-vente-directe-final.tap:4431	Contrôler les assertions et le mode de preuve
+SAV02-040	RESTORE-FE-04 permission et verrou absents: formulaire indisponible	RBAC, persistance, concurrence et temps réel	frontend-suite-vente-directe-final.tap:4437	Contrôler les assertions et le mode de preuve
+SAV02-041	SAV-OR-UX-03 cumule réception et diagnostic depuis les données serveur après progression et remount	Ouverture du diagnostic	frontend-suite-vente-directe-final.tap:4443	Contrôler les assertions et le mode de preuve
+SAV02-042	SAV-OR-UX-03 isole les verrous par OR même pour un même client	RBAC, persistance, concurrence et temps réel	frontend-suite-vente-directe-final.tap:4449	Contrôler les assertions et le mode de preuve
+SAV02-043	SAV-OR-UX-03 autorise un nouveau contrôle uniquement après une nouvelle entrée de phase	Contrôle qualité	frontend-suite-vente-directe-final.tap:4455 | integration-sav02-cycle-rejeu.tap:14 | docs/evolutions/evolution-lca-sav-magasin-03/preuves/reprise-2026-11-30/sav-controle-avant-reprise.tap:3	Verrou frontend et règle métier vérifiés. Refus HTTP 409 en OR02, puis contrôle réussi après nouveau rapprochement.
+SAV02-044	SAV-OR-UX-03 conserve pending, retry sur erreur et quantités physiques entières dans la vue	Rapprochement	frontend-suite-vente-directe-final.tap:4461	Contrôler les assertions et le mode de preuve
+SAV02-045	SAV-OR-UX-04 restitue le workflow dans son ordre métier strict	À rapprocher	frontend-suite-vente-directe-final.tap:4467	Contrôler les assertions et le mode de preuve
+SAV02-046	SAV-OR-UX-04 ne propose le réel facturable que dans son étape dédiée	Finalisation et facturation	frontend-suite-vente-directe-final.tap:4473	Contrôler les assertions et le mode de preuve
+SAV02-047	SAV-OR-UX-04 préserve les verrous persistants SAV-OR-UX-03	RBAC, persistance, concurrence et temps réel	frontend-suite-vente-directe-final.tap:4479	Contrôler les assertions et le mode de preuve
+SAV02-048	SAV-OR-UX-05 conserve Planifié et expose Annulé depuis le statut backend	À rapprocher	frontend-suite-vente-directe-final.tap:4485	Contrôler les assertions et le mode de preuve
+SAV02-049	SAV-OR-UX-05 ne réintroduit aucun mini-tableau de bord SAV	À rapprocher	frontend-suite-vente-directe-final.tap:4491	Contrôler les assertions et le mode de preuve
+SAV02-050	SAV-OR-UX-05 refuse un statut OR inconnu au lieu de le présenter comme Planifié	À rapprocher	frontend-suite-vente-directe-final.tap:4497	Contrôler les assertions et le mode de preuve
+SAV02-051	SAV-OR-UX-05 ne repropose pas l’annulation sur un OR déjà annulé	À rapprocher	frontend-suite-vente-directe-final.tap:4503	Contrôler les assertions et le mode de preuve
+SAV02-052	SAV-OR-UX-05 invalide liste et statistiques après annulation puis les recharge au remount	RBAC, persistance, concurrence et temps réel	frontend-suite-vente-directe-final.tap:4509	Contrôler les assertions et le mode de preuve
+SAV02-053	SAV-OR-UX-06 applique immédiatement les clics et conserve la dernière intention rapide	À rapprocher	frontend-suite-vente-directe-final.tap:4515	Contrôler les assertions et le mode de preuve
+SAV02-054	SAV-OR-UX-06 garde les items indépendants et isole OR et cycles qualité	Contrôle qualité	frontend-suite-vente-directe-final.tap:4521	Contrôler les assertions et le mode de preuve
+SAV02-055	SAV-OR-UX-06 réconcilie avec la vérité serveur au refetch ou remount	RBAC, persistance, concurrence et temps réel	frontend-suite-vente-directe-final.tap:4527	Contrôler les assertions et le mode de preuve
+SAV02-056	SAV-OR-UX-06 conserve la sauvegarde globale, les checkboxes natives et le message erreur existant	À rapprocher	frontend-suite-vente-directe-final.tap:4533	Contrôler les assertions et le mode de preuve
+SAV02-057	WORKFLOW-FE-01 passage après acceptation annonce la préparation atelier, pas un faux démarrage	Acceptation et refus	frontend-suite-vente-directe-final.tap:4539	Contrôler les assertions et le mode de preuve
+SAV02-058	WORKFLOW-FE-02 annulation disparaît uniquement après preuve serveur	À rapprocher	frontend-suite-vente-directe-final.tap:4545	Contrôler les assertions et le mode de preuve
+SAV02-059	WORKFLOW-FE-03 le frontend ne persiste ni ne recalcule workStarted	Intervention	frontend-suite-vente-directe-final.tap:4551	Contrôler les assertions et le mode de preuve
+SAV02-060	SAV-OR-11 masque les actions des affectations terminées et annulées	Intervention	frontend-suite-vente-directe-final.tap:4557	Contrôler les assertions et le mode de preuve
+SAV02-061	SAV-OR-12 affiche les lignes et le récapitulatif financier responsive	À rapprocher	frontend-suite-vente-directe-final.tap:4563	Contrôler les assertions et le mode de preuve
+SAV02-062	SAV-OR-13 verrouille le diagnostic futur mais conserve son historique	Ouverture du diagnostic	frontend-suite-vente-directe-final.tap:4569	Contrôler les assertions et le mode de preuve
+SAV02-063	les étapes futures expliquent leur verrouillage et les étapes passées restent consultables	À rapprocher	frontend-suite-vente-directe-final.tap:4575	Contrôler les assertions et le mode de preuve
+SAV02-064	PRET masque l’annulation et la saisie opérationnelle ne contient aucun tarif	À rapprocher	frontend-suite-vente-directe-final.tap:4581	Contrôler les assertions et le mode de preuve
+SAV02-065	SAV-OR-19 affiche toutes les lignes de l’historique sans réduire par OR	À rapprocher	frontend-suite-vente-directe-final.tap:4587	Contrôler les assertions et le mode de preuve
+SAV02-066	SAV-OR-20 présente le chiffrage avant une validation client read-only	Chiffrage	frontend-suite-vente-directe-final.tap:4593	Contrôler les assertions et le mode de preuve
+SAV02-067	SAV-OR-21 affiche autorisé, pointé et facturable sans ressaisie des heures	Intervention	frontend-suite-vente-directe-final.tap:4599	Contrôler les assertions et le mode de preuve
+SAV02-068	SAV-OR-22 bloque le bouton qualité depuis l’état serveur et explique la raison	Contrôle qualité	frontend-suite-vente-directe-final.tap:4605 | docs/evolutions/evolution-lca-sav-magasin-03/preuves/reprise-2026-11-30/sav-controle-avant-rapprochement.tap:2	Bouton et motif couverts côté frontend. Refus HTTP 409 et état OR03 conservé confirmés sur MySQL.
+SAV02-069	SAV-OR-22 conserve l’ordre métier SAV	À rapprocher	frontend-suite-vente-directe-final.tap:4611	Contrôler les assertions et le mode de preuve
+SAV02-070	SAV-OR-23 reconstruit le verrou serveur et masque les actions sensibles	RBAC, persistance, concurrence et temps réel	frontend-suite-vente-directe-final.tap:4617	Contrôler les assertions et le mode de preuve
+SAV02-071	SAV-OR-23 préserve le verrou SAV-OR-22 et le workflow	Contrôle qualité	frontend-suite-vente-directe-final.tap:4623	Contrôler les assertions et le mode de preuve
+SAV02-072	OR24-FE-01 décision envoyée provient du bouton submit et non d’un setState asynchrone	Acceptation et refus	frontend-suite-vente-directe-final.tap:4629	Contrôler les assertions et le mode de preuve
+SAV02-073	OR24-FE-02 refus persistant est dérivé du contrat serveur	Acceptation et refus	frontend-suite-vente-directe-final.tap:4635	Contrôler les assertions et le mode de preuve
+SAV02-074	OR24-FE-03 démarrer les travaux disparaît après refus	Acceptation et refus	frontend-suite-vente-directe-final.tap:4641	Contrôler les assertions et le mode de preuve
+SAV02-075	OR24-FE-04 message métier terminal est visible	Acceptation et refus	frontend-suite-vente-directe-final.tap:4647	Contrôler les assertions et le mode de preuve
+SAV02-076	OR24-FE-05 actions atelier ne sont plus exécutables après refus	Acceptation et refus	frontend-suite-vente-directe-final.tap:4653	Contrôler les assertions et le mode de preuve
+SAV02-077	OR24-FE-06 refus survit au refresh sans état global partagé	Acceptation et refus	frontend-suite-vente-directe-final.tap:4659	Contrôler les assertions et le mode de preuve
+SAV02-078	OR24-FE-07 refus avant travaux dépend de la décision serveur	Acceptation et refus	frontend-suite-vente-directe-final.tap:4665	Contrôler les assertions et le mode de preuve
+SAV02-079	OR24-FE-08 garantie partielle ne modifie pas le verrou du refus	À rapprocher	frontend-suite-vente-directe-final.tap:4671	Contrôler les assertions et le mode de preuve
+SAV02-080	OR25-FE-01 premier rendu et remount utilisent canDecide serveur	Acceptation et refus	frontend-suite-vente-directe-final.tap:4677	Contrôler les assertions et le mode de preuve
+SAV02-081	OR25-FE-02 Accepter et Refuser existent dans le formulaire reconstructible	Acceptation et refus	frontend-suite-vente-directe-final.tap:4683	Contrôler les assertions et le mode de preuve
+SAV02-082	OR25-FE-03 démarrage exige une acceptation persistée	Acceptation et refus	frontend-suite-vente-directe-final.tap:4689	Contrôler les assertions et le mode de preuve
+SAV02-083	OR25-FE-04 acceptation et refus affichés proviennent des approvals API	Acceptation et refus	frontend-suite-vente-directe-final.tap:4695	Contrôler les assertions et le mode de preuve
+SAV02-084	OR25-FE-05 refus reste terminal après reconstruction	Acceptation et refus	frontend-suite-vente-directe-final.tap:4701	Contrôler les assertions et le mode de preuve
+SAV02-085	OR25-FE-06 brouillon local ne pilote pas existence étape	RBAC, persistance, concurrence et temps réel	frontend-suite-vente-directe-final.tap:4707	Contrôler les assertions et le mode de preuve
+SAV02-086	OR25-FE-07 changement OR recharge une query indexée par id	RBAC, persistance, concurrence et temps réel	frontend-suite-vente-directe-final.tap:4713	Contrôler les assertions et le mode de preuve
+SAV02-087	OR25-FE-08 montant est fourni par le contrat serveur	Chiffrage	frontend-suite-vente-directe-final.tap:4719	Contrôler les assertions et le mode de preuve
+SAV02-088	OR25-FE-09 Garantie PENDING a une raison serveur explicite après F5	À rapprocher	frontend-suite-vente-directe-final.tap:4725	Contrôler les assertions et le mode de preuve
+SAV02-089	OR25-FE-10 Garantie APPROVED est reconstruite via le contrat serveur	À rapprocher	frontend-suite-vente-directe-final.tap:4731	Contrôler les assertions et le mode de preuve
+SAV02-090	OR25-FE-11 décision submit vient explicitement du bouton	Acceptation et refus	frontend-suite-vente-directe-final.tap:4737	Contrôler les assertions et le mode de preuve
+SAV02-091	OR25-FE-12 mutation invalide la query détail	RBAC, persistance, concurrence et temps réel	frontend-suite-vente-directe-final.tap:4743	Contrôler les assertions et le mode de preuve
+SAV02-092	OR25-FE-13 contrat est typé et mappé	À rapprocher	frontend-suite-vente-directe-final.tap:4749	Contrôler les assertions et le mode de preuve
+SAV02-093	OR25-FE-14 booléen SQL 0 est reconstruit comme refus	À rapprocher	frontend-suite-vente-directe-final.tap:4755	Contrôler les assertions et le mode de preuve
+SAV02-094	OR25-FE-15 aucune persistance navigateur métier dans l’écran	RBAC, persistance, concurrence et temps réel	frontend-suite-vente-directe-final.tap:4761	Contrôler les assertions et le mode de preuve
+SAV02-095	UI06-FE-01 PENDING expose l’approbation	À rapprocher	frontend-suite-vente-directe-final.tap:4767	Contrôler les assertions et le mode de preuve
+SAV02-096	UI06-FE-02 PENDING expose le refus	À rapprocher	frontend-suite-vente-directe-final.tap:4773	Contrôler les assertions et le mode de preuve
+SAV02-097	UI06-FE-03 les choix TOTAL et PARTIEL sont libellés en français	À rapprocher	frontend-suite-vente-directe-final.tap:4779	Contrôler les assertions et le mode de preuve
+SAV02-098	UI06-FE-04 approbation exige constructeur et autorisation	À rapprocher	frontend-suite-vente-directe-final.tap:4785	Contrôler les assertions et le mode de preuve
+SAV02-099	UI06-FE-05 les motifs de désactivation sont visibles	À rapprocher	frontend-suite-vente-directe-final.tap:4791	Contrôler les assertions et le mode de preuve
+SAV02-100	UI06-FE-06 APPROVED transmet le mode, le constructeur et la référence	À rapprocher	frontend-suite-vente-directe-final.tap:4797	Contrôler les assertions et le mode de preuve
+SAV02-101	UI06-FE-07 REJECTED demande confirmation métier et transmet le motif	À rapprocher	frontend-suite-vente-directe-final.tap:4803	Contrôler les assertions et le mode de preuve
+SAV02-102	UI06-FE-08 APPROVED est reconstruit depuis la version serveur	À rapprocher	frontend-suite-vente-directe-final.tap:4809	Contrôler les assertions et le mode de preuve
+SAV02-103	UI06-FE-09 REJECTED reste rendu après refetch	À rapprocher	frontend-suite-vente-directe-final.tap:4815	Contrôler les assertions et le mode de preuve
+SAV02-104	UI06-FE-10 PENDING reste traitable après refetch	À rapprocher	frontend-suite-vente-directe-final.tap:4821	Contrôler les assertions et le mode de preuve
+SAV02-105	UI06-FE-11 absence de permission expliquée sans actions	À rapprocher	frontend-suite-vente-directe-final.tap:4827	Contrôler les assertions et le mode de preuve
+SAV02-106	UI06-FE-12 un montant non alloué est À déterminer	À rapprocher	frontend-suite-vente-directe-final.tap:4833	Contrôler les assertions et le mode de preuve
+SAV02-107	UI06-FE-13 une allocation réelle zéro passe par formatCurrency	À rapprocher	frontend-suite-vente-directe-final.tap:4839	Contrôler les assertions et le mode de preuve
+SAV02-108	UI06-FE-14 la création OR ne réintroduit aucune checkbox garantie	À rapprocher	frontend-suite-vente-directe-final.tap:4845	Contrôler les assertions et le mode de preuve
+SAV02-109	UI06-FE-15 la mutation refetch le détail OR	À rapprocher	frontend-suite-vente-directe-final.tap:4851	Contrôler les assertions et le mode de preuve
+SAV02-110	UI06-FE-16 PENDING seul verrouille la réception	Réception	frontend-suite-vente-directe-final.tap:4857	Contrôler les assertions et le mode de preuve
+SAV02-111	UI07-FE-01 PENDING affiche la raison serveur	À rapprocher	frontend-suite-vente-directe-final.tap:4863	Contrôler les assertions et le mode de preuve
+SAV02-112	UI07-FE-02/03/04 APPROVED FULL, PARTIAL et REJECTED ne sont pas recalculés dans React	À rapprocher	frontend-suite-vente-directe-final.tap:4869	Contrôler les assertions et le mode de preuve
+SAV02-113	UI07-FE-05 OR sans garantie ne reçoit aucune condition additionnelle	À rapprocher	frontend-suite-vente-directe-final.tap:4875	Contrôler les assertions et le mode de preuve
+SAV02-114	UI07-FE-06 canDecide vient du serveur	À rapprocher	frontend-suite-vente-directe-final.tap:4881	Contrôler les assertions et le mode de preuve
+SAV02-115	UI07-FE-07/08/09 refetch mappe canDecide et blockReason	À rapprocher	frontend-suite-vente-directe-final.tap:4887	Contrôler les assertions et le mode de preuve
+SAV02-116	UI07-FE-10 permission absente reçoit une explication distincte	À rapprocher	frontend-suite-vente-directe-final.tap:4893	Contrôler les assertions et le mode de preuve
+SAV02-117	UI07-FE-11 acceptation utilise toujours la mutation persistée	Acceptation et refus	frontend-suite-vente-directe-final.tap:4899	Contrôler les assertions et le mode de preuve
+SAV02-118	UI07-FE-12 refus est déterminé par le bouton submit	Acceptation et refus	frontend-suite-vente-directe-final.tap:4905	Contrôler les assertions et le mode de preuve
+SAV02-119	UI07-FE-13 démarrage exige toujours APPROVED	À rapprocher	frontend-suite-vente-directe-final.tap:4911	Contrôler les assertions et le mode de preuve
+SAV02-120	UI07-FE-14 code constructeur est en lecture seule	À rapprocher	frontend-suite-vente-directe-final.tap:4917	Contrôler les assertions et le mode de preuve
+SAV02-121	UI07-FE-15 N° autorisation est un champ distinct saisissable	À rapprocher	frontend-suite-vente-directe-final.tap:4923	Contrôler les assertions et le mode de preuve
+SAV02-122	UI07-FE-16 aucune comparaison code/autorisation	À rapprocher	frontend-suite-vente-directe-final.tap:4929	Contrôler les assertions et le mode de preuve
+SAV02-123	UI07-FE-17 UI-06 conserve décisions et double soumission	À rapprocher	frontend-suite-vente-directe-final.tap:4935	Contrôler les assertions et le mode de preuve
+SAV02-124	UI07-FE-18 SAV-OR-25 conserve le contrat typé	À rapprocher	frontend-suite-vente-directe-final.tap:4941	Contrôler les assertions et le mode de preuve
+SAV02-125	UI08-FE-01 la sélection véhicule interne ou externe interroge automatiquement l’éligibilité	À rapprocher	frontend-suite-vente-directe-final.tap:4947	Contrôler les assertions et le mode de preuve
+SAV02-126	UI08-FE-02 le nom et le code constructeur sont affichés	À rapprocher	frontend-suite-vente-directe-final.tap:4953	Contrôler les assertions et le mode de preuve
+SAV02-127	UI08-FE-03 la limite NULL n’est jamais rendue à zéro	À rapprocher	frontend-suite-vente-directe-final.tap:4959	Contrôler les assertions et le mode de preuve
+SAV02-128	UI08-FE-04 dates, statut, durée et kilométrage de référence sont affichés	À rapprocher	frontend-suite-vente-directe-final.tap:4965	Contrôler les assertions et le mode de preuve
+SAV02-129	UI08-FE-05 aucun sélecteur manuel constructeur ni checkbox garantie	À rapprocher	frontend-suite-vente-directe-final.tap:4971	Contrôler les assertions et le mode de preuve
+SAV02-130	UI08-FE-06 absence de contrat, expiration et limite dépassée sont distinctes	À rapprocher	frontend-suite-vente-directe-final.tap:4977	Contrôler les assertions et le mode de preuve
+SAV02-131	UI08-FE-07 chargement et erreur API sont distincts de l’absence de garantie	À rapprocher	frontend-suite-vente-directe-final.tap:4983	Contrôler les assertions et le mode de preuve
+SAV02-132	UI08-FE-08 le cache est isolé par véhicule et kilométrage	À rapprocher	frontend-suite-vente-directe-final.tap:4989	Contrôler les assertions et le mode de preuve
+SAV02-133	UI08-FE-09 fermeture et remount désactivent puis reconstruisent la requête	À rapprocher	frontend-suite-vente-directe-final.tap:4995	Contrôler les assertions et le mode de preuve
+SAV02-134	UI08-FE-10 WarrantyCard affiche nom et code en lecture seule	À rapprocher	frontend-suite-vente-directe-final.tap:5001	Contrôler les assertions et le mode de preuve
+SAV02-135	UI08-FE-11 seuls type, autorisation et commentaire sont éditables pour la décision	À rapprocher	frontend-suite-vente-directe-final.tap:5007	Contrôler les assertions et le mode de preuve
+SAV02-136	UI08-FE-12 FULL et PARTIAL restent disponibles	À rapprocher	frontend-suite-vente-directe-final.tap:5013	Contrôler les assertions et le mode de preuve
+SAV02-137	UI08-FE-13 code constructeur et autorisation restent distincts	À rapprocher	frontend-suite-vente-directe-final.tap:5019	Contrôler les assertions et le mode de preuve
+SAV02-138	UI08-FE-14 UI-07 conserve canDecide et blockReason serveur	À rapprocher	frontend-suite-vente-directe-final.tap:5025	Contrôler les assertions et le mode de preuve
+SAV02-139	création détecte automatiquement la garantie contractuelle	À rapprocher	frontend-suite-vente-directe-final.tap:5031	Contrôler les assertions et le mode de preuve
+SAV02-140	réel affiche total, constructeur et reste client	À rapprocher	frontend-suite-vente-directe-final.tap:5037	Contrôler les assertions et le mode de preuve
+SAV02-141	permissions manage et approve pilotent les actions	À rapprocher	frontend-suite-vente-directe-final.tap:5043	Contrôler les assertions et le mode de preuve
+SAV02-142	SAV-OR-22 frontend inclut la ventilation garantie	À rapprocher	frontend-suite-vente-directe-final.tap:5049	Contrôler les assertions et le mode de preuve
+SAV02-143	reporting garantie affiche KPI et tableau	À rapprocher	frontend-suite-vente-directe-final.tap:5055	Contrôler les assertions et le mode de preuve
+SAV02-144	règlement constructeur et filtres reporting sont exposés sous permissions	À rapprocher	frontend-suite-vente-directe-final.tap:5061	Contrôler les assertions et le mode de preuve
+SAV02-145	WW05-FE-01 création affiche automatiquement le contrat du véhicule	À rapprocher	frontend-suite-vente-directe-final.tap:5067	Contrôler les assertions et le mode de preuve
+SAV02-146	WW05-FE-02 tous les états techniques ont une traduction métier	À rapprocher	frontend-suite-vente-directe-final.tap:5073	Contrôler les assertions et le mode de preuve
+SAV02-147	WW05-FE-03 réception PENDING est désactivée et expliquée	Réception	frontend-suite-vente-directe-final.tap:5079	Contrôler les assertions et le mode de preuve
+SAV02-148	WW05-FE-04 décision finale débloque par condition PENDING exacte	À rapprocher	frontend-suite-vente-directe-final.tap:5085	Contrôler les assertions et le mode de preuve
+SAV02-149	WW05-FE-05 inconnu est À déterminer et non zéro	À rapprocher	frontend-suite-vente-directe-final.tap:5091	Contrôler les assertions et le mode de preuve
+SAV02-150	WW05-FE-06 vocabulaire Répartition remplace Ventilation	À rapprocher	frontend-suite-vente-directe-final.tap:5097	Contrôler les assertions et le mode de preuve
+SAV02-151	WW05-FE-07 raison du bouton Approuver désactivé visible	À rapprocher	frontend-suite-vente-directe-final.tap:5103	Contrôler les assertions et le mode de preuve
+SAV02-152	VIN-HARM-UI-01..06 saisie 16/17/18/19 et collages restent bornés dans l’état	À rapprocher	frontend-suite-vente-directe-final.tap:6555	Contrôler les assertions et le mode de preuve
+SAV02-153	VIN-HARM-UI-07..09 suppression, remplacement et majuscules restent possibles	À rapprocher	frontend-suite-vente-directe-final.tap:6561	Contrôler les assertions et le mode de preuve
+SAV02-154	VIN-HARM-UI-10..12 validation technique distingue incomplet, valide et caractères spéciaux	À rapprocher	frontend-suite-vente-directe-final.tap:6567	Contrôler les assertions et le mode de preuve
+SAV02-155	VIN-STRICT-UI-01..08 I, O et Q sont refusés et signalés explicitement	À rapprocher	frontend-suite-vente-directe-final.tap:6573	Contrôler les assertions et le mode de preuve
+SAV02-156	VIN-HARM-UI-13..16 les deux formulaires combinent limite HTML et normalisation contrôlée	À rapprocher	frontend-suite-vente-directe-final.tap:6579	Contrôler les assertions et le mode de preuve
+SAV02-157	VIN-HARM-UI-17 la recherche SAV utilise la valeur normalisée et aucun décodeur VIN externe	À rapprocher	frontend-suite-vente-directe-final.tap:6585	Contrôler les assertions et le mode de preuve
+SAV02-158	planning exige workshop.view avant ses requêtes	RBAC, persistance, concurrence et temps réel	frontend-suite-vente-directe-final.tap:6609	Contrôler les assertions et le mode de preuve
+SAV02-159	édition planning exige workshop.plan	RBAC, persistance, concurrence et temps réel	frontend-suite-vente-directe-final.tap:6615	Contrôler les assertions et le mode de preuve
+SAV02-160	sélecteur technicien dépend de assign_technician	Techniciens RH	frontend-suite-vente-directe-final.tap:6621	Contrôler les assertions et le mode de preuve
+SAV02-161	sélecteur pont dépend de assign_bay	À rapprocher	frontend-suite-vente-directe-final.tap:6627	Contrôler les assertions et le mode de preuve
+SAV02-162	productivité non autorisée ne lance pas de requête	RBAC, persistance, concurrence et temps réel	frontend-suite-vente-directe-final.tap:6633	Contrôler les assertions et le mode de preuve
+SAV02-163	KPI productivité sont masqués sans permission	RBAC, persistance, concurrence et temps réel	frontend-suite-vente-directe-final.tap:6639	Contrôler les assertions et le mode de preuve
+SAV02-164	requêtes de ressources sont conditionnelles	À rapprocher	frontend-suite-vente-directe-final.tap:6645	Contrôler les assertions et le mode de preuve
+SAV02-165	commandes session sont pilotées par session.track	Intervention	frontend-suite-vente-directe-final.tap:6651	Contrôler les assertions et le mode de preuve
+SAV02-166	14C5B-FE le modèle des trois origines réconcilie les KPI y compris un CA négatif	À rapprocher	frontend-suite-vente-directe-final.tap:6657	Contrôler les assertions et le mode de preuve
+SAV02-167	14C5B-FE filtrer une origine ne reclassifie pas UNKNOWN	À rapprocher	frontend-suite-vente-directe-final.tap:6663	Contrôler les assertions et le mode de preuve
+SAV02-168	BAREMES-01 migration 040 crée le référentiel et migre T1-T4 sans écraser	À rapprocher	rejeu-par-fichier/backend-node/test_dynamic-workshop-labor-rates.test.ts.tap:3	Contrôler les assertions et le mode de preuve
+SAV02-169	BAREMES-02 snapshots historiques sont additifs et non destructifs	À rapprocher	rejeu-par-fichier/backend-node/test_dynamic-workshop-labor-rates.test.ts.tap:9	Contrôler les assertions et le mode de preuve
+SAV02-170	BAREMES-03 résolution explicite concession puis agence sans suppression historique	À rapprocher	rejeu-par-fichier/backend-node/test_dynamic-workshop-labor-rates.test.ts.tap:15	Contrôler les assertions et le mode de preuve
+SAV02-171	BAREMES-04 administration reste RBAC dynamique et refuse OWN collectif	À rapprocher	rejeu-par-fichier/backend-node/test_dynamic-workshop-labor-rates.test.ts.tap:21	Contrôler les assertions et le mode de preuve
+SAV02-172	BAREMES-05 SAV résout le tarif serveur et snapshotte identité code libellé	Chiffrage	rejeu-par-fichier/backend-node/test_dynamic-workshop-labor-rates.test.ts.tap:27	Contrôler les assertions et le mode de preuve
+SAV02-173	BAREMES-06 interfaces Paramètres et SAV consomment une collection dynamique	À rapprocher	rejeu-par-fichier/backend-node/test_dynamic-workshop-labor-rates.test.ts.tap:33	Contrôler les assertions et le mode de preuve
+SAV02-174	ERP-08 facture atelier persiste le régime et le taux de TVA	Finalisation et facturation	rejeu-par-fichier/backend-node/test_erp08-workshop-document.test.ts.tap:3	Contrôler les assertions et le mode de preuve
+SAV02-175	ERP-08 pied de page reste dans la zone imprimable A4	Finalisation et facturation	rejeu-par-fichier/backend-node/test_erp08-workshop-document.test.ts.tap:9	Contrôler les assertions et le mode de preuve
+SAV02-176	REC09-KM synchronise sans régression le kilométrage aux deux restitutions	Finalisation et facturation	rejeu-par-fichier/backend-node/test_erp09-workshop-mileage.test.ts.tap:3	Contrôler les assertions et le mode de preuve
+SAV02-177	REC09-KM verrouille le véhicule et préserve les rejouages	RBAC, persistance, concurrence et temps réel	rejeu-par-fichier/backend-node/test_erp09-workshop-mileage.test.ts.tap:9	Contrôler les assertions et le mode de preuve
+SAV02-178	EVOLUTION-LCA-SAV-02 : la migration 139 reste additive et porte les étapes persistées	RBAC, persistance, concurrence et temps réel	rejeu-par-fichier/backend-node/test_evolution-lca-sav-02.test.ts.tap:3	Contrôler les assertions et le mode de preuve
+SAV02-179	EVOLUTION-LCA-SAV-02 : les transitions sont serveur, verrouillées et séparées de la décision devis	RBAC, persistance, concurrence et temps réel	rejeu-par-fichier/backend-node/test_evolution-lca-sav-02.test.ts.tap:9	Contrôler les assertions et le mode de preuve
+SAV02-180	EVOLUTION-LCA-SAV-02 : les techniciens proviennent exclusivement des employés RH éligibles	Techniciens RH	rejeu-par-fichier/backend-node/test_evolution-lca-sav-02.test.ts.tap:15	Contrôler les assertions et le mode de preuve
+SAV02-181	14C2-01 normalisation VIN réelle et stricte	À rapprocher	rejeu-par-fichier/backend-node/test_lot14c2-workshop-external-vehicles.test.ts.tap:3	Contrôler les assertions et le mode de preuve
+SAV02-182	14C2-02 normalisation immatriculation	À rapprocher	rejeu-par-fichier/backend-node/test_lot14c2-workshop-external-vehicles.test.ts.tap:9	Contrôler les assertions et le mode de preuve
+SAV02-183	14C2-03 routes dédiées montées sans frontend	À rapprocher	rejeu-par-fichier/backend-node/test_lot14c2-workshop-external-vehicles.test.ts.tap:15	Contrôler les assertions et le mode de preuve
+SAV02-184	14C2-04 valeurs commerciales imposées côté serveur	À rapprocher	rejeu-par-fichier/backend-node/test_lot14c2-workshop-external-vehicles.test.ts.tap:21	Contrôler les assertions et le mode de preuve
+SAV02-185	14C2-05 création véhicule et association transactionnelle	À rapprocher	rejeu-par-fichier/backend-node/test_lot14c2-workshop-external-vehicles.test.ts.tap:27	Contrôler les assertions et le mode de preuve
+SAV02-186	14C2-06 doublons VIN et plaque différenciés	À rapprocher	rejeu-par-fichier/backend-node/test_lot14c2-workshop-external-vehicles.test.ts.tap:33	Contrôler les assertions et le mode de preuve
+SAV02-187	14C2-07 nouvelles relations normalisées et historique préservé	À rapprocher	rejeu-par-fichier/backend-node/test_lot14c2-workshop-external-vehicles.test.ts.tap:39	Contrôler les assertions et le mode de preuve
+SAV02-188	14C2-08 conflits relation et propriétaire	À rapprocher	rejeu-par-fichier/backend-node/test_lot14c2-workshop-external-vehicles.test.ts.tap:45	Contrôler les assertions et le mode de preuve
+SAV02-189	14C2-09 scopes OWN/AGENCY recoupés avec le client	RBAC, persistance, concurrence et temps réel	rejeu-par-fichier/backend-node/test_lot14c2-workshop-external-vehicles.test.ts.tap:51	Contrôler les assertions et le mode de preuve
+SAV02-190	14C2-10 cinq permissions sans attribution automatique	À rapprocher	rejeu-par-fichier/backend-node/test_lot14c2-workshop-external-vehicles.test.ts.tap:57	Contrôler les assertions et le mode de preuve
+SAV02-191	14C2-11 audit contextualisé	À rapprocher	rejeu-par-fichier/backend-node/test_lot14c2-workshop-external-vehicles.test.ts.tap:63	Contrôler les assertions et le mode de preuve
+SAV02-192	14C2-12 protections vente et devis préservées	À rapprocher	rejeu-par-fichier/backend-node/test_lot14c2-workshop-external-vehicles.test.ts.tap:69	Contrôler les assertions et le mode de preuve
+SAV02-193	14C2-13 OR et fiche 360 fusionnent trois sources	À rapprocher	rejeu-par-fichier/backend-node/test_lot14c2-workshop-external-vehicles.test.ts.tap:75	Contrôler les assertions et le mode de preuve
+SAV02-194	14C2-14 baseline fraîche absorbe 071	À rapprocher	rejeu-par-fichier/backend-node/test_lot14c2-workshop-external-vehicles.test.ts.tap:81	Contrôler les assertions et le mode de preuve
+SAV02-195	14C5B origine validée sans fallback ni reclassement	À rapprocher	rejeu-par-fichier/backend-node/test_lot14c5b-workshop-report.test.ts.tap:3	Contrôler les assertions et le mode de preuve
+SAV02-196	14C5B dates semi-ouvertes et sources métier distinctes	À rapprocher	rejeu-par-fichier/backend-node/test_lot14c5b-workshop-report.test.ts.tap:9	Contrôler les assertions et le mode de preuve
+SAV02-197	14C5B montants préagrégés sans SUM DISTINCT ni actual_total	À rapprocher	rejeu-par-fichier/backend-node/test_lot14c5b-workshop-report.test.ts.tap:15	Contrôler les assertions et le mode de preuve
+SAV02-198	14C5B finance filtre statuts et déduplique le remboursement legacy	À rapprocher	rejeu-par-fichier/backend-node/test_lot14c5b-workshop-report.test.ts.tap:21	Contrôler les assertions et le mode de preuve
+SAV02-199	14C5B rapport et export réutilisent le même agrégateur et le RBAC financier	À rapprocher	rejeu-par-fichier/backend-node/test_lot14c5b-workshop-report.test.ts.tap:27	Contrôler les assertions et le mode de preuve
+SAV02-200	14C5B CSV conserve BOM, protège les cellules et expose les trois groupes	À rapprocher	rejeu-par-fichier/backend-node/test_lot14c5b-workshop-report.test.ts.tap:33	Contrôler les assertions et le mode de preuve

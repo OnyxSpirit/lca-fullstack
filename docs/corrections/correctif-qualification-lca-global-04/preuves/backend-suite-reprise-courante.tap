@@ -1,0 +1,287 @@
+
+> lca-backend-node@0.1.0 test
+> NODE_ENV=test DB_HOST=127.0.0.1 DB_USER=test DB_PASSWORD=test DB_NAME=test JWT_ACCESS_SECRET=12345678901234567890123456789012 JWT_REFRESH_SECRET=abcdefghijklmnopqrstuvwxyz123456 node --experimental-test-module-mocks --import tsx --test --test-concurrency=1 'test/**/*.test.ts'
+
+TAP version 13
+# Subtest: test/accounting-document-lca.test.ts
+ok 1 - test/accounting-document-lca.test.ts
+  ---
+  duration_ms: 1050.563774
+  type: 'test'
+  ...
+# Subtest: test/accounting-fiscal-year-status.test.ts
+ok 2 - test/accounting-fiscal-year-status.test.ts
+  ---
+  duration_ms: 236.85106
+  type: 'test'
+  ...
+# Subtest: test/accounting-integration-collation.test.ts
+ok 3 - test/accounting-integration-collation.test.ts
+  ---
+  duration_ms: 195.149604
+  type: 'test'
+  ...
+# Subtest: test/accounting-treasury-global-corrections.test.ts
+ok 4 - test/accounting-treasury-global-corrections.test.ts
+  ---
+  duration_ms: 181.006464
+  type: 'test'
+  ...
+# Subtest: test/activity-document-timezone.test.ts
+ok 5 - test/activity-document-timezone.test.ts
+  ---
+  duration_ms: 753.651524
+  type: 'test'
+  ...
+# Subtest: test/activity-filters-targeted.test.ts
+ok 6 - test/activity-filters-targeted.test.ts
+  ---
+  duration_ms: 1245.581958
+  type: 'test'
+  ...
+# Subtest: test/activity-final-corrections.test.ts
+ok 7 - test/activity-final-corrections.test.ts
+  ---
+  duration_ms: 638.307399
+  type: 'test'
+  ...
+# Subtest: test/activity-lot12a.test.ts
+ok 8 - test/activity-lot12a.test.ts
+  ---
+  duration_ms: 174.717827
+  type: 'test'
+  ...
+# Subtest: test/activity-targeted-adjustments.test.ts
+ok 9 - test/activity-targeted-adjustments.test.ts
+  ---
+  duration_ms: 986.580447
+  type: 'test'
+  ...
+# Subtest: test/activity-territorial-context.test.ts
+ok 10 - test/activity-territorial-context.test.ts
+  ---
+  duration_ms: 615.88988
+  type: 'test'
+  ...
+# Subtest: test/admin-provisioning-security.test.ts
+ok 11 - test/admin-provisioning-security.test.ts
+  ---
+  duration_ms: 340.19703
+  type: 'test'
+  ...
+# Subtest: test/administration-agency-rbac-mysql.integration.test.ts
+ok 12 - test/administration-agency-rbac-mysql.integration.test.ts
+  ---
+  duration_ms: 2282.463316
+  type: 'test'
+  ...
+# Subtest: test/administration-agency-rbac.test.ts
+ok 13 - test/administration-agency-rbac.test.ts
+  ---
+  duration_ms: 171.878446
+  type: 'test'
+  ...
+# Subtest: test/agency-authorization.test.ts
+ok 14 - test/agency-authorization.test.ts
+  ---
+  duration_ms: 462.152669
+  type: 'test'
+  ...
+# Subtest: test/agency-rbac-context-mysql.integration.test.ts
+ok 15 - test/agency-rbac-context-mysql.integration.test.ts
+  ---
+  duration_ms: 2176.191419
+  type: 'test'
+  ...
+# Subtest: test/agency-rbac-context.test.ts
+ok 16 - test/agency-rbac-context.test.ts
+  ---
+  duration_ms: 783.73835
+  type: 'test'
+  ...
+# Subtest: test/agency-realtime-mysql.integration.test.ts
+ok 17 - test/agency-realtime-mysql.integration.test.ts
+  ---
+  duration_ms: 828.122585
+  type: 'test'
+  ...
+# Subtest: test/app.test.ts
+not ok 18 - test/app.test.ts
+  ---
+  duration_ms: 4354.536649
+  type: 'test'
+  location: '/home/silva/Documents/Codex/2026-08-31/ch/outputs/lca-fullstack/backend-node/test/app.test.ts:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: 1
+  signal: ~
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# Subtest: test/archive-recovery-lot1.test.ts
+ok 19 - test/archive-recovery-lot1.test.ts
+  ---
+  duration_ms: 753.997651
+  type: 'test'
+  ...
+# Subtest: test/audit-final-corrections.test.ts
+ok 20 - test/audit-final-corrections.test.ts
+  ---
+  duration_ms: 218.192248
+  type: 'test'
+  ...
+# Subtest: test/auth-rate-limit.test.ts
+not ok 21 - test/auth-rate-limit.test.ts
+  ---
+  duration_ms: 739.854829
+  type: 'test'
+  location: '/home/silva/Documents/Codex/2026-08-31/ch/outputs/lca-fullstack/backend-node/test/auth-rate-limit.test.ts:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: 1
+  signal: ~
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# Subtest: test/auth-session-fixture-security.test.ts
+ok 22 - test/auth-session-fixture-security.test.ts
+  ---
+  duration_ms: 720.53372
+  type: 'test'
+  ...
+# Subtest: test/auth-session-revocation.test.ts
+ok 23 - test/auth-session-revocation.test.ts
+  ---
+  duration_ms: 1291.948127
+  type: 'test'
+  ...
+# Subtest: test/avoir-remboursement-02.test.ts
+ok 24 - test/avoir-remboursement-02.test.ts
+  ---
+  duration_ms: 159.586942
+  type: 'test'
+  ...
+# Subtest: test/avoir-remboursement-mysql.integration.test.ts
+ok 25 - test/avoir-remboursement-mysql.integration.test.ts
+  ---
+  duration_ms: 1879.917889
+  type: 'test'
+  ...
+# Subtest: test/billing-creditnote-ux-01.test.ts
+ok 26 - test/billing-creditnote-ux-01.test.ts
+  ---
+  duration_ms: 501.128841
+  type: 'test'
+  ...
+# Subtest: test/billing-dynamic-rbac.test.ts
+ok 27 - test/billing-dynamic-rbac.test.ts
+  ---
+  duration_ms: 1068.615431
+  type: 'test'
+  ...
+# Subtest: test/billing-payment-cancellation-accounting-mysql.integration.test.ts
+ok 28 - test/billing-payment-cancellation-accounting-mysql.integration.test.ts
+  ---
+  duration_ms: 309.965239
+  type: 'test'
+  ...
+# Subtest: test/billing-payment-destinations-cancellation.test.ts
+ok 29 - test/billing-payment-destinations-cancellation.test.ts
+  ---
+  duration_ms: 171.62412
+  type: 'test'
+  ...
+# Subtest: test/billing-positive-total.test.ts
+ok 30 - test/billing-positive-total.test.ts
+  ---
+  duration_ms: 176.742507
+  type: 'test'
+  ...
+# Subtest: test/budget-treasury-integration.test.ts
+ok 31 - test/budget-treasury-integration.test.ts
+  ---
+  duration_ms: 253.364075
+  type: 'test'
+  ...
+# Subtest: test/budget-treasury-mysql.integration.test.ts
+ok 32 - test/budget-treasury-mysql.integration.test.ts
+  ---
+  duration_ms: 576.844935
+  type: 'test'
+  ...
+# Subtest: test/code500-sort-regression.test.ts
+ok 33 - test/code500-sort-regression.test.ts
+  ---
+  duration_ms: 526.991287
+  type: 'test'
+  ...
+# Subtest: test/collaborator-hr-regression-b3420.test.ts
+ok 34 - test/collaborator-hr-regression-b3420.test.ts
+  ---
+  duration_ms: 329.157655
+  type: 'test'
+  ...
+# Subtest: test/commercial-final-workflow.test.ts
+ok 35 - test/commercial-final-workflow.test.ts
+  ---
+  duration_ms: 167.009839
+  type: 'test'
+  ...
+# Subtest: test/commercial-list-sorting.test.ts
+ok 36 - test/commercial-list-sorting.test.ts
+  ---
+  duration_ms: 180.28743
+  type: 'test'
+  ...
+# Subtest: test/commercial-payments.behavior.test.ts
+ok 37 - test/commercial-payments.behavior.test.ts
+  ---
+  duration_ms: 198.043468
+  type: 'test'
+  ...
+# Subtest: test/commercial-residuals.test.ts
+not ok 38 - test/commercial-residuals.test.ts
+  ---
+  duration_ms: 2188.329633
+  type: 'test'
+  location: '/home/silva/Documents/Codex/2026-08-31/ch/outputs/lca-fullstack/backend-node/test/commercial-residuals.test.ts:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: 1
+  signal: ~
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# Subtest: test/commercial-tax.test.ts
+ok 39 - test/commercial-tax.test.ts
+  ---
+  duration_ms: 220.573765
+  type: 'test'
+  ...
+# Subtest: test/commercial-transversal-routes.test.ts
+not ok 40 - test/commercial-transversal-routes.test.ts
+  ---
+  duration_ms: 1845.226149
+  type: 'test'
+  location: '/home/silva/Documents/Codex/2026-08-31/ch/outputs/lca-fullstack/backend-node/test/commercial-transversal-routes.test.ts:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: 1
+  signal: ~
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# Subtest: test/commercial-workflow.test.ts
+ok 41 - test/commercial-workflow.test.ts
+  ---
+  duration_ms: 152.793875
+  type: 'test'
+  ...
+# Subtest: test/concession-workflow-conformity.test.ts
+ok 42 - test/concession-workflow-conformity.test.ts
+  ---
+  duration_ms: 156.045082
+  type: 'test'
+  ...
+# Subtest: test/corr-erp-02d-test-drive-locking.test.ts
+ok 43 - test/corr-erp-02d-test-drive-locking.test.ts
+  ---
+  duration_ms: 178.548885
+  type: 'test'
+  ...

@@ -12,9 +12,11 @@ export class ApiError extends Error {
   constructor(public readonly status: number, message: string, public readonly details?: unknown) { super(message); }
 }
 
-// Un 403 confirme que la session est authentifiée mais ne possède pas le droit
-// métier demandé. Seul un 401 peut invalider globalement la session cliente.
-export const isDefinitiveAuthenticationFailure=(error:unknown)=>error instanceof ApiError&&error.status===401&&!error.message.startsWith('La session a changé');
+// Le profil de session signale explicitement la perte du dernier rôle actif.
+export const isDefinitiveAuthenticationFailure=(error:unknown)=>error instanceof ApiError&&(
+  (error.status===401&&!error.message.startsWith('La session a changé'))||
+  (error.status===403&&['ROLE_INACTIVE_OR_MISSING','Rôle actif introuvable'].includes(error.message))
+);
 
 type SessionSnapshot={generation:number;accessToken:string|null;refreshToken:string|null};
 type RefreshFlight={snapshot:SessionSnapshot;promise:Promise<string>};

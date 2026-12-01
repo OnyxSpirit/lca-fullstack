@@ -46,3 +46,11 @@ CHR-06, CHR-07 et CHR-08 ont produit un OR depuis l’acceptation en interface e
 CHR-02 a exécuté la prestation et mené l’OR d’OR01 à OR05 puis à l’état finalisé, sans facturer le diagnostic gratuit. [Journal](preuves/cloture-tls-2026-11-30/CHR-02-https.log)
 
 Décompte consolidé. 16 parcours ont abouti, CHR-01 à 12, CHR-14 à 16 et CHR-20. CHR-13, CHR-17 et CHR-18 restent ouverts. CHR-19 est partiel malgré les cinq événements tracés. [Résultats navigateur](preuves/cloture-tls-2026-11-30/chromium/)
+
+## Requalification Global 04
+
+Le rejeu CHR-19 a réussi sur la version courante avec authentification officielle, TOTP, trois sessions Chromium, TLS, WSS, changement d’agence, reconnexion et retrait des droits depuis l’interface d’administration. A2 a perdu l’accès au SAV au moment de la révocation. B1 est revenu à l’écran de connexion après la perte de son dernier rôle. Le total consolidé s’établit à 17 parcours sur 20. CHR-13, CHR-17 et CHR-18 restent ouverts. [Exécution CHR-19](../../corrections/correctif-qualification-lca-global-04/preuves/chromium-chr19-cloture/execution.log)
+
+Le rejeu CHR-17 a ensuite validé le devis en rupture, son acceptation, l’achat rattaché au besoin, la réception et la réservation de quatre unités, puis les deux livraisons de une et trois unités. Le total consolidé atteint 18 sur 20. CHR-13 et CHR-18 restent ouverts. [Exécution CHR-17](../../corrections/correctif-qualification-lca-global-04/preuves/chromium-chr17-cache/execution.log)
+
+CHR-13 et CHR-18 ont ensuite réussi. La première exécution a atteint OR02 après l’achat, la réception et la remise de quatre unités à l’atelier. La seconde a vérifié l’exclusion mutuelle des réservations SAV et Magasin en concurrence. Le total consolidé atteint 20 sur 20. [CHR-13](../../corrections/correctif-qualification-lca-global-04/preuves/chromium-chr13-travaux/execution.log) · [CHR-18](../../corrections/correctif-qualification-lca-global-04/preuves/chromium-chr18/execution.log)

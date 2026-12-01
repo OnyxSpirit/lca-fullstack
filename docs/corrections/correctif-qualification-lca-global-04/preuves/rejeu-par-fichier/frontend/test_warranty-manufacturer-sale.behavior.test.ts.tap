@@ -1,0 +1,28 @@
+TAP version 13
+# Subtest: WARRANTY-MFR-FE-01 Paramètres permet une association explicite par identifiants
+ok 1 - WARRANTY-MFR-FE-01 Paramètres permet une association explicite par identifiants
+  ---
+  duration_ms: 4.191449
+  type: 'test'
+  ...
+# Subtest: WARRANTY-MFR-FE-02 aucun rapprochement automatique par nom
+ok 2 - WARRANTY-MFR-FE-02 aucun rapprochement automatique par nom
+  ---
+  duration_ms: 0.425215
+  type: 'test'
+  ...
+# Subtest: WARRANTY-MFR-FE-03 la vente dépend exclusivement de la proposition backend
+ok 3 - WARRANTY-MFR-FE-03 la vente dépend exclusivement de la proposition backend
+  ---
+  duration_ms: 0.288211
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 43.36355

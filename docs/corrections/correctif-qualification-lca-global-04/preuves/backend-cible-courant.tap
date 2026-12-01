@@ -1,0 +1,70 @@
+TAP version 13
+# Subtest: test/commercial-tax.test.ts
+ok 1 - test/commercial-tax.test.ts
+  ---
+  duration_ms: 2475.629668
+  type: 'test'
+  ...
+# Subtest: test/commercial-workflow.test.ts
+ok 2 - test/commercial-workflow.test.ts
+  ---
+  duration_ms: 1401.113882
+  type: 'test'
+  ...
+# Subtest: test/ged-contract-types-improvements.test.ts
+ok 3 - test/ged-contract-types-improvements.test.ts
+  ---
+  duration_ms: 3087.130566
+  type: 'test'
+  ...
+# Subtest: test/planned-test-drive-progression.test.ts
+ok 4 - test/planned-test-drive-progression.test.ts
+  ---
+  duration_ms: 2998.624345
+  type: 'test'
+  ...
+# Subtest: test/proforma-agency-rbac.test.ts
+ok 5 - test/proforma-agency-rbac.test.ts
+  ---
+  duration_ms: 2756.460602
+  type: 'test'
+  ...
+# Subtest: test/proforma-lifecycle-regression.test.ts
+ok 6 - test/proforma-lifecycle-regression.test.ts
+  ---
+  duration_ms: 2206.052498
+  type: 'test'
+  ...
+# Subtest: test/stock-crm-proforma-restructure.test.ts
+ok 7 - test/stock-crm-proforma-restructure.test.ts
+  ---
+  duration_ms: 1700.055409
+  type: 'test'
+  ...
+# Subtest: test/test-drive-early-completion.test.ts
+ok 8 - test/test-drive-early-completion.test.ts
+  ---
+  duration_ms: 2404.250304
+  type: 'test'
+  ...
+# Subtest: test/test-drive-return-gate.test.ts
+not ok 9 - test/test-drive-return-gate.test.ts
+  ---
+  duration_ms: 10209.87051
+  type: 'test'
+  location: '/home/silva/Documents/Codex/2026-08-31/ch/outputs/lca-fullstack/backend-node/test/test-drive-return-gate.test.ts:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: 1
+  signal: ~
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 8
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 15785.752669

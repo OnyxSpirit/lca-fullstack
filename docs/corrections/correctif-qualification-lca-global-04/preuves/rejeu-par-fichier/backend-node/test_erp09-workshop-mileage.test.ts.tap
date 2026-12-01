@@ -1,0 +1,22 @@
+TAP version 13
+# Subtest: REC09-KM synchronise sans régression le kilométrage aux deux restitutions
+ok 1 - REC09-KM synchronise sans régression le kilométrage aux deux restitutions
+  ---
+  duration_ms: 8.980228
+  type: 'test'
+  ...
+# Subtest: REC09-KM verrouille le véhicule et préserve les rejouages
+ok 2 - REC09-KM verrouille le véhicule et préserve les rejouages
+  ---
+  duration_ms: 0.811993
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 269.954422

@@ -1,0 +1,34 @@
+TAP version 13
+# Subtest: ESSAI-01/02/03 l’action reste disponible hors états terminaux et passe par le workflow dédié
+ok 1 - ESSAI-01/02/03 l’action reste disponible hors états terminaux et passe par le workflow dédié
+  ---
+  duration_ms: 3.917034
+  type: 'test'
+  ...
+# Subtest: ESSAI-04/05 le clic ouvre le workflow dédié et préremplit le contexte connu
+ok 2 - ESSAI-04/05 le clic ouvre le workflow dédié et préremplit le contexte connu
+  ---
+  duration_ms: 1.199512
+  type: 'test'
+  ...
+# Subtest: ESSAI-06/07/08 sélectionne un véhicule disponible puis invalide CRM, Showroom et stock
+ok 3 - ESSAI-06/07/08 sélectionne un véhicule disponible puis invalide CRM, Showroom et stock
+  ---
+  duration_ms: 1.579329
+  type: 'test'
+  ...
+# Subtest: DEVIS frontend transmet les lignes multivéhicules, rend le succès et expose le message backend
+ok 4 - DEVIS frontend transmet les lignes multivéhicules, rend le succès et expose le message backend
+  ---
+  duration_ms: 0.457223
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 46.790735

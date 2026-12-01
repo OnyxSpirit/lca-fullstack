@@ -1,0 +1,46 @@
+TAP version 13
+# Subtest: CONC-SVC-01 double ajout même request ID
+ok 1 - CONC-SVC-01 double ajout même request ID # SKIP
+  ---
+  duration_ms: 1.079609
+  type: 'test'
+  ...
+# Subtest: CONC-SVC-02 ajout vs prix catalogue
+ok 2 - CONC-SVC-02 ajout vs prix catalogue # SKIP
+  ---
+  duration_ms: 0.21489
+  type: 'test'
+  ...
+# Subtest: CONC-SVC-03 facturation sans doublon
+ok 3 - CONC-SVC-03 facturation sans doublon # SKIP
+  ---
+  duration_ms: 0.181051
+  type: 'test'
+  ...
+# Subtest: CONC-SVC-04 ajout vs paiement conserve une exposition exacte
+ok 4 - CONC-SVC-04 ajout vs paiement conserve une exposition exacte # SKIP
+  ---
+  duration_ms: 0.27692
+  type: 'test'
+  ...
+# Subtest: CONC-SVC-05 ajout invalide une autorisation Lot 6 trop basse
+ok 5 - CONC-SVC-05 ajout invalide une autorisation Lot 6 trop basse # SKIP
+  ---
+  duration_ms: 0.197742
+  type: 'test'
+  ...
+# Subtest: CONC-SVC-06 ajout vs finalisation est sérialisé
+ok 6 - CONC-SVC-06 ajout vs finalisation est sérialisé # SKIP
+  ---
+  duration_ms: 0.29987
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 0
+# fail 0
+# cancelled 0
+# skipped 6
+# todo 0
+# duration_ms 47.760381

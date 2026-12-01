@@ -1,0 +1,64 @@
+TAP version 13
+# Subtest: TRUST-01 migration 090 additive et modèle révocable
+ok 1 - TRUST-01 migration 090 additive et modèle révocable
+  ---
+  duration_ms: 2.611919
+  type: 'test'
+  ...
+# Subtest: TRUST-02 jeton 256 bits, hash seul et rotation transactionnelle
+ok 2 - TRUST-02 jeton 256 bits, hash seul et rotation transactionnelle
+  ---
+  duration_ms: 0.544164
+  type: 'test'
+  ...
+# Subtest: TRUST-03 cookie strict, origine configurée ou same-origin et aucun stockage navigateur
+ok 3 - TRUST-03 cookie strict, origine configurée ou same-origin et aucun stockage navigateur
+  ---
+  duration_ms: 0.708767
+  type: 'test'
+  ...
+# Subtest: TRUST-04 mot de passe précède la confiance et aucune preuve forte step-up
+ok 4 - TRUST-04 mot de passe précède la confiance et aucune preuve forte step-up
+  ---
+  duration_ms: 0.513877
+  type: 'test'
+  ...
+# Subtest: TRUST-05 création uniquement après TOTP explicite, jamais récupération
+ok 5 - TRUST-05 création uniquement après TOTP explicite, jamais récupération
+  ---
+  duration_ms: 0.400383
+  type: 'test'
+  ...
+# Subtest: TRUST-06 révocations automatiques persistantes
+ok 6 - TRUST-06 révocations automatiques persistantes
+  ---
+  duration_ms: 0.763568
+  type: 'test'
+  ...
+# Subtest: TRUST-07 paramètres bornés et fonctionnalité désactivable
+ok 7 - TRUST-07 paramètres bornés et fonctionnalité désactivable
+  ---
+  duration_ms: 0.504572
+  type: 'test'
+  ...
+# Subtest: TRUST-08 logout ferme la session sans effacer ou révoquer la confiance
+ok 8 - TRUST-08 logout ferme la session sans effacer ou révoquer la confiance
+  ---
+  duration_ms: 0.553452
+  type: 'test'
+  ...
+# Subtest: TRUST-09 origine configurée et origine same-origin proxy acceptées, origine tierce refusée
+ok 9 - TRUST-09 origine configurée et origine same-origin proxy acceptées, origine tierce refusée
+  ---
+  duration_ms: 1.637806
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 188.156541

@@ -1,0 +1,64 @@
+TAP version 13
+# Subtest: SAV-FINAL-01 la sortie physique interne précède la réception et la consommation
+ok 1 - SAV-FINAL-01 la sortie physique interne précède la réception et la consommation
+  ---
+  duration_ms: 6.232558
+  type: 'test'
+  ...
+# Subtest: SAV-FINAL-01B une réservation non expédiée peut être libérée sans réception physique
+ok 2 - SAV-FINAL-01B une réservation non expédiée peut être libérée sans réception physique
+  ---
+  duration_ms: 0.525408
+  type: 'test'
+  ...
+# Subtest: SAV-FINAL-02 seuls les retours contrôlés en bon état réintègrent le stock
+ok 3 - SAV-FINAL-02 seuls les retours contrôlés en bon état réintègrent le stock
+  ---
+  duration_ms: 0.30898
+  type: 'test'
+  ...
+# Subtest: PART-SALE-01 facturer réserve mais la remise seule décrémente le physique
+ok 4 - PART-SALE-01 facturer réserve mais la remise seule décrémente le physique
+  ---
+  duration_ms: 6.396785
+  type: 'test'
+  ...
+# Subtest: PART-SALE-02 retours, avoir central et décisions de stock sont explicites
+ok 5 - PART-SALE-02 retours, avoir central et décisions de stock sont explicites
+  ---
+  duration_ms: 0.505074
+  type: 'test'
+  ...
+# Subtest: PART-PURCHASE-01 les achats occasionnels ne requièrent pas de fournisseur
+ok 6 - PART-PURCHASE-01 les achats occasionnels ne requièrent pas de fournisseur
+  ---
+  duration_ms: 0.382551
+  type: 'test'
+  ...
+# Subtest: PART-PURCHASE-02 aucune dette ou avance ne fabrique un décaissement
+ok 7 - PART-PURCHASE-02 aucune dette ou avance ne fabrique un décaissement
+  ---
+  duration_ms: 0.357766
+  type: 'test'
+  ...
+# Subtest: SAV-FINAL-03 le devis accepté reste immuable et les compléments ont leur décision propre
+ok 8 - SAV-FINAL-03 le devis accepté reste immuable et les compléments ont leur décision propre
+  ---
+  duration_ms: 0.470515
+  type: 'test'
+  ...
+# Subtest: SAV-FINAL-04 les dérogations de main-d’œuvre sont permissionnées et auditées
+ok 9 - SAV-FINAL-04 les dérogations de main-d’œuvre sont permissionnées et auditées
+  ---
+  duration_ms: 5.909234
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 252.215621

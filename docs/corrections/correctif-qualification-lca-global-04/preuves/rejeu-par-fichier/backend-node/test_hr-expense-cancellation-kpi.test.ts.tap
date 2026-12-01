@@ -1,0 +1,40 @@
+TAP version 13
+# Subtest: l'annulation possède une permission dynamique dédiée sans attribution de rôle
+ok 1 - l'annulation possède une permission dynamique dédiée sans attribution de rôle
+  ---
+  duration_ms: 2.042543
+  type: 'test'
+  ...
+# Subtest: l'annulation verrouille la dépense et les réservations puis conserve sa trace
+ok 2 - l'annulation verrouille la dépense et les réservations puis conserve sa trace
+  ---
+  duration_ms: 0.871406
+  type: 'test'
+  ...
+# Subtest: les blocages financiers distinguent réservation, paiement partiel, total et double annulation
+ok 3 - les blocages financiers distinguent réservation, paiement partiel, total et double annulation
+  ---
+  duration_ms: 0.670765
+  type: 'test'
+  ...
+# Subtest: les KPI distinguent engagement et décaissement financier effectif
+ok 4 - les KPI distinguent engagement et décaissement financier effectif
+  ---
+  duration_ms: 0.531436
+  type: 'test'
+  ...
+# Subtest: temps réel et notifications sont déclenchés après la transaction
+ok 5 - temps réel et notifications sont déclenchés après la transaction
+  ---
+  duration_ms: 0.659969
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 289.854472

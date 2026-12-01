@@ -1,0 +1,40 @@
+TAP version 13
+# Subtest: Reporting MySQL 8.4 : réconciliation, scopes et CSV sur données persistées
+ok 1 - Reporting MySQL 8.4 : réconciliation, scopes et CSV sur données persistées # SKIP
+  ---
+  duration_ms: 7.300391
+  type: 'test'
+  ...
+# Subtest: SAV-FINANCE-03 : facture de septembre, paiements et remboursement à leurs dates réelles
+ok 2 - SAV-FINANCE-03 : facture de septembre, paiements et remboursement à leurs dates réelles # SKIP
+  ---
+  duration_ms: 0.213035
+  type: 'test'
+  ...
+# Subtest: Reporting MySQL 8.4 : ventes, marges, annulations et bornes de période
+ok 3 - Reporting MySQL 8.4 : ventes, marges, annulations et bornes de période # SKIP
+  ---
+  duration_ms: 0.162332
+  type: 'test'
+  ...
+# Subtest: Reporting MySQL 8.4 : stock actuel et CSV respectent chaque périmètre
+ok 4 - Reporting MySQL 8.4 : stock actuel et CSV respectent chaque périmètre # SKIP
+  ---
+  duration_ms: 0.171182
+  type: 'test'
+  ...
+# Subtest: Reporting MySQL 8.4 : granularités et dates invalides
+ok 5 - Reporting MySQL 8.4 : granularités et dates invalides # SKIP
+  ---
+  duration_ms: 1.521937
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 0
+# fail 0
+# cancelled 0
+# skipped 5
+# todo 0
+# duration_ms 953.212951

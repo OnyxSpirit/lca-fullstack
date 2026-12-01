@@ -1,0 +1,34 @@
+TAP version 13
+# Subtest: PARK-01..22 référentiel dédié, scopes, inactivité et mouvements sont structurels
+ok 1 - PARK-01..22 référentiel dédié, scopes, inactivité et mouvements sont structurels
+  ---
+  duration_ms: 17.321354
+  type: 'test'
+  ...
+# Subtest: LIST-01..24 pagination et filtres sont exécutés côté serveur sur un tri stable
+ok 2 - LIST-01..24 pagination et filtres sont exécutés côté serveur sur un tri stable
+  ---
+  duration_ms: 5.833681
+  type: 'test'
+  ...
+# Subtest: FLOW-01..12 transitions manuelles et annulation financière restent protégées
+ok 3 - FLOW-01..12 transitions manuelles et annulation financière restent protégées
+  ---
+  duration_ms: 9.769647
+  type: 'test'
+  ...
+# Subtest: FIN-01..19 coût, minimum, snapshots et fallback legacy sont cohérents
+ok 4 - FIN-01..19 coût, minimum, snapshots et fallback legacy sont cohérents
+  ---
+  duration_ms: 22.256948
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 424.135689

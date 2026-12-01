@@ -1,0 +1,28 @@
+TAP version 13
+# Subtest: la clôture budgétaire requiert une confirmation et un motif
+ok 1 - la clôture budgétaire requiert une confirmation et un motif
+  ---
+  duration_ms: 2.740397
+  type: 'test'
+  ...
+# Subtest: la paie utilise des sélecteurs métier et expose son historique
+ok 2 - la paie utilise des sélecteurs métier et expose son historique
+  ---
+  duration_ms: 0.819311
+  type: 'test'
+  ...
+# Subtest: les réservations et relevés bancaires exposent leur historique
+ok 3 - les réservations et relevés bancaires exposent leur historique
+  ---
+  duration_ms: 1.162928
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 31.267891

@@ -1,0 +1,202 @@
+TAP version 13
+# Subtest: GAR-01 OR normal inchangé
+ok 1 - GAR-01 OR normal inchangé
+  ---
+  duration_ms: 5.842435
+  type: 'test'
+  ...
+# Subtest: GAR-02 garantie détectée depuis le contrat
+ok 2 - GAR-02 garantie détectée depuis le contrat
+  ---
+  duration_ms: 0.393511
+  type: 'test'
+  ...
+# Subtest: GAR-03 PENDING bloque démarrage
+ok 3 - GAR-03 PENDING bloque démarrage
+  ---
+  duration_ms: 0.346487
+  type: 'test'
+  ...
+# Subtest: GAR-04 APPROVED autorise selon workflow
+ok 4 - GAR-04 APPROVED autorise selon workflow
+  ---
+  duration_ms: 0.23936
+  type: 'test'
+  ...
+# Subtest: GAR-05 REJECTED ne finance rien
+ok 5 - GAR-05 REJECTED ne finance rien
+  ---
+  duration_ms: 0.422731
+  type: 'test'
+  ...
+# Subtest: GAR-06 garantie totale
+ok 6 - GAR-06 garantie totale
+  ---
+  duration_ms: 0.179178
+  type: 'test'
+  ...
+# Subtest: GAR-07 garantie partielle
+ok 7 - GAR-07 garantie partielle
+  ---
+  duration_ms: 0.537548
+  type: 'test'
+  ...
+# Subtest: GAR-08 couverture mixte pièces et main-d’œuvre
+ok 8 - GAR-08 couverture mixte pièces et main-d’œuvre
+  ---
+  duration_ms: 0.308109
+  type: 'test'
+  ...
+# Subtest: GAR-09 allocation supérieure à la ligne refusée
+ok 9 - GAR-09 allocation supérieure à la ligne refusée
+  ---
+  duration_ms: 0.569787
+  type: 'test'
+  ...
+# Subtest: GAR-10 réel non confirmé bloque QC
+ok 10 - GAR-10 réel non confirmé bloque QC
+  ---
+  duration_ms: 1.341239
+  type: 'test'
+  ...
+# Subtest: GAR-11 ventilation non confirmée bloque QC
+ok 11 - GAR-11 ventilation non confirmée bloque QC
+  ---
+  duration_ms: 0.243623
+  type: 'test'
+  ...
+# Subtest: GAR-12 ventilation et réel confirmés autorisent QC
+ok 12 - GAR-12 ventilation et réel confirmés autorisent QC
+  ---
+  duration_ms: 0.204787
+  type: 'test'
+  ...
+# Subtest: GAR-13 modification après verrou refusée
+ok 13 - GAR-13 modification après verrou refusée
+  ---
+  duration_ms: 0.259563
+  type: 'test'
+  ...
+# Subtest: GAR-14 stock pièce inchangé fonctionnellement
+ok 14 - GAR-14 stock pièce inchangé fonctionnellement
+  ---
+  duration_ms: 0.181438
+  type: 'test'
+  ...
+# Subtest: GAR-15 heures réelles conservées
+ok 15 - GAR-15 heures réelles conservées
+  ---
+  duration_ms: 0.744258
+  type: 'test'
+  ...
+# Subtest: GAR-16 facture client égale reste client
+ok 16 - GAR-16 facture client égale reste client
+  ---
+  duration_ms: 1.044541
+  type: 'test'
+  ...
+# Subtest: GAR-17 garantie totale donne client zéro
+ok 17 - GAR-17 garantie totale donne client zéro
+  ---
+  duration_ms: 0.305698
+  type: 'test'
+  ...
+# Subtest: GAR-18 créance constructeur correcte
+ok 18 - GAR-18 créance constructeur correcte
+  ---
+  duration_ms: 0.232828
+  type: 'test'
+  ...
+# Subtest: GAR-19 règlement partiel
+ok 19 - GAR-19 règlement partiel
+  ---
+  duration_ms: 0.136979
+  type: 'test'
+  ...
+# Subtest: GAR-20 règlement complet
+ok 20 - GAR-20 règlement complet
+  ---
+  duration_ms: 0.125254
+  type: 'test'
+  ...
+# Subtest: GAR-21 surpaiement refusé
+ok 21 - GAR-21 surpaiement refusé
+  ---
+  duration_ms: 0.121692
+  type: 'test'
+  ...
+# Subtest: GAR-22 remise sans paiement constructeur
+ok 22 - GAR-22 remise sans paiement constructeur
+  ---
+  duration_ms: 0.876199
+  type: 'test'
+  ...
+# Subtest: GAR-23 dette client exige une dérogation explicite
+ok 23 - GAR-23 dette client exige une dérogation explicite
+  ---
+  duration_ms: 0.314596
+  type: 'test'
+  ...
+# Subtest: GAR-24 clôture OR préservée
+ok 24 - GAR-24 clôture OR préservée
+  ---
+  duration_ms: 0.149978
+  type: 'test'
+  ...
+# Subtest: GAR-25 historique legacy non converti automatiquement
+ok 25 - GAR-25 historique legacy non converti automatiquement
+  ---
+  duration_ms: 0.318515
+  type: 'test'
+  ...
+# Subtest: GAR-26 audit
+ok 26 - GAR-26 audit
+  ---
+  duration_ms: 0.130164
+  type: 'test'
+  ...
+# Subtest: GAR-27 concurrence allocation
+ok 27 - GAR-27 concurrence allocation
+  ---
+  duration_ms: 0.141179
+  type: 'test'
+  ...
+# Subtest: GAR-28 concurrence paiement
+ok 28 - GAR-28 concurrence paiement
+  ---
+  duration_ms: 0.295819
+  type: 'test'
+  ...
+# Subtest: GAR-29 toute modification ou annulation du réel invalide la ventilation
+ok 29 - GAR-29 toute modification ou annulation du réel invalide la ventilation
+  ---
+  duration_ms: 0.436252
+  type: 'test'
+  ...
+# Subtest: REP-WAR KPI et détail proviennent des données transactionnelles
+ok 30 - REP-WAR KPI et détail proviennent des données transactionnelles
+  ---
+  duration_ms: 0.642184
+  type: 'test'
+  ...
+# Subtest: RBAC garantie reste dynamique et limitée à OWN/AGENCY
+ok 31 - RBAC garantie reste dynamique et limitée à OWN/AGENCY
+  ---
+  duration_ms: 0.243019
+  type: 'test'
+  ...
+# Subtest: RBAC règlement constructeur charge explicitement agence et conseiller de l’OR
+ok 32 - RBAC règlement constructeur charge explicitement agence et conseiller de l’OR
+  ---
+  duration_ms: 0.188911
+  type: 'test'
+  ...
+1..32
+# tests 32
+# suites 0
+# pass 32
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 129.294758

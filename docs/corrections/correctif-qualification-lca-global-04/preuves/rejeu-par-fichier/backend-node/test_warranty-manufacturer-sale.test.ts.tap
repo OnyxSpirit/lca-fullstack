@@ -1,0 +1,70 @@
+TAP version 13
+# Subtest: WARRANTY-MFR-01 constructeur sans marque associée rend la garantie indisponible
+ok 1 - WARRANTY-MFR-01 constructeur sans marque associée rend la garantie indisponible
+  ---
+  duration_ms: 2.019353
+  type: 'test'
+  ...
+# Subtest: WARRANTY-MFR-02 la marque associée détermine le constructeur disponible
+ok 2 - WARRANTY-MFR-02 la marque associée détermine le constructeur disponible
+  ---
+  duration_ms: 0.291581
+  type: 'test'
+  ...
+# Subtest: WARRANTY-MFR-03 un même nom sans FK ne crée aucune association implicite
+ok 3 - WARRANTY-MFR-03 un même nom sans FK ne crée aucune association implicite
+  ---
+  duration_ms: 0.596539
+  type: 'test'
+  ...
+# Subtest: WARRANTY-MFR-04 warranty_available=false exclut les nouvelles garanties
+ok 4 - WARRANTY-MFR-04 warranty_available=false exclut les nouvelles garanties
+  ---
+  duration_ms: 0.236739
+  type: 'test'
+  ...
+# Subtest: WARRANTY-MFR-05 un constructeur désactivé est exclu sans altérer les snapshots
+ok 5 - WARRANTY-MFR-05 un constructeur désactivé est exclu sans altérer les snapshots
+  ---
+  duration_ms: 0.464178
+  type: 'test'
+  ...
+# Subtest: WARRANTY-MFR-06 les valeurs par défaut sont récupérées par la proposition
+ok 6 - WARRANTY-MFR-06 les valeurs par défaut sont récupérées par la proposition
+  ---
+  duration_ms: 0.265355
+  type: 'test'
+  ...
+# Subtest: WARRANTY-MFR-07 le véhicule reste isolé par sa chaîne version-modèle-marque
+ok 7 - WARRANTY-MFR-07 le véhicule reste isolé par sa chaîne version-modèle-marque
+  ---
+  duration_ms: 11.697372
+  type: 'test'
+  ...
+# Subtest: WARRANTY-MFR-08 le backend refuse une garantie applicable forgée sans FK valide
+ok 8 - WARRANTY-MFR-08 le backend refuse une garantie applicable forgée sans FK valide
+  ---
+  duration_ms: 0.274943
+  type: 'test'
+  ...
+# Subtest: WARRANTY-MFR-09 les permissions Constructeurs restent granulaires
+ok 9 - WARRANTY-MFR-09 les permissions Constructeurs restent granulaires
+  ---
+  duration_ms: 3.281636
+  type: 'test'
+  ...
+# Subtest: WARRANTY-MFR-10 le contrat est créé avec la vente puis activé à la livraison
+ok 10 - WARRANTY-MFR-10 le contrat est créé avec la vente puis activé à la livraison
+  ---
+  duration_ms: 4.995138
+  type: 'test'
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 10
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 366.720677

@@ -1,0 +1,36 @@
+TAP version 13
+# Subtest: SA1-SA3 configuration obligatoire, explicite et robuste avant accès DB
+ok 1 - SA1-SA3 configuration obligatoire, explicite et robuste avant accès DB
+  ---
+  duration_ms: 2.868085
+  type: 'test'
+  ...
+# Subtest: SA12 le wrapper ne journalise ni secret ni hash
+ok 2 - SA12 le wrapper ne journalise ni secret ni hash
+  ---
+  duration_ms: 0.769562
+  type: 'test'
+  ...
+# Subtest: SA4-SA11 et SA13-SA16 provisioning atomique sur MySQL jetable
+ok 3 - SA4-SA11 et SA13-SA16 provisioning atomique sur MySQL jetable
+  ---
+  duration_ms: 1678.274473
+  type: 'test'
+  ...
+# Résumé migrations: niveau 143, 0 avertissement(s) historique(s)
+# Résumé migrations: niveau 143, 0 avertissement(s) historique(s)
+# Subtest: CORRECTIF-LCA-STOCK-01 clôture API/MySQL T024-T040 T067-T068 T072 T078 T083-T090
+ok 4 - CORRECTIF-LCA-STOCK-01 clôture API/MySQL T024-T040 T067-T068 T072 T078 T083-T090
+  ---
+  duration_ms: 2080.346187
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 6378.273849

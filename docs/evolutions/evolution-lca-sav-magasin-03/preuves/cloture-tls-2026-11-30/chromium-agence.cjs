@@ -79,18 +79,27 @@ const main=async()=>{
    assert.ok(otherAgency);
    const role=await add("INSERT INTO roles(name,code,is_system,is_active) VALUES(?,?,FALSE,TRUE)",['Recette temps réel '+suffix,'CHR_RT_'+suffix]);
    await pool.execute("INSERT INTO role_permissions(role_id,permission_id,scope) SELECT ?,id,'AGENCY' FROM permissions WHERE code IN ('dashboard.view','service.order.view','service.diagnostic.view')",[role]);
+   const fallbackRole=process.env.LCA_CHR19_EXTENDED==='1'
+    ? await add("INSERT INTO roles(name,code,is_system,is_active) VALUES(?,?,FALSE,TRUE)",['Accueil de recette '+suffix,'CHR_HOME_'+suffix])
+    : null;
+   if(fallbackRole)await pool.execute("INSERT INTO role_permissions(role_id,permission_id,scope) SELECT ?,id,'AGENCY' FROM permissions WHERE code='dashboard.view'",[fallbackRole]);
    const observer=async(label,agency)=>{
     const email=label.toLowerCase()+'-'+suffix+'@test.invalid';
     const id=await add("INSERT INTO users(agency_id,first_name,last_name,email,password_hash,is_active) VALUES(?,'Recette',?,?,?,TRUE)",[agency,label,email,hash]);
     const membership=await add("INSERT INTO user_agencies(user_id,agency_id,is_primary,status) VALUES(?,?,TRUE,'ACTIVE')",[id,agency]);
     await pool.execute('INSERT INTO user_agency_roles(user_agency_id,role_id) VALUES(?,?)',[membership,role]);
+    if(fallbackRole&&label==='A2')await pool.execute('INSERT INTO user_agency_roles(user_agency_id,role_id) VALUES(?,?)',[membership,fallbackRole]);
     if(label==='A2'){
      const secondary=await add("INSERT INTO user_agencies(user_id,agency_id,is_primary,status) VALUES(?,?,FALSE,'ACTIVE')",[id,otherAgency.id]);
      await pool.execute('INSERT INTO user_agency_roles(user_agency_id,role_id) VALUES(?,?)',[secondary,role]);
+     if(fallbackRole)await pool.execute('INSERT INTO user_agency_roles(user_agency_id,role_id) VALUES(?,?)',[secondary,fallbackRole]);
     }
     const observerPage=await browser.newPage({viewport:{width:1440,height:900}});
     const frames=[];
-    observerPage.on('websocket',socket=>socket.on('framereceived',frame=>frames.push(String(frame.payload))));
+    observerPage.on('websocket',socket=>{
+     if(process.env.LCA_HTTPS_ORIGIN)assert.equal(new URL(socket.url()).protocol,'wss:');
+     socket.on('framereceived',frame=>frames.push(String(frame.payload)));
+    });
     await observerPage.goto(origin+'/login');
     await observerPage.locator('input[type=email]').fill(email);
     await observerPage.locator('input[type=password]').fill(process.env.ADMIN_PASSWORD);
@@ -182,6 +191,50 @@ const main=async()=>{
    assert.equal(a2.frames.filter(closed).length,0);
    assert.equal(b1.frames.filter(closed).length,0);
    log('A2 basculé et B1 sans événement de clôture de l’agence A');
+  }
+  if(process.env.LCA_CHR19_EXTENDED==='1'){
+   assert.ok(a2&&b1&&process.env.LCA_HTTPS_ORIGIN);
+   const a2FramesBeforeReload=a2.frames.length;
+   await a2.viewer.reload();
+   await a2.viewer.getByRole('button',{name:otherAgency.name,exact:true}).waitFor();
+   const reconnectDeadline=Date.now()+10000;
+   while(!a2.frames.slice(a2FramesBeforeReload).some(frame=>frame.startsWith('40/realtime,'))&&Date.now()<reconnectDeadline){
+    await new Promise(resolve=>setTimeout(resolve,100));
+   }
+   assert.ok(a2.frames.slice(a2FramesBeforeReload).some(frame=>frame.startsWith('40/realtime,')));
+   await a2.viewer.getByRole('button',{name:'Diagnostics SAV',exact:true}).waitFor();
+   assert.equal(await a2.viewer.getByRole('row').filter({hasText:num}).count(),0);
+   log('Reconnexion WSS après rechargement, agence secondaire conservée et dossier A absent');
+
+   await page.goto(origin+'/users');
+   await page.getByRole('button',{name:'Rôles et permissions',exact:true}).click();
+   const roleName='Recette temps réel '+suffix;
+   await page.getByPlaceholder('Nom ou code',{exact:true}).fill(roleName);
+   await page.getByRole('listbox',{name:'Liste des rôles'}).getByRole('option',{name:new RegExp(roleName)}).click();
+   const a2BeforeRevocation=a2.frames.length;
+   const b1BeforeRevocation=b1.frames.length;
+   const disabled=page.waitForResponse(response=>/\/api\/roles\/\d+\/status$/.test(response.url())&&response.request().method()==='PATCH');
+   await page.getByRole('button',{name:'Désactiver',exact:true}).click();
+   assert.equal((await disabled).status(),200);
+   await page.getByRole('button',{name:'Réactiver',exact:true}).waitFor();
+   for(const [label,observer,offset] of [['A2',a2,a2BeforeRevocation],['B1',b1,b1BeforeRevocation]]){
+    const revokeDeadline=Date.now()+10000;
+    while(!observer.frames.slice(offset).some(frame=>frame.includes('"rbac:updated"'))&&Date.now()<revokeDeadline){
+     await new Promise(resolve=>setTimeout(resolve,100));
+    }
+    assert.ok(observer.frames.slice(offset).some(frame=>frame.includes('"rbac:updated"')),label+' ne reçoit pas la mise à jour WSS');
+    const expected=label==='A2'
+     ? observer.viewer.getByRole('heading',{name:'Permission insuffisante',exact:true})
+     : observer.viewer.getByRole('button',{name:'Se connecter',exact:true});
+    await expected.waitFor({timeout:10000}).catch(async error=>{
+     log('État visible après révocation',{acteur:label,route:new URL(observer.viewer.url()).pathname,texte:(await observer.viewer.locator('body').innerText()).slice(0,500)});
+     throw error;
+    });
+    assert.equal(await observer.viewer.getByRole('row').filter({hasText:num}).count(),0);
+   }
+   await a2.viewer.screenshot({path:join(proof,'CHR-19-A2-permission-revoquee.png')});
+   await b1.viewer.screenshot({path:join(proof,'CHR-19-B1-permission-revoquee.png')});
+   log('Rôle désactivé depuis l’administration, accès SAV retiré en A2 et session fermée en B1 sans rôle restant');
   }
   await page.screenshot({path:join(proof,scenario+'-etat-final.png')});
   const [row]=await query(`SELECT status,active_step,pricing_mode,diagnostic_fee_total,quotation_number,repair_order_id,diagnostic_completed_at,no_repair_reason,

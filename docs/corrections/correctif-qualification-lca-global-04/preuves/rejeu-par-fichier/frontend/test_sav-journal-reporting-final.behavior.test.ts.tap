@@ -1,0 +1,22 @@
+TAP version 13
+# Subtest: SAV-FINAL-FE-01 journal expose filtres pagination standard tris et export permissionné
+ok 1 - SAV-FINAL-FE-01 journal expose filtres pagination standard tris et export permissionné
+  ---
+  duration_ms: 6.339986
+  type: 'test'
+  ...
+# Subtest: SAV-FINAL-FE-02 reporting change agence via le contexte RBAC et exporte
+ok 2 - SAV-FINAL-FE-02 reporting change agence via le contexte RBAC et exporte
+  ---
+  duration_ms: 0.371409
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 93.802271

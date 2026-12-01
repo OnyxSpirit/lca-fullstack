@@ -1,0 +1,16 @@
+TAP version 13
+# Subtest: VALID-ERP-02 MySQL 8.4 sérialise deux créations identiques et accepte les bornes adjacentes
+ok 1 - VALID-ERP-02 MySQL 8.4 sérialise deux créations identiques et accepte les bornes adjacentes # SKIP
+  ---
+  duration_ms: 5.847651
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 0
+# cancelled 0
+# skipped 1
+# todo 0
+# duration_ms 288.985899

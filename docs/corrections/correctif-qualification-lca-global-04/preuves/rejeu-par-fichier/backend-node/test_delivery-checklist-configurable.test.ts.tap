@@ -1,0 +1,46 @@
+TAP version 13
+# Subtest: CHK-CONF-01..14 catégories, items, statut et ordre sont concession-scopés
+ok 1 - CHK-CONF-01..14 catégories, items, statut et ordre sont concession-scopés
+  ---
+  duration_ms: 5.316489
+  type: 'test'
+  ...
+# Subtest: CHK-CONF-15..20 RBAC configuration délégable et sans bypass
+ok 2 - CHK-CONF-15..20 RBAC configuration délégable et sans bypass
+  ---
+  duration_ms: 5.24827
+  type: 'test'
+  ...
+# Subtest: CHK-RUN-01..09 snapshot relationnel, idempotent et immuable vis-à-vis du catalogue
+ok 3 - CHK-RUN-01..09 snapshot relationnel, idempotent et immuable vis-à-vis du catalogue
+  ---
+  duration_ms: 2.879582
+  type: 'test'
+  ...
+# Subtest: CHK-RUN-10..20 mutations, progression et finalisation sont backend-authoritative
+ok 4 - CHK-RUN-10..20 mutations, progression et finalisation sont backend-authoritative
+  ---
+  duration_ms: 0.474712
+  type: 'test'
+  ...
+# Subtest: CHK-INT-01..10 financial gate, PV snapshot et Treasury indépendant
+ok 5 - CHK-INT-01..10 financial gate, PV snapshot et Treasury indépendant
+  ---
+  duration_ms: 4.86802
+  type: 'test'
+  ...
+# Subtest: migration 062 backfill uniquement depuis preuves historiques
+ok 6 - migration 062 backfill uniquement depuis preuves historiques
+  ---
+  duration_ms: 0.44469
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 49.950911

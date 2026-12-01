@@ -1,0 +1,28 @@
+TAP version 13
+# Subtest: ACT-TZ-01 interprète une date MySQL sans suffixe comme un instant UTC unique
+ok 1 - ACT-TZ-01 interprète une date MySQL sans suffixe comme un instant UTC unique
+  ---
+  duration_ms: 1.614216
+  type: 'test'
+  ...
+# Subtest: ACT-TZ-02 reste identique quel que soit le fuseau du navigateur
+ok 2 - ACT-TZ-02 reste identique quel que soit le fuseau du navigateur
+  ---
+  duration_ms: 36.665091
+  type: 'test'
+  ...
+# Subtest: ACT-TZ-03 distingue correctement les instants de part et autre de minuit métier
+ok 3 - ACT-TZ-03 distingue correctement les instants de part et autre de minuit métier
+  ---
+  duration_ms: 0.759115
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 57.553301

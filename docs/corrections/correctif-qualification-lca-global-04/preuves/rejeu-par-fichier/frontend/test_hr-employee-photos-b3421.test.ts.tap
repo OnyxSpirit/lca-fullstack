@@ -1,0 +1,34 @@
+TAP version 13
+# Subtest: B3421 réutilise la zone GED avec dépôt, sélection, aperçu, remplacement et retrait
+ok 1 - B3421 réutilise la zone GED avec dépôt, sélection, aperçu, remplacement et retrait
+  ---
+  duration_ms: 4.904486
+  type: 'test'
+  ...
+# Subtest: B3421 création facultative et modification pilotent les mutations photo
+ok 2 - B3421 création facultative et modification pilotent les mutations photo
+  ---
+  duration_ms: 16.082927
+  type: 'test'
+  ...
+# Subtest: B3421 employé ERP reste en lecture seule et employé RH utilise la route privée
+ok 3 - B3421 employé ERP reste en lecture seule et employé RH utilise la route privée
+  ---
+  duration_ms: 0.963305
+  type: 'test'
+  ...
+# Subtest: B3421 avatar de remplacement et révocation des URL de prévisualisation
+ok 4 - B3421 avatar de remplacement et révocation des URL de prévisualisation
+  ---
+  duration_ms: 0.261571
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 94.065031

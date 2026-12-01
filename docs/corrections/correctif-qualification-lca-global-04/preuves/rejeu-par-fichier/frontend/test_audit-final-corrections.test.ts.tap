@@ -1,0 +1,46 @@
+TAP version 13
+# Subtest: AUD-LCA-006 utilise le téléchargement isolé par session
+ok 1 - AUD-LCA-006 utilise le téléchargement isolé par session
+  ---
+  duration_ms: 1.858301
+  type: 'test'
+  ...
+# Subtest: AUD-LCA-015 purge un état authentification illisible
+ok 2 - AUD-LCA-015 purge un état authentification illisible
+  ---
+  duration_ms: 0.54651
+  type: 'test'
+  ...
+# Subtest: AUD-LCA-017 utilise le client API central pour les commandes pièces
+ok 3 - AUD-LCA-017 utilise le client API central pour les commandes pièces
+  ---
+  duration_ms: 0.768697
+  type: 'test'
+  ...
+# Subtest: AUD-LCA-023 protège la route notifications
+ok 4 - AUD-LCA-023 protège la route notifications
+  ---
+  duration_ms: 0.543679
+  type: 'test'
+  ...
+# Subtest: AUD-LCA-016 piège et restitue le focus de la recherche globale
+ok 5 - AUD-LCA-016 piège et restitue le focus de la recherche globale
+  ---
+  duration_ms: 0.625139
+  type: 'test'
+  ...
+# Subtest: AUD-LCA-022 implémente le roving tabindex et les touches ARIA
+ok 6 - AUD-LCA-022 implémente le roving tabindex et les touches ARIA
+  ---
+  duration_ms: 0.498147
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 38.187816

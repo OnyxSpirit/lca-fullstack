@@ -1,0 +1,22 @@
+TAP version 13
+# Subtest: GED-VEH-01..08 réutilise le dépôt central avec rattachement véhicule verrouillé par ged.upload
+ok 1 - GED-VEH-01..08 réutilise le dépôt central avec rattachement véhicule verrouillé par ged.upload
+  ---
+  duration_ms: 103.149486
+  type: 'test'
+  ...
+# Subtest: SALE-DISCOUNT-01..08 garde un champ vide, transforme le vide en zéro et bloque sous le minimum
+ok 2 - SALE-DISCOUNT-01..08 garde un champ vide, transforme le vide en zéro et bloque sous le minimum
+  ---
+  duration_ms: 131.379289
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 325.178361

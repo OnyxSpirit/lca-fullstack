@@ -103,6 +103,7 @@ export interface Lead {
   opportunityId?: string;
   canStartTestDrive?: boolean;
   activeAppointment?: {id:string;scheduledAt:string;durationMinutes:number;subject:string}|null;
+  hasActiveTestDrive?: boolean;
   testDriveStatus?: 'planned' | 'in_progress' | 'completed' | 'cancelled' | null;
   testDriveReturnedAt?: string;
   canCreateQuotation?: boolean;

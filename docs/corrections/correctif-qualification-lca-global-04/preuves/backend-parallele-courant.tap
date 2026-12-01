@@ -1,0 +1,4132 @@
+TAP version 13
+# Subtest: DOC-CPT-01 le grand livre LCA est paginé, exhaustif et porte le pied légal
+ok 1 - DOC-CPT-01 le grand livre LCA est paginé, exhaustif et porte le pied légal
+  ---
+  duration_ms: 492.323933
+  type: 'test'
+  ...
+# Subtest: DOC-CPT-02 l’export collecte toutes les pages et bannit la coupe historique 1500
+ok 2 - DOC-CPT-02 l’export collecte toutes les pages et bannit la coupe historique 1500
+  ---
+  duration_ms: 4.059823
+  type: 'test'
+  ...
+# Subtest: FIN-003 permet d’ouvrir explicitement un exercice
+ok 3 - FIN-003 permet d’ouvrir explicitement un exercice
+  ---
+  duration_ms: 1.924678
+  type: 'test'
+  ...
+# Subtest: FIN-003 interdit la clôture annuelle avec périodes ouvertes
+ok 4 - FIN-003 interdit la clôture annuelle avec périodes ouvertes
+  ---
+  duration_ms: 0.321454
+  type: 'test'
+  ...
+# Subtest: les jointures source_id du worker imposent la collation de la colonne cible
+ok 5 - les jointures source_id du worker imposent la collation de la colonne cible
+  ---
+  duration_ms: 10.89663
+  type: 'test'
+  ...
+# Subtest: l’ancien endpoint période délègue au workflow avancé
+ok 6 - l’ancien endpoint période délègue au workflow avancé
+  ---
+  duration_ms: 6.764935
+  type: 'test'
+  ...
+# Subtest: les profils bancaires ont un contrat CRUD permissionné
+ok 7 - les profils bancaires ont un contrat CRUD permissionné
+  ---
+  duration_ms: 0.989162
+  type: 'test'
+  ...
+# Subtest: le diagnostic OCR et l’image reproductible couvrent les moteurs requis
+ok 8 - le diagnostic OCR et l’image reproductible couvrent les moteurs requis
+  ---
+  duration_ms: 1.573962
+  type: 'test'
+  ...
+# Subtest: ACT-PDF-TZ-01 le PDF interprète MySQL en UTC et applique le fuseau configuré une seule fois
+ok 9 - ACT-PDF-TZ-01 le PDF interprète MySQL en UTC et applique le fuseau configuré une seule fois
+  ---
+  duration_ms: 61.130353
+  type: 'test'
+  ...
+# Subtest: ACT-PDF-TZ-02 le rendu PDF respecte un autre fuseau métier configuré
+ok 10 - ACT-PDF-TZ-02 le rendu PDF respecte un autre fuseau métier configuré
+  ---
+  duration_ms: 1.041068
+  type: 'test'
+  ...
+# Subtest: ACT-FLT-01 convertit une journée de Brazzaville en intervalle UTC semi-ouvert
+ok 11 - ACT-FLT-01 convertit une journée de Brazzaville en intervalle UTC semi-ouvert
+  ---
+  duration_ms: 314.971362
+  type: 'test'
+  ...
+# Subtest: ACT-FLT-02 conserve cinq modes réels, action exacte et agrégats compatibles
+ok 12 - ACT-FLT-02 conserve cinq modes réels, action exacte et agrégats compatibles
+  ---
+  duration_ms: 0.437772
+  type: 'test'
+  ...
+# Subtest: ACT-FLT-03 refuse une période inversée et partage le prédicat liste PDF compteur
+ok 13 - ACT-FLT-03 refuse une période inversée et partage le prédicat liste PDF compteur
+  ---
+  duration_ms: 0.430427
+  type: 'test'
+  ...
+# Subtest: ACT-01 pagine les identifiants avant de charger les snapshots JSON
+ok 14 - ACT-01 pagine les identifiants avant de charger les snapshots JSON
+  ---
+  duration_ms: 1.998986
+  type: 'test'
+  ...
+# Subtest: ACT-02 produit un modèle métier français sans dump JSON
+ok 15 - ACT-02 produit un modèle métier français sans dump JSON
+  ---
+  duration_ms: 39.489463
+  type: 'test'
+  ...
+# Subtest: ACT-03 retire IP, masque selon les permissions métier et sépare liste/détail
+ok 16 - ACT-03 retire IP, masque selon les permissions métier et sépare liste/détail
+  ---
+  duration_ms: 0.538572
+  type: 'test'
+  ...
+# Subtest: ACT-04/06 ajoutent concession, anti-rebond et nouvelle tentative
+ok 17 - ACT-04/06 ajoutent concession, anti-rebond et nouvelle tentative
+  ---
+  duration_ms: 0.258903
+  type: 'test'
+  ...
+# Subtest: ACT-01 migration 068 enrichit le journal autoritatif sans second journal
+ok 18 - ACT-01 migration 068 enrichit le journal autoritatif sans second journal
+  ---
+  duration_ms: 2.015937
+  type: 'test'
+  ...
+# Subtest: ACT-02 migration et seed absorbent exactement la permission active
+ok 19 - ACT-02 migration et seed absorbent exactement la permission active
+  ---
+  duration_ms: 0.840488
+  type: 'test'
+  ...
+# Subtest: ACT-03 API impose RBAC, deux scopes et pagination déterministe côté serveur
+ok 20 - ACT-03 API impose RBAC, deux scopes et pagination déterministe côté serveur
+  ---
+  duration_ms: 0.471101
+  type: 'test'
+  ...
+# Subtest: ACT-04 API masque secrets et dossiers sensibles
+ok 21 - ACT-04 API masque secrets et dossiers sensibles
+  ---
+  duration_ms: 0.431468
+  type: 'test'
+  ...
+# Subtest: ACT-05 aucune journalisation de navigation passive
+ok 22 - ACT-05 aucune journalisation de navigation passive
+  ---
+  duration_ms: 0.678814
+  type: 'test'
+  ...
+# Subtest: ACT-06 sanitation récursive avant écriture et contexte de ressource
+ok 23 - ACT-06 sanitation récursive avant écriture et contexte de ressource
+  ---
+  duration_ms: 2.824855
+  type: 'test'
+  ...
+# Subtest: les identifiants techniques sont clairement séparés des références métier
+ok 24 - les identifiants techniques sont clairement séparés des références métier
+  ---
+  duration_ms: 38.139015
+  type: 'test'
+  ...
+# Subtest: signatures, cachets, devis et inconnus reçoivent des libellés français
+ok 25 - signatures, cachets, devis et inconnus reçoivent des libellés français
+  ---
+  duration_ms: 0.665048
+  type: 'test'
+  ...
+# Subtest: le masquage dépend des permissions métier et non d’une liste absolue
+ok 26 - le masquage dépend des permissions métier et non d’une liste absolue
+  ---
+  duration_ms: 0.527877
+  type: 'test'
+  ...
+# Subtest: la divulgation respecte exclusivement OWN et AGENCY
+ok 27 - la divulgation respecte exclusivement OWN et AGENCY
+  ---
+  duration_ms: 0.33275
+  type: 'test'
+  ...
+# Subtest: RESOURCE résout une agence et sa concession sans utiliser celles de auteur
+ok 28 - RESOURCE résout une agence et sa concession sans utiliser celles de auteur
+  ---
+  duration_ms: 3.932567
+  type: 'test'
+  ...
+# Subtest: RESOURCE accepte une concession seule
+ok 29 - RESOURCE accepte une concession seule
+  ---
+  duration_ms: 0.409998
+  type: 'test'
+  ...
+# Subtest: EXPLICIT canonise agence/concession et refuse un couple contradictoire
+ok 30 - EXPLICIT canonise agence/concession et refuse un couple contradictoire
+  ---
+  duration_ms: 1.410649
+  type: 'test'
+  ...
+# Subtest: GLOBAL et UNKNOWN restent distincts
+ok 31 - GLOBAL et UNKNOWN restent distincts
+  ---
+  duration_ms: 0.699183
+  type: 'test'
+  ...
+# Subtest: ressource inexistante ou sans rattachement devient UNKNOWN avec motif
+ok 32 - ressource inexistante ou sans rattachement devient UNKNOWN avec motif
+  ---
+  duration_ms: 0.814715
+  type: 'test'
+  ...
+# Subtest: les quatre rendus territoriaux écran/PDF sont explicites
+ok 33 - les quatre rendus territoriaux écran/PDF sont explicites
+  ---
+  duration_ms: 0.318981
+  type: 'test'
+  ...
+# Subtest: migration additive préserve historique et producteurs actifs utilisent le central
+ok 34 - migration additive préserve historique et producteurs actifs utilisent le central
+  ---
+  duration_ms: 167.250662
+  type: 'test'
+  ...
+# Subtest: SA1-SA3 configuration obligatoire, explicite et robuste avant accès DB
+ok 35 - SA1-SA3 configuration obligatoire, explicite et robuste avant accès DB
+  ---
+  duration_ms: 3.646256
+  type: 'test'
+  ...
+# Subtest: SA12 le wrapper ne journalise ni secret ni hash
+ok 36 - SA12 le wrapper ne journalise ni secret ni hash
+  ---
+  duration_ms: 21.937605
+  type: 'test'
+  ...
+# Subtest: SA4-SA11 et SA13-SA16 provisioning atomique sur MySQL jetable
+ok 37 - SA4-SA11 et SA13-SA16 provisioning atomique sur MySQL jetable # SKIP
+  ---
+  duration_ms: 0.187428
+  type: 'test'
+  ...
+# Subtest: PH2C2B LOT2 administration centrale et habilitations locales
+ok 38 - PH2C2B LOT2 administration centrale et habilitations locales # SKIP
+  ---
+  duration_ms: 1.643152
+  type: 'test'
+  ...
+# Subtest: PH2C2B-ADMIN sépare référentiels centraux et habilitations locales
+ok 39 - PH2C2B-ADMIN sépare référentiels centraux et habilitations locales
+  ---
+  duration_ms: 18.509109
+  type: 'test'
+  ...
+# Subtest: PH2C2B-ADMIN lie les habilitations à agence active et refuse élévation
+ok 40 - PH2C2B-ADMIN lie les habilitations à agence active et refuse élévation
+  ---
+  duration_ms: 1.281484
+  type: 'test'
+  ...
+# Subtest: PH2C2B-ADMIN synchronise sessions et sockets après habilitation
+ok 41 - PH2C2B-ADMIN synchronise sessions et sockets après habilitation
+  ---
+  duration_ms: 4.655267
+  type: 'test'
+  ...
+# Subtest: PH2C2A permissions agence explicites sans héritage historique
+ok 42 - PH2C2A permissions agence explicites sans héritage historique
+  ---
+  duration_ms: 9.61688
+  type: 'test'
+  ...
+# Subtest: le Super Administrateur exerce une permission globale comme AGENCY dans les modules métier migrés
+ok 43 - le Super Administrateur exerce une permission globale comme AGENCY dans les modules métier migrés
+  ---
+  duration_ms: 3.825151
+  type: 'test'
+  ...
+# Subtest: PH2C2A compatibilité de ressource 2B refuse agence et propriétaire falsifiés
+ok 44 - PH2C2A compatibilité de ressource 2B refuse agence et propriétaire falsifiés
+  ---
+  duration_ms: 1.031337
+  type: 'test'
+  ...
+# Subtest: PH2C2A stratégie de ressource charge agence et propriété indirecte côté serveur
+ok 45 - PH2C2A stratégie de ressource charge agence et propriété indirecte côté serveur
+  ---
+  duration_ms: 2.065532
+  type: 'test'
+  ...
+# Subtest: PH2C2A prédicats SQL sûrs refusent historique et règles permissives
+ok 46 - PH2C2A prédicats SQL sûrs refusent historique et règles permissives
+  ---
+  duration_ms: 2.092497
+  type: 'test'
+  ...
+# Subtest: CORRECTIF-ERP-GLOBAL-01 autorisation centrale délégable avec scope AGENCY
+ok 47 - CORRECTIF-ERP-GLOBAL-01 autorisation centrale délégable avec scope AGENCY
+  ---
+  duration_ms: 0.890117
+  type: 'test'
+  ...
+# Subtest: PH2C2A workflow inter-agences exige une décision destination explicite
+ok 48 - PH2C2A workflow inter-agences exige une décision destination explicite
+  ---
+  duration_ms: 1.245484
+  type: 'test'
+  ...
+# Subtest: PH2A contexte agence, isolation, invalidation et SUPER_ADMIN
+ok 49 - PH2A contexte agence, isolation, invalidation et SUPER_ADMIN # SKIP
+  ---
+  duration_ms: 4.512359
+  type: 'test'
+  ...
+# Subtest: PH2A fusion déterministe des permissions et scopes
+ok 50 - PH2A fusion déterministe des permissions et scopes
+  ---
+  duration_ms: 2.255984
+  type: 'test'
+  ...
+# Subtest: PH2A authentifie désormais depuis le contexte agence et garde un adaptateur historique restrictif
+ok 51 - PH2A authentifie désormais depuis le contexte agence et garde un adaptateur historique restrictif
+  ---
+  duration_ms: 0.628257
+  type: 'test'
+  ...
+# Subtest: PH2B SUPER_ADMIN reste limité aux salles de son agence active
+ok 52 - PH2B SUPER_ADMIN reste limité aux salles de son agence active
+  ---
+  duration_ms: 9.080384
+  type: 'test'
+  ...
+# Subtest: PH2B socket réelle suit uniquement agence active et révocation
+ok 53 - PH2B socket réelle suit uniquement agence active et révocation # SKIP
+  ---
+  duration_ms: 0.440909
+  type: 'test'
+  ...
+# Subtest: une route inconnue renvoie un JSON 404
+ok 54 - une route inconnue renvoie un JSON 404
+  ---
+  duration_ms: 393.575393
+  type: 'test'
+  ...
+# Subtest: les routes métier refusent un appel sans JWT
+ok 55 - les routes métier refusent un appel sans JWT
+  ---
+  duration_ms: 27.137246
+  type: 'test'
+  ...
+# Subtest: la déconnexion exige un access token
+ok 56 - la déconnexion exige un access token
+  ---
+  duration_ms: 116.358563
+  type: 'test'
+  ...
+# Subtest: la connexion valide les entrées avant MySQL
+ok 57 - la connexion valide les entrées avant MySQL
+  ---
+  duration_ms: 227.981117
+  type: 'test'
+  ...
+# Subtest: CORS autorise uniquement le frontend configuré
+ok 58 - CORS autorise uniquement le frontend configuré
+  ---
+  duration_ms: 58.370753
+  type: 'test'
+  ...
+# Subtest: le CRM refuse un rôle sans permission
+ok 59 - le CRM refuse un rôle sans permission
+  ---
+  duration_ms: 219.301208
+  type: 'test'
+  ...
+# Subtest: la création CRM valide le corps avant MySQL
+ok 60 - la création CRM valide le corps avant MySQL
+  ---
+  duration_ms: 57.661546
+  type: 'test'
+  ...
+# Subtest: le CRM refuse une priorité inconnue avant MySQL
+ok 61 - le CRM refuse une priorité inconnue avant MySQL
+  ---
+  duration_ms: 31.980514
+  type: 'test'
+  ...
+# Subtest: la recherche CRM textuelle ne transforme pas un téléphone vide en LIKE universel
+ok 62 - la recherche CRM textuelle ne transforme pas un téléphone vide en LIKE universel
+  ---
+  duration_ms: 3.074367
+  type: 'test'
+  ...
+# Subtest: un réceptionniste ne peut pas changer une étape commerciale
+ok 63 - un réceptionniste ne peut pas changer une étape commerciale
+  ---
+  duration_ms: 44.588765
+  type: 'test'
+  ...
+# Subtest: un réceptionniste ne peut pas alimenter le journal commercial
+ok 64 - un réceptionniste ne peut pas alimenter le journal commercial
+  ---
+  duration_ms: 68.133748
+  type: 'test'
+  ...
+# Subtest: la création d’activité exige un prospect
+ok 65 - la création d’activité exige un prospect
+  ---
+  duration_ms: 43.794255
+  type: 'test'
+  ...
+# Subtest: les identifiants CRM sont strictement numériques
+ok 66 - les identifiants CRM sont strictement numériques
+  ---
+  duration_ms: 61.999047
+  type: 'test'
+  ...
+# Subtest: les notifications exigent une authentification
+ok 67 - les notifications exigent une authentification
+  ---
+  duration_ms: 16.328617
+  type: 'test'
+  ...
+# Subtest: le module clients refuse un rôle sans accès
+ok 68 - le module clients refuse un rôle sans accès
+  ---
+  duration_ms: 28.599701
+  type: 'test'
+  ...
+# Subtest: la création client valide le métier avant MySQL
+ok 69 - la création client valide le métier avant MySQL
+  ---
+  duration_ms: 99.045852
+  type: 'test'
+  ...
+# Subtest: les identifiants clients sont strictement numériques
+ok 70 - les identifiants clients sont strictement numériques
+  ---
+  duration_ms: 66.576127
+  type: 'test'
+  ...
+# Subtest: Clients valide email et téléphone sans imposer un format français
+ok 71 - Clients valide email et téléphone sans imposer un format français
+  ---
+  duration_ms: 70.95138
+  type: 'test'
+  ...
+# Subtest: la fiche Client 360 journalise chaque sous-requête SQL
+ok 72 - la fiche Client 360 journalise chaque sous-requête SQL
+  ---
+  duration_ms: 1.235555
+  type: 'test'
+  ...
+# Subtest: la sous-requête véhicules Client 360 utilise EXISTS sans DISTINCT incompatible
+ok 73 - la sous-requête véhicules Client 360 utilise EXISTS sans DISTINCT incompatible
+  ---
+  duration_ms: 0.675315
+  type: 'test'
+  ...
+# Subtest: la migration Client 360 est additive, idempotente et couvre les dépendances historiques
+ok 74 - la migration Client 360 est additive, idempotente et couvre les dépendances historiques
+  ---
+  duration_ms: 13.182398
+  type: 'test'
+  ...
+# Subtest: le scope agence et commercial reste appliqué avant la fiche 360
+ok 75 - le scope agence et commercial reste appliqué avant la fiche 360
+  ---
+  duration_ms: 0.603059
+  type: 'test'
+  ...
+# Subtest: le stock refuse un rôle sans permission
+ok 76 - le stock refuse un rôle sans permission
+  ---
+  duration_ms: 74.672408
+  type: 'test'
+  ...
+# Subtest: un réceptionniste ne peut pas créer un véhicule
+ok 77 - un réceptionniste ne peut pas créer un véhicule
+  ---
+  duration_ms: 14.85238
+  type: 'test'
+  ...
+# Subtest: un réceptionniste ne peut modifier ni statut ni images véhicule
+ok 78 - un réceptionniste ne peut modifier ni statut ni images véhicule
+  ---
+  duration_ms: 50.87295
+  type: 'test'
+  ...
+# Subtest: la création véhicule valide le VIN avant MySQL
+ok 79 - la création véhicule valide le VIN avant MySQL
+  ---
+  duration_ms: 9.918889
+  type: 'test'
+  ...
+# Subtest: la marque et le modèle sont obligatoires avant MySQL
+ok 80 - la marque et le modèle sont obligatoires avant MySQL
+  ---
+  duration_ms: 9.439006
+  type: 'test'
+  ...
+# Subtest: les identifiants véhicules sont strictement numériques
+ok 81 - les identifiants véhicules sont strictement numériques
+  ---
+  duration_ms: 29.955427
+  type: 'test'
+  ...
+# Subtest: le showroom refuse un rôle sans permission
+ok 82 - le showroom refuse un rôle sans permission
+  ---
+  duration_ms: 10.109481
+  type: 'test'
+  ...
+# Subtest: la réception valide un visiteur avant MySQL
+ok 83 - la réception valide un visiteur avant MySQL
+  ---
+  duration_ms: 10.574703
+  type: 'test'
+  ...
+# Subtest: seul un rôle commercial peut démarrer un essai
+ok 84 - seul un rôle commercial peut démarrer un essai
+  ---
+  duration_ms: 10.184788
+  type: 'test'
+  ...
+# Subtest: la réception ne peut ni prendre en charge ni clôturer commercialement
+ok 85 - la réception ne peut ni prendre en charge ni clôturer commercialement
+  ---
+  duration_ms: 19.875042
+  type: 'test'
+  ...
+# Subtest: la réception ne peut pas créer une vente
+ok 86 - la réception ne peut pas créer une vente
+  ---
+  duration_ms: 12.604397
+  type: 'test'
+  ...
+# Subtest: les identifiants showroom sont strictement numériques
+ok 87 - les identifiants showroom sont strictement numériques
+  ---
+  duration_ms: 8.83154
+  type: 'test'
+  ...
+# Subtest: les livraisons refusent un rôle atelier
+ok 88 - les livraisons refusent un rôle atelier
+  ---
+  duration_ms: 18.285769
+  type: 'test'
+  ...
+# Subtest: la réception ne peut pas planifier une livraison
+ok 89 - la réception ne peut pas planifier une livraison
+  ---
+  duration_ms: 22.539402
+  type: 'test'
+  ...
+# Subtest: la planification valide la vente avant MySQL
+ok 90 - la planification valide la vente avant MySQL
+  ---
+  duration_ms: 18.881968
+  type: 'test'
+  ...
+# Subtest: les identifiants livraison sont strictement numériques
+ok 91 - les identifiants livraison sont strictement numériques
+  ---
+  duration_ms: 14.881683
+  type: 'test'
+  ...
+# Subtest: le planning PDF valide sa date avant MySQL
+ok 92 - le planning PDF valide sa date avant MySQL
+  ---
+  duration_ms: 55.17669
+  type: 'test'
+  ...
+# Subtest: le SAV refuse un rôle sans accès atelier
+ok 93 - le SAV refuse un rôle sans accès atelier
+  ---
+  duration_ms: 29.973769
+  type: 'test'
+  ...
+# Subtest: la création OR valide les identifiants
+ok 94 - la création OR valide les identifiants
+  ---
+  duration_ms: 84.721176
+  type: 'test'
+  ...
+# Subtest: les identifiants OR sont strictement numériques
+ok 95 - les identifiants OR sont strictement numériques
+  ---
+  duration_ms: 10.233489
+  type: 'test'
+  ...
+# Subtest: un réceptionniste ne peut pas affecter un technicien
+ok 96 - un réceptionniste ne peut pas affecter un technicien
+  ---
+  duration_ms: 10.478835
+  type: 'test'
+  ...
+# Subtest: un rendez-vous SAV exige client et véhicule
+ok 97 - un rendez-vous SAV exige client et véhicule
+  ---
+  duration_ms: 10.071115
+  type: 'test'
+  ...
+# Subtest: une intervention refuse un identifiant OR invalide
+ok 98 - une intervention refuse un identifiant OR invalide
+  ---
+  duration_ms: 10.757195
+  type: 'test'
+  ...
+# Subtest: la réservation de pièce est refusée au réceptionniste
+ok 99 - la réservation de pièce est refusée au réceptionniste
+  ---
+  duration_ms: 16.024561
+  type: 'test'
+  ...
+# Subtest: la facturation atelier est réservée aux managers
+ok 100 - la facturation atelier est réservée aux managers
+  ---
+  duration_ms: 21.99565
+  type: 'test'
+  ...
+# Subtest: un technicien ne peut pas administrer les ponts
+ok 101 - un technicien ne peut pas administrer les ponts
+  ---
+  duration_ms: 22.200847
+  type: 'test'
+  ...
+# Subtest: le planning refuse une date invalide avant MySQL
+ok 102 - le planning refuse une date invalide avant MySQL
+  ---
+  duration_ms: 13.255234
+  type: 'test'
+  ...
+# Subtest: les KPI atelier refusent une période invalide
+ok 103 - les KPI atelier refusent une période invalide
+  ---
+  duration_ms: 20.417257
+  type: 'test'
+  ...
+# Subtest: le pointage exige un OR numérique
+ok 104 - le pointage exige un OR numérique
+  ---
+  duration_ms: 44.133745
+  type: 'test'
+  ...
+# Subtest: le stock PR refuse un rôle sans accès
+ok 105 - le stock PR refuse un rôle sans accès
+  ---
+  duration_ms: 20.377023
+  type: 'test'
+  ...
+# Subtest: un technicien ne peut pas enregistrer un mouvement manuel PR
+ok 106 - un technicien ne peut pas enregistrer un mouvement manuel PR
+  ---
+  duration_ms: 18.647128
+  type: 'test'
+  ...
+# Subtest: la création PR valide le catalogue avant MySQL
+ok 107 - la création PR valide le catalogue avant MySQL
+  ---
+  duration_ms: 10.203498
+  type: 'test'
+  ...
+# Subtest: une route générique ne peut pas contourner les workflows PR
+ok 108 - une route générique ne peut pas contourner les workflows PR
+  ---
+  duration_ms: 10.143446
+  type: 'test'
+  ...
+# Subtest: un magasinier ne peut pas cibler une autre agence
+ok 109 - un magasinier ne peut pas cibler une autre agence
+  ---
+  duration_ms: 10.236719
+  type: 'test'
+  ...
+# Subtest: un inventaire exige un motif avant MySQL
+ok 110 - un inventaire exige un motif avant MySQL
+  ---
+  duration_ms: 11.44765
+  type: 'test'
+  ...
+# Subtest: un ajustement nul est refusé avant MySQL
+ok 111 - un ajustement nul est refusé avant MySQL
+  ---
+  duration_ms: 9.156226
+  type: 'test'
+  ...
+# Subtest: une réception exige une clé idempotente
+ok 112 - une réception exige une clé idempotente
+  ---
+  duration_ms: 10.668184
+  type: 'test'
+  ...
+# Subtest: une commande fournisseur exige une ligne
+ok 113 - une commande fournisseur exige une ligne
+  ---
+  duration_ms: 9.573923
+  type: 'test'
+  ...
+# Subtest: un technicien ne peut pas créer une commande fournisseur
+ok 114 - un technicien ne peut pas créer une commande fournisseur
+  ---
+  duration_ms: 9.076632
+  type: 'test'
+  ...
+# Subtest: l’acceptation du devis crée l’OR et initialise la garantie depuis le contrat véhicule
+ok 115 - l’acceptation du devis crée l’OR et initialise la garantie depuis le contrat véhicule
+  ---
+  duration_ms: 4.788805
+  type: 'test'
+  ...
+# Subtest: une inspection OR refuse un identifiant invalide avant MySQL
+ok 116 - une inspection OR refuse un identifiant invalide avant MySQL
+  ---
+  duration_ms: 11.671867
+  type: 'test'
+  ...
+# Subtest: un technicien ne peut pas enregistrer la remise véhicule
+ok 117 - un technicien ne peut pas enregistrer la remise véhicule
+  ---
+  duration_ms: 9.568871
+  type: 'test'
+  ...
+# Subtest: un conseiller SAV ne peut pas valider le contrôle qualité manager
+ok 118 - un conseiller SAV ne peut pas valider le contrôle qualité manager
+  ---
+  duration_ms: 47.135552
+  type: 'test'
+  ...
+# Subtest: une correction de ligne OR exige un identifiant numérique
+ok 119 - une correction de ligne OR exige un identifiant numérique
+  ---
+  duration_ms: 27.203601
+  type: 'test'
+  ...
+# Subtest: la facturation refuse un rôle sans accès financier
+ok 120 - la facturation refuse un rôle sans accès financier
+  ---
+  duration_ms: 12.288321
+  type: 'test'
+  ...
+# Subtest: une facture manuelle exige au moins une ligne
+ok 121 - une facture manuelle exige au moins une ligne
+  ---
+  duration_ms: 11.204794
+  type: 'test'
+  ...
+# Subtest: une ligne de facture refuse une remise supérieure au brut
+ok 122 - une ligne de facture refuse une remise supérieure au brut
+  ---
+  duration_ms: 10.551493
+  type: 'test'
+  ...
+# Subtest: une échéance antérieure à émission est refusée
+ok 123 - une échéance antérieure à émission est refusée
+  ---
+  duration_ms: 11.191792
+  type: 'test'
+  ...
+# Subtest: un paiement exige une clé idempotente avant MySQL
+ok 124 - un paiement exige une clé idempotente avant MySQL
+  ---
+  duration_ms: 9.410661
+  type: 'test'
+  ...
+# Subtest: un avoir exige un motif avant MySQL
+ok 125 - un avoir exige un motif avant MySQL
+  ---
+  duration_ms: 10.327899
+  type: 'test'
+  ...
+# Subtest: un remboursement exige un motif avant MySQL
+ok 126 - un remboursement exige un motif avant MySQL
+  ---
+  duration_ms: 10.293387
+  type: 'test'
+  ...
+# Subtest: Billing accepte un GET sans body et conserve son périmètre global
+ok 127 - Billing accepte un GET sans body et conserve son périmètre global
+  ---
+  duration_ms: 0.874156
+  type: 'test'
+  ...
+# Subtest: les rôles pièces ne peuvent pas ouvrir Billing
+ok 128 - les rôles pièces ne peuvent pas ouvrir Billing
+  ---
+  duration_ms: 22.788906
+  type: 'test'
+  ...
+# Subtest: un conseiller SAV ne peut pas rembourser un paiement
+ok 129 - un conseiller SAV ne peut pas rembourser un paiement
+  ---
+  duration_ms: 13.567881
+  type: 'test'
+  ...
+# Subtest: le reporting exige une période complète
+ok 130 - le reporting exige une période complète
+  ---
+  duration_ms: 56.124699
+  type: 'test'
+  ...
+# Subtest: le reporting refuse une période inversée
+ok 131 - le reporting refuse une période inversée
+  ---
+  duration_ms: 81.885989
+  type: 'test'
+  ...
+# Subtest: le reporting refuse une granularité inconnue
+ok 132 - le reporting refuse une granularité inconnue
+  ---
+  duration_ms: 30.773331
+  type: 'test'
+  ...
+# Subtest: un utilisateur agence ne peut pas analyser une autre agence
+ok 133 - un utilisateur agence ne peut pas analyser une autre agence
+  ---
+  duration_ms: 38.436202
+  type: 'test'
+  ...
+# Subtest: un technicien ne peut pas accéder au reporting direction
+ok 134 - un technicien ne peut pas accéder au reporting direction
+  ---
+  duration_ms: 29.436485
+  type: 'test'
+  ...
+# Subtest: le dashboard exige un JWT
+ok 135 - le dashboard exige un JWT
+  ---
+  duration_ms: 14.165821
+  type: 'test'
+  ...
+# Subtest: le dashboard croise le scope dashboard avec chaque permission métier
+ok 136 - le dashboard croise le scope dashboard avec chaque permission métier
+  ---
+  duration_ms: 0.739263
+  type: 'test'
+  ...
+# Subtest: le dashboard interdit une autre agence à un rôle local
+ok 137 - le dashboard interdit une autre agence à un rôle local
+  ---
+  duration_ms: 10.443532
+  type: 'test'
+  ...
+# Subtest: un responsable SAV ne peut pas lire la performance commerciale
+ok 138 - un responsable SAV ne peut pas lire la performance commerciale
+  ---
+  duration_ms: 8.728541
+  type: 'test'
+  ...
+# Subtest: un export reporting refuse une section inconnue avant MySQL
+ok 139 - un export reporting refuse une section inconnue avant MySQL
+  ---
+  duration_ms: 9.41027
+  type: 'test'
+  ...
+# Subtest: un responsable pièces ne peut pas exporter les données financières
+ok 140 - un responsable pièces ne peut pas exporter les données financières
+  ---
+  duration_ms: 9.830996
+  type: 'test'
+  ...
+# Subtest: la GED exige une authentification
+ok 141 - la GED exige une authentification
+  ---
+  duration_ms: 7.125458
+  type: 'test'
+  ...
+# Subtest: un rôle sans accès GED est refusé
+ok 142 - un rôle sans accès GED est refusé
+  ---
+  duration_ms: 8.283214
+  type: 'test'
+  ...
+# Subtest: la GED refuse un type d’entité inconnu avant MySQL
+ok 143 - la GED refuse un type d’entité inconnu avant MySQL
+  ---
+  duration_ms: 8.424366
+  type: 'test'
+  ...
+# Subtest: un upload GED exige multipart/form-data
+ok 144 - un upload GED exige multipart/form-data
+  ---
+  duration_ms: 23.971091
+  type: 'test'
+  ...
+# Subtest: la GED refuse un format exécutable avant accès MySQL
+ok 145 - la GED refuse un format exécutable avant accès MySQL
+  ---
+  duration_ms: 15.087027
+  type: 'test'
+  ...
+# Subtest: la GED refuse un fichier supérieur à 15 Mo
+ok 146 - la GED refuse un fichier supérieur à 15 Mo
+  ---
+  duration_ms: 145.250293
+  type: 'test'
+  ...
+# Subtest: un lecteur GED ne peut pas demander les archives
+ok 147 - un lecteur GED ne peut pas demander les archives
+  ---
+  duration_ms: 11.049624
+  type: 'test'
+  ...
+# Subtest: un identifiant notification invalide est refusé avant MySQL
+ok 148 - un identifiant notification invalide est refusé avant MySQL
+  ---
+  duration_ms: 15.636293
+  type: 'test'
+  ...
+# Subtest: Users interdit toute suppression physique et expose les workflows requis
+ok 149 - Users interdit toute suppression physique et expose les workflows requis
+  ---
+  duration_ms: 0.75808
+  type: 'test'
+  ...
+# Subtest: la sécurité Users protège agence, sessions et dernier SUPER_ADMIN
+ok 150 - la sécurité Users protège agence, sessions et dernier SUPER_ADMIN
+  ---
+  duration_ms: 6.943938
+  type: 'test'
+  ...
+# Subtest: les notifications globales dépendent du rôle et excluent les inactifs
+ok 151 - les notifications globales dépendent du rôle et excluent les inactifs
+  ---
+  duration_ms: 0.288489
+  type: 'test'
+  ...
+# Subtest: le marquage lu ne modifie jamais le statut d’acheminement
+ok 152 - le marquage lu ne modifie jamais le statut d’acheminement
+  ---
+  duration_ms: 5.314464
+  type: 'test'
+  ...
+# Subtest: le compteur non lu est indépendant de la pagination et partage les filtres de visibilité
+ok 153 - le compteur non lu est indépendant de la pagination et partage les filtres de visibilité
+  ---
+  duration_ms: 0.359841
+  type: 'test'
+  ...
+# Subtest: le service central persiste puis émet notifications:created
+ok 154 - le service central persiste puis émet notifications:created
+  ---
+  duration_ms: 0.253565
+  type: 'test'
+  ...
+# Subtest: les paramètres concession refusent les rôles non administratifs
+ok 155 - les paramètres concession refusent les rôles non administratifs
+  ---
+  duration_ms: 49.980472
+  type: 'test'
+  ...
+# Subtest: la mise à jour des paramètres valide les taux avant MySQL
+ok 156 - la mise à jour des paramètres valide les taux avant MySQL
+  ---
+  duration_ms: 12.880317
+  type: 'test'
+  ...
+# Subtest: la création agence valide nom et code avant MySQL
+ok 157 - la création agence valide nom et code avant MySQL
+  ---
+  duration_ms: 10.273411
+  type: 'test'
+  ...
+# Subtest: le module paramètres utilise des clés explicites et une résolution hiérarchique
+ok 158 - le module paramètres utilise des clés explicites et une résolution hiérarchique
+  ---
+  duration_ms: 0.54111
+  type: 'test'
+  ...
+# Subtest: une modification concession est diffusée à toutes ses agences et aux rôles globaux
+ok 159 - une modification concession est diffusée à toutes ses agences et aux rôles globaux
+  ---
+  duration_ms: 0.430526
+  type: 'test'
+  ...
+# Subtest: la suppression physique des agences est absente et la portée concession est contrôlée
+ok 160 - la suppression physique des agences est absente et la portée concession est contrôlée
+  ---
+  duration_ms: 0.481657
+  type: 'test'
+  ...
+# Subtest: facturation et atelier consomment le résolveur métier central
+ok 161 - facturation et atelier consomment le résolveur métier central
+  ---
+  duration_ms: 2.782641
+  type: 'test'
+  ...
+# Subtest: la facturation SAV utilise la séquence FAC partagée
+ok 162 - la facturation SAV utilise la séquence FAC partagée
+  ---
+  duration_ms: 2.295015
+  type: 'test'
+  ...
+# Subtest: la migration Billing est additive et couvre les colonnes financières
+ok 163 - la migration Billing est additive et couvre les colonnes financières
+  ---
+  duration_ms: 3.27249
+  type: 'test'
+  ...
+# Subtest: Sales refuse un rôle non commercial
+ok 164 - Sales refuse un rôle non commercial
+  ---
+  duration_ms: 16.516287
+  type: 'test'
+  ...
+# Subtest: Sales valide la clé idempotente avant MySQL
+ok 165 - Sales valide la clé idempotente avant MySQL
+  ---
+  duration_ms: 14.263817
+  type: 'test'
+  ...
+# Subtest: Sales refuse un identifiant de détail invalide avant MySQL
+ok 166 - Sales refuse un identifiant de détail invalide avant MySQL
+  ---
+  duration_ms: 9.344933
+  type: 'test'
+  ...
+# Subtest: CRM refuse une étape initiale inconnue avant MySQL
+ok 167 - CRM refuse une étape initiale inconnue avant MySQL
+  ---
+  duration_ms: 8.769232
+  type: 'test'
+  ...
+# Subtest: CRM persiste l’étape initiale et partage la règle leads status
+ok 168 - CRM persiste l’étape initiale et partage la règle leads status
+  ---
+  duration_ms: 1.666091
+  type: 'test'
+  ...
+# Subtest: CRM valide email et téléphone sans format français exclusif
+ok 169 - CRM valide email et téléphone sans format français exclusif
+  ---
+  duration_ms: 23.921908
+  type: 'test'
+  ...
+# Subtest: Vehicles refuse un VIN trop long ou techniquement invalide avant MySQL
+ok 170 - Vehicles refuse un VIN trop long ou techniquement invalide avant MySQL
+  ---
+  duration_ms: 37.624413
+  type: 'test'
+  ...
+# Subtest: Vehicles agrège les KPI hors pagination et préserve les zéros du PATCH
+ok 171 - Vehicles agrège les KPI hors pagination et préserve les zéros du PATCH
+  ---
+  duration_ms: 1.134856
+  type: 'test'
+  ...
+# Subtest: Vehicles conserve le chemin durable des images et un doublon VIN métier
+ok 172 - Vehicles conserve le chemin durable des images et un doublon VIN métier
+  ---
+  duration_ms: 7.411628
+  type: 'test'
+  ...
+# [GED] archive officielle requise échouée { label: 'quotation:41:issued', reason: 'rendu PDF simulé' }
+# [GED] archive officielle requise échouée { label: 'quotation:41:issued', reason: 'insertion GED simulée' }
+# [GED] document généré {
+#   sourceKey: 'quotation:41:issued:v2',
+#   documentId: '1',
+#   entityType: 'customer',
+#   entityId: '7'
+# }
+# [GED] document généré {
+#   sourceKey: 'sale:51:confirmed:v2',
+#   documentId: '2',
+#   entityType: 'sale',
+#   entityId: '51'
+# }
+# (node:20397) ExperimentalWarning: Module mocking is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: LOT1 reprise devis/vente : panne, idempotence, concurrence, immutabilité et PDF historique
+ok 173 - LOT1 reprise devis/vente : panne, idempotence, concurrence, immutabilité et PDF historique
+  ---
+  duration_ms: 2459.343361
+  type: 'test'
+  ...
+# Subtest: AUD-LCA-001 refuse explicitement plusieurs rôles actifs
+ok 174 - AUD-LCA-001 refuse explicitement plusieurs rôles actifs
+  ---
+  duration_ms: 4.457801
+  type: 'test'
+  ...
+# Subtest: AUD-LCA-002 ne réduit plus les scopes dynamiques à l agence du jeton
+ok 175 - AUD-LCA-002 ne réduit plus les scopes dynamiques à l agence du jeton
+  ---
+  duration_ms: 0.778889
+  type: 'test'
+  ...
+# Subtest: AUD-LCA-003 invalide les sockets lors des mutations RBAC et mots de passe
+ok 176 - AUD-LCA-003 invalide les sockets lors des mutations RBAC et mots de passe
+  ---
+  duration_ms: 51.894039
+  type: 'test'
+  ...
+# Subtest: AUD-LCA-004 réduit le DTO annuaire
+ok 177 - AUD-LCA-004 réduit le DTO annuaire
+  ---
+  duration_ms: 33.645297
+  type: 'test'
+  ...
+# Subtest: AUD-LCA-005 protège la transition CRM par compare-and-swap
+ok 178 - AUD-LCA-005 protège la transition CRM par compare-and-swap
+  ---
+  duration_ms: 41.774071
+  type: 'test'
+  ...
+# Subtest: AUD-LCA-008 préserve les invariants de contact et identité au PATCH
+ok 179 - AUD-LCA-008 préserve les invariants de contact et identité au PATCH
+  ---
+  duration_ms: 82.837355
+  type: 'test'
+  ...
+# Subtest: AUD-LCA-009 poursuit la recherche GED au-delà du premier lot global
+ok 180 - AUD-LCA-009 poursuit la recherche GED au-delà du premier lot global
+  ---
+  duration_ms: 2.445067
+  type: 'test'
+  ...
+# Subtest: AUD-LCA-010 rend les mutations GED et leur audit atomiques
+ok 181 - AUD-LCA-010 rend les mutations GED et leur audit atomiques
+  ---
+  duration_ms: 6.270833
+  type: 'test'
+  ...
+# Subtest: AUD-LCA-011 à 019 appliquent les protections proportionnées
+ok 182 - AUD-LCA-011 à 019 appliquent les protections proportionnées
+  ---
+  duration_ms: 5.903206
+  type: 'test'
+  ...
+# Subtest: AUD-LCA-021 prépare le profil puis crée session et last_login atomiquement
+ok 183 - AUD-LCA-021 prépare le profil puis crée session et last_login atomiquement
+  ---
+  duration_ms: 2.687527
+  type: 'test'
+  ...
+# Subtest: RL1-RL4 login: passage sous seuil, blocage exact, JSON 429 et en-têtes standards
+ok 184 - RL1-RL4 login: passage sous seuil, blocage exact, JSON 429 et en-têtes standards
+  ---
+  duration_ms: 466.218784
+  type: 'test'
+  ...
+# Subtest: RL5 login: la casse et les espaces ne permettent pas de changer de bucket
+ok 185 - RL5 login: la casse et les espaces ne permettent pas de changer de bucket
+  ---
+  duration_ms: 55.487975
+  type: 'test'
+  ...
+# Subtest: RL6 login: deux identifiants derrière le même NAT ont des petits quotas indépendants
+ok 186 - RL6 login: deux identifiants derrière le même NAT ont des petits quotas indépendants
+  ---
+  duration_ms: 31.669025
+  type: 'test'
+  ...
+# Subtest: RL7 login: le plafond IP bloque la rotation massive des identifiants
+ok 187 - RL7 login: le plafond IP bloque la rotation massive des identifiants
+  ---
+  duration_ms: 70.911777
+  type: 'test'
+  ...
+# Subtest: RL8-RL11 refresh: quota séparé, 429 JSON et en-têtes
+ok 188 - RL8-RL11 refresh: quota séparé, 429 JSON et en-têtes
+  ---
+  duration_ms: 186.100313
+  type: 'test'
+  ...
+# Subtest: RL12-RL14: expiration de fenêtre et stores indépendants après redémarrage
+ok 189 - RL12-RL14: expiration de fenêtre et stores indépendants après redémarrage
+  ---
+  duration_ms: 138.933082
+  type: 'test'
+  ...
+# Subtest: RL15-RL18: me/logout et les autres routes ne reçoivent aucun quota auth
+ok 190 - RL15-RL18: me/logout et les autres routes ne reçoivent aucun quota auth
+  ---
+  duration_ms: 108.528246
+  type: 'test'
+  ...
+# Subtest: RL19: le step-up possède un quota indépendant lié à l’acteur authentifié
+ok 191 - RL19: le step-up possède un quota indépendant lié à l’acteur authentifié
+  ---
+  duration_ms: 33.157451
+  type: 'test'
+  ...
+# Subtest: RL13/RL17/RL18: rotation, utilisateur actif et absence de journalisation sensible sont préservés
+ok 192 - RL13/RL17/RL18: rotation, utilisateur actif et absence de journalisation sensible sont préservés
+  ---
+  duration_ms: 1.691272
+  type: 'test'
+  ...
+# Subtest: P1-P2 accès direct: XFF forgé est ignoré et ne permet pas de tourner la clé
+ok 193 - P1-P2 accès direct: XFF forgé est ignoré et ne permet pas de tourner la clé
+  ---
+  duration_ms: 43.187157
+  type: 'test'
+  ...
+# Subtest: P3-P5 un proxy: la valeur ajoutée la plus à droite est la clé client
+ok 194 - P3-P5 un proxy: la valeur ajoutée la plus à droite est la clé client
+  ---
+  duration_ms: 17.74821
+  type: 'test'
+  ...
+# Subtest: P6-P8 deux proxies: Express ignore le préfixe forgé et retient le client observé par le proxy externe
+ok 195 - P6-P8 deux proxies: Express ignore le préfixe forgé et retient le client observé par le proxy externe
+  ---
+  duration_ms: 12.438533
+  type: 'test'
+  ...
+# Subtest: P5-P6 les clés IPv4 et IPv6 restent stables et distinctes via le proxy attendu
+ok 196 - P5-P6 les clés IPv4 et IPv6 restent stables et distinctes via le proxy attendu
+  ---
+  duration_ms: 57.914638
+  type: 'test'
+  ...
+# Subtest: JWT-01 session active authentifie puis charge uniquement la permission demandée
+ok 197 - JWT-01 session active authentifie puis charge uniquement la permission demandée
+  ---
+  duration_ms: 13.315725
+  type: 'test'
+  ...
+# Subtest: JWT-02 token valide sans session persistée est rejeté
+ok 198 - JWT-02 token valide sans session persistée est rejeté
+  ---
+  duration_ms: 1.951032
+  type: 'test'
+  ...
+# Subtest: JWT-03 session révoquée est rejetée
+ok 199 - JWT-03 session révoquée est rejetée
+  ---
+  duration_ms: 1.332696
+  type: 'test'
+  ...
+# Subtest: JWT-04 session expirée est rejetée
+ok 200 - JWT-04 session expirée est rejetée
+  ---
+  duration_ms: 1.33083
+  type: 'test'
+  ...
+# Subtest: JWT-05 JWT expiré malgré une session active est rejeté
+ok 201 - JWT-05 JWT expiré malgré une session active est rejeté
+  ---
+  duration_ms: 2.523679
+  type: 'test'
+  ...
+# Subtest: JWT-06 signature invalide est rejetée
+ok 202 - JWT-06 signature invalide est rejetée
+  ---
+  duration_ms: 1.316487
+  type: 'test'
+  ...
+# Subtest: JWT-07 sid appartenant à un autre utilisateur est rejeté
+ok 203 - JWT-07 sid appartenant à un autre utilisateur est rejeté
+  ---
+  duration_ms: 1.758456
+  type: 'test'
+  ...
+# Subtest: JWT-08 utilisateur authentifié sans permission atteint RBAC et reçoit 403
+ok 204 - JWT-08 utilisateur authentifié sans permission atteint RBAC et reçoit 403
+  ---
+  duration_ms: 2.878201
+  type: 'test'
+  ...
+# Subtest: JWT-09 le scope AGENCY reste borné et n’est jamais promu GLOBAL
+ok 205 - JWT-09 le scope AGENCY reste borné et n’est jamais promu GLOBAL
+  ---
+  duration_ms: 2.446885
+  type: 'test'
+  ...
+# Subtest: JWT-10 révoquer après émission invalide immédiatement le JWT
+ok 206 - JWT-10 révoquer après émission invalide immédiatement le JWT
+  ---
+  duration_ms: 3.452806
+  type: 'test'
+  ...
+# (node:20801) ExperimentalWarning: Module mocking is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: L1-L12/L17: logout révoque seulement la session A et la rotation conserve la session B
+ok 207 - L1-L12/L17: logout révoque seulement la session A et la rotation conserve la session B
+  ---
+  duration_ms: 781.983934
+  type: 'test'
+  ...
+# Subtest: L13-L14: utilisateur désactivé et permissions retirées sont relus à chaque requête
+ok 208 - L13-L14: utilisateur désactivé et permissions retirées sont relus à chaque requête
+  ---
+  duration_ms: 407.7388
+  type: 'test'
+  ...
+# Subtest: LC2-LC4: tous les ordres refresh/logout finissent révoqués sans affecter B
+ok 209 - LC2-LC4: tous les ordres refresh/logout finissent révoqués sans affecter B
+  ---
+  duration_ms: 1542.358218
+  type: 'test'
+  ...
+# Subtest: LC1: la frontière est la vérification middleware, une requête déjà admise peut finir
+ok 210 - LC1: la frontière est la vérification middleware, une requête déjà admise peut finir
+  ---
+  duration_ms: 542.585969
+  type: 'test'
+  ...
+# Subtest: L15-L16/L18: downloads et nouvelles sockets passent par la session, sans fuite sensible
+ok 211 - L15-L16/L18: downloads et nouvelles sockets passent par la session, sans fuite sensible
+  ---
+  duration_ms: 6.304764
+  type: 'test'
+  ...
+# Subtest: JWT: HS256 est explicite et les anciens access tokens sans sid sont refusés
+ok 212 - JWT: HS256 est explicite et les anciens access tokens sans sid sont refusés
+  ---
+  duration_ms: 12.012851
+  type: 'test'
+  ...
+# Subtest: AR-01..08 remboursement partiel central lié à un avoir et borné
+ok 213 - AR-01..08 remboursement partiel central lié à un avoir et borné
+  ---
+  duration_ms: 7.733657
+  type: 'test'
+  ...
+# Subtest: AR-09..10 idempotence, transaction et ordre stable des verrous
+ok 214 - AR-09..10 idempotence, transaction et ordre stable des verrous
+  ---
+  duration_ms: 0.552622
+  type: 'test'
+  ...
+# Subtest: AR-11..15 RBAC et scopes financiers restent centraux
+ok 215 - AR-11..15 RBAC et scopes financiers restent centraux
+  ---
+  duration_ms: 2.482394
+  type: 'test'
+  ...
+# Subtest: AR-16..23 recalcul, reporting, journal et legacy coexistent sans double comptage
+ok 216 - AR-16..23 recalcul, reporting, journal et legacy coexistent sans double comptage
+  ---
+  duration_ms: 2.497349
+  type: 'test'
+  ...
+# Subtest: AR-24 migration additive et traçabilité complète
+ok 217 - AR-24 migration additive et traçabilité complète
+  ---
+  duration_ms: 0.472365
+  type: 'test'
+  ...
+# Subtest: AVOIR-REMBOURSEMENT-02 MySQL 8.4 : partiels, idempotence, concurrence et journal
+ok 218 - AVOIR-REMBOURSEMENT-02 MySQL 8.4 : partiels, idempotence, concurrence et journal # SKIP
+  ---
+  duration_ms: 3.457125
+  type: 'test'
+  ...
+# Subtest: CN-UX-11/12 refuse le dépassement et accepte la borne exacte
+ok 219 - CN-UX-11/12 refuse le dépassement et accepte la borne exacte
+  ---
+  duration_ms: 1.869388
+  type: 'test'
+  ...
+# Subtest: CN-UX-13..16 recalcule le reliquat sous verrou transactionnel
+ok 220 - CN-UX-13..16 recalcule le reliquat sous verrou transactionnel
+  ---
+  duration_ms: 0.420062
+  type: 'test'
+  ...
+# Subtest: CN-UX-18..20 ne modifie ni remboursement, ni Vente, ni calcul financier
+ok 221 - CN-UX-18..20 ne modifie ni remboursement, ni Vente, ni calcul financier
+  ---
+  duration_ms: 1.524506
+  type: 'test'
+  ...
+# Subtest: BILL-01/06/08/10/12/14/15/22/23/24/25 : permissions dynamiques sans bypass
+ok 222 - BILL-01/06/08/10/12/14/15/22/23/24/25 : permissions dynamiques sans bypass
+  ---
+  duration_ms: 4.960385
+  type: 'test'
+  ...
+# Subtest: BILL-02/03/04/05/07 : toute permission collective est réduite à l’agence active et OWN est refusé
+ok 223 - BILL-02/03/04/05/07 : toute permission collective est réduite à l’agence active et OWN est refusé
+  ---
+  duration_ms: 4.963813
+  type: 'test'
+  ...
+# Subtest: BILL-09/11/33/34 : brouillon, émission distincte et fiscalité imposée par le backend
+ok 224 - BILL-09/11/33/34 : brouillon, émission distincte et fiscalité imposée par le backend
+  ---
+  duration_ms: 0.611028
+  type: 'test'
+  ...
+# Subtest: BILL-13 : annulation verrouille et refuse tout paiement confirmé
+ok 225 - BILL-13 : annulation verrouille et refuse tout paiement confirmé
+  ---
+  duration_ms: 0.382982
+  type: 'test'
+  ...
+# Subtest: BILL-16/17/18/21 : paiements partiels cumulés et surpaiement refusé
+ok 226 - BILL-16/17/18/21 : paiements partiels cumulés et surpaiement refusé
+  ---
+  duration_ms: 3.797419
+  type: 'test'
+  ...
+# Subtest: BILL-19/20 : idempotence et concurrence sont protégées par clé unique et verrou facture
+ok 227 - BILL-19/20 : idempotence et concurrence sont protégées par clé unique et verrou facture
+  ---
+  duration_ms: 0.367673
+  type: 'test'
+  ...
+# Subtest: BILL-29/30/31 : lecture paiements indépendante et bornée par son scope
+ok 228 - BILL-29/30/31 : lecture paiements indépendante et bornée par son scope
+  ---
+  duration_ms: 1.656387
+  type: 'test'
+  ...
+# Subtest: BILL-32/35 : PDF facture et reçu appliquent leurs permissions et scopes
+ok 229 - BILL-32/35 : PDF facture et reçu appliquent leurs permissions et scopes
+  ---
+  duration_ms: 0.350758
+  type: 'test'
+  ...
+# Subtest: annulation de règlement: neutralisation avant comptabilisation et contrepassation après
+ok 230 - annulation de règlement: neutralisation avant comptabilisation et contrepassation après # SKIP
+  ---
+  duration_ms: 1.341788
+  type: 'test'
+  ...
+# Subtest: migration 125 preserves history and enables explicit multiple destinations
+ok 231 - migration 125 preserves history and enables explicit multiple destinations
+  ---
+  duration_ms: 3.099601
+  type: 'test'
+  ...
+# Subtest: billing revalidates the selected destination and never falls back
+ok 232 - billing revalidates the selected destination and never falls back
+  ---
+  duration_ms: 2.180675
+  type: 'test'
+  ...
+# Subtest: accounting events carry the real treasury account
+ok 233 - accounting events carry the real treasury account
+  ---
+  duration_ms: 0.873949
+  type: 'test'
+  ...
+# Subtest: cancellation is audited, idempotent and references the original movement
+ok 234 - cancellation is audited, idempotent and references the original movement
+  ---
+  duration_ms: 5.020303
+  type: 'test'
+  ...
+# Subtest: BILL-REC07 une facture de total nul est rejetée avant persistance
+ok 235 - BILL-REC07 une facture de total nul est rejetée avant persistance
+  ---
+  duration_ms: 2.835334
+  type: 'test'
+  ...
+# Subtest: BILL-REC07 les transactions rejouent les interblocages MySQL transitoires
+ok 236 - BILL-REC07 les transactions rejouent les interblocages MySQL transitoires
+  ---
+  duration_ms: 0.381533
+  type: 'test'
+  ...
+# Subtest: BUD-TREAS-01..07 modèle explicite, partiels et source spécialisée
+ok 237 - BUD-TREAS-01..07 modèle explicite, partiels et source spécialisée
+  ---
+  duration_ms: 6.623746
+  type: 'test'
+  ...
+# Subtest: BUD-TREAS-08..18 plafond, solde, scopes, devise, catégorie et date protégés
+ok 238 - BUD-TREAS-08..18 plafond, solde, scopes, devise, catégorie et date protégés
+  ---
+  duration_ms: 0.770691
+  type: 'test'
+  ...
+# Subtest: BUD-TREAS-19..27 bénéficiaire, idempotence et reversal net
+ok 239 - BUD-TREAS-19..27 bénéficiaire, idempotence et reversal net
+  ---
+  duration_ms: 0.850828
+  type: 'test'
+  ...
+# Subtest: BUD-TREAS-28..30 GED déterministe et historique immuable
+ok 240 - BUD-TREAS-28..30 GED déterministe et historique immuable
+  ---
+  duration_ms: 1.278052
+  type: 'test'
+  ...
+# Subtest: BUD-TREAS-31..36 RBAC dynamique, double permission et SUPER_ADMIN persisté
+ok 241 - BUD-TREAS-31..36 RBAC dynamique, double permission et SUPER_ADMIN persisté
+  ---
+  duration_ms: 1.636773
+  type: 'test'
+  ...
+# Subtest: BUD-TREAS-37..47 intégrité, absence de double consommation et coexistence des sources
+ok 242 - BUD-TREAS-37..47 intégrité, absence de double consommation et coexistence des sources
+  ---
+  duration_ms: 2.95419
+  type: 'test'
+  ...
+# Subtest: BUD-TREAS MySQL 8.4 liaison, concurrence, idempotence, reversal et scopes
+ok 243 - BUD-TREAS MySQL 8.4 liaison, concurrence, idempotence, reversal et scopes # SKIP
+  ---
+  duration_ms: 3.0843
+  type: 'test'
+  ...
+# Subtest: SORT-SQL-01 quotations sort only narrow identifiers before loading wide rows
+ok 244 - SORT-SQL-01 quotations sort only narrow identifiers before loading wide rows
+  ---
+  duration_ms: 6.937458
+  type: 'test'
+  ...
+# Subtest: SORT-SQL-02 invoices sort only narrow identifiers before loading wide rows
+ok 245 - SORT-SQL-02 invoices sort only narrow identifiers before loading wide rows
+  ---
+  duration_ms: 0.737845
+  type: 'test'
+  ...
+# Subtest: SORT-AGENCY-01 missing settings.view is rejected before any undefined SQL bind
+ok 246 - SORT-AGENCY-01 missing settings.view is rejected before any undefined SQL bind
+  ---
+  duration_ms: 1.255763
+  type: 'test'
+  ...
+# Subtest: SORT-AGENCY-02 agency listing validates collective read before building SQL params
+ok 247 - SORT-AGENCY-02 agency listing validates collective read before building SQL params
+  ---
+  duration_ms: 0.729774
+  type: 'test'
+  ...
+# Subtest: B3420 crée une seule fiche RH liée avec identité territoriale et fonction
+ok 248 - B3420 crée une seule fiche RH liée avec identité territoriale et fonction
+  ---
+  duration_ms: 4.14603
+  type: 'test'
+  ...
+# Subtest: B3420 met à jour la fiche liée sans créer de doublon
+ok 249 - B3420 met à jour la fiche liée sans créer de doublon
+  ---
+  duration_ms: 0.827024
+  type: 'test'
+  ...
+# Subtest: B3420 le passage à Non conserve la fiche historique et la marque sortie
+ok 250 - B3420 le passage à Non conserve la fiche historique et la marque sortie
+  ---
+  duration_ms: 0.704488
+  type: 'test'
+  ...
+# Subtest: B3420 le dossier RH lit toujours la photographie du profil ERP
+ok 251 - B3420 le dossier RH lit toujours la photographie du profil ERP
+  ---
+  duration_ms: 1.263161
+  type: 'test'
+  ...
+# Subtest: B3420 le service utilisateurs impose permission RH et synchronisation atomique
+ok 252 - B3420 le service utilisateurs impose permission RH et synchronisation atomique
+  ---
+  duration_ms: 0.594404
+  type: 'test'
+  ...
+# Subtest: ESSAI-06/07/08 l’entrée CRM crée les lignes Showroom sans déplacer automatiquement le pipeline
+ok 253 - ESSAI-06/07/08 l’entrée CRM crée les lignes Showroom sans déplacer automatiquement le pipeline
+  ---
+  duration_ms: 2.504998
+  type: 'test'
+  ...
+# Subtest: ESSAI-02 le vrai rendez-vous reste un prérequis opérationnel indépendant de l’étape CRM
+ok 254 - ESSAI-02 le vrai rendez-vous reste un prérequis opérationnel indépendant de l’étape CRM
+  ---
+  duration_ms: 0.443342
+  type: 'test'
+  ...
+# Subtest: DEVIS-01/02/03/04 conserve tables, auteur technique et propriétaire commercial
+ok 255 - DEVIS-01/02/03/04 conserve tables, auteur technique et propriétaire commercial
+  ---
+  duration_ms: 0.62221
+  type: 'test'
+  ...
+# Subtest: DEVIS-05/06/07 protège prérequis, propriétaire et agence par erreurs métier
+ok 256 - DEVIS-05/06/07 protège prérequis, propriétaire et agence par erreurs métier
+  ---
+  duration_ms: 1.098703
+  type: 'test'
+  ...
+# Subtest: DEVIS-08 utilise l’autorisation transactionnelle courante et ne crée aucun client avec un enum classification invalide
+ok 257 - DEVIS-08 utilise l’autorisation transactionnelle courante et ne crée aucun client avec un enum classification invalide
+  ---
+  duration_ms: 1.821452
+  type: 'test'
+  ...
+# Subtest: SORT-SALES liste blanche, deux sens et ordre stable
+ok 258 - SORT-SALES liste blanche, deux sens et ordre stable
+  ---
+  duration_ms: 4.455318
+  type: 'test'
+  ...
+# Subtest: SORT-QUOTATIONS liste blanche, validité et ordre stable
+ok 259 - SORT-QUOTATIONS liste blanche, validité et ordre stable
+  ---
+  duration_ms: 0.929222
+  type: 'test'
+  ...
+# Subtest: SORT-SHOWROOM attente non négative, liste blanche et ordre stable
+ok 260 - SORT-SHOWROOM attente non négative, liste blanche et ordre stable
+  ---
+  duration_ms: 6.132851
+  type: 'test'
+  ...
+# Subtest: PAY-SALE-01 un acompte de 5 000 000 laisse 15 000 000
+ok 261 - PAY-SALE-01 un acompte de 5 000 000 laisse 15 000 000
+  ---
+  duration_ms: 35.995839
+  type: 'test'
+  ...
+# Subtest: PAY-SALE-02 un deuxième versement conserve le premier et cumule 8 000 000
+ok 262 - PAY-SALE-02 un deuxième versement conserve le premier et cumule 8 000 000
+  ---
+  duration_ms: 0.389209
+  type: 'test'
+  ...
+# Subtest: PAY-SALE-03 un troisième versement partiel cumule 15 000 000
+ok 263 - PAY-SALE-03 un troisième versement partiel cumule 15 000 000
+  ---
+  duration_ms: 0.260639
+  type: 'test'
+  ...
+# Subtest: PAY-SALE-04 le solde exact clôt le calcul financier
+ok 264 - PAY-SALE-04 le solde exact clôt le calcul financier
+  ---
+  duration_ms: 0.240216
+  type: 'test'
+  ...
+# Subtest: PAY-SALE-05 un dépassement est refusé sans modifier l’état précédent
+ok 265 - PAY-SALE-05 un dépassement est refusé sans modifier l’état précédent
+  ---
+  duration_ms: 21.181897
+  type: 'test'
+  ...
+# Subtest: PAY-SALE-06 la finalisation refuse une vente partiellement payée
+ok 266 - PAY-SALE-06 la finalisation refuse une vente partiellement payée
+  ---
+  duration_ms: 241.495614
+  type: 'test'
+  ...
+# Subtest: PAY-SALE-07 la finalisation accepte une vente soldée
+ok 267 - PAY-SALE-07 la finalisation accepte une vente soldée
+  ---
+  duration_ms: 0.556522
+  type: 'test'
+  ...
+# Subtest: PAY-SALE-08 deux paiements du solde ne peuvent pas être appliqués au même état verrouillé
+ok 268 - PAY-SALE-08 deux paiements du solde ne peuvent pas être appliqués au même état verrouillé
+  ---
+  duration_ms: 10.254396
+  type: 'test'
+  ...
+# Subtest: PAY-DELIVERY-01 un solde restant ne supprime pas la possibilité de planifier
+ok 269 - PAY-DELIVERY-01 un solde restant ne supprime pas la possibilité de planifier
+  ---
+  duration_ms: 0.733993
+  type: 'test'
+  ...
+# Subtest: PAY-DELIVERY-02 / DEL-FIN-01 la remise finale refuse une vente partiellement payée
+ok 270 - PAY-DELIVERY-02 / DEL-FIN-01 la remise finale refuse une vente partiellement payée
+  ---
+  duration_ms: 4.838289
+  type: 'test'
+  ...
+# Subtest: PAY-DELIVERY-03 / DEL-FIN-02 la remise financière est éligible quand la vente est soldée
+ok 271 - PAY-DELIVERY-03 / DEL-FIN-02 la remise financière est éligible quand la vente est soldée
+  ---
+  duration_ms: 0.322198
+  type: 'test'
+  ...
+# Subtest: A1 qualified sans rendez-vous refuse l’essai et ne change pas le stage
+ok 272 - A1 qualified sans rendez-vous refuse l’essai et ne change pas le stage
+  ---
+  duration_ms: 3.245297
+  type: 'test'
+  ...
+# Subtest: A2 appointment avec rendez-vous valide autorise sans déplacer le pipeline
+ok 273 - A2 appointment avec rendez-vous valide autorise sans déplacer le pipeline
+  ---
+  duration_ms: 0.557955
+  type: 'test'
+  ...
+# Subtest: A3 contacted avec rendez-vous valide autorise l’essai sans déplacer le pipeline
+ok 274 - A3 contacted avec rendez-vous valide autorise l’essai sans déplacer le pipeline
+  ---
+  duration_ms: 0.558623
+  type: 'test'
+  ...
+# Subtest: A4 un essai Showroom sans opportunité CRM conserve le comportement historique
+ok 275 - A4 un essai Showroom sans opportunité CRM conserve le comportement historique
+  ---
+  duration_ms: 0.85021
+  type: 'test'
+  ...
+# Subtest: B1/B2 le propriétaire lit et modifie un devis créé par son manager
+ok 276 - B1/B2 le propriétaire lit et modifie un devis créé par son manager
+  ---
+  duration_ms: 651.875638
+  type: 'test'
+  ...
+# Subtest: B3 un autre commercial de la même agence est masqué en lecture et modification
+ok 277 - B3 un autre commercial de la même agence est masqué en lecture et modification
+  ---
+  duration_ms: 37.083833
+  type: 'test'
+  ...
+# Subtest: B3 la liste SALES_AGENT suit opportunity.assigned_user_id
+ok 278 - B3 la liste SALES_AGENT suit opportunity.assigned_user_id
+  ---
+  duration_ms: 67.400277
+  type: 'test'
+  ...
+# Subtest: B4 le manager de la même agence accède au devis
+ok 279 - B4 le manager de la même agence accède au devis
+  ---
+  duration_ms: 71.102083
+  type: 'test'
+  ...
+# Subtest: B4 un manager d’une autre agence ne découvre pas le devis
+ok 280 - B4 un manager d’une autre agence ne découvre pas le devis
+  ---
+  duration_ms: 26.835016
+  type: 'test'
+  ...
+# Subtest: B5 une transformation conserve le propriétaire et exige l’archive officielle
+ok 281 - B5 une transformation conserve le propriétaire et exige l’archive officielle
+  ---
+  duration_ms: 1.24559
+  type: 'test'
+  ...
+# [GED] document généré {
+#   sourceKey: 'quotation:50:issued:v2',
+#   documentId: 'undefined',
+#   entityType: 'customer',
+#   entityId: '30'
+# }
+# Subtest: le manager valide le devis sans devenir propriétaire et l’action est auditée
+ok 282 - le manager valide le devis sans devenir propriétaire et l’action est auditée
+  ---
+  duration_ms: 258.920662
+  type: 'test'
+  ...
+# [GED] document généré {
+#   sourceKey: 'quotation:50:issued:v2',
+#   documentId: 'undefined',
+#   entityType: 'customer',
+#   entityId: '30'
+# }
+# Subtest: le commercial propriétaire peut émettre son devis sans validation hiérarchique
+ok 283 - le commercial propriétaire peut émettre son devis sans validation hiérarchique
+  ---
+  duration_ms: 374.807756
+  type: 'test'
+  ...
+# Subtest: un autre commercial ne peut pas émettre le devis
+ok 284 - un autre commercial ne peut pas émettre le devis
+  ---
+  duration_ms: 50.315937
+  type: 'test'
+  ...
+# [GED] document généré {
+#   sourceKey: 'quotation:50:issued:v2',
+#   documentId: 'undefined',
+#   entityType: 'customer',
+#   entityId: '30'
+# }
+# Subtest: la reprise d’archive respecte le scope du validateur
+ok 285 - la reprise d’archive respecte le scope du validateur
+  ---
+  duration_ms: 367.314163
+  type: 'test'
+  ...
+# Subtest: le propriétaire peut produire le PDF réel de son devis
+ok 286 - le propriétaire peut produire le PDF réel de son devis
+  ---
+  duration_ms: 50.119656
+  type: 'test'
+  ...
+# Subtest: le commercial ne voit que ses ventes, le manager voit celles de son agence
+ok 287 - le commercial ne voit que ses ventes, le manager voit celles de son agence
+  ---
+  duration_ms: 243.316218
+  type: 'test'
+  ...
+# Subtest: la réaffectation post-vente est refusée dès qu’une vente est engagée
+ok 288 - la réaffectation post-vente est refusée dès qu’une vente est engagée
+  ---
+  duration_ms: 64.594099
+  type: 'test'
+  ...
+# Subtest: TAX-01 taxable HT
+ok 289 - TAX-01 taxable HT
+  ---
+  duration_ms: 6.806218
+  type: 'test'
+  ...
+# Subtest: TAX-02 taxable TTC
+ok 290 - TAX-02 taxable TTC
+  ---
+  duration_ms: 0.384758
+  type: 'test'
+  ...
+# Subtest: TAX-03 sans TVA
+ok 291 - TAX-03 sans TVA
+  ---
+  duration_ms: 0.350295
+  type: 'test'
+  ...
+# Subtest: TAX-04 remise avant TVA
+ok 292 - TAX-04 remise avant TVA
+  ---
+  duration_ms: 0.353263
+  type: 'test'
+  ...
+# Subtest: TAX-05 arrondi déterministe
+ok 293 - TAX-05 arrondi déterministe
+  ---
+  duration_ms: 0.481238
+  type: 'test'
+  ...
+# Subtest: baseline et renderer conservent fiscalité, identité et logo
+ok 294 - baseline et renderer conservent fiscalité, identité et logo
+  ---
+  duration_ms: 11.919512
+  type: 'test'
+  ...
+# Subtest: permission fiscale dynamique et upload validé
+ok 295 - permission fiscale dynamique et upload validé
+  ---
+  duration_ms: 11.160817
+  type: 'test'
+  ...
+# Subtest: les remises au montant et au pourcentage sont exclusives et calculées avant TVA
+ok 296 - les remises au montant et au pourcentage sont exclusives et calculées avant TVA
+  ---
+  duration_ms: 1.530984
+  type: 'test'
+  ...
+# Subtest: la remise globale est ventilée après remise de ligne et avant chaque TVA
+ok 297 - la remise globale est ventilée après remise de ligne et avant chaque TVA
+  ---
+  duration_ms: 14.069388
+  type: 'test'
+  ...
+# Subtest: DELIVERY-01/02/03 le handoff expose au commercial autorisé de l’agence le bon dossier complet
+ok 298 - DELIVERY-01/02/03 le handoff expose au commercial autorisé de l’agence le bon dossier complet
+  ---
+  duration_ms: 513.622162
+  type: 'test'
+  ...
+# Subtest: la liste financière accepte le filtre saleId et conserve le scope agence
+ok 299 - la liste financière accepte le filtre saleId et conserve le scope agence
+  ---
+  duration_ms: 137.705056
+  type: 'test'
+  ...
+# Subtest: la vente accepte et valide les identifiants opportunity et quotation
+ok 300 - la vente accepte et valide les identifiants opportunity et quotation
+  ---
+  duration_ms: 5.607625
+  type: 'test'
+  ...
+# Subtest: le module devis réutilise les tables existantes et protège agence, rôle, essai et doublon
+ok 301 - le module devis réutilise les tables existantes et protège agence, rôle, essai et doublon
+  ---
+  duration_ms: 5.126347
+  type: 'test'
+  ...
+# Subtest: la transformation commerciale est transactionnelle et lie devis, opportunité, vente et véhicule
+ok 302 - la transformation commerciale est transactionnelle et lie devis, opportunité, vente et véhicule
+  ---
+  duration_ms: 0.721908
+  type: 'test'
+  ...
+# Subtest: le pipeline reste libre sans vente, exige le motif perdu et verrouille une vente liée
+ok 303 - le pipeline reste libre sans vente, exige le motif perdu et verrouille une vente liée
+  ---
+  duration_ms: 0.827109
+  type: 'test'
+  ...
+# Subtest: l’affectation commerciale repose sur les permissions dynamiques et le scope OWN
+ok 304 - l’affectation commerciale repose sur les permissions dynamiques et le scope OWN
+  ---
+  duration_ms: 5.073783
+  type: 'test'
+  ...
+# Subtest: PAY-01..06 cumuls, solde et surpaiement restent cohérents
+ok 305 - PAY-01..06 cumuls, solde et surpaiement restent cohérents
+  ---
+  duration_ms: 8.166264
+  type: 'test'
+  ...
+# Subtest: PAY-DOUBLE la transaction verrouille la facture avant de relire la clé idempotente
+ok 306 - PAY-DOUBLE la transaction verrouille la facture avant de relire la clé idempotente
+  ---
+  duration_ms: 4.424339
+  type: 'test'
+  ...
+# Subtest: DEL-01..05 validation finale: verrou financier, solde, rôle et livraison dédiée
+ok 307 - DEL-01..05 validation finale: verrou financier, solde, rôle et livraison dédiée
+  ---
+  duration_ms: 0.906241
+  type: 'test'
+  ...
+# Subtest: CANCEL-01..05 annulation contrôlée et historisée
+ok 308 - CANCEL-01..05 annulation contrôlée et historisée
+  ---
+  duration_ms: 0.725392
+  type: 'test'
+  ...
+# Subtest: VEH-SOLD-01..08 stock historique et écritures commerciales protégées
+ok 309 - VEH-SOLD-01..08 stock historique et écritures commerciales protégées
+  ---
+  duration_ms: 2.939105
+  type: 'test'
+  ...
+# Subtest: CRM-02 refuse le véhicule, le commercial et la visite actifs
+ok 310 - CRM-02 refuse le véhicule, le commercial et la visite actifs
+  ---
+  duration_ms: 20.501539
+  type: 'test'
+  ...
+# Subtest: CORR-ERP-02D accepte des ressources indépendantes disponibles
+ok 311 - CORR-ERP-02D accepte des ressources indépendantes disponibles
+  ---
+  duration_ms: 0.572982
+  type: 'test'
+  ...
+# Subtest: CRM-02 MySQL 8.4 sérialise la réservation exclusive des véhicules
+ok 312 - CRM-02 MySQL 8.4 sérialise la réservation exclusive des véhicules # SKIP
+  ---
+  duration_ms: 12.843363
+  type: 'test'
+  ...
+# Subtest: 02E-SCHEMA planification additive nullable et indexée
+ok 313 - 02E-SCHEMA planification additive nullable et indexée
+  ---
+  duration_ms: 17.612383
+  type: 'test'
+  ...
+# Subtest: CRM-02-PERIOD réserve véhicule et commercial uniquement sur les créneaux qui se chevauchent
+ok 314 - CRM-02-PERIOD réserve véhicule et commercial uniquement sur les créneaux qui se chevauchent
+  ---
+  duration_ms: 0.376631
+  type: 'test'
+  ...
+# Subtest: 02E-WORKFLOW crée, modifie, démarre et annule sans modifier les essais commencés
+ok 315 - 02E-WORKFLOW crée, modifie, démarre et annule sans modifier les essais commencés
+  ---
+  duration_ms: 0.498946
+  type: 'test'
+  ...
+# Subtest: 02E-SETTINGS garde les durées rendez-vous et essai indépendantes
+ok 316 - 02E-SETTINGS garde les durées rendez-vous et essai indépendantes
+  ---
+  duration_ms: 0.30308
+  type: 'test'
+  ...
+# Subtest: CORR-ERP-02E MySQL 8.4 sérialise les créneaux futurs et accepte les bornes adjacentes
+ok 317 - CORR-ERP-02E MySQL 8.4 sérialise les créneaux futurs et accepte les bornes adjacentes # SKIP
+  ---
+  duration_ms: 6.529157
+  type: 'test'
+  ...
+# Subtest: CORRECTIF-ERP-GLOBAL-01 migration additive, restrictive et sans attribution arbitraire
+ok 318 - CORRECTIF-ERP-GLOBAL-01 migration additive, restrictive et sans attribution arbitraire
+  ---
+  duration_ms: 7.366416
+  type: 'test'
+  ...
+# Subtest: le propriétaire vient exclusivement de l’agence active et les affectations sont transactionnelles
+ok 319 - le propriétaire vient exclusivement de l’agence active et les affectations sont transactionnelles
+  ---
+  duration_ms: 3.620963
+  type: 'test'
+  ...
+# Subtest: visibilité et utilisation exigent une affectation explicite à l’agence active
+ok 320 - visibilité et utilisation exigent une affectation explicite à l’agence active
+  ---
+  duration_ms: 0.379036
+  type: 'test'
+  ...
+# Subtest: les ressources centrales délégables reposent sur permission AGENCY
+ok 321 - les ressources centrales délégables reposent sur permission AGENCY
+  ---
+  duration_ms: 2.521775
+  type: 'test'
+  ...
+# Subtest: INFRA-135 MySQL 8.4 : substitution de FK fraîche et reprises contrôlées
+ok 322 - INFRA-135 MySQL 8.4 : substitution de FK fraîche et reprises contrôlées # SKIP
+  ---
+  duration_ms: 4.250922
+  type: 'test'
+  ...
+# Subtest: CORRECTIF-LCA-STOCK-01 clôture API/MySQL T024-T040 T067-T068 T072 T078 T083-T090
+ok 323 - CORRECTIF-LCA-STOCK-01 clôture API/MySQL T024-T040 T067-T068 T072 T078 T083-T090 # SKIP
+  ---
+  duration_ms: 10.617629
+  type: 'test'
+  ...
+# Subtest: STOCK-01 utilise les réceptions comme source de vérité
+ok 324 - STOCK-01 utilise les réceptions comme source de vérité
+  ---
+  duration_ms: 5.279944
+  type: 'test'
+  ...
+# Subtest: STOCK-07 sélectionne les véhicules non encore présents dans les reçus
+ok 325 - STOCK-07 sélectionne les véhicules non encore présents dans les reçus
+  ---
+  duration_ms: 0.357223
+  type: 'test'
+  ...
+# Subtest: STOCK-09 restitue les identifiants lors du rejeu idempotent
+ok 326 - STOCK-09 restitue les identifiants lors du rejeu idempotent
+  ---
+  duration_ms: 0.409295
+  type: 'test'
+  ...
+# Subtest: STOCK-13 garde la pagination et les filtres serveur
+ok 327 - STOCK-13 garde la pagination et les filtres serveur
+  ---
+  duration_ms: 0.566587
+  type: 'test'
+  ...
+# Subtest: STOCK-14 calcule total, physique et en commande sur le serveur
+ok 328 - STOCK-14 calcule total, physique et en commande sur le serveur
+  ---
+  duration_ms: 5.0322
+  type: 'test'
+  ...
+# Subtest: migration 138 reste additive et conserve les profils historiques
+ok 329 - migration 138 reste additive et conserve les profils historiques
+  ---
+  duration_ms: 0.3766
+  type: 'test'
+  ...
+# Subtest: la saisie libre résout marque et modèle dans la transaction de commande
+ok 330 - la saisie libre résout marque et modèle dans la transaction de commande
+  ---
+  duration_ms: 13.63408
+  type: 'test'
+  ...
+# Subtest: la concurrence de création de références réutilise la référence gagnante
+ok 331 - la concurrence de création de références réutilise la référence gagnante
+  ---
+  duration_ms: 0.382698
+  type: 'test'
+  ...
+# Subtest: STOCK-SAV-API-01 image individuelle prioritaire sur illustration commune
+ok 332 - STOCK-SAV-API-01 image individuelle prioritaire sur illustration commune
+  ---
+  duration_ms: 4.602089
+  type: 'test'
+  ...
+# Subtest: STOCK-SAV-API-02 options et PDF couvrent commandes et filtres
+ok 333 - STOCK-SAV-API-02 options et PDF couvrent commandes et filtres
+  ---
+  duration_ms: 10.60641
+  type: 'test'
+  ...
+# Subtest: STOCK-SAV-API-03 créations SAV strictes sans altérer les historiques
+ok 334 - STOCK-SAV-API-03 créations SAV strictes sans altérer les historiques
+  ---
+  duration_ms: 0.43127
+  type: 'test'
+  ...
+# Subtest: RBAC CRM isole les agences et revalide les écritures
+ok 335 - RBAC CRM isole les agences et revalide les écritures # SKIP
+  ---
+  duration_ms: 1.684668
+  type: 'test'
+  ...
+# Subtest: CRM multi-agences utilise une provenance d’agence persistée
+ok 336 - CRM multi-agences utilise une provenance d’agence persistée
+  ---
+  duration_ms: 2.021358
+  type: 'test'
+  ...
+# Subtest: toutes les routes CRM utilisent les guards métier OWN/AGENCY
+ok 337 - toutes les routes CRM utilisent les guards métier OWN/AGENCY
+  ---
+  duration_ms: 0.644503
+  type: 'test'
+  ...
+# Subtest: toutes les écritures CRM revalident le contexte et verrouillent le prospect
+ok 338 - toutes les écritures CRM revalident le contexte et verrouillent le prospect
+  ---
+  duration_ms: 0.628289
+  type: 'test'
+  ...
+# Subtest: les affectataires proviennent des rôles de l’agence active
+ok 339 - les affectataires proviennent des rôles de l’agence active
+  ---
+  duration_ms: 0.951216
+  type: 'test'
+  ...
+# Subtest: le hint temps réel est borné par agence active et scopes métier
+ok 340 - le hint temps réel est borné par agence active et scopes métier
+  ---
+  duration_ms: 0.603237
+  type: 'test'
+  ...
+# Subtest: B341 concurrence sérialise le contexte métier avant le contrôle et l’insertion
+ok 341 - B341 concurrence sérialise le contexte métier avant le contrôle et l’insertion
+  ---
+  duration_ms: 5.589352
+  type: 'test'
+  ...
+# Subtest: B341 le doublon exact reste bloquant avant les avertissements de chevauchement
+ok 342 - B341 le doublon exact reste bloquant avant les avertissements de chevauchement
+  ---
+  duration_ms: 0.957711
+  type: 'test'
+  ...
+# Subtest: qualified crée le vrai rendez-vous sans imposer une transition du pipeline
+ok 343 - qualified crée le vrai rendez-vous sans imposer une transition du pipeline
+  ---
+  duration_ms: 331.412862
+  type: 'test'
+  ...
+# Subtest: qualified peut passer manuellement à test_drive
+ok 344 - qualified peut passer manuellement à test_drive
+  ---
+  duration_ms: 98.938171
+  type: 'test'
+  ...
+# Subtest: new peut planifier un rendez-vous sans transition automatique
+ok 345 - new peut planifier un rendez-vous sans transition automatique
+  ---
+  duration_ms: 43.360849
+  type: 'test'
+  ...
+# Subtest: B341 création : un doublon actif exact retourne 409 avant toute écriture
+ok 346 - B341 création : un doublon actif exact retourne 409 avant toute écriture
+  ---
+  duration_ms: 580.132514
+  type: 'test'
+  ...
+# Subtest: B341 création : même dossier sur un autre créneau reste autorisé
+ok 347 - B341 création : même dossier sur un autre créneau reste autorisé
+  ---
+  duration_ms: 183.903688
+  type: 'test'
+  ...
+# Subtest: B341 report : met à jour les mêmes lignes et exclut le rendez-vous lui-même
+ok 348 - B341 report : met à jour les mêmes lignes et exclut le rendez-vous lui-même
+  ---
+  duration_ms: 113.27288
+  type: 'test'
+  ...
+# Subtest: B341 report : une collision avec un autre rendez-vous est refusée sans modification
+ok 349 - B341 report : une collision avec un autre rendez-vous est refusée sans modification
+  ---
+  duration_ms: 68.975098
+  type: 'test'
+  ...
+# Subtest: B341 annulation : conserve les lignes et les rend terminales avec le motif
+ok 350 - B341 annulation : conserve les lignes et les rend terminales avec le motif
+  ---
+  duration_ms: 56.765846
+  type: 'test'
+  ...
+# Subtest: B341 modification/annulation : un rendez-vous terminal ne peut pas être réécrit
+ok 351 - B341 modification/annulation : un rendez-vous terminal ne peut pas être réécrit
+  ---
+  duration_ms: 36.141724
+  type: 'test'
+  ...
+# Subtest: B3461 report/annulation : une étape non terminale reste indépendante du pipeline
+ok 352 - B3461 report/annulation : une étape non terminale reste indépendante du pipeline
+  ---
+  duration_ms: 95.548554
+  type: 'test'
+  ...
+# Subtest: CRM-02 verrouille le commercial et signale les chevauchements sans bloquer
+ok 353 - CRM-02 verrouille le commercial et signale les chevauchements sans bloquer
+  ---
+  duration_ms: 14.724756
+  type: 'test'
+  ...
+# Subtest: CRM-04 exige permission et motif pour forcer un conflit
+ok 354 - CRM-04 exige permission et motif pour forcer un conflit
+  ---
+  duration_ms: 0.391939
+  type: 'test'
+  ...
+# Subtest: CRM-04 borne la dérogation aux scopes métier OWN/AGENCY
+ok 355 - CRM-04 borne la dérogation aux scopes métier OWN/AGENCY
+  ---
+  duration_ms: 0.604299
+  type: 'test'
+  ...
+# Subtest: CRM-05 sépare auteur et responsable sans réécrire l’historique
+ok 356 - CRM-05 sépare auteur et responsable sans réécrire l’historique
+  ---
+  duration_ms: 0.449172
+  type: 'test'
+  ...
+# Subtest: API-01 applique les règles particulier et entreprise
+ok 357 - API-01 applique les règles particulier et entreprise
+  ---
+  duration_ms: 3.24809
+  type: 'test'
+  ...
+# Subtest: RECEPTIONIST crée sans commercial et reste distinct du propriétaire
+ok 358 - RECEPTIONIST crée sans commercial et reste distinct du propriétaire
+  ---
+  duration_ms: 880.055685
+  type: 'test'
+  ...
+# Subtest: RECEPTIONIST peut choisir un SALES_AGENT actif de la même agence
+ok 359 - RECEPTIONIST peut choisir un SALES_AGENT actif de la même agence
+  ---
+  duration_ms: 188.19592
+  type: 'test'
+  ...
+# Subtest: RECEPTIONIST peut choisir un SALES_MANAGER actif de la même agence
+ok 360 - RECEPTIONIST peut choisir un SALES_MANAGER actif de la même agence
+  ---
+  duration_ms: 185.321246
+  type: 'test'
+  ...
+# Subtest: un utilisateur non commercial ne peut pas recevoir un prospect
+ok 361 - un utilisateur non commercial ne peut pas recevoir un prospect
+  ---
+  duration_ms: 265.316612
+  type: 'test'
+  ...
+# Subtest: un commercial inactif est refusé
+ok 362 - un commercial inactif est refusé
+  ---
+  duration_ms: 69.92153
+  type: 'test'
+  ...
+# Subtest: un commercial d’une autre agence est masqué et refusé
+ok 363 - un commercial d’une autre agence est masqué et refusé
+  ---
+  duration_ms: 61.984588
+  type: 'test'
+  ...
+# Subtest: SALES_AGENT devient propriétaire de son prospect sans choix explicite
+ok 364 - SALES_AGENT devient propriétaire de son prospect sans choix explicite
+  ---
+  duration_ms: 113.779227
+  type: 'test'
+  ...
+# Subtest: SALES_MANAGER devient propriétaire de son prospect sans choix explicite
+ok 365 - SALES_MANAGER devient propriétaire de son prospect sans choix explicite
+  ---
+  duration_ms: 63.25189
+  type: 'test'
+  ...
+# Subtest: DIRECTOR ne reçoit pas implicitement la création de prospect
+ok 366 - DIRECTOR ne reçoit pas implicitement la création de prospect
+  ---
+  duration_ms: 100.068432
+  type: 'test'
+  ...
+# Subtest: SUPER_ADMIN ne reçoit pas implicitement la création de prospect
+ok 367 - SUPER_ADMIN ne reçoit pas implicitement la création de prospect
+  ---
+  duration_ms: 127.569373
+  type: 'test'
+  ...
+# Subtest: liste et détail supportent assigned_user_id NULL
+ok 368 - liste et détail supportent assigned_user_id NULL
+  ---
+  duration_ms: 93.854564
+  type: 'test'
+  ...
+# Subtest: migration 103 reste additive et fournit catalogue, devis multi et pro formas
+ok 369 - migration 103 reste additive et fournit catalogue, devis multi et pro formas
+  ---
+  duration_ms: 8.28057
+  type: 'test'
+  ...
+# Subtest: les parcours devis et pro forma exposent idempotence, lignes multiples et archivage
+ok 370 - les parcours devis et pro forma exposent idempotence, lignes multiples et archivage
+  ---
+  duration_ms: 16.136071
+  type: 'test'
+  ...
+# Subtest: catalogue, pro forma directe et snapshots sont raccordés de bout en bout
+ok 371 - catalogue, pro forma directe et snapshots sont raccordés de bout en bout
+  ---
+  duration_ms: 19.351345
+  type: 'test'
+  ...
+# Subtest: B346-BE-01 applique le barème aux huit étapes commerciales gagnantes
+ok 372 - B346-BE-01 applique le barème aux huit étapes commerciales gagnantes
+  ---
+  duration_ms: 45.833636
+  type: 'test'
+  ...
+# Subtest: B346-BE-02 distingue vente gagnée, vente perdue et statut inconnu
+ok 373 - B346-BE-02 distingue vente gagnée, vente perdue et statut inconnu
+  ---
+  duration_ms: 0.330735
+  type: 'test'
+  ...
+# Subtest: B346-BE-03 les mutations du score et de l’étape restent indépendantes
+ok 374 - B346-BE-03 les mutations du score et de l’étape restent indépendantes
+  ---
+  duration_ms: 27.715537
+  type: 'test'
+  ...
+# Subtest: B346-BE-04 les contrats sont additifs et Client 360 réutilise la règle centrale
+ok 375 - B346-BE-04 les contrats sont additifs et Client 360 réutilise la règle centrale
+  ---
+  duration_ms: 21.70517
+  type: 'test'
+  ...
+# Subtest: clôture CRM Client Stock fonctionne réellement sur MySQL et HTTP
+ok 376 - clôture CRM Client Stock fonctionne réellement sur MySQL et HTTP # SKIP
+  ---
+  duration_ms: 1.842015
+  type: 'test'
+  ...
+# Subtest: contacts historisés et archivage CRM persistent via les API réelles
+ok 377 - contacts historisés et archivage CRM persistent via les API réelles # SKIP
+  ---
+  duration_ms: 0.315989
+  type: 'test'
+  ...
+# Subtest: migration 127 est additive et conserve les références historiques
+ok 378 - migration 127 est additive et conserve les références historiques
+  ---
+  duration_ms: 2.269348
+  type: 'test'
+  ...
+# Subtest: contacts utilisent désactivation, réactivation et historique sans suppression physique
+ok 379 - contacts utilisent désactivation, réactivation et historique sans suppression physique
+  ---
+  duration_ms: 0.365057
+  type: 'test'
+  ...
+# Subtest: prospects archivés sont exclus par défaut et gardent les doublons
+ok 380 - prospects archivés sont exclus par défaut et gardent les doublons
+  ---
+  duration_ms: 0.344939
+  type: 'test'
+  ...
+# Subtest: plage de prix valide les bornes XAF
+ok 381 - plage de prix valide les bornes XAF
+  ---
+  duration_ms: 2.989903
+  type: 'test'
+  ...
+# Subtest: tri véhicule est une liste blanche stable
+ok 382 - tri véhicule est une liste blanche stable
+  ---
+  duration_ms: 0.490123
+  type: 'test'
+  ...
+# Subtest: transfert inter-agences sépare initiation, expédition, réception et annulation
+ok 383 - transfert inter-agences sépare initiation, expédition, réception et annulation
+  ---
+  duration_ms: 0.563653
+  type: 'test'
+  ...
+# Subtest: CRM OWN repose exclusivement sur leads.assigned_user_id
+ok 384 - CRM OWN repose exclusivement sur leads.assigned_user_id
+  ---
+  duration_ms: 6.739117
+  type: 'test'
+  ...
+# Subtest: CRM-01/06/07/08/16 une permission absente est refusée
+ok 385 - CRM-01/06/07/08/16 une permission absente est refusée
+  ---
+  duration_ms: 3.868028
+  type: 'test'
+  ...
+# Subtest: CRM AGENCY borne le périmètre et refuse les anciens scopes
+ok 386 - CRM AGENCY borne le périmètre et refuse les anciens scopes
+  ---
+  duration_ms: 2.29435
+  type: 'test'
+  ...
+# Subtest: CRM-02/03/04/05/10/17 les scopes sont évalués permission par permission pour un rôle arbitraire
+ok 387 - CRM-02/03/04/05/10/17 les scopes sont évalués permission par permission pour un rôle arbitraire
+  ---
+  duration_ms: 0.420909
+  type: 'test'
+  ...
+# Subtest: CRM-11/12 ni DIRECTOR ni SUPER_ADMIN système ne contournent une permission absente
+ok 388 - CRM-11/12 ni DIRECTOR ni SUPER_ADMIN système ne contournent une permission absente
+  ---
+  duration_ms: 0.766384
+  type: 'test'
+  ...
+# Subtest: les routes CRM utilisent uniquement les permissions dynamiques
+ok 389 - les routes CRM utilisent uniquement les permissions dynamiques
+  ---
+  duration_ms: 2.739124
+  type: 'test'
+  ...
+# Subtest: l’éligibilité à l’affectation CRM repose sur des permissions actives
+ok 390 - l’éligibilité à l’affectation CRM repose sur des permissions actives
+  ---
+  duration_ms: 3.783483
+  type: 'test'
+  ...
+# Subtest: l’essai lancé depuis le CRM exige aussi crm.test_drive.create
+ok 391 - l’essai lancé depuis le CRM exige aussi crm.test_drive.create
+  ---
+  duration_ms: 0.866577
+  type: 'test'
+  ...
+# Subtest: CRM-03 pagine le Kanban et calcule les agrégats sur le prédicat complet
+ok 392 - CRM-03 pagine le Kanban et calcule les agrégats sur le prédicat complet
+  ---
+  duration_ms: 14.249431
+  type: 'test'
+  ...
+# Subtest: CRM-06 recherche l’identifiant dans le même prédicat scopé et paginé
+ok 393 - CRM-06 recherche l’identifiant dans le même prédicat scopé et paginé
+  ---
+  duration_ms: 0.475569
+  type: 'test'
+  ...
+# Subtest: CRM-02 la détection informative est scopée et ne bloque pas la création
+ok 394 - CRM-02 la détection informative est scopée et ne bloque pas la création
+  ---
+  duration_ms: 0.479924
+  type: 'test'
+  ...
+# Subtest: CRM-01 les opérations métier conservent leurs transitions sans les imposer au pipeline manuel
+ok 395 - CRM-01 les opérations métier conservent leurs transitions sans les imposer au pipeline manuel
+  ---
+  duration_ms: 8.562049
+  type: 'test'
+  ...
+# Subtest: CRM-NEG-01 la vente réelle conserve sa transition Gagné, sans bloquer la matrice manuelle validée
+ok 396 - CRM-NEG-01 la vente réelle conserve sa transition Gagné, sans bloquer la matrice manuelle validée
+  ---
+  duration_ms: 2.008219
+  type: 'test'
+  ...
+# Subtest: CRM-NEG-02 Négociation vers Perdu reste autorisée et historisée
+ok 397 - CRM-NEG-02 Négociation vers Perdu reste autorisée et historisée
+  ---
+  duration_ms: 0.588873
+  type: 'test'
+  ...
+# Subtest: CRM-NEG-03 permission absente refusée sans exception de rôle
+ok 398 - CRM-NEG-03 permission absente refusée sans exception de rôle
+  ---
+  duration_ms: 0.550713
+  type: 'test'
+  ...
+# Subtest: CRM-NEG-04 OWN et AGENCY restent bornés et les anciens scopes sont refusés
+ok 399 - CRM-NEG-04 OWN et AGENCY restent bornés et les anciens scopes sont refusés
+  ---
+  duration_ms: 4.518498
+  type: 'test'
+  ...
+# Subtest: CRM-NEG-05/06 SUPER_ADMIN et rôle dynamique utilisent les mêmes permissions persistées
+ok 400 - CRM-NEG-05/06 SUPER_ADMIN et rôle dynamique utilisent les mêmes permissions persistées
+  ---
+  duration_ms: 0.627355
+  type: 'test'
+  ...
+# Subtest: CRM-NEG-07/08 succès persisté puis relu depuis MySQL
+ok 401 - CRM-NEG-07/08 succès persisté puis relu depuis MySQL
+  ---
+  duration_ms: 0.392525
+  type: 'test'
+  ...
+# Subtest: CRM-PAG-01..08 calcule correctement les pages de sept éléments
+ok 402 - CRM-PAG-01..08 calcule correctement les pages de sept éléments
+  ---
+  duration_ms: 6.956452
+  type: 'test'
+  ...
+# Subtest: CRM-PAG-13..15 applique scope et filtres avant agrégats puis un tri stable
+ok 403 - CRM-PAG-13..15 applique scope et filtres avant agrégats puis un tri stable
+  ---
+  duration_ms: 10.267364
+  type: 'test'
+  ...
+# Subtest: le contrat historique du pipeline reste un tableau limité comme avant
+ok 404 - le contrat historique du pipeline reste un tableau limité comme avant
+  ---
+  duration_ms: 1.368467
+  type: 'test'
+  ...
+# Subtest: PARITY-01..10 et SEC-01..11 sélectionnent réellement les destinataires selon crm.prospect.view
+ok 405 - PARITY-01..10 et SEC-01..11 sélectionnent réellement les destinataires selon crm.prospect.view
+  ---
+  duration_ms: 12.764524
+  type: 'test'
+  ...
+# Subtest: REALTIME VISIBILITY ⊆ HTTP READ VISIBILITY avec Lead A et Opportunity B divergent
+ok 406 - REALTIME VISIBILITY ⊆ HTTP READ VISIBILITY avec Lead A et Opportunity B divergent
+  ---
+  duration_ms: 0.947342
+  type: 'test'
+  ...
+# Subtest: le routage utilise uniquement les rooms utilisateur et la permission persistée
+ok 407 - le routage utilise uniquement les rooms utilisateur et la permission persistée
+  ---
+  duration_ms: 0.470767
+  type: 'test'
+  ...
+# Subtest: payload CRM minimal et sans donnée métier sensible
+ok 408 - payload CRM minimal et sans donnée métier sensible
+  ---
+  duration_ms: 0.624289
+  type: 'test'
+  ...
+# Subtest: TX-01..05 chaque publication métier est placée après la transaction et reste best-effort
+ok 409 - TX-01..05 chaque publication métier est placée après la transaction et reste best-effort
+  ---
+  duration_ms: 12.811307
+  type: 'test'
+  ...
+# Subtest: RTCRM-01..09 les neuf familles convergentes publient le hint générique
+ok 410 - RTCRM-01..09 les neuf familles convergentes publient le hint générique
+  ---
+  duration_ms: 16.903634
+  type: 'test'
+  ...
+# Subtest: REASSIGN-01 un commercial ne peut pas transférer son prospect à Carlos
+ok 411 - REASSIGN-01 un commercial ne peut pas transférer son prospect à Carlos
+  ---
+  duration_ms: 472.772924
+  type: 'test'
+  ...
+# Subtest: REASSIGN-02/05 Malik réaffecte Elion vers Carlos avec historique
+ok 412 - REASSIGN-02/05 Malik réaffecte Elion vers Carlos avec historique
+  ---
+  duration_ms: 51.720391
+  type: 'test'
+  ...
+# Subtest: REASSIGN-03 Malik ne peut pas cibler un commercial d’une autre agence
+ok 413 - REASSIGN-03 Malik ne peut pas cibler un commercial d’une autre agence
+  ---
+  duration_ms: 28.710311
+  type: 'test'
+  ...
+# Subtest: REASSIGN-04 Malik ne peut cibler ni utilisateur inactif ni utilisateur sans capacité commerciale
+ok 414 - REASSIGN-04 Malik ne peut cibler ni utilisateur inactif ni utilisateur sans capacité commerciale
+  ---
+  duration_ms: 61.658883
+  type: 'test'
+  ...
+# Subtest: REC-CRM-10 le Réceptionniste affecte un prospect Nouveau non pris en charge
+ok 415 - REC-CRM-10 le Réceptionniste affecte un prospect Nouveau non pris en charge
+  ---
+  duration_ms: 15.620357
+  type: 'test'
+  ...
+# Subtest: crm.prospect.assign AGENCY autorise la réaffectation sans dépendre du nom du rôle
+ok 416 - crm.prospect.assign AGENCY autorise la réaffectation sans dépendre du nom du rôle
+  ---
+  duration_ms: 20.932321
+  type: 'test'
+  ...
+# Subtest: le Réceptionniste ne peut pas modifier les données commerciales du prospect
+ok 417 - le Réceptionniste ne peut pas modifier les données commerciales du prospect
+  ---
+  duration_ms: 53.343284
+  type: 'test'
+  ...
+# Subtest: CRM expose une association de vente réelle sans divulguer une vente inaccessible
+ok 418 - CRM expose une association de vente réelle sans divulguer une vente inaccessible
+  ---
+  duration_ms: 21.2146
+  type: 'test'
+  ...
+# Subtest: CRM autorise la conversion depuis won uniquement sans vente réelle
+ok 419 - CRM autorise la conversion depuis won uniquement sans vente réelle
+  ---
+  duration_ms: 16.367964
+  type: 'test'
+  ...
+# Subtest: la migration d’unicité est additive et possède un préflight non destructif
+ok 420 - la migration d’unicité est additive et possède un préflight non destructif
+  ---
+  duration_ms: 0.655206
+  type: 'test'
+  ...
+# Subtest: CRM-01 couvre explicitement les 81 couples de la matrice 9 x 9
+ok 421 - CRM-01 couvre explicitement les 81 couples de la matrice 9 x 9
+  ---
+  duration_ms: 8.682179
+  type: 'test'
+  ...
+# Subtest: CRM-01 seules les transitions identiques sont interdites en l’absence de vente
+ok 422 - CRM-01 seules les transitions identiques sont interdites en l’absence de vente
+  ---
+  duration_ms: 0.357793
+  type: 'test'
+  ...
+# Subtest: CRM-01 le refus précède transaction, activité, notification et temps réel
+ok 423 - CRM-01 le refus précède transaction, activité, notification et temps réel
+  ---
+  duration_ms: 1.010203
+  type: 'test'
+  ...
+# Subtest: CRM-01 une vente liée verrouille la transition et les clôtures sont nettoyées
+ok 424 - CRM-01 une vente liée verrouille la transition et les clôtures sont nettoyées
+  ---
+  duration_ms: 0.90914
+  type: 'test'
+  ...
+# Subtest: CRM-02 distingue les notifications de planification et de démarrage
+ok 425 - CRM-02 distingue les notifications de planification et de démarrage
+  ---
+  duration_ms: 3.973489
+  type: 'test'
+  ...
+# Subtest: CRM-02 exclut explicitement les véhicules réservés des sélecteurs d’essai
+ok 426 - CRM-02 exclut explicitement les véhicules réservés des sélecteurs d’essai
+  ---
+  duration_ms: 0.401184
+  type: 'test'
+  ...
+# Subtest: CRM-02 transforme les chevauchements de rendez-vous et d’essais en avertissements
+ok 427 - CRM-02 transforme les chevauchements de rendez-vous et d’essais en avertissements
+  ---
+  duration_ms: 0.622513
+  type: 'test'
+  ...
+# Subtest: RBAC-01 la timeline applique le scope Livraison à son alias autoritatif
+ok 428 - RBAC-01 la timeline applique le scope Livraison à son alias autoritatif
+  ---
+  duration_ms: 1.675119
+  type: 'test'
+  ...
+# Subtest: RBAC-01 la timeline Showroom conserve la règle OWN du module
+ok 429 - RBAC-01 la timeline Showroom conserve la règle OWN du module
+  ---
+  duration_ms: 0.338608
+  type: 'test'
+  ...
+# Subtest: RBAC-01 la timeline GED intersecte scope GED et scope métier documentaire
+ok 430 - RBAC-01 la timeline GED intersecte scope GED et scope métier documentaire
+  ---
+  duration_ms: 0.462747
+  type: 'test'
+  ...
+# Subtest: CRUD et contacts clients utilisent OWN/AGENCY sans agence client fiable
+ok 431 - CRUD et contacts clients utilisent OWN/AGENCY sans agence client fiable
+  ---
+  duration_ms: 5.71882
+  type: 'test'
+  ...
+# Subtest: les affectataires clients proviennent de l’agence active
+ok 432 - les affectataires clients proviennent de l’agence active
+  ---
+  duration_ms: 0.363879
+  type: 'test'
+  ...
+# Subtest: toutes les écritures client migrées sont fraîches et verrouillées
+ok 433 - toutes les écritures client migrées sont fraîches et verrouillées
+  ---
+  duration_ms: 0.348811
+  type: 'test'
+  ...
+# Subtest: Client 360 reste explicitement sur le guard historique jusqu’aux producteurs
+ok 434 - Client 360 reste explicitement sur le guard historique jusqu’aux producteurs
+  ---
+  duration_ms: 0.292999
+  type: 'test'
+  ...
+# Subtest: C/CC identité customer — invariants réels MySQL 8.4
+ok 435 - C/CC identité customer — invariants réels MySQL 8.4 # SKIP
+  ---
+  duration_ms: 1.635014
+  type: 'test'
+  ...
+# {
+#   method: 'POST',
+#   route: '/api/customers',
+#   code: 'ER_DUP_ENTRY',
+#   errno: undefined,
+#   sqlState: undefined,
+#   message: '[object Object]',
+#   stack: undefined
+# }
+# Subtest: IDENTITY-01 normalisations métier email et téléphone
+ok 436 - IDENTITY-01 normalisations métier email et téléphone
+  ---
+  duration_ms: 4.012834
+  type: 'test'
+  ...
+# Subtest: IDENTITY-02 la recherche est exacte, par agence et indépendante du RBAC
+ok 437 - IDENTITY-02 la recherche est exacte, par agence et indépendante du RBAC
+  ---
+  duration_ms: 7.377357
+  type: 'test'
+  ...
+# Subtest: IDENTITY-03 email A et téléphone B est un conflit sans choix arbitraire
+ok 438 - IDENTITY-03 email A et téléphone B est un conflit sans choix arbitraire
+  ---
+  duration_ms: 4.90008
+  type: 'test'
+  ...
+# Subtest: IDENTITY-04 seul 1062 des index identité customer est classé
+ok 439 - IDENTITY-04 seul 1062 des index identité customer est classé
+  ---
+  duration_ms: 0.408261
+  type: 'test'
+  ...
+# Subtest: IDENTITY-05 le mapping HTTP est générique et ne transforme pas les autres 1062
+ok 440 - IDENTITY-05 le mapping HTTP est générique et ne transforme pas les autres 1062
+  ---
+  duration_ms: 10.818929
+  type: 'test'
+  ...
+# Subtest: CLIENT-02 OWN repose sur customers.assigned_user_id
+ok 441 - CLIENT-02 OWN repose sur customers.assigned_user_id
+  ---
+  duration_ms: 10.35939
+  type: 'test'
+  ...
+# Subtest: CLIENT-03 AGENCY filtre réellement agency_id
+ok 442 - CLIENT-03 AGENCY filtre réellement agency_id
+  ---
+  duration_ms: 3.696447
+  type: 'test'
+  ...
+# Subtest: CLIENT-04/05 les anciens scopes sont refusés
+ok 443 - CLIENT-04/05 les anciens scopes sont refusés
+  ---
+  duration_ms: 1.633744
+  type: 'test'
+  ...
+# Subtest: CLIENT-08 update OWN utilise l’agence et le propriétaire métier
+ok 444 - CLIENT-08 update OWN utilise l’agence et le propriétaire métier
+  ---
+  duration_ms: 25.846909
+  type: 'test'
+  ...
+# Subtest: CLIENT-09 une recherche commerciale hors OWN est refusée
+ok 445 - CLIENT-09 une recherche commerciale hors OWN est refusée
+  ---
+  duration_ms: 0.704193
+  type: 'test'
+  ...
+# Subtest: CLIENT-01 sans customers.view l’accès est refusé
+ok 446 - CLIENT-01 sans customers.view l’accès est refusé
+  ---
+  duration_ms: 0.655969
+  type: 'test'
+  ...
+# Subtest: CLIENT-06 sans customers.create la création est refusée
+ok 447 - CLIENT-06 sans customers.create la création est refusée
+  ---
+  duration_ms: 0.48601
+  type: 'test'
+  ...
+# Subtest: CLIENT-07 sans customers.update la modification est refusée
+ok 448 - CLIENT-07 sans customers.update la modification est refusée
+  ---
+  duration_ms: 0.555077
+  type: 'test'
+  ...
+# Subtest: CLIENT-10 une fiche hors scope n’est pas sélectionnable par le SQL
+ok 449 - CLIENT-10 une fiche hors scope n’est pas sélectionnable par le SQL
+  ---
+  duration_ms: 4.489793
+  type: 'test'
+  ...
+# Subtest: CLIENT-11/12 aucun rôle historique ne gouverne le runtime Clients
+ok 450 - CLIENT-11/12 aucun rôle historique ne gouverne le runtime Clients
+  ---
+  duration_ms: 87.919805
+  type: 'test'
+  ...
+# Subtest: CLIENT-21 les sous-données 360 sont conditionnées par leurs permissions sources
+ok 451 - CLIENT-21 les sous-données 360 sont conditionnées par leurs permissions sources
+  ---
+  duration_ms: 26.606174
+  type: 'test'
+  ...
+# Subtest: CLIENT-13 le SUPER_ADMIN système ne contourne pas une permission absente
+ok 452 - CLIENT-13 le SUPER_ADMIN système ne contourne pas une permission absente
+  ---
+  duration_ms: 11.060195
+  type: 'test'
+  ...
+# Subtest: GET /customers pagine côté serveur et conserve le total territorial
+ok 453 - GET /customers pagine côté serveur et conserve le total territorial
+  ---
+  duration_ms: 400.515867
+  type: 'test'
+  ...
+# Subtest: GET /customers borne une page hors plage sans doublonner la requête métier
+ok 454 - GET /customers borne une page hors plage sans doublonner la requête métier
+  ---
+  duration_ms: 36.67784
+  type: 'test'
+  ...
+# Subtest: GET /customers sans paramètres conserve le contrat historique en tableau
+ok 455 - GET /customers sans paramètres conserve le contrat historique en tableau
+  ---
+  duration_ms: 16.005604
+  type: 'test'
+  ...
+# Subtest: GET /customers/:id/360 renvoie 200 et des collections vides pour un particulier neuf
+ok 456 - GET /customers/:id/360 renvoie 200 et des collections vides pour un particulier neuf
+  ---
+  duration_ms: 328.997958
+  type: 'test'
+  ...
+# Subtest: GET /customers/:id/360 ouvre aussi une entreprise sans historique
+ok 457 - GET /customers/:id/360 ouvre aussi une entreprise sans historique
+  ---
+  duration_ms: 37.434058
+  type: 'test'
+  ...
+# Subtest: GET /customers/:id/360 renvoie 404 pour un client absent
+ok 458 - GET /customers/:id/360 renvoie 404 pour un client absent
+  ---
+  duration_ms: 18.604075
+  type: 'test'
+  ...
+# Subtest: GET /customers/:id/360 ne révèle pas un client hors agence
+ok 459 - GET /customers/:id/360 ne révèle pas un client hors agence
+  ---
+  duration_ms: 14.927854
+  type: 'test'
+  ...
+# Subtest: la vue 360 renvoie un véhicule lié à une vente sans doublon
+ok 460 - la vue 360 renvoie un véhicule lié à une vente sans doublon
+  ---
+  duration_ms: 42.58178
+  type: 'test'
+  ...
+# Subtest: la vue 360 renvoie un véhicule lié à un OR sans doublon
+ok 461 - la vue 360 renvoie un véhicule lié à un OR sans doublon
+  ---
+  duration_ms: 14.069099
+  type: 'test'
+  ...
+# Subtest: un véhicule relié simultanément à une vente et un OR reste unique
+ok 462 - un véhicule relié simultanément à une vente et un OR reste unique
+  ---
+  duration_ms: 14.254163
+  type: 'test'
+  ...
+# Subtest: le migrateur Client 360 applique les écarts puis devient sans effet
+ok 463 - le migrateur Client 360 applique les écarts puis devient sans effet
+  ---
+  duration_ms: 6.269449
+  type: 'test'
+  ...
+# Subtest: DASH-CRM-01 les anciens scopes CRM sont refusés
+ok 464 - DASH-CRM-01 les anciens scopes CRM sont refusés
+  ---
+  duration_ms: 16.269877
+  type: 'test'
+  ...
+# Subtest: DASH-CRM-02 OWN conserve agence immuable et propriétaire CRM
+ok 465 - DASH-CRM-02 OWN conserve agence immuable et propriétaire CRM
+  ---
+  duration_ms: 8.604108
+  type: 'test'
+  ...
+# Subtest: DASH-CRM-03 AGENCY utilise l’agence immuable du prospect
+ok 466 - DASH-CRM-03 AGENCY utilise l’agence immuable du prospect
+  ---
+  duration_ms: 0.945011
+  type: 'test'
+  ...
+# Subtest: DASH-CRM-05/06 une permission CRM absente omet le KPI malgré dashboard.view
+ok 467 - DASH-CRM-05/06 une permission CRM absente omet le KPI malgré dashboard.view
+  ---
+  duration_ms: 2.296348
+  type: 'test'
+  ...
+# Subtest: DASH-CRM-07 deux agences différentes sont séparées par AGENCY
+ok 468 - DASH-CRM-07 deux agences différentes sont séparées par AGENCY
+  ---
+  duration_ms: 0.551124
+  type: 'test'
+  ...
+# Subtest: DASH-CRM-08/09 AGENCY sépare toujours deux agences, même dans une même concession
+ok 469 - DASH-CRM-08/09 AGENCY sépare toujours deux agences, même dans une même concession
+  ---
+  duration_ms: 5.084705
+  type: 'test'
+  ...
+# Subtest: DASH-CRM-10 prospect non affecté hérite de l’agence du créateur, mais jamais de OWN
+ok 470 - DASH-CRM-10 prospect non affecté hérite de l’agence du créateur, mais jamais de OWN
+  ---
+  duration_ms: 1.063976
+  type: 'test'
+  ...
+# Subtest: DASH-CRM-11 prospect affecté au même utilisateur est visible en OWN
+ok 471 - DASH-CRM-11 prospect affecté au même utilisateur est visible en OWN
+  ---
+  duration_ms: 0.294949
+  type: 'test'
+  ...
+# Subtest: DASH-CRM-12 prospect affecté à une autre agence est exclu de OWN et AGENCY
+ok 472 - DASH-CRM-12 prospect affecté à une autre agence est exclu de OWN et AGENCY
+  ---
+  duration_ms: 0.649834
+  type: 'test'
+  ...
+# Subtest: Dashboard réutilise le filtre CRM centralisé
+ok 473 - Dashboard réutilise le filtre CRM centralisé
+  ---
+  duration_ms: 2.904289
+  type: 'test'
+  ...
+# Subtest: CORR-DASH-01 le CA facturé exclut brouillons et annulations
+ok 474 - CORR-DASH-01 le CA facturé exclut brouillons et annulations
+  ---
+  duration_ms: 1.996792
+  type: 'test'
+  ...
+# Subtest: CORR-DASH-02 les avoirs suivent leur propre date comptable
+ok 475 - CORR-DASH-02 les avoirs suivent leur propre date comptable
+  ---
+  duration_ms: 0.348786
+  type: 'test'
+  ...
+# Subtest: CORR-DASH-03 marge et ventes partagent les statuts admissibles
+ok 476 - CORR-DASH-03 marge et ventes partagent les statuts admissibles
+  ---
+  duration_ms: 0.436541
+  type: 'test'
+  ...
+# Subtest: CORR-DASH-04 périodes courantes ont une borne haute et séries complètes
+ok 477 - CORR-DASH-04 périodes courantes ont une borne haute et séries complètes
+  ---
+  duration_ms: 0.421321
+  type: 'test'
+  ...
+# Subtest: CORR-DASH-05 widgets filtrent côté serveur avec les contrats métier
+ok 478 - CORR-DASH-05 widgets filtrent côté serveur avec les contrats métier
+  ---
+  duration_ms: 1.453771
+  type: 'test'
+  ...
+# Subtest: DASH-01 endpoint exige dashboard.view
+ok 479 - DASH-01 endpoint exige dashboard.view
+  ---
+  duration_ms: 7.636132
+  type: 'test'
+  ...
+# Subtest: DASH-02 sections utilisent leurs permissions métier
+ok 480 - DASH-02 sections utilisent leurs permissions métier
+  ---
+  duration_ms: 0.474256
+  type: 'test'
+  ...
+# Subtest: DASH-03 aucun rôle historique ne gouverne le runtime
+ok 481 - DASH-03 aucun rôle historique ne gouverne le runtime
+  ---
+  duration_ms: 0.51705
+  type: 'test'
+  ...
+# Subtest: DASH-04 les prédicats restent limités à OWN et AGENCY
+ok 482 - DASH-04 les prédicats restent limités à OWN et AGENCY
+  ---
+  duration_ms: 0.297312
+  type: 'test'
+  ...
+# Subtest: DASH-05 OWN exige une vraie colonne owner
+ok 483 - DASH-05 OWN exige une vraie colonne owner
+  ---
+  duration_ms: 2.436204
+  type: 'test'
+  ...
+# Subtest: DASH-06 delta zéro reste neutre
+ok 484 - DASH-06 delta zéro reste neutre
+  ---
+  duration_ms: 0.430219
+  type: 'test'
+  ...
+# Subtest: DASH-07 montants ne sont pas multipliés par les avoirs
+ok 485 - DASH-07 montants ne sont pas multipliés par les avoirs
+  ---
+  duration_ms: 0.486281
+  type: 'test'
+  ...
+# Subtest: DASH-08 marge exige la permission financière véhicule
+ok 486 - DASH-08 marge exige la permission financière véhicule
+  ---
+  duration_ms: 0.252196
+  type: 'test'
+  ...
+# Subtest: DASH-09 KPI sans données utilisent null ou zéro SQL
+ok 487 - DASH-09 KPI sans données utilisent null ou zéro SQL
+  ---
+  duration_ms: 3.753839
+  type: 'test'
+  ...
+# Subtest: DASH-10 aucun ancien KPI fictif
+ok 488 - DASH-10 aucun ancien KPI fictif
+  ---
+  duration_ms: 1.034936
+  type: 'test'
+  ...
+# Subtest: SEARCH-01 endpoint exige dashboard.view et longueur minimale
+ok 489 - SEARCH-01 endpoint exige dashboard.view et longueur minimale
+  ---
+  duration_ms: 0.280875
+  type: 'test'
+  ...
+# Subtest: SEARCH-02 chaque type utilise sa permission et son scope
+ok 490 - SEARCH-02 chaque type utilise sa permission et son scope
+  ---
+  duration_ms: 0.313185
+  type: 'test'
+  ...
+# Subtest: SEARCH-03 résultats sont minimaux et bornés
+ok 491 - SEARCH-03 résultats sont minimaux et bornés
+  ---
+  duration_ms: 0.289873
+  type: 'test'
+  ...
+# Subtest: SEARCH-04 requêtes LIKE sont paramétrées et échappées
+ok 492 - SEARCH-04 requêtes LIKE sont paramétrées et échappées
+  ---
+  duration_ms: 0.270071
+  type: 'test'
+  ...
+# Subtest: SEARCH-05 filtres agency concession user client ne sont pas acceptés
+ok 493 - SEARCH-05 filtres agency concession user client ne sont pas acceptés
+  ---
+  duration_ms: 0.279986
+  type: 'test'
+  ...
+# Subtest: SEARCH-06 mixed scopes intersectent dashboard.view et chaque permission métier
+ok 494 - SEARCH-06 mixed scopes intersectent dashboard.view et chaque permission métier
+  ---
+  duration_ms: 0.189995
+  type: 'test'
+  ...
+# Subtest: SEARCH-07 navigation cible des routes existantes
+ok 495 - SEARCH-07 navigation cible des routes existantes
+  ---
+  duration_ms: 0.304788
+  type: 'test'
+  ...
+# Subtest: SEARCH-08 faux Super Admin ne peut pas être créé dans ce module
+ok 496 - SEARCH-08 faux Super Admin ne peut pas être créé dans ce module
+  ---
+  duration_ms: 0.22742
+  type: 'test'
+  ...
+# Subtest: la comparaison Dashboard calcule delta et pourcentage réels
+ok 497 - la comparaison Dashboard calcule delta et pourcentage réels
+  ---
+  duration_ms: 2.744584
+  type: 'test'
+  ...
+# Subtest: une période précédente vide ne produit jamais Infinity ou NaN
+ok 498 - une période précédente vide ne produit jamais Infinity ou NaN
+  ---
+  duration_ms: 0.225669
+  type: 'test'
+  ...
+# Subtest: les quatre combinaisons de semaines vides et non vides restent définies
+ok 499 - les quatre combinaisons de semaines vides et non vides restent définies
+  ---
+  duration_ms: 0.359177
+  type: 'test'
+  ...
+# Subtest: BASELINE-01 est unique, versionné 068 et non destructif
+ok 500 - BASELINE-01 est unique, versionné 068 et non destructif
+  ---
+  duration_ms: 7.332777
+  type: 'test'
+  ...
+# Subtest: BASELINE-02 représente les structures finales critiques
+ok 501 - BASELINE-02 représente les structures finales critiques
+  ---
+  duration_ms: 4.111334
+  type: 'test'
+  ...
+# Subtest: BASELINE-03 le seed est système, idempotent et sans secret ni donnée métier
+ok 502 - BASELINE-03 le seed est système, idempotent et sans secret ni donnée métier
+  ---
+  duration_ms: 1.414964
+  type: 'test'
+  ...
+# Subtest: BASELINE-04 toutes les permissions runtime littérales sont initialisées par seed ou migration future
+ok 503 - BASELINE-04 toutes les permissions runtime littérales sont initialisées par seed ou migration future
+  ---
+  duration_ms: 4094.147238
+  type: 'test'
+  ...
+# Subtest: BASELINE-04B le seed absorbe les permissions système 034–048 encore utilisées
+ok 504 - BASELINE-04B le seed absorbe les permissions système 034–048 encore utilisées
+  ---
+  duration_ms: 3.88461
+  type: 'test'
+  ...
+# Subtest: BASELINE-05 détection fail-safe base neuve, versionnée et ambiguë
+ok 505 - BASELINE-05 détection fail-safe base neuve, versionnée et ambiguë
+  ---
+  duration_ms: 0.454773
+  type: 'test'
+  ...
+# Subtest: BASELINE-06 seules les migrations futures strictement supérieures à 033 sont exécutées
+ok 506 - BASELINE-06 seules les migrations futures strictement supérieures à 033 sont exécutées
+  ---
+  duration_ms: 0.850893
+  type: 'test'
+  ...
+# Subtest: BASELINE-06B fresh saute 034–069 mais une base historique 046 conserve les suivantes
+ok 507 - BASELINE-06B fresh saute 034–069 mais une base historique 046 conserve les suivantes
+  ---
+  duration_ms: 0.427028
+  type: 'test'
+  ...
+# Subtest: BOOTSTRAP-10 la baseline 071 et ses migrations additives forment une séquence continue
+ok 508 - BOOTSTRAP-10 la baseline 071 et ses migrations additives forment une séquence continue
+  ---
+  duration_ms: 33.318532
+  type: 'test'
+  ...
+# Subtest: BOOT-01/02 fresh baseline_001_071 ne rejoue rien et reste idempotente
+ok 509 - BOOT-01/02 fresh baseline_001_071 ne rejoue rien et reste idempotente
+  ---
+  duration_ms: 3.239602
+  type: 'test'
+  ...
+# Subtest: BOOT-03 historique baseline 48 + 49 applique 050 à 058
+ok 510 - BOOT-03 historique baseline 48 + 49 applique 050 à 058
+  ---
+  duration_ms: 0.480971
+  type: 'test'
+  ...
+# Subtest: BOOT-04 ligne 034 redondante sous baseline 48 reste sans effet
+ok 511 - BOOT-04 ligne 034 redondante sous baseline 48 reste sans effet
+  ---
+  duration_ms: 0.411797
+  type: 'test'
+  ...
+# Subtest: BOOT-05 FAILED_PARTIAL 035 couvert ne rend pas 035 candidate
+ok 512 - BOOT-05 FAILED_PARTIAL 035 couvert ne rend pas 035 candidate
+  ---
+  duration_ms: 0.319793
+  type: 'test'
+  ...
+# Subtest: BOOT-06 FAILED_PARTIAL 050 post-baseline reste une candidate bloquante
+ok 513 - BOOT-06 FAILED_PARTIAL 050 post-baseline reste une candidate bloquante
+  ---
+  duration_ms: 0.167753
+  type: 'test'
+  ...
+# Subtest: BOOT-07 sans baseline les lignes individuelles gouvernent normalement
+ok 514 - BOOT-07 sans baseline les lignes individuelles gouvernent normalement
+  ---
+  duration_ms: 13.997299
+  type: 'test'
+  ...
+# Subtest: BOOT-08 sans baseline FAILED_PARTIAL 035 reste une candidate bloquante
+ok 515 - BOOT-08 sans baseline FAILED_PARTIAL 035 reste une candidate bloquante
+  ---
+  duration_ms: 0.185796
+  type: 'test'
+  ...
+# Subtest: BOOT-09 baseline 51 applique seulement 052
+ok 516 - BOOT-09 baseline 51 applique seulement 052
+  ---
+  duration_ms: 0.203951
+  type: 'test'
+  ...
+# Subtest: BOOT-09B baseline 52 applique seulement 053
+ok 517 - BOOT-09B baseline 52 applique seulement 053
+  ---
+  duration_ms: 0.174695
+  type: 'test'
+  ...
+# Subtest: BOOT-09C baseline 53 applique 054 à 056
+ok 518 - BOOT-09C baseline 53 applique 054 à 056
+  ---
+  duration_ms: 0.171165
+  type: 'test'
+  ...
+# Subtest: BOOT-09D baseline 55 applique seulement 056
+ok 519 - BOOT-09D baseline 55 applique seulement 056
+  ---
+  duration_ms: 28.946815
+  type: 'test'
+  ...
+# Subtest: BOOT-10 baseline 60 tolère une trace individuelle redondante
+ok 520 - BOOT-10 baseline 60 tolère une trace individuelle redondante
+  ---
+  duration_ms: 0.274726
+  type: 'test'
+  ...
+# Subtest: BOOTSTRAP-05/06/07 les dérives checksum compatibles avertissent et les incompatibilités DDL bloquent
+ok 521 - BOOTSTRAP-05/06/07 les dérives checksum compatibles avertissent et les incompatibilités DDL bloquent
+  ---
+  duration_ms: 1.044743
+  type: 'test'
+  ...
+# Subtest: BASELINE-06C le provisioning T1–T4 est central, idempotent et raccordé à seed:admin
+ok 522 - BASELINE-06C le provisioning T1–T4 est central, idempotent et raccordé à seed:admin
+  ---
+  duration_ms: 0.417487
+  type: 'test'
+  ...
+# Subtest: BASELINE-07 Docker initialise un volume vide avec baseline puis seed uniquement
+ok 523 - BASELINE-07 Docker initialise un volume vide avec baseline puis seed uniquement
+  ---
+  duration_ms: 12.126669
+  type: 'test'
+  ...
+# Subtest: BASELINE-08 l’historique 001–033 reste traçable et la prochaine version est 034
+ok 524 - BASELINE-08 l’historique 001–033 reste traçable et la prochaine version est 034
+  ---
+  duration_ms: 0.683889
+  type: 'test'
+  ...
+# Subtest: BASELINE-09 le baseline est l’unique source consolidée active
+ok 525 - BASELINE-09 le baseline est l’unique source consolidée active
+  ---
+  duration_ms: 0.324236
+  type: 'test'
+  ...
+# Subtest: DB-UNIFY-01 aucune source active ne dépend de l’ancien backend Database
+ok 526 - DB-UNIFY-01 aucune source active ne dépend de l’ancien backend Database
+  ---
+  duration_ms: 699.06642
+  type: 'test'
+  ...
+# Subtest: DB-UNIFY-02 baseline chargé depuis backend-node/database/baseline
+ok 527 - DB-UNIFY-02 baseline chargé depuis backend-node/database/baseline
+  ---
+  duration_ms: 0.364834
+  type: 'test'
+  ...
+# Subtest: DB-UNIFY-03 seed chargé depuis backend-node/database/seeds
+ok 528 - DB-UNIFY-03 seed chargé depuis backend-node/database/seeds
+  ---
+  duration_ms: 0.406882
+  type: 'test'
+  ...
+# Subtest: DB-UNIFY-04 migrations futures chargées depuis backend-node/database/migrations
+ok 529 - DB-UNIFY-04 migrations futures chargées depuis backend-node/database/migrations
+  ---
+  duration_ms: 0.214963
+  type: 'test'
+  ...
+# Subtest: DB-UNIFY-05 les migrations 001–033 ne sont jamais candidates au runner
+ok 530 - DB-UNIFY-05 les migrations 001–033 ne sont jamais candidates au runner
+  ---
+  duration_ms: 0.353768
+  type: 'test'
+  ...
+# Subtest: DB-UNIFY-06 034 est reconnue comme prochaine migration
+ok 531 - DB-UNIFY-06 034 est reconnue comme prochaine migration
+  ---
+  duration_ms: 0.248443
+  type: 'test'
+  ...
+# Subtest: DB-UNIFY-07 Docker utilise uniquement backend-node/database
+ok 532 - DB-UNIFY-07 Docker utilise uniquement backend-node/database
+  ---
+  duration_ms: 0.175724
+  type: 'test'
+  ...
+# Subtest: DB-UNIFY-08 le backend Express ne dépend pas du dossier NestJS
+ok 533 - DB-UNIFY-08 le backend Express ne dépend pas du dossier NestJS
+  ---
+  duration_ms: 0.241804
+  type: 'test'
+  ...
+# Subtest: DB-UNIFY-09 la base ambiguë reste fail-safe
+ok 534 - DB-UNIFY-09 la base ambiguë reste fail-safe
+  ---
+  duration_ms: 8.196049
+  type: 'test'
+  ...
+# Subtest: DB-UNIFY-10 baseline et seed restent sans secret ni donnée métier
+ok 535 - DB-UNIFY-10 baseline et seed restent sans secret ni donnée métier
+  ---
+  duration_ms: 5.221459
+  type: 'test'
+  ...
+# Subtest: DEL-CAND-01/08 : rôle dynamique quelconque et permission effective donnent accès
+ok 536 - DEL-CAND-01/08 : rôle dynamique quelconque et permission effective donnent accès
+  ---
+  duration_ms: 422.778764
+  type: 'test'
+  ...
+# Subtest: DEL-CAND-02/07 : nom métier sans permission ne donne pas accès
+ok 537 - DEL-CAND-02/07 : nom métier sans permission ne donne pas accès
+  ---
+  duration_ms: 201.021899
+  type: 'test'
+  ...
+# Subtest: DEL-CAND-03 : utilisateur inactif exclu
+ok 538 - DEL-CAND-03 : utilisateur inactif exclu
+  ---
+  duration_ms: 185.144281
+  type: 'test'
+  ...
+# Subtest: DEL-CAND-04 : rôle inactif exclu
+ok 539 - DEL-CAND-04 : rôle inactif exclu
+  ---
+  duration_ms: 143.037064
+  type: 'test'
+  ...
+# Subtest: DEL-CAND-05 : autre agence exclue
+ok 540 - DEL-CAND-05 : autre agence exclue
+  ---
+  duration_ms: 140.48857
+  type: 'test'
+  ...
+# Subtest: DEL-CAND-06 : vrai Super Admin système exclu, homonyme dynamique conservé
+ok 541 - DEL-CAND-06 : vrai Super Admin système exclu, homonyme dynamique conservé
+  ---
+  duration_ms: 99.177128
+  type: 'test'
+  ...
+# Subtest: une vente hors du périmètre ne divulgue aucun candidat
+ok 542 - une vente hors du périmètre ne divulgue aucun candidat
+  ---
+  duration_ms: 101.78159
+  type: 'test'
+  ...
+# Subtest: CONC-CHK-01..08 transactions MySQL 8.4 réelles
+ok 543 - CONC-CHK-01..08 transactions MySQL 8.4 réelles # SKIP
+  ---
+  duration_ms: 1.432864
+  type: 'test'
+  ...
+# Subtest: CHK-CONF-01..14 catégories, items, statut et ordre sont concession-scopés
+ok 544 - CHK-CONF-01..14 catégories, items, statut et ordre sont concession-scopés
+  ---
+  duration_ms: 4.586683
+  type: 'test'
+  ...
+# Subtest: CHK-CONF-15..20 RBAC configuration délégable et sans bypass
+ok 545 - CHK-CONF-15..20 RBAC configuration délégable et sans bypass
+  ---
+  duration_ms: 0.613235
+  type: 'test'
+  ...
+# Subtest: CHK-RUN-01..09 snapshot relationnel, idempotent et immuable vis-à-vis du catalogue
+ok 546 - CHK-RUN-01..09 snapshot relationnel, idempotent et immuable vis-à-vis du catalogue
+  ---
+  duration_ms: 0.846956
+  type: 'test'
+  ...
+# Subtest: CHK-RUN-10..20 mutations, progression et finalisation sont backend-authoritative
+ok 547 - CHK-RUN-10..20 mutations, progression et finalisation sont backend-authoritative
+  ---
+  duration_ms: 1.196959
+  type: 'test'
+  ...
+# Subtest: CHK-INT-01..10 financial gate, PV snapshot et Treasury indépendant
+ok 548 - CHK-INT-01..10 financial gate, PV snapshot et Treasury indépendant
+  ---
+  duration_ms: 0.892159
+  type: 'test'
+  ...
+# Subtest: migration 062 backfill uniquement depuis preuves historiques
+ok 549 - migration 062 backfill uniquement depuis preuves historiques
+  ---
+  duration_ms: 0.432624
+  type: 'test'
+  ...
+# Subtest: SEC-01/02 la configuration collective exige une autorisation centrale
+ok 550 - SEC-01/02 la configuration collective exige une autorisation centrale
+  ---
+  duration_ms: 5.025588
+  type: 'test'
+  ...
+# Subtest: SEC-03/04 lecture et gestion exigent des permissions distinctes
+ok 551 - SEC-03/04 lecture et gestion exigent des permissions distinctes
+  ---
+  duration_ms: 2.349157
+  type: 'test'
+  ...
+# Subtest: SEC-05/06 catégories et éléments sont verrouillés dans la transaction centrale
+ok 552 - SEC-05/06 catégories et éléments sont verrouillés dans la transaction centrale
+  ---
+  duration_ms: 0.735531
+  type: 'test'
+  ...
+# Subtest: SEC-06B la modification d’un type restaure son association de catégorie sans sortir de la concession
+ok 553 - SEC-06B la modification d’un type restaure son association de catégorie sans sortir de la concession
+  ---
+  duration_ms: 0.29396
+  type: 'test'
+  ...
+# Subtest: SEC-07/08 le contexte central reste borné à la concession active
+ok 554 - SEC-07/08 le contexte central reste borné à la concession active
+  ---
+  duration_ms: 0.45156
+  type: 'test'
+  ...
+# Subtest: SEC-09/10 aucune permission non pertinente ni bypass de rôle local
+ok 555 - SEC-09/10 aucune permission non pertinente ni bypass de rôle local
+  ---
+  duration_ms: 0.390509
+  type: 'test'
+  ...
+# Subtest: RACE-01 finalisation gagnante: le PATCH attendu est refusé
+ok 556 - RACE-01 finalisation gagnante: le PATCH attendu est refusé
+  ---
+  duration_ms: 4.082331
+  type: 'test'
+  ...
+# Subtest: RACE-02 PATCH gagnant: la finalisation constate l item incomplet
+ok 557 - RACE-02 PATCH gagnant: la finalisation constate l item incomplet
+  ---
+  duration_ms: 0.596167
+  type: 'test'
+  ...
+# Subtest: RACE-03 le code verrouille toujours livraison puis instance et préserve l invariant
+ok 558 - RACE-03 le code verrouille toujours livraison puis instance et préserve l invariant
+  ---
+  duration_ms: 3.107258
+  type: 'test'
+  ...
+# Subtest: D1/D2 les URL statique et API sans JWT restent inaccessibles
+ok 559 - D1/D2 les URL statique et API sans JWT restent inaccessibles
+  ---
+  duration_ms: 616.494201
+  type: 'test'
+  ...
+# Subtest: D3-D10 permissions, scopes, Super Admin système et anti-IDOR
+ok 560 - D3-D10 permissions, scopes, Super Admin système et anti-IDOR
+  ---
+  duration_ms: 395.046822
+  type: 'test'
+  ...
+# Subtest: D11/D12 traversal et fichier manquant sont refusés proprement
+ok 561 - D11/D12 traversal et fichier manquant sont refusés proprement
+  ---
+  duration_ms: 41.326208
+  type: 'test'
+  ...
+# Subtest: U1-U6 contenu réel PDF/PNG/JPEG, types interdits et limite
+ok 562 - U1-U6 contenu réel PDF/PNG/JPEG, types interdits et limite
+  ---
+  duration_ms: 365.166591
+  type: 'test'
+  ...
+# Subtest: U7/U8 les noms traversal, Unicode et double extension n’influencent pas le chemin physique
+ok 563 - U7/U8 les noms traversal, Unicode et double extension n’influencent pas le chemin physique
+  ---
+  duration_ms: 10.797962
+  type: 'test'
+  ...
+# Subtest: U9/U10 permission absente et scope upload incorrect sont refusés avant persistance
+ok 564 - U9/U10 permission absente et scope upload incorrect sont refusés avant persistance
+  ---
+  duration_ms: 110.620363
+  type: 'test'
+  ...
+# Subtest: DEL-01/06/08/09/11/23/24/25/26/33 autorisations entièrement dynamiques
+ok 565 - DEL-01/06/08/09/11/23/24/25/26/33 autorisations entièrement dynamiques
+  ---
+  duration_ms: 19.060593
+  type: 'test'
+  ...
+# Subtest: DEL-02/03/04/05 seuls AGENCY et OWN sont liés à agence active
+ok 566 - DEL-02/03/04/05 seuls AGENCY et OWN sont liés à agence active
+  ---
+  duration_ms: 17.557929
+  type: 'test'
+  ...
+# Subtest: DEL-07 planification et affectation sont bornées à la vente et à agence
+ok 567 - DEL-07 planification et affectation sont bornées à la vente et à agence
+  ---
+  duration_ms: 0.530195
+  type: 'test'
+  ...
+# Subtest: DEL-10/12/13/14/15/18/19/20/35 finalisation transactionnelle autoritaire
+ok 568 - DEL-10/12/13/14/15/18/19/20/35 finalisation transactionnelle autoritaire
+  ---
+  duration_ms: 5.888365
+  type: 'test'
+  ...
+# Subtest: DEL-16/17/21/31 Livraison ne mute aucun paiement et masque les détails financiers
+ok 569 - DEL-16/17/21/31 Livraison ne mute aucun paiement et masque les détails financiers
+  ---
+  duration_ms: 3.766366
+  type: 'test'
+  ...
+# Subtest: DEL-22/32 exposition minimale sans pouvoir Client ou Vente implicite
+ok 570 - DEL-22/32 exposition minimale sans pouvoir Client ou Vente implicite
+  ---
+  duration_ms: 0.867429
+  type: 'test'
+  ...
+# Subtest: DEL-34 documents et PV appliquent permissions et scope
+ok 571 - DEL-34 documents et PV appliquent permissions et scope
+  ---
+  duration_ms: 0.453255
+  type: 'test'
+  ...
+# Subtest: CONC-DEL-01..05 et CLOSE-DEL-01..04 transactions MySQL réelles
+ok 572 - CONC-DEL-01..05 et CLOSE-DEL-01..04 transactions MySQL réelles # SKIP
+  ---
+  duration_ms: 1.409734
+  type: 'test'
+  ...
+# Subtest: DEL-FIN-01/02/03/04 politique normale soldée et impayé sans autorisation
+ok 573 - DEL-FIN-01/02/03/04 politique normale soldée et impayé sans autorisation
+  ---
+  duration_ms: 4.338641
+  type: 'test'
+  ...
+# Subtest: DEL-FIN-12/13/31/32/33 snapshot couvre une baisse mais pas une hausse
+ok 574 - DEL-FIN-12/13/31/32/33 snapshot couvre une baisse mais pas une hausse
+  ---
+  duration_ms: 0.815162
+  type: 'test'
+  ...
+# Subtest: DEL-FIN-30 finalisation marque USED dans la transaction
+ok 575 - DEL-FIN-30 finalisation marque USED dans la transaction
+  ---
+  duration_ms: 0.889264
+  type: 'test'
+  ...
+# Subtest: DEL-FIN-05..24 RBAC, idempotence, audit et neutralité financière
+ok 576 - DEL-FIN-05..24 RBAC, idempotence, audit et neutralité financière
+  ---
+  duration_ms: 1.075855
+  type: 'test'
+  ...
+# Subtest: DEL-FIN-18/19/20/34/35/36/37 validations et historique
+ok 577 - DEL-FIN-18/19/20/34/35/36/37 validations et historique
+  ---
+  duration_ms: 0.469712
+  type: 'test'
+  ...
+# Subtest: DEL-FIN-21/43/44/45/46 GED et PV officiel réutilisés
+ok 578 - DEL-FIN-21/43/44/45/46 GED et PV officiel réutilisés
+  ---
+  duration_ms: 0.663199
+  type: 'test'
+  ...
+# Subtest: DEL-FIN migration 060 et baseline convergent
+ok 579 - DEL-FIN migration 060 et baseline convergent
+  ---
+  duration_ms: 1.887054
+  type: 'test'
+  ...
+# Subtest: heure métier conservée 2026-11-14T08:00
+ok 580 - heure métier conservée 2026-11-14T08:00
+  ---
+  duration_ms: 2.796339
+  type: 'test'
+  ...
+# Subtest: heure métier conservée 2026-11-14T15:00
+ok 581 - heure métier conservée 2026-11-14T15:00
+  ---
+  duration_ms: 0.394275
+  type: 'test'
+  ...
+# Subtest: heure métier conservée 2026-11-14T23:30
+ok 582 - heure métier conservée 2026-11-14T23:30
+  ---
+  duration_ms: 0.263521
+  type: 'test'
+  ...
+# Subtest: heure métier conservée 2026-12-01 00:15:59
+ok 583 - heure métier conservée 2026-12-01 00:15:59
+  ---
+  duration_ms: 0.239646
+  type: 'test'
+  ...
+# Subtest: refuse les instants UTC et les dates civiles impossibles
+ok 584 - refuse les instants UTC et les dates civiles impossibles
+  ---
+  duration_ms: 2.6057
+  type: 'test'
+  ...
+# Subtest: CONC-SVC-01 double ajout même request ID
+ok 585 - CONC-SVC-01 double ajout même request ID # SKIP
+  ---
+  duration_ms: 12.008564
+  type: 'test'
+  ...
+# Subtest: CONC-SVC-02 ajout vs prix catalogue
+ok 586 - CONC-SVC-02 ajout vs prix catalogue # SKIP
+  ---
+  duration_ms: 0.266727
+  type: 'test'
+  ...
+# Subtest: CONC-SVC-03 facturation sans doublon
+ok 587 - CONC-SVC-03 facturation sans doublon # SKIP
+  ---
+  duration_ms: 0.179691
+  type: 'test'
+  ...
+# Subtest: CONC-SVC-04 ajout vs paiement conserve une exposition exacte
+ok 588 - CONC-SVC-04 ajout vs paiement conserve une exposition exacte # SKIP
+  ---
+  duration_ms: 0.528787
+  type: 'test'
+  ...
+# Subtest: CONC-SVC-05 ajout invalide une autorisation Lot 6 trop basse
+ok 589 - CONC-SVC-05 ajout invalide une autorisation Lot 6 trop basse # SKIP
+  ---
+  duration_ms: 0.251745
+  type: 'test'
+  ...
+# Subtest: CONC-SVC-06 ajout vs finalisation est sérialisé
+ok 590 - CONC-SVC-06 ajout vs finalisation est sérialisé # SKIP
+  ---
+  duration_ms: 0.182256
+  type: 'test'
+  ...
+# Subtest: DEL-SVC-01..07 catalogue configurable, désactivation et snapshots
+ok 591 - DEL-SVC-01..07 catalogue configurable, désactivation et snapshots
+  ---
+  duration_ms: 24.927452
+  type: 'test'
+  ...
+# Subtest: DEL-SVC-08..16 ressource Delivery et vraie facture complémentaire immuable
+ok 592 - DEL-SVC-08..16 ressource Delivery et vraie facture complémentaire immuable
+  ---
+  duration_ms: 0.548571
+  type: 'test'
+  ...
+# Subtest: DEL-SVC-09/10/47/48/49 provenance structurée et transaction atomique
+ok 593 - DEL-SVC-09/10/47/48/49 provenance structurée et transaction atomique
+  ---
+  duration_ms: 0.262993
+  type: 'test'
+  ...
+# Subtest: DEL-SVC-11/12/17..21 aucun faux paiement, Billing et Treasury réutilisés
+ok 594 - DEL-SVC-11/12/17..21 aucun faux paiement, Billing et Treasury réutilisés
+  ---
+  duration_ms: 10.342593
+  type: 'test'
+  ...
+# Subtest: DEL-SVC-22/23 devise et prix sont autoritaires côté backend
+ok 595 - DEL-SVC-22/23 devise et prix sont autoritaires côté backend
+  ---
+  duration_ms: 0.437292
+  type: 'test'
+  ...
+# Subtest: DEL-SVC-24..30 RBAC dynamique, scopes et SUPER_ADMIN canonique
+ok 596 - DEL-SVC-24..30 RBAC dynamique, scopes et SUPER_ADMIN canonique
+  ---
+  duration_ms: 0.526697
+  type: 'test'
+  ...
+# Subtest: DEL-SVC-31..35 idempotence, multiplicité et concurrence protégées
+ok 597 - DEL-SVC-31..35 idempotence, multiplicité et concurrence protégées
+  ---
+  duration_ms: 0.734245
+  type: 'test'
+  ...
+# Subtest: DEL-SVC-36..41 exposition agrégée et finalisation sérialisée
+ok 598 - DEL-SVC-36..41 exposition agrégée et finalisation sérialisée
+  ---
+  duration_ms: 8.656894
+  type: 'test'
+  ...
+# Subtest: DEL-SVC-42..46 PV informatif, GED, audit et realtime post-commit
+ok 599 - DEL-SVC-42..46 PV informatif, GED, audit et realtime post-commit
+  ---
+  duration_ms: 0.797682
+  type: 'test'
+  ...
+# Subtest: DEL-SVC-50 migration 061 et baseline convergent
+ok 600 - DEL-SVC-50 migration 061 et baseline convergent
+  ---
+  duration_ms: 6.244612
+  type: 'test'
+  ...
+# Subtest: DEL-MILE-01..04 refuse inférieur et accepte égal ou supérieur avec message métier
+ok 601 - DEL-MILE-01..04 refuse inférieur et accepte égal ou supérieur avec message métier
+  ---
+  duration_ms: 4.791633
+  type: 'test'
+  ...
+# Subtest: DEL-SIGN empreinte reproductible depuis un timestamp canonique
+ok 602 - DEL-SIGN empreinte reproductible depuis un timestamp canonique
+  ---
+  duration_ms: 0.530321
+  type: 'test'
+  ...
+# Subtest: DEL-CHK-01..06 catégories, phases, persistance et verrou post-livraison
+ok 603 - DEL-CHK-01..06 catégories, phases, persistance et verrou post-livraison
+  ---
+  duration_ms: 3.57774
+  type: 'test'
+  ...
+# Subtest: DEL-DOC-01..04 documents GED restent distincts des items snapshotés et immuables
+ok 604 - DEL-DOC-01..04 documents GED restent distincts des items snapshotés et immuables
+  ---
+  duration_ms: 3.647989
+  type: 'test'
+  ...
+# Subtest: DEL-SIGN-01..06 et DEL-FINAL-01..06 transaction unique et autoritaire
+ok 605 - DEL-SIGN-01..06 et DEL-FINAL-01..06 transaction unique et autoritaire
+  ---
+  duration_ms: 4.809384
+  type: 'test'
+  ...
+# Subtest: DEL-PDF prévoit les signatures manuscrites sans dessiner de capture client
+ok 606 - DEL-PDF prévoit les signatures manuscrites sans dessiner de capture client
+  ---
+  duration_ms: 10.017869
+  type: 'test'
+  ...
+# Subtest: DEL-PLAN responsable obligatoire de même agence et détenteur de permission
+ok 607 - DEL-PLAN responsable obligatoire de même agence et détenteur de permission
+  ---
+  duration_ms: 0.869569
+  type: 'test'
+  ...
+# Subtest: financialCsv produit un CSV français UTF-8 sûr sans altérer les nombres négatifs
+ok 608 - financialCsv produit un CSV français UTF-8 sûr sans altérer les nombres négatifs
+  ---
+  duration_ms: 27.412889
+  type: 'test'
+  ...
+# Subtest: les exports de reporting et facturation restent francisés et protégés
+ok 609 - les exports de reporting et facturation restent francisés et protégés
+  ---
+  duration_ms: 321.026938
+  type: 'test'
+  ...
+# Subtest: les annulations de facture et de vente produisent une archive canonique idempotente
+ok 610 - les annulations de facture et de vente produisent une archive canonique idempotente
+  ---
+  duration_ms: 2.877711
+  type: 'test'
+  ...
+# Subtest: les GET officiels ne déclenchent aucun archivage
+ok 611 - les GET officiels ne déclenchent aucun archivage
+  ---
+  duration_ms: 1.277007
+  type: 'test'
+  ...
+# Subtest: les générateurs officiels de remboursement et annulation conservent agence, auteur et empreinte
+ok 612 - les générateurs officiels de remboursement et annulation conservent agence, auteur et empreinte
+  ---
+  duration_ms: 0.541553
+  type: 'test'
+  ...
+# Subtest: ID-DOC-01/02 le NIU reste tax_identifier sans nouveau NIU ou NIF
+ok 613 - ID-DOC-01/02 le NIU reste tax_identifier sans nouveau NIU ou NIF
+  ---
+  duration_ms: 2.406937
+  type: 'test'
+  ...
+# Subtest: ID-DOC-03/04/05 RCCM, RIB et site sont persistés et relus par le modèle canonique
+ok 614 - ID-DOC-03/04/05 RCCM, RIB et site sont persistés et relus par le modèle canonique
+  ---
+  duration_ms: 0.589357
+  type: 'test'
+  ...
+# Subtest: ID-DOC-06 validation normalise les valeurs et rejette longueurs et sites invalides
+ok 615 - ID-DOC-06 validation normalise les valeurs et rejette longueurs et sites invalides
+  ---
+  duration_ms: 827.819995
+  type: 'test'
+  ...
+# Subtest: ID-DOC-07/08 identité commune expose le légal concession et les coordonnées agence
+ok 616 - ID-DOC-07/08 identité commune expose le légal concession et les coordonnées agence
+  ---
+  duration_ms: 15.73465
+  type: 'test'
+  ...
+# Subtest: ID-DOC-09/10 écriture protégée par permission centrale persistée sans rôle codé
+ok 617 - ID-DOC-09/10 écriture protégée par permission centrale persistée sans rôle codé
+  ---
+  duration_ms: 20.901566
+  type: 'test'
+  ...
+# Subtest: PDF-FOOTER-01..05 valeurs absentes sans séparateurs orphelins
+ok 618 - PDF-FOOTER-01..05 valeurs absentes sans séparateurs orphelins
+  ---
+  duration_ms: 7.025764
+  type: 'test'
+  ...
+# Subtest: PDF-FOOTER-06..08 valeurs longues restent prises en charge par une taille adaptative
+ok 619 - PDF-FOOTER-06..08 valeurs longues restent prises en charge par une taille adaptative
+  ---
+  duration_ms: 4.019807
+  type: 'test'
+  ...
+# Subtest: PDF-FOOTER-09..12 rendu multipage, logo/header et réserve footer
+ok 620 - PDF-FOOTER-09..12 rendu multipage, logo/header et réserve footer
+  ---
+  duration_ms: 726.445897
+  type: 'test'
+  ...
+# Subtest: ID-DOC-11 nouveaux documents consomment l’identité légale étendue
+ok 621 - ID-DOC-11 nouveaux documents consomment l’identité légale étendue
+  ---
+  duration_ms: 36.296568
+  type: 'test'
+  ...
+# Subtest: ID-DOC-12..17 archives historiques restent autoritaires pour preview et download
+ok 622 - ID-DOC-12..17 archives historiques restent autoritaires pour preview et download
+  ---
+  duration_ms: 2.31913
+  type: 'test'
+  ...
+# Subtest: LOGO-01..04 un logo configuré rend les quatre documents sans fallback de production
+ok 623 - LOGO-01..04 un logo configuré rend les quatre documents sans fallback de production
+  ---
+  duration_ms: 15325.866098
+  type: 'test'
+  ...
+# Subtest: LOGO-05..07 snapshot et configuration sont isolés, sans fallback graphique
+ok 624 - LOGO-05..07 snapshot et configuration sont isolés, sans fallback graphique
+  ---
+  duration_ms: 1934.402617
+  type: 'test'
+  ...
+# Subtest: PV-01..10 contenu métier, VIN long, observations, signatures et pagination A4
+ok 625 - PV-01..10 contenu métier, VIN long, observations, signatures et pagination A4
+  ---
+  duration_ms: 6149.808214
+  type: 'test'
+  ...
+# Subtest: PV-07 conserve la signature électronique PNG persistée
+ok 626 - PV-07 conserve la signature électronique PNG persistée
+  ---
+  duration_ms: 2418.667537
+  type: 'test'
+  ...
+# Subtest: PV-06 sans logo reste générable et correctement structuré
+ok 627 - PV-06 sans logo reste générable et correctement structuré
+  ---
+  duration_ms: 10.546712
+  type: 'test'
+  ...
+# Subtest: PV-DESIGN-01 version courte, listes et signatures tiennent sur une page A4
+ok 628 - PV-DESIGN-01 version courte, listes et signatures tiennent sur une page A4
+  ---
+  duration_ms: 3756.801312
+  type: 'test'
+  ...
+# Subtest: PV-DESIGN-02 réserves et contrôles longs conservent pagination et signature
+ok 629 - PV-DESIGN-02 réserves et contrôles longs conservent pagination et signature
+  ---
+  duration_ms: 6565.069141
+  type: 'test'
+  ...
+# Subtest: B3.2 génère les cinq cas PDF avec et sans marques officielles
+ok 630 - B3.2 génère les cinq cas PDF avec et sans marques officielles
+  ---
+  duration_ms: 3016.479042
+  type: 'test'
+  ...
+# Subtest: B3.2.1 persistance multi-documents, HTTP, audit et RBAC sur MySQL 8.4
+ok 631 - B3.2.1 persistance multi-documents, HTTP, audit et RBAC sur MySQL 8.4 # SKIP
+  ---
+  duration_ms: 1.745003
+  type: 'test'
+  ...
+# Subtest: B3.3-01 document une page : zones client et entreprise distinctes
+ok 632 - B3.3-01 document une page : zones client et entreprise distinctes
+  ---
+  duration_ms: 2753.242248
+  type: 'test'
+  ...
+# Subtest: B3.3-02 livraison trois pages : acceptation et marques sur page 3 sans page 4
+ok 633 - B3.3-02 livraison trois pages : acceptation et marques sur page 3 sans page 4
+  ---
+  duration_ms: 1209.739566
+  type: 'test'
+  ...
+# Subtest: B3.3-03 un modèle quatre pages peut cibler explicitement sa zone page 3
+ok 634 - B3.3-03 un modèle quatre pages peut cibler explicitement sa zone page 3
+  ---
+  duration_ms: 949.656237
+  type: 'test'
+  ...
+# Subtest: B3.3-04 fonds blancs : deux ressources et cachet en Multiply
+ok 635 - B3.3-04 fonds blancs : deux ressources et cachet en Multiply
+  ---
+  duration_ms: 529.930263
+  type: 'test'
+  ...
+# Subtest: B3.3-05 transparence : proportions conservées et ressources indépendantes
+ok 636 - B3.3-05 transparence : proportions conservées et ressources indépendantes
+  ---
+  duration_ms: 489.299159
+  type: 'test'
+  ...
+# Subtest: B3.3-06/07 aucune marque non autorisée n’est ajoutée
+ok 637 - B3.3-06/07 aucune marque non autorisée n’est ajoutée
+  ---
+  duration_ms: 199.59078
+  type: 'test'
+  ...
+# Subtest: B3.3-08 signature client absente : zone conservée sans marque fictive
+ok 638 - B3.3-08 signature client absente : zone conservée sans marque fictive
+  ---
+  duration_ms: 131.54041
+  type: 'test'
+  ...
+# Subtest: B3.3-09 bloc proche du saut : acceptation indivisible
+ok 639 - B3.3-09 bloc proche du saut : acceptation indivisible
+  ---
+  duration_ms: 404.675832
+  type: 'test'
+  ...
+# Subtest: B3.3-10 livraison conserve les deux marques officielles et la traçabilité client sans exposer le hash
+ok 640 - B3.3-10 livraison conserve les deux marques officielles et la traçabilité client sans exposer le hash
+  ---
+  duration_ms: 229.081492
+  type: 'test'
+  ...
+# Subtest: B3.3.1-01 signature entreprise mesurée à 4 cm
+ok 641 - B3.3.1-01 signature entreprise mesurée à 4 cm
+  ---
+  duration_ms: 54.882257
+  type: 'test'
+  ...
+# Subtest: B3.3.1-02 signature très large : proportions conservées
+ok 642 - B3.3.1-02 signature très large : proportions conservées
+  ---
+  duration_ms: 41.782316
+  type: 'test'
+  ...
+# Subtest: B3.3.1-03 marges transparentes : contenu visible calibré à 4 cm
+ok 643 - B3.3.1-03 marges transparentes : contenu visible calibré à 4 cm
+  ---
+  duration_ms: 34.677216
+  type: 'test'
+  ...
+# Subtest: B3.3.1-04 cachet rond : zone 4 cm et empreinte 3,8 cm
+ok 644 - B3.3.1-04 cachet rond : zone 4 cm et empreinte 3,8 cm
+  ---
+  duration_ms: 13.475456
+  type: 'test'
+  ...
+# Subtest: B3.3.1-05 cachet rectangulaire non déformé dans le carré
+ok 645 - B3.3.1-05 cachet rectangulaire non déformé dans le carré
+  ---
+  duration_ms: 36.087552
+  type: 'test'
+  ...
+# Subtest: B3.3.1-06 grandes marges blanches : empreinte visible non réduite
+ok 646 - B3.3.1-06 grandes marges blanches : empreinte visible non réduite
+  ---
+  duration_ms: 183.673803
+  type: 'test'
+  ...
+# Subtest: B3.3.1-07 cachet transparent centré dans sa zone physique
+ok 647 - B3.3.1-07 cachet transparent centré dans sa zone physique
+  ---
+  duration_ms: 12.948918
+  type: 'test'
+  ...
+# Subtest: B3.3.1-08 superposition : ressources séparées et Multiply
+ok 648 - B3.3.1-08 superposition : ressources séparées et Multiply
+  ---
+  duration_ms: 774.831071
+  type: 'test'
+  ...
+# Subtest: B3.3.1-09 identité et fonction restent sous la zone des marques
+ok 649 - B3.3.1-09 identité et fonction restent sous la zone des marques
+  ---
+  duration_ms: 369.501944
+  type: 'test'
+  ...
+# Subtest: B3.3.1-10 livraison multipage : marques sur la page du bloc entreprise
+ok 650 - B3.3.1-10 livraison multipage : marques sur la page du bloc entreprise
+  ---
+  duration_ms: 2508.694825
+  type: 'test'
+  ...
+# Subtest: B3.3.1-11 document commercial : zone client préservée
+ok 651 - B3.3.1-11 document commercial : zone client préservée
+  ---
+  duration_ms: 2919.267926
+  type: 'test'
+  ...
+# Subtest: B3.3.1-12 absence d’une marque : aucune ressource fictive
+ok 652 - B3.3.1-12 absence d’une marque : aucune ressource fictive
+  ---
+  duration_ms: 281.348735
+  type: 'test'
+  ...
+# Subtest: LOT13-E2E production HTTP, sécurité, historique et concurrence MySQL
+ok 653 - LOT13-E2E production HTTP, sécurité, historique et concurrence MySQL # SKIP
+  ---
+  duration_ms: 2.02425
+  type: 'test'
+  ...
+# Subtest: LOT13-SCHEMA versionne séparément signatures User, cachets et snapshots
+ok 654 - LOT13-SCHEMA versionne séparément signatures User, cachets et snapshots
+  ---
+  duration_ms: 9.477872
+  type: 'test'
+  ...
+# Subtest: LOT13-RBAC permissions canoniques et seul SUPER_ADMIN système initial
+ok 655 - LOT13-RBAC permissions canoniques et seul SUPER_ADMIN système initial
+  ---
+  duration_ms: 0.769186
+  type: 'test'
+  ...
+# Subtest: SIG-02/03/04/10 sécurité raster privée, contenu et taille contrôlés
+ok 656 - SIG-02/03/04/10 sécurité raster privée, contenu et taille contrôlés
+  ---
+  duration_ms: 1.189291
+  type: 'test'
+  ...
+# Subtest: SIG-05/06/07 remplacement et révocation conservent les fichiers historiques
+ok 657 - SIG-05/06/07 remplacement et révocation conservent les fichiers historiques
+  ---
+  duration_ms: 0.425898
+  type: 'test'
+  ...
+# Subtest: SIG-08/09 signature propre seulement et User actif à l’utilisation
+ok 658 - SIG-08/09 signature propre seulement et User actif à l’utilisation
+  ---
+  duration_ms: 3.261516
+  type: 'test'
+  ...
+# Subtest: STAMP-04/05/07 cachet actif, versionné et borné par scopes dynamiques
+ok 659 - STAMP-04/05/07 cachet actif, versionné et borné par scopes dynamiques
+  ---
+  duration_ms: 1.601956
+  type: 'test'
+  ...
+# Subtest: DOCSIG PV seulement, versions figées, archive et snapshot immuables
+ok 660 - DOCSIG PV seulement, versions figées, archive et snapshot immuables
+  ---
+  duration_ms: 1.588647
+  type: 'test'
+  ...
+# Subtest: AUDIT aucun binaire dans metadata et aucune mutation financière Lot13
+ok 661 - AUDIT aucun binaire dans metadata et aucune mutation financière Lot13
+  ---
+  duration_ms: 0.995908
+  type: 'test'
+  ...
+# Subtest: LOT2 migration additive: catégories, rôles, politiques et snapshots
+ok 662 - LOT2 migration additive: catégories, rôles, politiques et snapshots
+  ---
+  duration_ms: 4.43252
+  type: 'test'
+  ...
+# Subtest: LOT2 conserve le stockage et le versionnement existants
+ok 663 - LOT2 conserve le stockage et le versionnement existants
+  ---
+  duration_ms: 0.614028
+  type: 'test'
+  ...
+# Subtest: LOT2 résolution déterministe et contrôle serveur des cachets
+ok 664 - LOT2 résolution déterministe et contrôle serveur des cachets
+  ---
+  duration_ms: 1.966758
+  type: 'test'
+  ...
+# Subtest: CORRECTIF-SC-001 lecture des politiques utilise un prédicat agence/concession dédié
+ok 665 - CORRECTIF-SC-001 lecture des politiques utilise un prédicat agence/concession dédié
+  ---
+  duration_ms: 2.423098
+  type: 'test'
+  ...
+# Subtest: CORRECTIF-SC-002 chaque formulaire de politique possède sa mutation indépendante et des libellés français
+ok 666 - CORRECTIF-SC-002 chaque formulaire de politique possède sa mutation indépendante et des libellés français
+  ---
+  duration_ms: 1.569262
+  type: 'test'
+  ...
+# Subtest: CORRECTIF-SC-003 résolution de signature utilise une affectation active dans l’agence du document
+ok 667 - CORRECTIF-SC-003 résolution de signature utilise une affectation active dans l’agence du document
+  ---
+  duration_ms: 5.440342
+  type: 'test'
+  ...
+# Subtest: CORRECTIF-SC-004 la livraison exige une autorisation de rôle active pour le cachet
+ok 668 - CORRECTIF-SC-004 la livraison exige une autorisation de rôle active pour le cachet
+  ---
+  duration_ms: 5.808641
+  type: 'test'
+  ...
+# Subtest: B3.2 affectations multi-documents additives et rétrocompatibles
+ok 669 - B3.2 affectations multi-documents additives et rétrocompatibles
+  ---
+  duration_ms: 10.671638
+  type: 'test'
+  ...
+# Subtest: LOT2 documents officiels intégrés et historique jamais recalculé
+ok 670 - LOT2 documents officiels intégrés et historique jamais recalculé
+  ---
+  duration_ms: 6.621107
+  type: 'test'
+  ...
+# Subtest: LOT2 interface: import ou dessin, catégories, politiques et rôles
+ok 671 - LOT2 interface: import ou dessin, catégories, politiques et rôles
+  ---
+  duration_ms: 10.785682
+  type: 'test'
+  ...
+# Subtest: LOT2 aucune extension RBAC parallèle
+ok 672 - LOT2 aucune extension RBAC parallèle
+  ---
+  duration_ms: 0.584499
+  type: 'test'
+  ...
+# Subtest: RECU-01 les paiements partiels et finaux restent des reçus distincts
+ok 673 - RECU-01 les paiements partiels et finaux restent des reçus distincts
+  ---
+  duration_ms: 6269.246521
+  type: 'test'
+  ...
+# Subtest: RECU-02 logo invalide puis configuré, et génération sans logo
+ok 674 - RECU-02 logo invalide puis configuré, et génération sans logo
+  ---
+  duration_ms: 749.845688
+  type: 'test'
+  ...
+# Subtest: DOC-01/02/03 preview inline et téléchargement attachment restent protégés
+ok 675 - DOC-01/02/03 preview inline et téléchargement attachment restent protégés
+  ---
+  duration_ms: 10.944674
+  type: 'test'
+  ...
+# Subtest: DOC-04/05/06 les contrôles centralisés permission, scope et absence sont conservés
+ok 676 - DOC-04/05/06 les contrôles centralisés permission, scope et absence sont conservés
+  ---
+  duration_ms: 0.932385
+  type: 'test'
+  ...
+# Subtest: DOC-07/08 vérification de contenu PDF et images, refus des formats non supportés
+ok 677 - DOC-07/08 vérification de contenu PDF et images, refus des formats non supportés
+  ---
+  duration_ms: 13.694195
+  type: 'test'
+  ...
+# Subtest: DOC-09 path traversal reste impossible
+ok 678 - DOC-09 path traversal reste impossible
+  ---
+  duration_ms: 0.876688
+  type: 'test'
+  ...
+# Subtest: DOC-10..14 les pièces finalisées exigent archive officielle, hash et retry idempotent
+ok 679 - DOC-10..14 les pièces finalisées exigent archive officielle, hash et retry idempotent
+  ---
+  duration_ms: 90.442308
+  type: 'test'
+  ...
+# Subtest: DOC-16 seules les indisponibilités rejouables sont converties en 503
+ok 680 - DOC-16 seules les indisponibilités rejouables sont converties en 503
+  ---
+  duration_ms: 12.913587
+  type: 'test'
+  ...
+# Subtest: DOC-15 téléchargement historique demeure disponible
+ok 681 - DOC-15 téléchargement historique demeure disponible
+  ---
+  duration_ms: 0.482223
+  type: 'test'
+  ...

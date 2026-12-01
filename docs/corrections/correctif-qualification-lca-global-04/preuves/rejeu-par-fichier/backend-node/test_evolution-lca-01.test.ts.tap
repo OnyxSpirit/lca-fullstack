@@ -1,0 +1,40 @@
+TAP version 13
+# Subtest: EVO-01/02 bloque les nouveaux devis et conserve la pro forma directe
+ok 1 - EVO-01/02 bloque les nouveaux devis et conserve la pro forma directe
+  ---
+  duration_ms: 1.754572
+  type: 'test'
+  ...
+# Subtest: EVO-04..09 commandes quantitatives, fiches sans VIN, réception et pagination
+ok 2 - EVO-04..09 commandes quantitatives, fiches sans VIN, réception et pagination
+  ---
+  duration_ms: 0.464348
+  type: 'test'
+  ...
+# Subtest: EVO-10 ajoute Démonstration sans le compter disponible
+ok 3 - EVO-10 ajoute Démonstration sans le compter disponible
+  ---
+  duration_ms: 0.29217
+  type: 'test'
+  ...
+# Subtest: EVO-11 omet réellement le prédicat statut pour Tous les statuts
+ok 4 - EVO-11 omet réellement le prédicat statut pour Tous les statuts
+  ---
+  duration_ms: 0.239311
+  type: 'test'
+  ...
+# Subtest: EVO-12/13 toutes les photos pour une fiche, une représentative par véhicule distinct
+ok 5 - EVO-12/13 toutes les photos pour une fiche, une représentative par véhicule distinct
+  ---
+  duration_ms: 16.14692
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 346.448674

@@ -1,0 +1,70 @@
+TAP version 13
+# Subtest: FIN07-01..05 importe BOM, point-virgule, virgule et mapping configurable
+ok 1 - FIN07-01..05 importe BOM, point-virgule, virgule et mapping configurable
+  ---
+  duration_ms: 4.826665
+  type: 'test'
+  ...
+# Subtest: FIN07-06..10 refuse montants, dates, compte/devise et empreinte active
+ok 2 - FIN07-06..10 refuse montants, dates, compte/devise et empreinte active
+  ---
+  duration_ms: 0.934266
+  type: 'test'
+  ...
+# Subtest: FIN07-11..15 aperçu, doublons, workflow et correspondance exacte
+ok 3 - FIN07-11..15 aperçu, doublons, workflow et correspondance exacte
+  ---
+  duration_ms: 0.412342
+  type: 'test'
+  ...
+# Subtest: FIN07-16..20 ambiguïtés, manuel, écarts et POSTED
+ok 4 - FIN07-16..20 ambiguïtés, manuel, écarts et POSTED
+  ---
+  duration_ms: 0.407099
+  type: 'test'
+  ...
+# Subtest: FIN07-21..25 unicité, annulation, motif et idempotence
+ok 5 - FIN07-21..25 unicité, annulation, motif et idempotence
+  ---
+  duration_ms: 0.296904
+  type: 'test'
+  ...
+# Subtest: FIN07-26..30 concurrence, inconnus, frais et soldes bancaires
+ok 6 - FIN07-26..30 concurrence, inconnus, frais et soldes bancaires
+  ---
+  duration_ms: 0.253296
+  type: 'test'
+  ...
+# Subtest: FIN07-31..35 solde Treasury, écarts, transit, transferts et agences
+ok 7 - FIN07-31..35 solde Treasury, écarts, transit, transferts et agences
+  ---
+  duration_ms: 0.445913
+  type: 'test'
+  ...
+# Subtest: FIN07-36..40 agences, devises, permissions, OWN et CSV
+ok 8 - FIN07-36..40 agences, devises, permissions, OWN et CSV
+  ---
+  duration_ms: 0.284621
+  type: 'test'
+  ...
+# Subtest: FIN07-41..45 confidentialité, source, audit et immutabilité Treasury
+ok 9 - FIN07-41..45 confidentialité, source, audit et immutabilité Treasury
+  ---
+  duration_ms: 0.940323
+  type: 'test'
+  ...
+# Subtest: FIN07-46..50 réimport, concurrence import, décimales et API SQL
+ok 10 - FIN07-46..50 réimport, concurrence import, décimales et API SQL
+  ---
+  duration_ms: 0.825295
+  type: 'test'
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 10
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 275.312066

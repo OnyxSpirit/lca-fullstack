@@ -1,0 +1,34 @@
+TAP version 13
+# Subtest: test/crm-dynamic-rbac.test.ts
+ok 1 - test/crm-dynamic-rbac.test.ts
+  ---
+  duration_ms: 748.33076
+  type: 'test'
+  ...
+# Subtest: test/crm-functional-reliability.test.ts
+ok 2 - test/crm-functional-reliability.test.ts
+  ---
+  duration_ms: 835.471544
+  type: 'test'
+  ...
+# Subtest: test/crm-receptionist-assignment.test.ts
+ok 3 - test/crm-receptionist-assignment.test.ts
+  ---
+  duration_ms: 660.120865
+  type: 'test'
+  ...
+# Subtest: test/crm-stabilization.test.ts
+ok 4 - test/crm-stabilization.test.ts
+  ---
+  duration_ms: 283.413182
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1034.291674

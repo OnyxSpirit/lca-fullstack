@@ -1,0 +1,82 @@
+TAP version 13
+# Subtest: SETTINGS-01 lecture et écriture utilisent des permissions distinctes
+ok 1 - SETTINGS-01 lecture et écriture utilisent des permissions distinctes
+  ---
+  duration_ms: 19.831636
+  type: 'test'
+  ...
+# Subtest: SETTINGS-02 OWN est refusé pour les paramètres collectifs
+ok 2 - SETTINGS-02 OWN est refusé pour les paramètres collectifs
+  ---
+  duration_ms: 0.415436
+  type: 'test'
+  ...
+# Subtest: SETTINGS-03 une écriture concession exige une autorisation centrale explicite
+ok 3 - SETTINGS-03 une écriture concession exige une autorisation centrale explicite
+  ---
+  duration_ms: 4.650307
+  type: 'test'
+  ...
+# Subtest: SETTINGS-04 la gestion des agences est réservée au contexte central autorisé
+ok 4 - SETTINGS-04 la gestion des agences est réservée au contexte central autorisé
+  ---
+  duration_ms: 0.315559
+  type: 'test'
+  ...
+# Subtest: SETTINGS-05 la concession est dérivée de l’agence persistée et non du payload
+ok 5 - SETTINGS-05 la concession est dérivée de l’agence persistée et non du payload
+  ---
+  duration_ms: 0.395899
+  type: 'test'
+  ...
+# Subtest: SETTINGS-06 validation métier refuse taux, nombres et forme invalides
+ok 6 - SETTINGS-06 validation métier refuse taux, nombres et forme invalides
+  ---
+  duration_ms: 9.75113
+  type: 'test'
+  ...
+# Subtest: SETTINGS-07 devise, timezone et email sont validés côté backend
+ok 7 - SETTINGS-07 devise, timezone et email sont validés côté backend
+  ---
+  duration_ms: 252.591275
+  type: 'test'
+  ...
+# Subtest: SETTINGS-08 mass assignment est bloqué par des payloads reconstruits
+ok 8 - SETTINGS-08 mass assignment est bloqué par des payloads reconstruits
+  ---
+  duration_ms: 1.548142
+  type: 'test'
+  ...
+# Subtest: SETTINGS-09 résolution hiérarchique agence puis concession puis global
+ok 9 - SETTINGS-09 résolution hiérarchique agence puis concession puis global
+  ---
+  duration_ms: 0.591555
+  type: 'test'
+  ...
+# Subtest: SETTINGS-10 TVA, devise et barèmes sont consommés par Billing et Atelier
+ok 10 - SETTINGS-10 TVA, devise et barèmes sont consommés par Billing et Atelier
+  ---
+  duration_ms: 3.21653
+  type: 'test'
+  ...
+# Subtest: SETTINGS-11 écritures groupées et audit sont transactionnels
+ok 11 - SETTINGS-11 écritures groupées et audit sont transactionnels
+  ---
+  duration_ms: 0.35155
+  type: 'test'
+  ...
+# Subtest: SETTINGS-12 aucun rôle historique ni secret infrastructure ne gouverne Settings
+ok 12 - SETTINGS-12 aucun rôle historique ni secret infrastructure ne gouverne Settings
+  ---
+  duration_ms: 3.376285
+  type: 'test'
+  ...
+1..12
+# tests 12
+# suites 0
+# pass 12
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 798.825462

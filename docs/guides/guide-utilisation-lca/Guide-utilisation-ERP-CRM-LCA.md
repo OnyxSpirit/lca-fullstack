@@ -225,6 +225,8 @@ Le CRM organise la prospection avant la vente. Il conserve les coordonnées, bes
 
 ## 5.1 Pipeline commercial
 
+Pour créer un prospect particulier, renseignez le prénom, le nom et au moins un téléphone ou une adresse e-mail valide. Pour une organisation, renseignez sa dénomination et un moyen de contact. La fiche PDF affiche le besoin, le budget du client, la probabilité et les notes enregistrées.
+
 **Présentation.** Ce sous-module sert à prospect, opportunité, relance, rendez-vous, essai. Il est destiné aux utilisateurs disposant des permissions correspondantes dans l’agence active. Préparez l’identité de la ressource, les dates, références, quantités, montants et justificatifs utiles avant d’ouvrir une création.
 
 **Navigation.** Ouvrez le module parent puis choisissez **`/crm`**. Si l’entrée n’est pas visible, vérifiez l’agence active et faites contrôler vos habilitations ; ne réutilisez pas le compte d’un collègue.
@@ -286,6 +288,8 @@ Le CRM organise la prospection avant la vente. Il conserve les coordonnées, bes
 **Cas pratique.** Exemple fictif : utilisez une référence de formation clairement identifiable, vérifiez l’agence et exécutez seulement l’action nécessaire. Contrôlez ensuite le statut, l’historique et, lorsqu’il existe, le document généré.
 
 ## 5.3 Factures pro forma
+
+Depuis un prospect, utilisez « Créer une pro forma ». Vous pouvez aussi ouvrir une nouvelle pro forma depuis le module et sélectionner un client existant. Sélectionnez le véhicule ou le modèle, contrôlez la quantité et le prix HT, puis enregistrez le brouillon. Vous pouvez le retrouver et ouvrir son PDF. Depuis un prospect déjà lié à un client, la création de vente est accessible selon les permissions, même en l’absence de devis commercial.
 
 **Présentation.** Ce sous-module sert à rechercher, consulter, générer le document. Il est destiné aux utilisateurs disposant des permissions correspondantes dans l’agence active. Préparez l’identité de la ressource, les dates, références, quantités, montants et justificatifs utiles avant d’ouvrir une création.
 
@@ -352,6 +356,8 @@ Le showroom gère l’accueil physique et l’affectation commerciale en temps r
 **Cas pratique.** Exemple fictif : utilisez une référence de formation clairement identifiable, vérifiez l’agence et exécutez seulement l’action nécessaire. Contrôlez ensuite le statut, l’historique et, lorsqu’il existe, le document généré.
 
 ## 6.2 Essai routier
+
+Lorsqu’un prospect ou un client a déjà un essai en cours, le CRM et le Showroom le signalent. Un véhicule engagé dans un essai reste indisponible pour un autre départ. Le Showroom permet à un utilisateur habilité de confirmer le retour dès que le véhicule est rendu. Saisissez un kilométrage égal ou supérieur à celui du départ et enregistrez les observations utiles.
 
 **Présentation.** Ce sous-module sert à planifier, départ, retour, kilométrage. Il est destiné aux utilisateurs disposant des permissions correspondantes dans l’agence active. Préparez l’identité de la ressource, les dates, références, quantités, montants et justificatifs utiles avant d’ouvrir une création.
 
@@ -454,6 +460,8 @@ Le stock véhicules distingue les véhicules neufs, occasions, modèles commanda
 
 ## 8.1 Stock VN et VO
 
+Appliquez les filtres puis ouvrez « Inventaire PDF » pour imprimer tous leurs résultats. Une vignette individuelle ou une illustration identifiée accompagne les renseignements de chaque véhicule. Pour un changement de statut, choisissez le nouveau statut dans la fiche et renseignez le champ « Motif ».
+
 **Présentation.** Ce sous-module sert à créer, filtrer, localiser, transférer, suivre. Il est destiné aux utilisateurs disposant des permissions correspondantes dans l’agence active. Préparez l’identité de la ressource, les dates, références, quantités, montants et justificatifs utiles avant d’ouvrir une création.
 
 **Navigation.** Ouvrez le module parent puis choisissez **`/vehicles`**. Si l’entrée n’est pas visible, vérifiez l’agence active et faites contrôler vos habilitations ; ne réutilisez pas le compte d’un collègue.
@@ -515,6 +523,8 @@ Le stock véhicules distingue les véhicules neufs, occasions, modèles commanda
 **Cas pratique.** Exemple fictif : utilisez une référence de formation clairement identifiable, vérifiez l’agence et exécutez seulement l’action nécessaire. Contrôlez ensuite le statut, l’historique et, lorsqu’il existe, le document généré.
 
 ## 8.3 Fiche véhicule
+
+La fiche A4 reprend les caractéristiques enregistrées et les photos propres au véhicule. Une image proposée par le catalogue ou associée à la commande porte la légende « Illustration du modèle » lorsqu’elle remplace une photo propre.
 
 **Présentation.** Ce sous-module sert à statuts, prix, photos, historique, documents. Il est destiné aux utilisateurs disposant des permissions correspondantes dans l’agence active. Préparez l’identité de la ressource, les dates, références, quantités, montants et justificatifs utiles avant d’ouvrir une création.
 
@@ -776,6 +786,8 @@ Le SAV couvre la réception, le diagnostic, le devis, l’ordre de réparation, 
 
 ## 11.2 Diagnostic gratuit ou payant
 
+Dans le chiffrage d’une pièce, choisissez un montant HT en FCFA ou un pourcentage pour la remise de ligne. Lorsque les frais du diagnostic payant sont déductibles, leur déduction est calculée séparément sur le montant de réparation éligible.
+
 **Présentation.** Ce sous-module sert à ouvrir, tarifer, finaliser, facturer, clôturer. Il est destiné aux utilisateurs disposant des permissions correspondantes dans l’agence active. Préparez l’identité de la ressource, les dates, références, quantités, montants et justificatifs utiles avant d’ouvrir une création.
 
 **Navigation.** Ouvrez le module parent puis choisissez **onglet Diagnostics**. Si l’entrée n’est pas visible, vérifiez l’agence active et faites contrôler vos habilitations ; ne réutilisez pas le compte d’un collègue.
@@ -807,6 +819,8 @@ Le SAV couvre la réception, le diagnostic, le devis, l’ordre de réparation, 
 
 ## 11.3 Devis SAV
 
+À l’émission, vous pouvez ajouter une remise globale après les remises de ligne. Contrôlez le net HT, la TVA et la déduction des frais de diagnostic avant d’enregistrer l’acceptation du client. L’acceptation conserve les montants du devis et les transmet à l’ordre de réparation.
+
 **Présentation.** Ce sous-module sert à chiffrer, émettre, accepter ou refuser. Il est destiné aux utilisateurs disposant des permissions correspondantes dans l’agence active. Préparez l’identité de la ressource, les dates, références, quantités, montants et justificatifs utiles avant d’ouvrir une création.
 
 **Navigation.** Ouvrez le module parent puis choisissez **onglet Devis SAV**. Si l’entrée n’est pas visible, vérifiez l’agence active et faites contrôler vos habilitations ; ne réutilisez pas le compte d’un collègue.
@@ -837,6 +851,8 @@ Le SAV couvre la réception, le diagnostic, le devis, l’ordre de réparation, 
 **Cas pratique.** Exemple fictif : utilisez une référence de formation clairement identifiable, vérifiez l’agence et exécutez seulement l’action nécessaire. Contrôlez ensuite le statut, l’historique et, lorsqu’il existe, le document généré.
 
 ## 11.4 Ordre de réparation
+
+Pendant les travaux, un utilisateur habilité à facturer l’ordre de réparation peut enregistrer une remise commerciale supplémentaire avec un motif. Choisissez une ligne réellement facturable ou toutes les lignes, puis un montant ou un pourcentage. La facture reprend cette remise. Le devis accepté reste consultable avec ses montants d’origine.
 
 **Présentation.** Ce sous-module sert à réception, diagnostic, travaux, contrôle, facture, remise. Il est destiné aux utilisateurs disposant des permissions correspondantes dans l’agence active. Préparez l’identité de la ressource, les dates, références, quantités, montants et justificatifs utiles avant d’ouvrir une création.
 
@@ -997,6 +1013,8 @@ Le magasin relie catalogue, stock, demandes internes, devis clients, achats, ré
 
 ## 12.2 Devis commerciaux
 
+Pour chaque pièce, choisissez un montant HT ou un pourcentage de remise. La remise globale s’applique au net issu des remises de ligne. Vérifiez le devis final avant de l’émettre et avant d’enregistrer son acceptation.
+
 **Présentation.** Ce sous-module sert à créer, émettre, accepter, refuser, imprimer. Il est destiné aux utilisateurs disposant des permissions correspondantes dans l’agence active. Préparez l’identité de la ressource, les dates, références, quantités, montants et justificatifs utiles avant d’ouvrir une création.
 
 **Navigation.** Ouvrez le module parent puis choisissez **onglet Devis pièces**. Si l’entrée n’est pas visible, vérifiez l’agence active et faites contrôler vos habilitations ; ne réutilisez pas le compte d’un collègue.
@@ -1058,6 +1076,8 @@ Le magasin relie catalogue, stock, demandes internes, devis clients, achats, ré
 **Cas pratique.** Exemple fictif : utilisez une référence de formation clairement identifiable, vérifiez l’agence et exécutez seulement l’action nécessaire. Contrôlez ensuite le statut, l’historique et, lorsqu’il existe, le document généré.
 
 ## 12.4 Ventes directes
+
+Les remises d’une ligne sont appliquées avant la remise globale, puis la TVA est calculée sur le net HT. Vérifiez les lignes et les montants avant d’utiliser « Réserver et facturer ». La facture présente les remises appliquées.
 
 **Présentation.** Ce sous-module sert à panier, facture, sortie autorisée. Il est destiné aux utilisateurs disposant des permissions correspondantes dans l’agence active. Préparez l’identité de la ressource, les dates, références, quantités, montants et justificatifs utiles avant d’ouvrir une création.
 
@@ -1575,6 +1595,8 @@ La GED conserve les documents générés ou déposés avec leur contexte et leur
 
 ## 17.1 Documents
 
+Les catégories et types documentaires initialisés utilisent des codes français dans le référentiel. Retrouvez les documents historiques par leur référence, leur type et leur dossier. La francisation du référentiel conserve les relations avec les documents archivés.
+
 **Présentation.** Ce sous-module sert à rechercher, filtrer, consulter, télécharger. Il est destiné aux utilisateurs disposant des permissions correspondantes dans l’agence active. Préparez l’identité de la ressource, les dates, références, quantités, montants et justificatifs utiles avant d’ouvrir une création.
 
 **Navigation.** Ouvrez le module parent puis choisissez **`/documents`**. Si l’entrée n’est pas visible, vérifiez l’agence active et faites contrôler vos habilitations ; ne réutilisez pas le compte d’un collègue.
@@ -1904,6 +1926,8 @@ L’administration relie utilisateurs, agences, rôles, permissions et politique
 Les paramètres définissent les référentiels partagés de la concession. Une modification peut affecter plusieurs modules.
 
 ## 22.1 Paramètres Concession
+
+Dans « Fournisseurs », renseignez le téléphone dans le champ dédié. Dans « Parcs, Showrooms & Garages », le champ Nom propose un exemple selon le type sélectionné pour la création. Le filtre de liste se règle indépendamment. Dans « Contrats », saisissez un intitulé et les paramètres de durée. Le code est généré à la création. Utilisez la recherche et les filtres du tableau pour retrouver les types et ouvrir leurs actions. Dans « Checklist livraison », les catégories et types initiaux portent des codes français.
 
 **Présentation.** Ce sous-module sert à identité, agences, fiscalité, ressources, documents. Il est destiné aux utilisateurs disposant des permissions correspondantes dans l’agence active. Préparez l’identité de la ressource, les dates, références, quantités, montants et justificatifs utiles avant d’ouvrir une création.
 

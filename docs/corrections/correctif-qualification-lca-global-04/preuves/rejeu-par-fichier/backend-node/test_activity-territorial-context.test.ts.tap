@@ -1,0 +1,52 @@
+TAP version 13
+# Subtest: RESOURCE résout une agence et sa concession sans utiliser celles de auteur
+ok 1 - RESOURCE résout une agence et sa concession sans utiliser celles de auteur
+  ---
+  duration_ms: 3.197813
+  type: 'test'
+  ...
+# Subtest: RESOURCE accepte une concession seule
+ok 2 - RESOURCE accepte une concession seule
+  ---
+  duration_ms: 0.364711
+  type: 'test'
+  ...
+# Subtest: EXPLICIT canonise agence/concession et refuse un couple contradictoire
+ok 3 - EXPLICIT canonise agence/concession et refuse un couple contradictoire
+  ---
+  duration_ms: 1.252568
+  type: 'test'
+  ...
+# Subtest: GLOBAL et UNKNOWN restent distincts
+ok 4 - GLOBAL et UNKNOWN restent distincts
+  ---
+  duration_ms: 0.640797
+  type: 'test'
+  ...
+# Subtest: ressource inexistante ou sans rattachement devient UNKNOWN avec motif
+ok 5 - ressource inexistante ou sans rattachement devient UNKNOWN avec motif
+  ---
+  duration_ms: 0.705044
+  type: 'test'
+  ...
+# Subtest: les quatre rendus territoriaux écran/PDF sont explicites
+ok 6 - les quatre rendus territoriaux écran/PDF sont explicites
+  ---
+  duration_ms: 0.310925
+  type: 'test'
+  ...
+# Subtest: migration additive préserve historique et producteurs actifs utilisent le central
+ok 7 - migration additive préserve historique et producteurs actifs utilisent le central
+  ---
+  duration_ms: 6.641313
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 33.910421

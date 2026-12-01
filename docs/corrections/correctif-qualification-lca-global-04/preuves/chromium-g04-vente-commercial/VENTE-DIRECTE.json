@@ -1,0 +1,42 @@
+[
+  {
+    "step": "Réponse authentification",
+    "path": "/api/auth/login",
+    "status": 200
+  },
+  {
+    "step": "Réponse authentification",
+    "path": "/api/auth/me",
+    "status": 200
+  },
+  {
+    "step": "Échec réseau",
+    "path": "/api/sales",
+    "error": "net::ERR_ABORTED"
+  },
+  {
+    "step": "Échec réseau",
+    "path": "/api/leads",
+    "error": "net::ERR_ABORTED"
+  },
+  {
+    "step": "Échec réseau",
+    "path": "/api/vehicles",
+    "error": "net::ERR_ABORTED"
+  },
+  {
+    "step": "Réponse authentification",
+    "path": "/api/auth/me",
+    "status": 200
+  },
+  {
+    "step": "Vente directe créée dans le CRM et retrouvée dans Ventes",
+    "opportunity": "4",
+    "vehicleId": "27",
+    "sale_number": "V-20261201-F29ACA3F",
+    "quotation_id": null,
+    "status": "reserved",
+    "stage": "won",
+    "vehicle_status": "reserved"
+  }
+]

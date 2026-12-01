@@ -1,0 +1,46 @@
+TAP version 13
+# Subtest: ACT-01 migration 068 enrichit le journal autoritatif sans second journal
+ok 1 - ACT-01 migration 068 enrichit le journal autoritatif sans second journal
+  ---
+  duration_ms: 14.383362
+  type: 'test'
+  ...
+# Subtest: ACT-02 migration et seed absorbent exactement la permission active
+ok 2 - ACT-02 migration et seed absorbent exactement la permission active
+  ---
+  duration_ms: 0.479474
+  type: 'test'
+  ...
+# Subtest: ACT-03 API impose RBAC, deux scopes et pagination déterministe côté serveur
+ok 3 - ACT-03 API impose RBAC, deux scopes et pagination déterministe côté serveur
+  ---
+  duration_ms: 0.557514
+  type: 'test'
+  ...
+# Subtest: ACT-04 API masque secrets et dossiers sensibles
+ok 4 - ACT-04 API masque secrets et dossiers sensibles
+  ---
+  duration_ms: 0.425585
+  type: 'test'
+  ...
+# Subtest: ACT-05 aucune journalisation de navigation passive
+ok 5 - ACT-05 aucune journalisation de navigation passive
+  ---
+  duration_ms: 0.515234
+  type: 'test'
+  ...
+# Subtest: ACT-06 sanitation récursive avant écriture et contexte de ressource
+ok 6 - ACT-06 sanitation récursive avant écriture et contexte de ressource
+  ---
+  duration_ms: 24.971147
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 168.80386

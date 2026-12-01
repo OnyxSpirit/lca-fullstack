@@ -1,0 +1,148 @@
+TAP version 13
+# Subtest: RH possède une route et un garde dynamique
+ok 1 - RH possède une route et un garde dynamique
+  ---
+  duration_ms: 18.32098
+  type: 'test'
+  ...
+# Subtest: les six sections fonctionnelles sont présentes et masquées par permission
+ok 2 - les six sections fonctionnelles sont présentes et masquées par permission
+  ---
+  duration_ms: 0.507485
+  type: 'test'
+  ...
+# Subtest: les queries TanStack sont désactivables avant tout appel interdit
+ok 3 - les queries TanStack sont désactivables avant tout appel interdit
+  ---
+  duration_ms: 6.970861
+  type: 'test'
+  ...
+# Subtest: le cache Personnel est cloisonné par utilisateur et scopes RH
+ok 4 - le cache Personnel est cloisonné par utilisateur et scopes RH
+  ---
+  duration_ms: 0.350405
+  type: 'test'
+  ...
+# Subtest: le dossier RH autonome coexiste avec le rattachement explicite depuis un collaborateur
+ok 5 - le dossier RH autonome coexiste avec le rattachement explicite depuis un collaborateur
+  ---
+  duration_ms: 0.713298
+  type: 'test'
+  ...
+# Subtest: les salaires et actions sensibles ont des permissions séparées
+ok 6 - les salaires et actions sensibles ont des permissions séparées
+  ---
+  duration_ms: 0.739746
+  type: 'test'
+  ...
+# Subtest: RH-FIX-03 utilise les référentiels RH et protège les articles inactifs
+ok 7 - RH-FIX-03 utilise les référentiels RH et protège les articles inactifs
+  ---
+  duration_ms: 7.878379
+  type: 'test'
+  ...
+# Subtest: RH-CAT-01/03/04/05/06/08 réserve la gouvernance au scope persisté AGENCY
+ok 8 - RH-CAT-01/03/04/05/06/08 réserve la gouvernance au scope persisté AGENCY
+  ---
+  duration_ms: 1.945409
+  type: 'test'
+  ...
+# Subtest: RH-FIX-03-RECETTE évite le dead-end lorsque le référentiel est vide
+ok 9 - RH-FIX-03-RECETTE évite le dead-end lorsque le référentiel est vide
+  ---
+  duration_ms: 0.891948
+  type: 'test'
+  ...
+# Subtest: RH-CAT-02/03/05/07 remplace tout identifiant technique par le contexte concessionnel autorisé
+ok 10 - RH-CAT-02/03/05/07 remplace tout identifiant technique par le contexte concessionnel autorisé
+  ---
+  duration_ms: 1.250193
+  type: 'test'
+  ...
+# Subtest: RH-FIX-04 distingue concession unique, liste vide et erreur API
+ok 11 - RH-FIX-04 distingue concession unique, liste vide et erreur API
+  ---
+  duration_ms: 0.542818
+  type: 'test'
+  ...
+# Subtest: RH-FIX-05 expose une édition limitée au seuil pour les articles actifs autorisés
+ok 12 - RH-FIX-05 expose une édition limitée au seuil pour les articles actifs autorisés
+  ---
+  duration_ms: 1.084334
+  type: 'test'
+  ...
+# Subtest: RH-FIX-05 utilise un libellé quantitatif et contraint la saisie
+ok 13 - RH-FIX-05 utilise un libellé quantitatif et contraint la saisie
+  ---
+  duration_ms: 0.607481
+  type: 'test'
+  ...
+# Subtest: RH-BUDGET-AGENCY-01 utilise des cibles RH dédiées sans dépendance Settings
+ok 14 - RH-BUDGET-AGENCY-01 utilise des cibles RH dédiées sans dépendance Settings
+  ---
+  duration_ms: 0.436156
+  type: 'test'
+  ...
+# Subtest: RH-BUDGET-AGENCY-01 rend la cible AGENCY lisible, unique et sûre
+ok 15 - RH-BUDGET-AGENCY-01 rend la cible AGENCY lisible, unique et sûre
+  ---
+  duration_ms: 10.216157
+  type: 'test'
+  ...
+# Subtest: RH-BUDGET-CATEGORIES-02 administre sans suppression selon le scope dynamique
+ok 16 - RH-BUDGET-CATEGORIES-02 administre sans suppression selon le scope dynamique
+  ---
+  duration_ms: 5.035573
+  type: 'test'
+  ...
+# Subtest: RH-BUDGET-CATEGORIES-02 remplace les textes libres par des sélecteurs métier
+ok 17 - RH-BUDGET-CATEGORIES-02 remplace les textes libres par des sélecteurs métier
+  ---
+  duration_ms: 3.826476
+  type: 'test'
+  ...
+# Subtest: RH-REPORTING-UI-01 sépare consultation et création de dépense sans libellé ambigu
+ok 18 - RH-REPORTING-UI-01 sépare consultation et création de dépense sans libellé ambigu
+  ---
+  duration_ms: 0.50936
+  type: 'test'
+  ...
+# Subtest: RH-REPORTING-UI-01 cloisonne les caches overview, reporting, budgets et dépenses
+ok 19 - RH-REPORTING-UI-01 cloisonne les caches overview, reporting, budgets et dépenses
+  ---
+  duration_ms: 3.897316
+  type: 'test'
+  ...
+# Subtest: RH-REPORTING-UI-01 affiche des dashboards réels, responsives et permissionnés par absence de section
+ok 20 - RH-REPORTING-UI-01 affiche des dashboards réels, responsives et permissionnés par absence de section
+  ---
+  duration_ms: 0.719618
+  type: 'test'
+  ...
+# Subtest: RH-REPORTING-UI-01 réutilise Recharts sans seconde bibliothèque
+ok 21 - RH-REPORTING-UI-01 réutilise Recharts sans seconde bibliothèque
+  ---
+  duration_ms: 0.35626
+  type: 'test'
+  ...
+# Subtest: RH-FIX-04 affiche la rallonge seulement avec le pouvoir effectif du budget
+ok 22 - RH-FIX-04 affiche la rallonge seulement avec le pouvoir effectif du budget
+  ---
+  duration_ms: 5.667573
+  type: 'test'
+  ...
+# Subtest: RH-FIX-04 présente les montants reproductibles et un historique immuable
+ok 23 - RH-FIX-04 présente les montants reproductibles et un historique immuable
+  ---
+  duration_ms: 1.103443
+  type: 'test'
+  ...
+1..23
+# tests 23
+# suites 0
+# pass 23
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 238.301329

@@ -1,0 +1,46 @@
+TAP version 13
+# Subtest: COM-SALE-01 le wizard s’ouvre plusieurs fois sans setter obsolète ni ReferenceError
+ok 1 - COM-SALE-01 le wizard s’ouvre plusieurs fois sans setter obsolète ni ReferenceError
+  ---
+  duration_ms: 1949.78954
+  type: 'test'
+  ...
+# Subtest: COM-SALE-BUDGET le montant du wizard dépend du véhicule, du devis et de la remise, jamais du budget prospect
+ok 2 - COM-SALE-BUDGET le montant du wizard dépend du véhicule, du devis et de la remise, jamais du budget prospect
+  ---
+  duration_ms: 9.36624
+  type: 'test'
+  ...
+# Subtest: SALE-DETAIL-01/02 affiche montant, payé, reste, statut et tous les règlements
+ok 3 - SALE-DETAIL-01/02 affiche montant, payé, reste, statut et tous les règlements
+  ---
+  duration_ms: 3.848145
+  type: 'test'
+  ...
+# Subtest: SALE-DETAIL-03 billing.payment.collect obtient le chemin Enregistrer un règlement
+ok 4 - SALE-DETAIL-03 billing.payment.collect obtient le chemin Enregistrer un règlement
+  ---
+  duration_ms: 9.109112
+  type: 'test'
+  ...
+# Subtest: SALE-DETAIL-04 sans billing.payment.collect la consultation reste disponible sans action interdite
+ok 5 - SALE-DETAIL-04 sans billing.payment.collect la consultation reste disponible sans action interdite
+  ---
+  duration_ms: 6.790768
+  type: 'test'
+  ...
+# Subtest: COM-SALE-02 une vente sans facture possède un chemin de création prérempli pour le rôle autorisé
+ok 6 - COM-SALE-02 une vente sans facture possède un chemin de création prérempli pour le rôle autorisé
+  ---
+  duration_ms: 3.701617
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2018.997002

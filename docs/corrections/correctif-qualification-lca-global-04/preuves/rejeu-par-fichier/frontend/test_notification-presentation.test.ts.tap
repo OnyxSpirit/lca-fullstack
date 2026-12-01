@@ -1,0 +1,46 @@
+TAP version 13
+# Subtest: P0 traduit les événements connus, dynamiques et fournit un fallback français
+ok 1 - P0 traduit les événements connus, dynamiques et fournit un fallback français
+  ---
+  duration_ms: 2.141859
+  type: 'test'
+  ...
+# Subtest: P0 traduit uniquement les statuts contextualisés connus
+ok 2 - P0 traduit uniquement les statuts contextualisés connus
+  ---
+  duration_ms: 4.056706
+  type: 'test'
+  ...
+# Subtest: P0 préserve références, VIN, noms et texte libre
+ok 3 - P0 préserve références, VIN, noms et texte libre
+  ---
+  duration_ms: 0.354111
+  type: 'test'
+  ...
+# Subtest: P1 catégorise les domaines et traduit les priorités
+ok 4 - P1 catégorise les domaines et traduit les priorités
+  ---
+  duration_ms: 0.4312
+  type: 'test'
+  ...
+# Subtest: P1 limite la navigation aux détails réellement exploitables
+ok 5 - P1 limite la navigation aux détails réellement exploitables
+  ---
+  duration_ms: 0.324153
+  type: 'test'
+  ...
+# Subtest: P1 formate les dates en français et garde un fallback explicite
+ok 6 - P1 formate les dates en français et garde un fallback explicite
+  ---
+  duration_ms: 2.745669
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 102.880919

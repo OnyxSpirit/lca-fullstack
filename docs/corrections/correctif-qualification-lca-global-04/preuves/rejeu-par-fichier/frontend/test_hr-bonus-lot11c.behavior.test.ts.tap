@@ -1,0 +1,52 @@
+TAP version 13
+# Subtest: HR11C-UI-01 fiche employé et workflow
+ok 1 - HR11C-UI-01 fiche employé et workflow
+  ---
+  duration_ms: 8.928051
+  type: 'test'
+  ...
+# Subtest: HR11C-UI-02 montant devise date période motif
+ok 2 - HR11C-UI-02 montant devise date période motif
+  ---
+  duration_ms: 4.612958
+  type: 'test'
+  ...
+# Subtest: HR11C-UI-03 historique et catalogue
+ok 3 - HR11C-UI-03 historique et catalogue
+  ---
+  duration_ms: 0.356496
+  type: 'test'
+  ...
+# Subtest: HR11C-UI-04 administration filtrée et paginée sans contenu GED
+ok 4 - HR11C-UI-04 administration filtrée et paginée sans contenu GED
+  ---
+  duration_ms: 0.413425
+  type: 'test'
+  ...
+# Subtest: HR11C-UI-05 hooks couvrent toutes les transitions
+ok 5 - HR11C-UI-05 hooks couvrent toutes les transitions
+  ---
+  duration_ms: 1.297468
+  type: 'test'
+  ...
+# Subtest: HR11C-UI-06 politique GED dédiée
+ok 6 - HR11C-UI-06 politique GED dédiée
+  ---
+  duration_ms: 7.713993
+  type: 'test'
+  ...
+# Subtest: HR11C-UI-07 prime explicitement non financière
+ok 7 - HR11C-UI-07 prime explicitement non financière
+  ---
+  duration_ms: 0.359541
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 85.117833

@@ -1,0 +1,46 @@
+TAP version 13
+# Subtest: OR-PATH-01 le parcours interne utilise les candidats SAV et filtre CONCESSION
+ok 1 - OR-PATH-01 le parcours interne utilise les candidats SAV et filtre CONCESSION
+  ---
+  duration_ms: 4.798886
+  type: 'test'
+  ...
+# Subtest: OR-PATH-02 UNKNOWN est écarté explicitement sans reclassement
+ok 2 - OR-PATH-02 UNKNOWN est écarté explicitement sans reclassement
+  ---
+  duration_ms: 0.445025
+  type: 'test'
+  ...
+# Subtest: OR-PATH-03 le parcours extérieur impose confirmation client et véhicule
+ok 3 - OR-PATH-03 le parcours extérieur impose confirmation client et véhicule
+  ---
+  duration_ms: 3.02434
+  type: 'test'
+  ...
+# Subtest: OR-PATH-04 le changement de parcours purge les états spécifiques
+ok 4 - OR-PATH-04 le changement de parcours purge les états spécifiques
+  ---
+  duration_ms: 0.563971
+  type: 'test'
+  ...
+# Subtest: OR-PATH-05 le contrat d’origine est transmis à la création
+ok 5 - OR-PATH-05 le contrat d’origine est transmis à la création
+  ---
+  duration_ms: 0.292992
+  type: 'test'
+  ...
+# Subtest: OR-PATH-06 la recherche client est temporisée et utilise identité ou société
+ok 6 - OR-PATH-06 la recherche client est temporisée et utilise identité ou société
+  ---
+  duration_ms: 0.375844
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 71.286151

@@ -1,0 +1,94 @@
+TAP version 13
+# Subtest: 14C2-01 normalisation VIN réelle et stricte
+ok 1 - 14C2-01 normalisation VIN réelle et stricte
+  ---
+  duration_ms: 18.968025
+  type: 'test'
+  ...
+# Subtest: 14C2-02 normalisation immatriculation
+ok 2 - 14C2-02 normalisation immatriculation
+  ---
+  duration_ms: 5.33235
+  type: 'test'
+  ...
+# Subtest: 14C2-03 routes dédiées montées sans frontend
+ok 3 - 14C2-03 routes dédiées montées sans frontend
+  ---
+  duration_ms: 0.562197
+  type: 'test'
+  ...
+# Subtest: 14C2-04 valeurs commerciales imposées côté serveur
+ok 4 - 14C2-04 valeurs commerciales imposées côté serveur
+  ---
+  duration_ms: 0.36431
+  type: 'test'
+  ...
+# Subtest: 14C2-05 création véhicule et association transactionnelle
+ok 5 - 14C2-05 création véhicule et association transactionnelle
+  ---
+  duration_ms: 0.269283
+  type: 'test'
+  ...
+# Subtest: 14C2-06 doublons VIN et plaque différenciés
+ok 6 - 14C2-06 doublons VIN et plaque différenciés
+  ---
+  duration_ms: 3.516763
+  type: 'test'
+  ...
+# Subtest: 14C2-07 nouvelles relations normalisées et historique préservé
+ok 7 - 14C2-07 nouvelles relations normalisées et historique préservé
+  ---
+  duration_ms: 0.376317
+  type: 'test'
+  ...
+# Subtest: 14C2-08 conflits relation et propriétaire
+ok 8 - 14C2-08 conflits relation et propriétaire
+  ---
+  duration_ms: 0.279299
+  type: 'test'
+  ...
+# Subtest: 14C2-09 scopes OWN/AGENCY recoupés avec le client
+ok 9 - 14C2-09 scopes OWN/AGENCY recoupés avec le client
+  ---
+  duration_ms: 11.304872
+  type: 'test'
+  ...
+# Subtest: 14C2-10 cinq permissions sans attribution automatique
+ok 10 - 14C2-10 cinq permissions sans attribution automatique
+  ---
+  duration_ms: 0.842674
+  type: 'test'
+  ...
+# Subtest: 14C2-11 audit contextualisé
+ok 11 - 14C2-11 audit contextualisé
+  ---
+  duration_ms: 0.293052
+  type: 'test'
+  ...
+# Subtest: 14C2-12 protections vente et devis préservées
+ok 12 - 14C2-12 protections vente et devis préservées
+  ---
+  duration_ms: 0.193945
+  type: 'test'
+  ...
+# Subtest: 14C2-13 OR et fiche 360 fusionnent trois sources
+ok 13 - 14C2-13 OR et fiche 360 fusionnent trois sources
+  ---
+  duration_ms: 0.389613
+  type: 'test'
+  ...
+# Subtest: 14C2-14 baseline fraîche absorbe 071
+ok 14 - 14C2-14 baseline fraîche absorbe 071
+  ---
+  duration_ms: 0.179396
+  type: 'test'
+  ...
+1..14
+# tests 14
+# suites 0
+# pass 14
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 376.381913

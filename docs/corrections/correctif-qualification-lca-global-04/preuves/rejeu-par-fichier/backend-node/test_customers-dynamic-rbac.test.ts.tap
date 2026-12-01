@@ -1,0 +1,82 @@
+TAP version 13
+# Subtest: CLIENT-02 OWN repose sur customers.assigned_user_id
+ok 1 - CLIENT-02 OWN repose sur customers.assigned_user_id
+  ---
+  duration_ms: 10.083081
+  type: 'test'
+  ...
+# Subtest: CLIENT-03 AGENCY filtre réellement agency_id
+ok 2 - CLIENT-03 AGENCY filtre réellement agency_id
+  ---
+  duration_ms: 0.53626
+  type: 'test'
+  ...
+# Subtest: CLIENT-04/05 les anciens scopes sont refusés
+ok 3 - CLIENT-04/05 les anciens scopes sont refusés
+  ---
+  duration_ms: 1.16284
+  type: 'test'
+  ...
+# Subtest: CLIENT-08 update OWN utilise l’agence et le propriétaire métier
+ok 4 - CLIENT-08 update OWN utilise l’agence et le propriétaire métier
+  ---
+  duration_ms: 0.307319
+  type: 'test'
+  ...
+# Subtest: CLIENT-09 une recherche commerciale hors OWN est refusée
+ok 5 - CLIENT-09 une recherche commerciale hors OWN est refusée
+  ---
+  duration_ms: 2.12463
+  type: 'test'
+  ...
+# Subtest: CLIENT-01 sans customers.view l’accès est refusé
+ok 6 - CLIENT-01 sans customers.view l’accès est refusé
+  ---
+  duration_ms: 0.608339
+  type: 'test'
+  ...
+# Subtest: CLIENT-06 sans customers.create la création est refusée
+ok 7 - CLIENT-06 sans customers.create la création est refusée
+  ---
+  duration_ms: 0.384227
+  type: 'test'
+  ...
+# Subtest: CLIENT-07 sans customers.update la modification est refusée
+ok 8 - CLIENT-07 sans customers.update la modification est refusée
+  ---
+  duration_ms: 8.849934
+  type: 'test'
+  ...
+# Subtest: CLIENT-10 une fiche hors scope n’est pas sélectionnable par le SQL
+ok 9 - CLIENT-10 une fiche hors scope n’est pas sélectionnable par le SQL
+  ---
+  duration_ms: 0.718462
+  type: 'test'
+  ...
+# Subtest: CLIENT-11/12 aucun rôle historique ne gouverne le runtime Clients
+ok 10 - CLIENT-11/12 aucun rôle historique ne gouverne le runtime Clients
+  ---
+  duration_ms: 56.345325
+  type: 'test'
+  ...
+# Subtest: CLIENT-21 les sous-données 360 sont conditionnées par leurs permissions sources
+ok 11 - CLIENT-21 les sous-données 360 sont conditionnées par leurs permissions sources
+  ---
+  duration_ms: 4.065723
+  type: 'test'
+  ...
+# Subtest: CLIENT-13 le SUPER_ADMIN système ne contourne pas une permission absente
+ok 12 - CLIENT-13 le SUPER_ADMIN système ne contourne pas une permission absente
+  ---
+  duration_ms: 0.492908
+  type: 'test'
+  ...
+1..12
+# tests 12
+# suites 0
+# pass 12
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 108.34658

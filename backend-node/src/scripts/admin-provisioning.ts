@@ -71,15 +71,20 @@ export async function provisionAdmin(pool:Pool,config:AdminProvisioningConfig):P
 
 async function provisionDefaultDeliveryChecklist(connection:PoolConnection,concessionId:number){
   await connection.execute(`INSERT INTO delivery_checklist_categories(concession_id,code,name,description,sort_order,is_active)
-    VALUES (?,'preparation','Préparation du véhicule','Préparation opérationnelle avant remise.',10,TRUE),
-           (?,'quality','Contrôle qualité','Contrôles qualité avant remise.',20,TRUE),
-           (?,'documents','Documents administratifs','Documents et éléments administratifs à remettre.',30,TRUE),
-           (?,'handover','Remise au client','Contrôles et explications lors de la remise.',40,TRUE)
+    VALUES (?,'PREPARATION_DU_VEHICULE','Préparation du véhicule','Préparation opérationnelle avant remise.',10,TRUE),
+           (?,'CONTROLE_QUALITE','Contrôle qualité','Contrôles qualité avant remise.',20,TRUE),
+           (?,'DOCUMENTS_ADMINISTRATIFS','Documents administratifs','Documents et éléments administratifs à remettre.',30,TRUE),
+           (?,'REMISE_AU_CLIENT','Remise au client','Contrôles et explications lors de la remise.',40,TRUE)
     ON DUPLICATE KEY UPDATE name=VALUES(name),description=VALUES(description)`,[concessionId,concessionId,concessionId,concessionId]);
   await connection.execute(`INSERT INTO delivery_checklist_items(category_id,code,name,is_mandatory,sort_order,is_active)
     SELECT category.id,template.template_code,template.item_name,template.is_required,
            ROW_NUMBER() OVER(PARTITION BY category.id ORDER BY template.sort_order,template.id)*10,template.is_active
-    FROM delivery_checklist_categories category JOIN delivery_checklist_templates template ON template.category=category.code AND template.agency_id IS NULL
+    FROM delivery_checklist_categories category JOIN delivery_checklist_templates template ON category.code=CASE template.category
+      WHEN 'preparation' THEN 'PREPARATION_DU_VEHICULE'
+      WHEN 'quality' THEN 'CONTROLE_QUALITE'
+      WHEN 'documents' THEN 'DOCUMENTS_ADMINISTRATIFS'
+      WHEN 'handover' THEN 'REMISE_AU_CLIENT'
+    END AND template.agency_id IS NULL
     WHERE category.concession_id=? AND template.template_code IS NOT NULL
     ON DUPLICATE KEY UPDATE name=VALUES(name),is_mandatory=VALUES(is_mandatory)`,[concessionId]);
 }

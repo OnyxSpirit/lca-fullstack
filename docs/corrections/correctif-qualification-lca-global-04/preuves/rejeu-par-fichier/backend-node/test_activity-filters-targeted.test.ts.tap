@@ -1,0 +1,28 @@
+TAP version 13
+# Subtest: ACT-FLT-01 convertit une journée de Brazzaville en intervalle UTC semi-ouvert
+ok 1 - ACT-FLT-01 convertit une journée de Brazzaville en intervalle UTC semi-ouvert
+  ---
+  duration_ms: 62.589688
+  type: 'test'
+  ...
+# Subtest: ACT-FLT-02 conserve cinq modes réels, action exacte et agrégats compatibles
+ok 2 - ACT-FLT-02 conserve cinq modes réels, action exacte et agrégats compatibles
+  ---
+  duration_ms: 0.494209
+  type: 'test'
+  ...
+# Subtest: ACT-FLT-03 refuse une période inversée et partage le prédicat liste PDF compteur
+ok 3 - ACT-FLT-03 refuse une période inversée et partage le prédicat liste PDF compteur
+  ---
+  duration_ms: 0.362853
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 94.886133

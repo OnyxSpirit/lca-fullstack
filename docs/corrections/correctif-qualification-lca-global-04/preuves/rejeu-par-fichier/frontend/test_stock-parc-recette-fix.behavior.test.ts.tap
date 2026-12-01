@@ -1,0 +1,28 @@
+TAP version 13
+# Subtest: R01 compteurs suivent la vue, restent hors pagination et sont invalidés après transfert
+ok 1 - R01 compteurs suivent la vue, restent hors pagination et sont invalidés après transfert
+  ---
+  duration_ms: 1.911029
+  type: 'test'
+  ...
+# Subtest: R02 création, modification et filtre ne proposent que VN et VO
+ok 2 - R02 création, modification et filtre ne proposent que VN et VO
+  ---
+  duration_ms: 0.717061
+  type: 'test'
+  ...
+# Subtest: R03 Modifier affiche l’affectation et réutilise le workflow protégé de transfert
+ok 3 - R03 Modifier affiche l’affectation et réutilise le workflow protégé de transfert
+  ---
+  duration_ms: 3.263917
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 43.628589

@@ -1,0 +1,40 @@
+TAP version 13
+# Subtest: UI-TREAS-01/02 module masqué et gardé par treasury.view
+ok 1 - UI-TREAS-01/02 module masqué et gardé par treasury.view
+  ---
+  duration_ms: 2.225897
+  type: 'test'
+  ...
+# Subtest: UI-TREAS-03/04 comptes scopés et soldes multidevises fournis par backend
+ok 2 - UI-TREAS-03/04 comptes scopés et soldes multidevises fournis par backend
+  ---
+  duration_ms: 4.879261
+  type: 'test'
+  ...
+# Subtest: UI-TREAS-05/06 journal paginé et filtres principaux
+ok 3 - UI-TREAS-05/06 journal paginé et filtres principaux
+  ---
+  duration_ms: 2.599211
+  type: 'test'
+  ...
+# Subtest: UI-TREAS-07..10 actions protégées par permissions granulaires
+ok 4 - UI-TREAS-07..10 actions protégées par permissions granulaires
+  ---
+  duration_ms: 0.771223
+  type: 'test'
+  ...
+# Subtest: UI-TREAS-11/12 aucun solde éditable ni route générique de mouvement
+ok 5 - UI-TREAS-11/12 aucun solde éditable ni route générique de mouvement
+  ---
+  duration_ms: 0.579143
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 53.468258

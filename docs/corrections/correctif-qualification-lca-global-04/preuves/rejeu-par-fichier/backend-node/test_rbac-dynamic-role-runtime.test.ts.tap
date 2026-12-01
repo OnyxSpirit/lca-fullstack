@@ -1,0 +1,52 @@
+TAP version 13
+# Subtest: RBAC-08 rôle inconnu : ajout, scope et retrait pilotent seuls l’accès
+ok 1 - RBAC-08 rôle inconnu : ajout, scope et retrait pilotent seuls l’accès
+  ---
+  duration_ms: 7.963818
+  type: 'test'
+  ...
+# Subtest: RBAC-09 GLOBAL reste une portée de permission et non un statut Super Admin
+ok 2 - RBAC-09 GLOBAL reste une portée de permission et non un statut Super Admin
+  ---
+  duration_ms: 0.283625
+  type: 'test'
+  ...
+# Subtest: RBAC-10 un faux code SUPER_ADMIN sans is_system ne contourne rien
+ok 3 - RBAC-10 un faux code SUPER_ADMIN sans is_system ne contourne rien
+  ---
+  duration_ms: 0.21668
+  type: 'test'
+  ...
+# Subtest: RBAC-11 un administrateur limité ne délègue ni permission absente ni scope supérieur
+ok 4 - RBAC-11 un administrateur limité ne délègue ni permission absente ni scope supérieur
+  ---
+  duration_ms: 0.840621
+  type: 'test'
+  ...
+# Subtest: RBAC-12 Settings et GED n’autorisent plus par nom de rôle
+ok 5 - RBAC-12 Settings et GED n’autorisent plus par nom de rôle
+  ---
+  duration_ms: 39.77062
+  type: 'test'
+  ...
+# Subtest: RBAC-13 Reporting utilise reporting.view/export sans matrice de rôles
+ok 6 - RBAC-13 Reporting utilise reporting.view/export sans matrice de rôles
+  ---
+  duration_ms: 0.53648
+  type: 'test'
+  ...
+# Subtest: le PDF vente utilise les mêmes permissions et scopes que la consultation
+ok 7 - le PDF vente utilise les mêmes permissions et scopes que la consultation
+  ---
+  duration_ms: 0.461076
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 649.443834

@@ -1,0 +1,46 @@
+TAP version 13
+# Subtest: PARITY-01..10 et SEC-01..11 sélectionnent réellement les destinataires selon crm.prospect.view
+ok 1 - PARITY-01..10 et SEC-01..11 sélectionnent réellement les destinataires selon crm.prospect.view
+  ---
+  duration_ms: 8.867485
+  type: 'test'
+  ...
+# Subtest: REALTIME VISIBILITY ⊆ HTTP READ VISIBILITY avec Lead A et Opportunity B divergent
+ok 2 - REALTIME VISIBILITY ⊆ HTTP READ VISIBILITY avec Lead A et Opportunity B divergent
+  ---
+  duration_ms: 0.797299
+  type: 'test'
+  ...
+# Subtest: le routage utilise uniquement les rooms utilisateur et la permission persistée
+ok 3 - le routage utilise uniquement les rooms utilisateur et la permission persistée
+  ---
+  duration_ms: 1.288489
+  type: 'test'
+  ...
+# Subtest: payload CRM minimal et sans donnée métier sensible
+ok 4 - payload CRM minimal et sans donnée métier sensible
+  ---
+  duration_ms: 1.709896
+  type: 'test'
+  ...
+# Subtest: TX-01..05 chaque publication métier est placée après la transaction et reste best-effort
+ok 5 - TX-01..05 chaque publication métier est placée après la transaction et reste best-effort
+  ---
+  duration_ms: 3.66956
+  type: 'test'
+  ...
+# Subtest: RTCRM-01..09 les neuf familles convergentes publient le hint générique
+ok 6 - RTCRM-01..09 les neuf familles convergentes publient le hint générique
+  ---
+  duration_ms: 4.900726
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 70.931514

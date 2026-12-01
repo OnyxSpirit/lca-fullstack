@@ -1,0 +1,92 @@
+TAP version 13
+# {"id":"MAG-011","status":400,"quotations":0}
+# {"id":"MAG-012","status":409,"quotations":0}
+# [GED] document généré {
+#   sourceKey: 'part-quotation:47:issued:v1',
+#   documentId: '355',
+#   entityType: 'customer',
+#   entityId: '119'
+# }
+# {"id":"LIV-018","status":409,"receipts":0,"received":0,"movements":0}
+# {"id":"LIV-014","status":400,"receipts":0,"received":0,"movements":0}
+# {"id":"LIV-015","status":400,"receipts":0,"received":0,"movements":0}
+# {"id":"LIV-019","quantity":0,"status":400,"receipts":0,"received":0,"movements":0}
+# {"id":"LIV-020","quantity":-1,"status":400,"receipts":0,"received":0,"movements":0}
+# {"id":"LIV-021","status":404,"receipts":0,"received":0,"movements":0}
+# {"id":"LIV-016","status":409,"receipts":0,"received":0,"movements":0,"stockRows":0}
+# {"id":"LIV-012","status":409,"receipts":0,"received":0,"movements":0}
+# [GED] document généré {
+#   sourceKey: 'parts-purchase-receipt:135:finalized:v1',
+#   documentId: '356',
+#   entityType: 'purchase_order_receipt',
+#   entityId: '135'
+# }
+# {"id":"LIV-001-RELIQUAT","ordered":4,"received":2,"delivered":0}
+# {"id":"LIV-013","status":200,"sameReceipt":true,"receipts":1,"received":2,"movements":1,"stock":2}
+# {"id":"APPRO-011","status":400,"reservations":0,"stock":[2,0]}
+# {"id":"APPRO-012","status":400,"reservations":0,"stock":[2,0]}
+# {"id":"APPRO-009","status":409,"reservations":0,"orderedStock":[2,0],"alternateStocks":[[6,0],[6,0]]}
+# {"id":"RBAC-011","status":409,"reservations":0,"orderedStock":[2,0],"alternateStocks":[[6,0],[6,0]]}
+# {"id":"APPRO-010","status":409,"reservations":0,"orderedStock":[2,0],"alternateStocks":[[6,0],[6,0]]}
+# {"id":"APPRO-006","status":409,"stock":[2,0]}
+# {"id":"APPRO-008","statuses":[201,409],"reservations":1,"stock":[2,2]}
+# {"id":"APPRO-007","status":200,"stock":[2,2],"sameReservation":true}
+# {"id":"LIV-009","status":409,"created":0,"stock":[2,2]}
+# {"id":"LIV-017","status":409,"deliveries":0,"movements":0,"delivered":0,"stock":[2,2]}
+# {"id":"LIV-010","status":200,"sameDelivery":true,"movements":1,"stock":[1,1]}
+# {"id":"LIV-011","statuses":[201,409],"deliveries":2,"movements":2,"stock":[0,0]}
+# {"id":"LIV-004","ordered":4,"delivered":2,"remaining":2}
+# {"id":"DIAG-008","status":409,"step":"D02","completed":false,"closed":false}
+# {"id":"DIAG-009","status":409,"step":"D02","completed":false,"closed":false}
+# {"id":"DIAG-010","status":409,"step":"D02","completed":false,"closed":false}
+# {"id":"DIAG-011","status":409,"step":"D02","pricingAccepted":true}
+# {"id":"FACT-013-STATE","step":"D04","finalized":true,"free":true,"total":0}
+# {"id":"FACT-013-GED","agencyArchivesUnchanged":true}
+# {"id":"FACT-013","status":409,"step":"D04","invoices":0}
+# {"id":"DIAG-012","status":200,"mode":"FREE","ht":0,"tax":0,"total":0,"deductible":false}
+# {"id":"DIAG-013","status":200,"step":"D02","mode":"PAID","ht":10000,"tax":1800,"total":11800,"deductible":true}
+# {"id":"DED-007","status":200,"total":11800,"deductible":false}
+# {"id":"DED-008","status":200,"total":11800,"deductible":true}
+# {"id":"DIAG-014","status":200,"step":"D02","mode":"FREE","ht":0,"tax":0,"total":0,"deductible":false}
+# {"id":"DIAG-015","status":400,"pricingUnchanged":true}
+# {"id":"FISC-007","status":400,"pricingUnchanged":true}
+# {"id":"FISC-008","status":200,"tax":0,"total":10000,"justificationPersisted":true}
+# {"id":"FISC-009","status":200,"tax":1800,"total":11800,"justificationCleared":true}
+# {"id":"FISC-010","status":200,"ht":1000.07,"tax":180.01,"total":1180.08}
+# {"id":"FISC-011","status":200,"mode":"PAID","ht":0.01,"tax":0,"total":0.01}
+# {"id":"DIAG-016","status":409,"step":"D04","total":29500}
+# {"id":"FACT-006","status":404,"invoices":0}
+# [GED] document généré {
+#   sourceKey: 'invoice:169:issued:v2',
+#   documentId: '357',
+#   entityType: 'invoice',
+#   entityId: '169'
+# }
+# {"id":"FACT-007-GED","archiveCount":1,"sameIdentityAndHash":true}
+# {"id":"FACT-007","status":200,"sameInvoice":true,"invoices":1,"balance":29500}
+# {"id":"FACT-008","lines":1,"ht":25000,"taxRate":18,"tax":4500,"linkedToDiagnostic":true}
+# {"id":"FACT-011","agencyRate":20,"invoiceRate":18,"tax":4500}
+# {"id":"FACT-012","customerMatches":true,"agencyMatches":true,"currency":"XAF"}
+# [GED] document généré {
+#   sourceKey: 'invoice:170:issued:v2',
+#   documentId: '359',
+#   entityType: 'invoice',
+#   entityId: '170'
+# }
+# {"id":"FACT-009","status":201,"tax":0,"total":10000,"balance":10000,"diagnosticJustificationPreserved":true}
+# {"id":"FACT-010","lines":1,"taxRate":0,"tax":0,"lineTotal":10000}
+# Subtest: SAV-MAGASIN-03 — devis Magasin HTTP/MySQL, rupture, concurrence, PDF GED et cloisonnement
+ok 1 - SAV-MAGASIN-03 — devis Magasin HTTP/MySQL, rupture, concurrence, PDF GED et cloisonnement
+  ---
+  duration_ms: 3436.14765
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5517.495835

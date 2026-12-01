@@ -1,0 +1,40 @@
+TAP version 13
+# Subtest: la garde comptable accepte toute permission de fonctionnalité
+ok 1 - la garde comptable accepte toute permission de fonctionnalité
+  ---
+  duration_ms: 1.757285
+  type: 'test'
+  ...
+# Subtest: le changement agence resynchronise l’onglet et vide déjà le cache global
+ok 2 - le changement agence resynchronise l’onglet et vide déjà le cache global
+  ---
+  duration_ms: 0.264237
+  type: 'test'
+  ...
+# Subtest: la réouverture utilise une modale et non prompt
+ok 3 - la réouverture utilise une modale et non prompt
+  ---
+  duration_ms: 0.228428
+  type: 'test'
+  ...
+# Subtest: le rapprochement avancé, profils et limites sont exposés
+ok 4 - le rapprochement avancé, profils et limites sont exposés
+  ---
+  duration_ms: 0.645701
+  type: 'test'
+  ...
+# Subtest: le rapport Excel conserve extension xlsx
+ok 5 - le rapport Excel conserve extension xlsx
+  ---
+  duration_ms: 0.354171
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 24.432643

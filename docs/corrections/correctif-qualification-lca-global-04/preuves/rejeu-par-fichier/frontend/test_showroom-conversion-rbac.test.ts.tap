@@ -1,0 +1,46 @@
+TAP version 13
+# Subtest: RBAC-CONVERT-01 status NON / visitor NON masque la conversion
+ok 1 - RBAC-CONVERT-01 status NON / visitor NON masque la conversion
+  ---
+  duration_ms: 1.537561
+  type: 'test'
+  ...
+# Subtest: RBAC-CONVERT-02 status OUI / visitor NON masque la conversion
+ok 2 - RBAC-CONVERT-02 status OUI / visitor NON masque la conversion
+  ---
+  duration_ms: 0.280135
+  type: 'test'
+  ...
+# Subtest: RBAC-CONVERT-03 status NON / visitor OUI autorise une visite convertible
+ok 3 - RBAC-CONVERT-03 status NON / visitor OUI autorise une visite convertible
+  ---
+  duration_ms: 0.264472
+  type: 'test'
+  ...
+# Subtest: RBAC-CONVERT-04 status OUI / visitor OUI autorise une visite convertible
+ok 4 - RBAC-CONVERT-04 status OUI / visitor OUI autorise une visite convertible
+  ---
+  duration_ms: 0.242176
+  type: 'test'
+  ...
+# Subtest: RBAC-CONVERT-05 conserve les conditions métier de conversion
+ok 5 - RBAC-CONVERT-05 conserve les conditions métier de conversion
+  ---
+  duration_ms: 0.518621
+  type: 'test'
+  ...
+# Subtest: RBAC-CONVERT-06 conversion et clôture conservent leurs permissions distinctes
+ok 6 - RBAC-CONVERT-06 conversion et clôture conservent leurs permissions distinctes
+  ---
+  duration_ms: 0.560751
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 26.591125

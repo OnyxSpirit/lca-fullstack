@@ -1,0 +1,82 @@
+TAP version 13
+# Subtest: NOTIF-01 les endpoints séparent consultation, lecture, archivage et suppression
+ok 1 - NOTIF-01 les endpoints séparent consultation, lecture, archivage et suppression
+  ---
+  duration_ms: 12.184297
+  type: 'test'
+  ...
+# Subtest: NOTIF-02 la liste dérive sa visibilité du RBAC et les mutations restent liées au user authentifié
+ok 2 - NOTIF-02 la liste dérive sa visibilité du RBAC et les mutations restent liées au user authentifié
+  ---
+  duration_ms: 0.358925
+  type: 'test'
+  ...
+# Subtest: NOTIF-02B les opérations normales excluent archives et suppressions logiques
+ok 3 - NOTIF-02B les opérations normales excluent archives et suppressions logiques
+  ---
+  duration_ms: 0.291362
+  type: 'test'
+  ...
+# Subtest: NOTIF-03 filtres SQL paramétrés, pagination bornée et ordre newest-first
+ok 4 - NOTIF-03 filtres SQL paramétrés, pagination bornée et ordre newest-first
+  ---
+  duration_ms: 9.330558
+  type: 'test'
+  ...
+# Subtest: NOTIF-04 la création refuse cible inactive et contenu invalide puis persiste avant émission
+ok 5 - NOTIF-04 la création refuse cible inactive et contenu invalide puis persiste avant émission
+  ---
+  duration_ms: 0.542105
+  type: 'test'
+  ...
+# Subtest: NOTIF-05 la sélection collective dépend des permissions/scopes persistées
+ok 6 - NOTIF-05 la sélection collective dépend des permissions/scopes persistées
+  ---
+  duration_ms: 0.397033
+  type: 'test'
+  ...
+# Subtest: NOTIF-06 les rooms privées et le payload temps réel sont minimaux
+ok 7 - NOTIF-06 les rooms privées et le payload temps réel sont minimaux
+  ---
+  duration_ms: 0.415432
+  type: 'test'
+  ...
+# Subtest: NOTIF-07 authentification socket relit utilisateur actif, agence et permissions persistées
+ok 8 - NOTIF-07 authentification socket relit utilisateur actif, agence et permissions persistées
+  ---
+  duration_ms: 0.442448
+  type: 'test'
+  ...
+# Subtest: NOTIF-08 la désactivation coupe immédiatement les sockets privés
+ok 9 - NOTIF-08 la désactivation coupe immédiatement les sockets privés
+  ---
+  duration_ms: 7.350473
+  type: 'test'
+  ...
+# Subtest: NOTIF-09 les producteurs nominatifs ciblent directement l’utilisateur sans rôle
+ok 10 - NOTIF-09 les producteurs nominatifs ciblent directement l’utilisateur sans rôle
+  ---
+  duration_ms: 0.731567
+  type: 'test'
+  ...
+# Subtest: NOTIF-10 Showroom ne notifie que si l’affectation change après verrou
+ok 11 - NOTIF-10 Showroom ne notifie que si l’affectation change après verrou
+  ---
+  duration_ms: 0.280438
+  type: 'test'
+  ...
+# Subtest: NOTIF-11 aucun nom de rôle métier ne gouverne le service Notifications
+ok 12 - NOTIF-11 aucun nom de rôle métier ne gouverne le service Notifications
+  ---
+  duration_ms: 0.246733
+  type: 'test'
+  ...
+1..12
+# tests 12
+# suites 0
+# pass 12
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 310.232447

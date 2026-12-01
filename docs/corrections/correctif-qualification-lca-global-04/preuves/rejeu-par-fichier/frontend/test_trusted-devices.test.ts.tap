@@ -1,0 +1,34 @@
+TAP version 13
+# Subtest: TRUST-FE-01 consentement explicite, décoché par défaut et affichage pertinent
+ok 1 - TRUST-FE-01 consentement explicite, décoché par défaut et affichage pertinent
+  ---
+  duration_ms: 4.86109
+  type: 'test'
+  ...
+# Subtest: TRUST-FE-02 récupération exclut la confiance
+ok 2 - TRUST-FE-02 récupération exclut la confiance
+  ---
+  duration_ms: 0.469878
+  type: 'test'
+  ...
+# Subtest: TRUST-FE-03 cookie jamais accessible au store et credentials HTTP activés
+ok 3 - TRUST-FE-03 cookie jamais accessible au store et credentials HTTP activés
+  ---
+  duration_ms: 0.679788
+  type: 'test'
+  ...
+# Subtest: TRUST-FE-04 consentement transmis sans réinitialisation avant la requête
+ok 4 - TRUST-FE-04 consentement transmis sans réinitialisation avant la requête
+  ---
+  duration_ms: 0.693217
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 61.733126

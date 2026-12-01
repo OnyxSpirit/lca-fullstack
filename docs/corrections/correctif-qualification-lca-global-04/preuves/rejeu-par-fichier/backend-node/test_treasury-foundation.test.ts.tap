@@ -1,0 +1,82 @@
+TAP version 13
+# Subtest: TREAS-01..05 comptes et catégories protégés et non supprimables
+ok 1 - TREAS-01..05 comptes et catégories protégés et non supprimables
+  ---
+  duration_ms: 51.637423
+  type: 'test'
+  ...
+# Subtest: TREAS-06..08 montants exacts strictement positifs
+ok 2 - TREAS-06..08 montants exacts strictement positifs
+  ---
+  duration_ms: 0.458816
+  type: 'test'
+  ...
+# Subtest: TREAS-09..12 solde exclusivement dérivé des mouvements POSTED
+ok 3 - TREAS-09..12 solde exclusivement dérivé des mouvements POSTED
+  ---
+  duration_ms: 0.435954
+  type: 'test'
+  ...
+# Subtest: TREAS-13/14 idempotence historique 054 puis renforcement global additif 056
+ok 4 - TREAS-13/14 idempotence historique 054 puis renforcement global additif 056
+  ---
+  duration_ms: 0.292271
+  type: 'test'
+  ...
+# Subtest: TREAS-15..18 transfert atomique, neutre et sans FX
+ok 5 - TREAS-15..18 transfert atomique, neutre et sans FX
+  ---
+  duration_ms: 30.761786
+  type: 'test'
+  ...
+# Subtest: TREAS-19..26 reversals append-only et ouverture traçable
+ok 6 - TREAS-19..26 reversals append-only et ouverture traçable
+  ---
+  duration_ms: 0.722233
+  type: 'test'
+  ...
+# Subtest: TREAS-27..31 scopes dynamiques et vrai Super Admin
+ok 7 - TREAS-27..31 scopes dynamiques et vrai Super Admin
+  ---
+  duration_ms: 22.85674
+  type: 'test'
+  ...
+# Subtest: TREAS-32/33 journal paginé et filtrable
+ok 8 - TREAS-32/33 journal paginé et filtrable
+  ---
+  duration_ms: 0.56916
+  type: 'test'
+  ...
+# Subtest: TREAS-34 audit des opérations sensibles via le service centralisé
+ok 9 - TREAS-34 audit des opérations sensibles via le service centralisé
+  ---
+  duration_ms: 0.904931
+  type: 'test'
+  ...
+# Subtest: TREAS-35..38 les raccordements restent explicites et sans écriture implicite à la création d’une dépense
+ok 10 - TREAS-35..38 les raccordements restent explicites et sans écriture implicite à la création d’une dépense
+  ---
+  duration_ms: 46.229374
+  type: 'test'
+  ...
+# Subtest: TREAS-DB baseline consolidée 071 et migrations additives ultérieures
+ok 11 - TREAS-DB baseline consolidée 071 et migrations additives ultérieures
+  ---
+  duration_ms: 28.309166
+  type: 'test'
+  ...
+# Subtest: CLOSE-TREAS garde-fous de clôture présents
+ok 12 - CLOSE-TREAS garde-fous de clôture présents
+  ---
+  duration_ms: 0.334272
+  type: 'test'
+  ...
+1..12
+# tests 12
+# suites 0
+# pass 12
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 869.24535

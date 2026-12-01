@@ -1,0 +1,40 @@
+TAP version 13
+# Subtest: VEHICLE-AGENCY-01 les 28 routes ont une garde métier agence
+ok 1 - VEHICLE-AGENCY-01 les 28 routes ont une garde métier agence
+  ---
+  duration_ms: 9.708368
+  type: 'test'
+  ...
+# Subtest: VEHICLE-AGENCY-02 le stock refuse OWN et les scopes historiques
+ok 2 - VEHICLE-AGENCY-02 le stock refuse OWN et les scopes historiques
+  ---
+  duration_ms: 0.538674
+  type: 'test'
+  ...
+# Subtest: VEHICLE-AGENCY-03 les écritures revalident et verrouillent
+ok 3 - VEHICLE-AGENCY-03 les écritures revalident et verrouillent
+  ---
+  duration_ms: 8.704615
+  type: 'test'
+  ...
+# Subtest: VEHICLE-AGENCY-04 transfert inter-agences exige une permission effective dans la destination
+ok 4 - VEHICLE-AGENCY-04 transfert inter-agences exige une permission effective dans la destination
+  ---
+  duration_ms: 14.047645
+  type: 'test'
+  ...
+# Subtest: VEHICLE-AGENCY-05 profil catalogue commun reste central explicite
+ok 5 - VEHICLE-AGENCY-05 profil catalogue commun reste central explicite
+  ---
+  duration_ms: 0.349789
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 513.352783

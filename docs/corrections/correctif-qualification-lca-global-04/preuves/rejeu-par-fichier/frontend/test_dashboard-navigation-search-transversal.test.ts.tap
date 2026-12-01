@@ -1,0 +1,88 @@
+TAP version 13
+# Subtest: DASH-FE-01 overview est contextualisé et permissionné
+ok 1 - DASH-FE-01 overview est contextualisé et permissionné
+  ---
+  duration_ms: 12.272607
+  type: 'test'
+  ...
+# Subtest: DASH-FE-02 sections sensibles utilisent can
+ok 2 - DASH-FE-02 sections sensibles utilisent can
+  ---
+  duration_ms: 0.450209
+  type: 'test'
+  ...
+# Subtest: DASH-FE-03 marge exige vehicles.financials.view
+ok 3 - DASH-FE-03 marge exige vehicles.financials.view
+  ---
+  duration_ms: 0.270001
+  type: 'test'
+  ...
+# Subtest: DASH-FE-04 raccourci prospect exige create
+ok 4 - DASH-FE-04 raccourci prospect exige create
+  ---
+  duration_ms: 9.225478
+  type: 'test'
+  ...
+# Subtest: DASH-FE-05 aucun KPI fictif historique
+ok 5 - DASH-FE-05 aucun KPI fictif historique
+  ---
+  duration_ms: 0.54385
+  type: 'test'
+  ...
+# Subtest: NAV-FE-01 Sidebar et Portal partagent la politique centrale
+ok 6 - NAV-FE-01 Sidebar et Portal partagent la politique centrale
+  ---
+  duration_ms: 0.284101
+  type: 'test'
+  ...
+# Subtest: NAV-FE-02 aucun nom de rôle ne gouverne ces écrans
+ok 7 - NAV-FE-02 aucun nom de rôle ne gouverne ces écrans
+  ---
+  duration_ms: 0.602617
+  type: 'test'
+  ...
+# Subtest: SEARCH-FE-01 une seule query serveur remplace les listes complètes
+ok 8 - SEARCH-FE-01 une seule query serveur remplace les listes complètes
+  ---
+  duration_ms: 0.307066
+  type: 'test'
+  ...
+# Subtest: SEARCH-FE-02 query inactive modale fermée et avant deux caractères
+ok 9 - SEARCH-FE-02 query inactive modale fermée et avant deux caractères
+  ---
+  duration_ms: 7.11414
+  type: 'test'
+  ...
+# Subtest: SEARCH-FE-03 debounce et AbortSignal évitent les courses
+ok 10 - SEARCH-FE-03 debounce et AbortSignal évitent les courses
+  ---
+  duration_ms: 0.819156
+  type: 'test'
+  ...
+# Subtest: SEARCH-FE-04 cache isolé utilisateur agence requête
+ok 11 - SEARCH-FE-04 cache isolé utilisateur agence requête
+  ---
+  duration_ms: 0.34753
+  type: 'test'
+  ...
+# Subtest: SEARCH-FE-05 loading empty erreur et navigation sont explicites
+ok 12 - SEARCH-FE-05 loading empty erreur et navigation sont explicites
+  ---
+  duration_ms: 0.31689
+  type: 'test'
+  ...
+# Subtest: SEARCH-FE-06 rendu texte sans XSS
+ok 13 - SEARCH-FE-06 rendu texte sans XSS
+  ---
+  duration_ms: 14.329548
+  type: 'test'
+  ...
+1..13
+# tests 13
+# suites 0
+# pass 13
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 159.258381

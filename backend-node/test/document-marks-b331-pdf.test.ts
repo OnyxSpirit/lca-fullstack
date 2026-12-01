@@ -1,3 +1,6 @@
+import { mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
 import {mkdir,readFile,writeFile} from 'node:fs/promises';
@@ -8,7 +11,7 @@ import {renderCommercialDocument,renderDeliveryDocumentData} from '../src/module
 
 const require=createRequire(import.meta.url);
 const {PNG}=require('pngjs') as {PNG:{sync:{write:(image:{width:number;height:number;data:Buffer})=>Buffer}}};
-const output='/tmp/pdfs/lca-b331',tolerance=.02;
+const output=mkdtempSync(join(tmpdir(),'lca-b331-')),tolerance=.02;
 const makePng=(width:number,height:number,background:'white'|'transparent',paint:(x:number,y:number)=>[number,number,number,number]|null)=>{const data=Buffer.alloc(width*height*4);for(let y=0;y<height;y+=1)for(let x=0;x<width;x+=1){const i=(y*width+x)*4,pixel=paint(x,y);data[i]=pixel?.[0]??255;data[i+1]=pixel?.[1]??255;data[i+2]=pixel?.[2]??255;data[i+3]=pixel?.[3]??(background==='white'?255:0)}return PNG.sync.write({width,height,data})};
 const rectangle=(width:number,height:number,marginX:number,marginY:number,background:'white'|'transparent'='transparent')=>makePng(width,height,background,(x,y)=>x>=marginX&&x<width-marginX&&y>=marginY&&y<height-marginY?[35,65,140,255]:null);
 const roundStamp=makePng(240,240,'transparent',(x,y)=>{const distance=Math.hypot(x-119.5,y-119.5);return distance>=94&&distance<=105?[150,20,35,255]:null});

@@ -1,0 +1,40 @@
+TAP version 13
+# Subtest: RBAC-01..07 SUPER_ADMIN est autorisé uniquement par le catalogue et le scope persisté
+ok 1 - RBAC-01..07 SUPER_ADMIN est autorisé uniquement par le catalogue et le scope persisté
+  ---
+  duration_ms: 15.773309
+  type: 'test'
+  ...
+# Subtest: RBAC-04/05 nom de rôle et is_system ne fabriquent aucune permission
+ok 2 - RBAC-04/05 nom de rôle et is_system ne fabriquent aucune permission
+  ---
+  duration_ms: 4.745084
+  type: 'test'
+  ...
+# Subtest: RBAC-08/09/15 rôles dynamiques et délégation utilisent le catalogue réel
+ok 3 - RBAC-08/09/15 rôles dynamiques et délégation utilisent le catalogue réel
+  ---
+  duration_ms: 0.95047
+  type: 'test'
+  ...
+# Subtest: RBAC-10..14 protections structurelles, auth réelle et rechargement DB restent explicites
+ok 4 - RBAC-10..14 protections structurelles, auth réelle et rechargement DB restent explicites
+  ---
+  duration_ms: 16.84667
+  type: 'test'
+  ...
+# Subtest: RBAC-01 audit runtime : aucun module n’accorde un droit via isSuperAdmin
+ok 5 - RBAC-01 audit runtime : aucun module n’accorde un droit via isSuperAdmin
+  ---
+  duration_ms: 0.662404
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 382.839175

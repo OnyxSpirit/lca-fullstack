@@ -1,0 +1,58 @@
+TAP version 13
+# Subtest: GED-UX03-F01/F02 zone visible et sélection par clic
+ok 1 - GED-UX03-F01/F02 zone visible et sélection par clic
+  ---
+  duration_ms: 8.566273
+  type: 'test'
+  ...
+# Subtest: GED-UX03-F03 drag and drop
+ok 2 - GED-UX03-F03 drag and drop
+  ---
+  duration_ms: 0.282019
+  type: 'test'
+  ...
+# Subtest: GED-UX03-F04/F05/F06 résumé, retirer et remplacer
+ok 3 - GED-UX03-F04/F05/F06 résumé, retirer et remplacer
+  ---
+  duration_ms: 0.42041
+  type: 'test'
+  ...
+# Subtest: GED-UX03-F07 double soumission impossible
+ok 4 - GED-UX03-F07 double soumission impossible
+  ---
+  duration_ms: 7.959881
+  type: 'test'
+  ...
+# Subtest: GED-UX03-F08 succès finalise et réinitialise le formulaire
+ok 5 - GED-UX03-F08 succès finalise et réinitialise le formulaire
+  ---
+  duration_ms: 0.344356
+  type: 'test'
+  ...
+# Subtest: GED-UX03-F09 succès invalide la liste GED
+ok 6 - GED-UX03-F09 succès invalide la liste GED
+  ---
+  duration_ms: 0.267696
+  type: 'test'
+  ...
+# Subtest: GED-UX03-F10 erreur réelle conserve le formulaire et affiche une erreur
+ok 7 - GED-UX03-F10 erreur réelle conserve le formulaire et affiche une erreur
+  ---
+  duration_ms: 0.3319
+  type: 'test'
+  ...
+# Subtest: GED-UX03-F11/F12 règles autonome et rattachement
+ok 8 - GED-UX03-F11/F12 règles autonome et rattachement
+  ---
+  duration_ms: 0.244512
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 97.927538

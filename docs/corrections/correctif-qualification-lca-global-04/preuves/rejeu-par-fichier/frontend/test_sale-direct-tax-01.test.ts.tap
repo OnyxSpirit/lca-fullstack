@@ -1,0 +1,52 @@
+TAP version 13
+# Subtest: SALE-TAX-01/02/03 vente directe expose le régime et le taux configuré
+ok 1 - SALE-TAX-01/02/03 vente directe expose le régime et le taux configuré
+  ---
+  duration_ms: 2.67492
+  type: 'test'
+  ...
+# Subtest: SALE-TAX-05/06/09 réutilise HT TTC et sales.tax.override
+ok 2 - SALE-TAX-05/06/09 réutilise HT TTC et sales.tax.override
+  ---
+  duration_ms: 0.366745
+  type: 'test'
+  ...
+# Subtest: SALE-TAX-07/08 masque la fiscalité directe pour une conversion de devis
+ok 3 - SALE-TAX-07/08 masque la fiscalité directe pour une conversion de devis
+  ---
+  duration_ms: 3.561147
+  type: 'test'
+  ...
+# Subtest: INVOICE-VEH-01/02 quantité véhicule préremplie à 1 depuis saleId
+ok 4 - INVOICE-VEH-01/02 quantité véhicule préremplie à 1 depuis saleId
+  ---
+  duration_ms: 0.496688
+  type: 'test'
+  ...
+# Subtest: INVOICE-VEH-03/04 sélection manuelle utilise le même préremplissage
+ok 5 - INVOICE-VEH-03/04 sélection manuelle utilise le même préremplissage
+  ---
+  duration_ms: 0.383443
+  type: 'test'
+  ...
+# Subtest: INVOICE-VEH-05/06/07 reprend les trois dimensions fiscales de la vente
+ok 6 - INVOICE-VEH-05/06/07 reprend les trois dimensions fiscales de la vente
+  ---
+  duration_ms: 0.245002
+  type: 'test'
+  ...
+# Subtest: INVOICE-VEH-09 les lignes non véhicule restent sans quantité forcée
+ok 7 - INVOICE-VEH-09 les lignes non véhicule restent sans quantité forcée
+  ---
+  duration_ms: 0.285165
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 55.933991

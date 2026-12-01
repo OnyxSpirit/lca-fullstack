@@ -1,0 +1,46 @@
+[GED] document généré {
+  sourceKey: 'invoice:68:issued:v2',
+  documentId: '207',
+  entityType: 'invoice',
+  entityId: '68'
+}
+[GED] document généré {
+  sourceKey: 'payment:19:confirmed:v1',
+  documentId: '208',
+  entityType: 'invoice',
+  entityId: '68'
+}
+{"id":"DED-003","quote":{"quotation_number":"DEV-SAV-177-1796119873707","subtotal":"250000.00","tax_total":"40500.00","total":"265500.00","quoted_diagnostic_deduction_ht":"25000.00"},"order":{"diagnostic_deduction_ht":"25000.00","diagnostic_deduction_source_id":"177","estimated_total":"265500.00"},"receivable":{"total":"29500.00","amount_paid":"29500.00","balance_due":"0.00"}}
+[GED] document généré {
+  sourceKey: 'invoice:69:issued:v2',
+  documentId: '209',
+  entityType: 'invoice',
+  entityId: '69'
+}
+[GED] document généré {
+  sourceKey: 'payment:20:confirmed:v1',
+  documentId: '210',
+  entityType: 'invoice',
+  entityId: '69'
+}
+{"id":"DED-004","quote":{"quotation_number":"DEV-SAV-178-1796119874198","subtotal":"250000.00","tax_total":"40500.00","total":"265500.00","quoted_diagnostic_deduction_ht":"25000.00"},"order":{"diagnostic_deduction_ht":"25000.00","diagnostic_deduction_source_id":"178","estimated_total":"265500.00"},"receivable":{"total":"29500.00","amount_paid":"10000.00","balance_due":"19500.00"}}
+[GED] document généré {
+  sourceKey: 'invoice:70:issued:v2',
+  documentId: '211',
+  entityType: 'invoice',
+  entityId: '70'
+}
+{"id":"DED-009","quote":{"quotation_number":"DEV-SAV-179-1796119874687","subtotal":"250000.00","tax_total":"45000.00","total":"295000.00","quoted_diagnostic_deduction_ht":"0.00"},"order":{"diagnostic_deduction_ht":"0.00","diagnostic_deduction_source_id":null,"estimated_total":"295000.00"},"receivable":{"total":"29500.00","amount_paid":"0.00","balance_due":"29500.00"}}
+[GED] document généré {
+  sourceKey: 'invoice:71:issued:v2',
+  documentId: '212',
+  entityType: 'invoice',
+  entityId: '71'
+}
+[GED] document généré {
+  sourceKey: 'payment:21:confirmed:v1',
+  documentId: '213',
+  entityType: 'invoice',
+  entityId: '71'
+}
+{"id":"DED-005","quote":{"quotation_number":"DEV-SAV-180-1796119875123","subtotal":"250000.00","tax_total":"45000.00","total":"295000.00","quoted_diagnostic_deduction_ht":"0.00"},"order":{"diagnostic_deduction_ht":"0.00","diagnostic_deduction_source_id":null,"estimated_total":"295000.00"},"receivable":{"total":"29500.00","amount_paid":"29500.00","balance_due":"0.00"}}

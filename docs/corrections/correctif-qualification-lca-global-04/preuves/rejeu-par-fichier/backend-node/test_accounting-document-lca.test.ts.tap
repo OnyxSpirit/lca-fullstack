@@ -1,0 +1,22 @@
+TAP version 13
+# Subtest: DOC-CPT-01 le grand livre LCA est paginé, exhaustif et porte le pied légal
+ok 1 - DOC-CPT-01 le grand livre LCA est paginé, exhaustif et porte le pied légal
+  ---
+  duration_ms: 282.524005
+  type: 'test'
+  ...
+# Subtest: DOC-CPT-02 l’export collecte toutes les pages et bannit la coupe historique 1500
+ok 2 - DOC-CPT-02 l’export collecte toutes les pages et bannit la coupe historique 1500
+  ---
+  duration_ms: 0.562965
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 309.016196

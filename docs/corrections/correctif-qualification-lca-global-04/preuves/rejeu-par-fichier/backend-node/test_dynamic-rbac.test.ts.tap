@@ -1,0 +1,22 @@
+TAP version 13
+# Subtest: RBAC dynamique : profil, permissions et actualisation temps réel sont câblés
+ok 1 - RBAC dynamique : profil, permissions et actualisation temps réel sont câblés
+  ---
+  duration_ms: 1.884134
+  type: 'test'
+  ...
+# Subtest: CRM et ventes utilisent les permissions et scopes, pas une liste de rôles
+ok 2 - CRM et ventes utilisent les permissions et scopes, pas une liste de rôles
+  ---
+  duration_ms: 1.139805
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 23.680104

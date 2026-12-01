@@ -1,0 +1,34 @@
+TAP version 13
+# Subtest: CRM affiche les actions avec les permissions dynamiques
+ok 1 - CRM affiche les actions avec les permissions dynamiques
+  ---
+  duration_ms: 6.840918
+  type: 'test'
+  ...
+# Subtest: le formulaire de création ne déduit plus l’affectation depuis un rôle
+ok 2 - le formulaire de création ne déduit plus l’affectation depuis un rôle
+  ---
+  duration_ms: 0.539795
+  type: 'test'
+  ...
+# Subtest: la chronologie CRM ne charge pas sans crm.activity.view
+ok 3 - la chronologie CRM ne charge pas sans crm.activity.view
+  ---
+  duration_ms: 7.989191
+  type: 'test'
+  ...
+# Subtest: CRM-15 la route CRM est gardée par crm.prospect.view et accepte les permissions dynamiques
+ok 4 - CRM-15 la route CRM est gardée par crm.prospect.view et accepte les permissions dynamiques
+  ---
+  duration_ms: 0.513009
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 45.401405

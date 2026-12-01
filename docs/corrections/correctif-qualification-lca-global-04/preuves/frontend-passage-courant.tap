@@ -1,0 +1,809 @@
+
+> lca@0.0.0 test
+> tsx --test --test-concurrency=1 test/**/*.test.ts
+
+TAP version 13
+# Subtest: la garde comptable accepte toute permission de fonctionnalité
+ok 1 - la garde comptable accepte toute permission de fonctionnalité
+  ---
+  duration_ms: 7.744449
+  type: 'test'
+  ...
+# Subtest: le changement agence resynchronise l’onglet et vide déjà le cache global
+ok 2 - le changement agence resynchronise l’onglet et vide déjà le cache global
+  ---
+  duration_ms: 1.153249
+  type: 'test'
+  ...
+# Subtest: la réouverture utilise une modale et non prompt
+ok 3 - la réouverture utilise une modale et non prompt
+  ---
+  duration_ms: 1.074146
+  type: 'test'
+  ...
+# Subtest: le rapprochement avancé, profils et limites sont exposés
+ok 4 - le rapprochement avancé, profils et limites sont exposés
+  ---
+  duration_ms: 3.138221
+  type: 'test'
+  ...
+# Subtest: le rapport Excel conserve extension xlsx
+ok 5 - le rapport Excel conserve extension xlsx
+  ---
+  duration_ms: 1.339306
+  type: 'test'
+  ...
+# Subtest: ACT-UI-01 route et navigation sont protégées par activity.view
+ok 6 - ACT-UI-01 route et navigation sont protégées par activity.view
+  ---
+  duration_ms: 2.468088
+  type: 'test'
+  ...
+# Subtest: ACT-UI-02 filtres, pagination, vide et détail sensible sont explicites
+ok 7 - ACT-UI-02 filtres, pagination, vide et détail sensible sont explicites
+  ---
+  duration_ms: 0.385074
+  type: 'test'
+  ...
+# Subtest: ACT-UI-03 liens utilisateur et employé ouvrent une activité préfiltrée
+ok 8 - ACT-UI-03 liens utilisateur et employé ouvrent une activité préfiltrée
+  ---
+  duration_ms: 1.321063
+  type: 'test'
+  ...
+# Subtest: ACT-TZ-01 interprète une date MySQL sans suffixe comme un instant UTC unique
+ok 9 - ACT-TZ-01 interprète une date MySQL sans suffixe comme un instant UTC unique
+  ---
+  duration_ms: 2.367167
+  type: 'test'
+  ...
+# Subtest: ACT-TZ-02 reste identique quel que soit le fuseau du navigateur
+ok 10 - ACT-TZ-02 reste identique quel que soit le fuseau du navigateur
+  ---
+  duration_ms: 756.322098
+  type: 'test'
+  ...
+# Subtest: ACT-TZ-03 distingue correctement les instants de part et autre de minuit métier
+ok 11 - ACT-TZ-03 distingue correctement les instants de part et autre de minuit métier
+  ---
+  duration_ms: 5.71652
+  type: 'test'
+  ...
+# Subtest: F1–F6/F15/F16 et rafales 10/50 utilisent un unique refresh et un replay
+ok 12 - F1–F6/F15/F16 et rafales 10/50 utilisent un unique refresh et un replay
+  ---
+  duration_ms: 508.435331
+  type: 'test'
+  ...
+# Subtest: F7–F9 refresh invalide termine et notifie une seule fois sans replay
+ok 13 - F7–F9 refresh invalide termine et notifie une seule fois sans replay
+  ---
+  duration_ms: 16.297369
+  type: 'test'
+  ...
+# Subtest: un refresh refusé 403 reste une interdiction métier et ne détruit pas la session
+ok 14 - un refresh refusé 403 reste une interdiction métier et ne détruit pas la session
+  ---
+  duration_ms: 5.783746
+  type: 'test'
+  ...
+# Subtest: un 403 n’est jamais classé comme expiration de session, contrairement au 401
+ok 15 - un 403 n’est jamais classé comme expiration de session, contrairement au 401
+  ---
+  duration_ms: 1.022346
+  type: 'test'
+  ...
+# Subtest: 2FA setup: les JWT et le profil sont persistés atomiquement avant ouverture de l’ERP
+ok 16 - 2FA setup: les JWT et le profil sont persistés atomiquement avant ouverture de l’ERP
+  ---
+  duration_ms: 5.670013
+  type: 'test'
+  ...
+# Subtest: F10/F11 un replay 401 et /auth/refresh ne bouclent jamais
+ok 17 - F10/F11 un replay 401 et /auth/refresh ne bouclent jamais
+  ---
+  duration_ms: 3.686629
+  type: 'test'
+  ...
+# Subtest: F12/F16 une erreur réseau ne révoque pas et libère le single-flight
+ok 18 - F12/F16 une erreur réseau ne révoque pas et libère le single-flight
+  ---
+  duration_ms: 9.094898
+  type: 'test'
+  ...
+# Subtest: F13 une requête annulée pendant le refresh n’est pas rejouée
+ok 19 - F13 une requête annulée pendant le refresh n’est pas rejouée
+  ---
+  duration_ms: 3.992264
+  type: 'test'
+  ...
+# Subtest: F14 download partage le single-flight et rejette les réponses anciennes
+ok 20 - F14 download partage le single-flight et rejette les réponses anciennes
+  ---
+  duration_ms: 4.116811
+  type: 'test'
+  ...
+# Subtest: F15 méthode, headers et body sont préservés, Authorization est remplacé
+ok 21 - F15 méthode, headers et body sont préservés, Authorization est remplacé
+  ---
+  duration_ms: 2.341698
+  type: 'test'
+  ...
+# Subtest: F15 FormData réellement utilisé par les uploads reste rejouable et inchangé
+ok 22 - F15 FormData réellement utilisé par les uploads reste rejouable et inchangé
+  ---
+  duration_ms: 2.362429
+  type: 'test'
+  ...
+# Subtest: S1–S10 logout/login B pendant refresh A protège intégralement B
+ok 23 - S1–S10 logout/login B pendant refresh A protège intégralement B
+  ---
+  duration_ms: 4.370538
+  type: 'test'
+  ...
+# Subtest: G1–G5 changement agence pendant refresh invalide le contexte précédent
+ok 24 - G1–G5 changement agence pendant refresh invalide le contexte précédent
+  ---
+  duration_ms: 3.316261
+  type: 'test'
+  ...
+# Subtest: bootstrap attend un refresh valide et ne déconnecte pas sur un échec temporaire des permissions
+ok 25 - bootstrap attend un refresh valide et ne déconnecte pas sur un échec temporaire des permissions
+  ---
+  duration_ms: 571.724878
+  type: 'test'
+  ...
+# Subtest: bootstrap conserve la session authentifiée lorsque /auth/me répond 403
+ok 26 - bootstrap conserve la session authentifiée lorsque /auth/me répond 403
+  ---
+  duration_ms: 40.149999
+  type: 'test'
+  ...
+# Subtest: AUD-LCA-006 utilise le téléchargement isolé par session
+ok 27 - AUD-LCA-006 utilise le téléchargement isolé par session
+  ---
+  duration_ms: 4.579561
+  type: 'test'
+  ...
+# Subtest: AUD-LCA-015 purge un état authentification illisible
+ok 28 - AUD-LCA-015 purge un état authentification illisible
+  ---
+  duration_ms: 0.494958
+  type: 'test'
+  ...
+# Subtest: AUD-LCA-017 utilise le client API central pour les commandes pièces
+ok 29 - AUD-LCA-017 utilise le client API central pour les commandes pièces
+  ---
+  duration_ms: 4.967837
+  type: 'test'
+  ...
+# Subtest: AUD-LCA-023 protège la route notifications
+ok 30 - AUD-LCA-023 protège la route notifications
+  ---
+  duration_ms: 0.394239
+  type: 'test'
+  ...
+# Subtest: AUD-LCA-016 piège et restitue le focus de la recherche globale
+ok 31 - AUD-LCA-016 piège et restitue le focus de la recherche globale
+  ---
+  duration_ms: 4.102383
+  type: 'test'
+  ...
+# Subtest: AUD-LCA-022 implémente le roving tabindex et les touches ARIA
+ok 32 - AUD-LCA-022 implémente le roving tabindex et les touches ARIA
+  ---
+  duration_ms: 2.259143
+  type: 'test'
+  ...
+# Subtest: AR-FE-01 remboursement conditionnel avec formulaire complet
+ok 33 - AR-FE-01 remboursement conditionnel avec formulaire complet
+  ---
+  duration_ms: 2.134427
+  type: 'test'
+  ...
+# Subtest: AR-FE-02 bornes paiement et avoir, idempotence et pending
+ok 34 - AR-FE-02 bornes paiement et avoir, idempotence et pending
+  ---
+  duration_ms: 0.625778
+  type: 'test'
+  ...
+# Subtest: AR-FE-03 historique partiel et total
+ok 35 - AR-FE-03 historique partiel et total
+  ---
+  duration_ms: 0.694055
+  type: 'test'
+  ...
+# Subtest: AR-FE-04 navigation centrale Vente et SAV conservée
+ok 36 - AR-FE-04 navigation centrale Vente et SAV conservée
+  ---
+  duration_ms: 0.25005
+  type: 'test'
+  ...
+# Subtest: CN-UX-01..03 accepte les montants bornés et refuse le dépassement
+ok 37 - CN-UX-01..03 accepte les montants bornés et refuse le dépassement
+  ---
+  duration_ms: 2.609998
+  type: 'test'
+  ...
+# Subtest: CN-UX-04..10 conserve la saisie, explique la borne et bloque uniquement l’invalide
+ok 38 - CN-UX-04..10 conserve la saisie, explique la borne et bloque uniquement l’invalide
+  ---
+  duration_ms: 1.185439
+  type: 'test'
+  ...
+# Subtest: CN-UX-13..15 réutilise le reliquat et autorise plusieurs avoirs partiels
+ok 39 - CN-UX-13..15 réutilise le reliquat et autorise plusieurs avoirs partiels
+  ---
+  duration_ms: 0.818217
+  type: 'test'
+  ...
+# Subtest: CN-UX-17 ne valide jamais une valeur vide, non numérique, nulle ou négative
+ok 40 - CN-UX-17 ne valide jamais une valeur vide, non numérique, nulle ou négative
+  ---
+  duration_ms: 0.509802
+  type: 'test'
+  ...
+# Subtest: BILL-FE-26/27/28 : créer, modifier, émettre et encaisser utilisent can(permission)
+ok 41 - BILL-FE-26/27/28 : créer, modifier, émettre et encaisser utilisent can(permission)
+  ---
+  duration_ms: 17.024404
+  type: 'test'
+  ...
+# Subtest: invoice.view et payment.view restent séparées visuellement
+ok 42 - invoice.view et payment.view restent séparées visuellement
+  ---
+  duration_ms: 1.412859
+  type: 'test'
+  ...
+# Subtest: Ventes ne charge ni affiche les paiements sans permissions financières
+ok 43 - Ventes ne charge ni affiche les paiements sans permissions financières
+  ---
+  duration_ms: 1.614013
+  type: 'test'
+  ...
+# Subtest: aucun rôle historique ne pilote les écrans Facturation
+ok 44 - aucun rôle historique ne pilote les écrans Facturation
+  ---
+  duration_ms: 4.488647
+  type: 'test'
+  ...
+# Subtest: BILL-PAY-BUTTON-01 brouillon : Encaisser absent
+ok 45 - BILL-PAY-BUTTON-01 brouillon : Encaisser absent
+  ---
+  duration_ms: 1.847463
+  type: 'test'
+  ...
+# Subtest: BILL-PAY-BUTTON-02 issued devient VALIDEE et permet l’encaissement
+ok 46 - BILL-PAY-BUTTON-02 issued devient VALIDEE et permet l’encaissement
+  ---
+  duration_ms: 0.22341
+  type: 'test'
+  ...
+# Subtest: BILL-PAY-BUTTON-03 paiement partiel : Encaisser reste visible
+ok 47 - BILL-PAY-BUTTON-03 paiement partiel : Encaisser reste visible
+  ---
+  duration_ms: 0.255652
+  type: 'test'
+  ...
+# Subtest: BILL-PAY-BUTTON-04 facture en retard : Encaisser visible
+ok 48 - BILL-PAY-BUTTON-04 facture en retard : Encaisser visible
+  ---
+  duration_ms: 0.232786
+  type: 'test'
+  ...
+# Subtest: BILL-PAY-BUTTON-05 facture payée : Encaisser absent
+ok 49 - BILL-PAY-BUTTON-05 facture payée : Encaisser absent
+  ---
+  duration_ms: 0.206568
+  type: 'test'
+  ...
+# Subtest: BILL-PAY-BUTTON-06 facture annulée : Encaisser absent
+ok 50 - BILL-PAY-BUTTON-06 facture annulée : Encaisser absent
+  ---
+  duration_ms: 0.18919
+  type: 'test'
+  ...
+# Subtest: BILL-PAY-BUTTON-07 permission de collecte obligatoire
+ok 51 - BILL-PAY-BUTTON-07 permission de collecte obligatoire
+  ---
+  duration_ms: 0.337804
+  type: 'test'
+  ...
+# Subtest: BILL-PAY-BUTTON-08 après encaissement partiel, le solde baisse et Encaisser reste disponible
+ok 52 - BILL-PAY-BUTTON-08 après encaissement partiel, le solde baisse et Encaisser reste disponible
+  ---
+  duration_ms: 0.257153
+  type: 'test'
+  ...
+# Subtest: BILL-PAY-BUTTON-09 après le dernier paiement, le solde est nul et Encaisser disparaît
+ok 53 - BILL-PAY-BUTTON-09 après le dernier paiement, le solde est nul et Encaisser disparaît
+  ---
+  duration_ms: 0.511059
+  type: 'test'
+  ...
+# Subtest: payment form starts empty and requires an explicit destination
+ok 54 - payment form starts empty and requires an explicit destination
+  ---
+  duration_ms: 1.935073
+  type: 'test'
+  ...
+# Subtest: changing method clears destination and granular billing permissions open routes
+ok 55 - changing method clears destination and granular billing permissions open routes
+  ---
+  duration_ms: 0.637052
+  type: 'test'
+  ...
+# Subtest: history exposes destination and cancellation separately from refund
+ok 56 - history exposes destination and cancellation separately from refund
+  ---
+  duration_ms: 0.705547
+  type: 'test'
+  ...
+# Subtest: Billing transmet l’agence active et distingue les quatre états
+ok 57 - Billing transmet l’agence active et distingue les quatre états
+  ---
+  duration_ms: 3.29984
+  type: 'test'
+  ...
+# Subtest: le formulaire attend la configuration TVA au lieu d’utiliser 18.9
+ok 58 - le formulaire attend la configuration TVA au lieu d’utiliser 18.9
+  ---
+  duration_ms: 0.632326
+  type: 'test'
+  ...
+# Subtest: les rôles pièces ne disposent plus de Billing côté frontend
+ok 59 - les rôles pièces ne disposent plus de Billing côté frontend
+  ---
+  duration_ms: 0.618942
+  type: 'test'
+  ...
+# Subtest: UI-BUD-TREAS-01..06 indicateurs et trois états financiers
+ok 60 - UI-BUD-TREAS-01..06 indicateurs et trois états financiers
+  ---
+  duration_ms: 2.06231
+  type: 'test'
+  ...
+# Subtest: UI-BUD-TREAS-07..09 action soumise aux deux permissions et au reste
+ok 61 - UI-BUD-TREAS-07..09 action soumise aux deux permissions et au reste
+  ---
+  duration_ms: 2.846938
+  type: 'test'
+  ...
+# Subtest: UI-BUD-TREAS-10..16 formulaire financier explicite
+ok 62 - UI-BUD-TREAS-10..16 formulaire financier explicite
+  ---
+  duration_ms: 1.15624
+  type: 'test'
+  ...
+# Subtest: UI-BUD-TREAS-17..20 historique, reversal, GED et distinction budget
+ok 63 - UI-BUD-TREAS-17..20 historique, reversal, GED et distinction budget
+  ---
+  duration_ms: 2.505483
+  type: 'test'
+  ...
+# Subtest: LOT3A présente chaque diagnostic documentaire sans détail infrastructure
+ok 64 - LOT3A présente chaque diagnostic documentaire sans détail infrastructure
+  ---
+  duration_ms: 0.984932
+  type: 'test'
+  ...
+# Subtest: les datetimes MySQL UTC sont affichés dans le fuseau métier
+ok 65 - les datetimes MySQL UTC sont affichés dans le fuseau métier
+  ---
+  duration_ms: 71.142784
+  type: 'test'
+  ...
+# Subtest: un instant ISO UTC ne subit pas de double conversion
+ok 66 - un instant ISO UTC ne subit pas de double conversion
+  ---
+  duration_ms: 0.836848
+  type: 'test'
+  ...
+# Subtest: B3420 restaure le choix employé et les quatre champs RH historiques
+ok 67 - B3420 restaure le choix employé et les quatre champs RH historiques
+  ---
+  duration_ms: 1.93533
+  type: 'test'
+  ...
+# Subtest: B3420 création et modification transmettent le contrat RH seulement avec la permission
+ok 68 - B3420 création et modification transmettent le contrat RH seulement avec la permission
+  ---
+  duration_ms: 0.85266
+  type: 'test'
+  ...
+# Subtest: B3420 recharge Personnel après création, modification ou photo ERP
+ok 69 - B3420 recharge Personnel après création, modification ou photo ERP
+  ---
+  duration_ms: 0.4159
+  type: 'test'
+  ...
+# Subtest: B3420 le passage historique Sorti vers Oui réactive explicitement le statut
+ok 70 - B3420 le passage historique Sorti vers Oui réactive explicitement le statut
+  ---
+  duration_ms: 0.34423
+  type: 'test'
+  ...
+# Subtest: ESSAI-01/02/03 l’action reste disponible hors états terminaux et passe par le workflow dédié
+ok 71 - ESSAI-01/02/03 l’action reste disponible hors états terminaux et passe par le workflow dédié
+  ---
+  duration_ms: 10.92669
+  type: 'test'
+  ...
+# Subtest: ESSAI-04/05 le clic ouvre le workflow dédié et préremplit le contexte connu
+ok 72 - ESSAI-04/05 le clic ouvre le workflow dédié et préremplit le contexte connu
+  ---
+  duration_ms: 1.169987
+  type: 'test'
+  ...
+# Subtest: ESSAI-06/07/08 sélectionne un véhicule disponible puis invalide CRM, Showroom et stock
+ok 73 - ESSAI-06/07/08 sélectionne un véhicule disponible puis invalide CRM, Showroom et stock
+  ---
+  duration_ms: 1.717695
+  type: 'test'
+  ...
+# Subtest: DEVIS frontend transmet les lignes multivéhicules, rend le succès et expose le message backend
+ok 74 - DEVIS frontend transmet les lignes multivéhicules, rend le succès et expose le message backend
+  ---
+  duration_ms: 1.028839
+  type: 'test'
+  ...
+# Subtest: COM-RM-01 valide date et heure, explique le blocage et produit un instant ISO
+ok 75 - COM-RM-01 valide date et heure, explique le blocage et produit un instant ISO
+  ---
+  duration_ms: 3.709879
+  type: 'test'
+  ...
+# Subtest: RDV-03/04/07 interprète datetime-local explicitement dans le fuseau Africa/Brazzaville
+ok 76 - RDV-03/04/07 interprète datetime-local explicitement dans le fuseau Africa/Brazzaville
+  ---
+  duration_ms: 0.590947
+  type: 'test'
+  ...
+# Subtest: COM-RM-04 expose commercial, étape et priorité avec la permission dynamique et les envoie au backend
+ok 77 - COM-RM-04 expose commercial, étape et priorité avec la permission dynamique et les envoie au backend
+  ---
+  duration_ms: 3.101329
+  type: 'test'
+  ...
+# Subtest: COM-RM-05 conditionne la gestion d’équipe par crm.prospect.assign
+ok 78 - COM-RM-05 conditionne la gestion d’équipe par crm.prospect.assign
+  ---
+  duration_ms: 0.453473
+  type: 'test'
+  ...
+# Subtest: le devis exige quotations.validate, expose le PDF et conserve le propriétaire
+ok 79 - le devis exige quotations.validate, expose le PDF et conserve le propriétaire
+  ---
+  duration_ms: 6.693179
+  type: 'test'
+  ...
+# Subtest: devis expose régime et mode avec permission dynamique
+ok 80 - devis expose régime et mode avec permission dynamique
+  ---
+  duration_ms: 2.354485
+  type: 'test'
+  ...
+# Subtest: facture expose les contrôles fiscaux et conserve le workflow
+ok 81 - facture expose les contrôles fiscaux et conserve le workflow
+  ---
+  duration_ms: 0.736939
+  type: 'test'
+  ...
+# Subtest: paramètres proposent un logo commercial borné
+ok 82 - paramètres proposent un logo commercial borné
+  ---
+  duration_ms: 0.638411
+  type: 'test'
+  ...
+# Subtest: COM-01 Perdu utilise une modale contrôlée
+ok 83 - COM-01 Perdu utilise une modale contrôlée
+  ---
+  duration_ms: 4.920688
+  type: 'test'
+  ...
+# Subtest: COM-02 le pipeline libre coexiste avec les actions métier indépendantes
+ok 84 - COM-02 le pipeline libre coexiste avec les actions métier indépendantes
+  ---
+  duration_ms: 2.904216
+  type: 'test'
+  ...
+# Subtest: COM-03/05 le devis précharge l’opportunité et la vente transmet les deux FK
+ok 85 - COM-03/05 le devis précharge l’opportunité et la vente transmet les deux FK
+  ---
+  duration_ms: 5.02811
+  type: 'test'
+  ...
+# Subtest: COM-04 le sélecteur commercial suit sales.assign et exclut le Super Admin système
+ok 86 - COM-04 le sélecteur commercial suit sales.assign et exclut le Super Admin système
+  ---
+  duration_ms: 0.641069
+  type: 'test'
+  ...
+# Subtest: COM-06/07 la fiche permet l’édition et affiche la vraie timeline
+ok 87 - COM-06/07 la fiche permet l’édition et affiche la vraie timeline
+  ---
+  duration_ms: 1.119984
+  type: 'test'
+  ...
+# Subtest: COM-10 les mutations importantes exposent chargement et anti double clic
+ok 88 - COM-10 les mutations importantes exposent chargement et anti double clic
+  ---
+  duration_ms: 1.200004
+  type: 'test'
+  ...
+# Subtest: COM-09 la GED filtre les entités avec une politique de permissions partagée
+ok 89 - COM-09 la GED filtre les entités avec une politique de permissions partagée
+  ---
+  duration_ms: 0.702706
+  type: 'test'
+  ...
+# Subtest: le Showroom désactive un essai CRM sans rendez-vous et préserve les essais hors CRM
+ok 90 - le Showroom désactive un essai CRM sans rendez-vous et préserve les essais hors CRM
+  ---
+  duration_ms: 1.610822
+  type: 'test'
+  ...
+# Subtest: les vues devis distinguent le propriétaire commercial du créateur
+ok 91 - les vues devis distinguent le propriétaire commercial du créateur
+  ---
+  duration_ms: 3.629116
+  type: 'test'
+  ...
+# Subtest: RBAC personnel utilise des rôles métier propres à chaque agence
+ok 92 - RBAC personnel utilise des rôles métier propres à chaque agence
+  ---
+  duration_ms: 3.912371
+  type: 'test'
+  ...
+# Subtest: RBAC Comptable conserve la facturation sans exposition SAV
+ok 93 - RBAC Comptable conserve la facturation sans exposition SAV
+  ---
+  duration_ms: 0.7133
+  type: 'test'
+  ...
+# Subtest: les actions commerciales sont pilotées uniquement par les permissions dynamiques
+ok 94 - les actions commerciales sont pilotées uniquement par les permissions dynamiques
+  ---
+  duration_ms: 4.927884
+  type: 'test'
+  ...
+# Subtest: PAY double clic désactive immédiatement la validation et conserve une intention
+ok 95 - PAY double clic désactive immédiatement la validation et conserve une intention
+  ---
+  duration_ms: 1.409322
+  type: 'test'
+  ...
+# Subtest: VEH-SOLD stock actif par défaut, vues historiques et sélecteurs disponibles
+ok 96 - VEH-SOLD stock actif par défaut, vues historiques et sélecteurs disponibles
+  ---
+  duration_ms: 2.755707
+  type: 'test'
+  ...
+# Subtest: le formulaire cachet utilise des cases accessibles et verrouille le propriétaire
+ok 97 - le formulaire cachet utilise des cases accessibles et verrouille le propriétaire
+  ---
+  duration_ms: 2.217987
+  type: 'test'
+  ...
+# Subtest: le contrat frontend sérialise les affectations sans envoyer de propriétaire arbitraire
+ok 98 - le contrat frontend sérialise les affectations sans envoyer de propriétaire arbitraire
+  ---
+  duration_ms: 0.579012
+  type: 'test'
+  ...
+# Subtest: section simplifiée et bouton Nouvelle commande
+ok 99 - section simplifiée et bouton Nouvelle commande
+  ---
+  duration_ms: 2.160145
+  type: 'test'
+  ...
+# Subtest: formulaire limité aux cinq informations autorisées
+ok 100 - formulaire limité aux cinq informations autorisées
+  ---
+  duration_ms: 0.492119
+  type: 'test'
+  ...
+# Subtest: tableau, filtres, détail, historique et navigation présents
+ok 101 - tableau, filtres, détail, historique et navigation présents
+  ---
+  duration_ms: 0.306925
+  type: 'test'
+  ...
+# Subtest: six KPI sont présents avec les libellés validés sans KPI Démonstration
+ok 102 - six KPI sont présents avec les libellés validés sans KPI Démonstration
+  ---
+  duration_ms: 0.381342
+  type: 'test'
+  ...
+# Subtest: marque et modèle acceptent recherche, sélection et ajout explicite
+ok 103 - marque et modèle acceptent recherche, sélection et ajout explicite
+  ---
+  duration_ms: 0.303723
+  type: 'test'
+  ...
+# Subtest: STOCK-SAV-UI-01 illustration, navigation et points d’entrée corrigés
+ok 104 - STOCK-SAV-UI-01 illustration, navigation et points d’entrée corrigés
+  ---
+  duration_ms: 8.022843
+  type: 'test'
+  ...
+# Subtest: STOCK-SAV-UI-02 inventaire ouvert une seule fois sans téléchargement de secours
+ok 105 - STOCK-SAV-UI-02 inventaire ouvert une seule fois sans téléchargement de secours
+  ---
+  duration_ms: 0.507804
+  type: 'test'
+  ...
+# Subtest: STOCK-SAV-UI-03 diagnostic strict et trois qualités seulement
+ok 106 - STOCK-SAV-UI-03 diagnostic strict et trois qualités seulement
+  ---
+  duration_ms: 0.421103
+  type: 'test'
+  ...
+# Subtest: B3461 la planification initiale reste possible depuis Qualifié
+ok 107 - B3461 la planification initiale reste possible depuis Qualifié
+  ---
+  duration_ms: 4.725081
+  type: 'test'
+  ...
+# Subtest: B3461 les actions de gestion sont réservées à un rendez-vous actif à l’étape RDV
+ok 108 - B3461 les actions de gestion sont réservées à un rendez-vous actif à l’étape RDV
+  ---
+  duration_ms: 0.419578
+  type: 'test'
+  ...
+# Subtest: B341 UI conserve le formulaire et le créneau lorsque le backend refuse le doublon
+ok 109 - B341 UI conserve le formulaire et le créneau lorsque le backend refuse le doublon
+  ---
+  duration_ms: 2904.536891
+  type: 'test'
+  ...
+# Subtest: RDV-01/02/05/06 utilise le vrai datetime-local, active le bouton puis exécute la mutation
+ok 110 - RDV-01/02/05/06 utilise le vrai datetime-local, active le bouton puis exécute la mutation
+  ---
+  duration_ms: 2178.437729
+  type: 'test'
+  ...
+# Subtest: les horaires métier restent identiques avec un navigateur Africa/Brazzaville
+ok 111 - les horaires métier restent identiques avec un navigateur Africa/Brazzaville
+  ---
+  duration_ms: 39.505091
+  type: 'test'
+  ...
+# Subtest: les horaires métier restent identiques avec un navigateur UTC
+ok 112 - les horaires métier restent identiques avec un navigateur UTC
+  ---
+  duration_ms: 3.671536
+  type: 'test'
+  ...
+# Subtest: les horaires métier restent identiques avec un navigateur America/New_York
+ok 113 - les horaires métier restent identiques avec un navigateur America/New_York
+  ---
+  duration_ms: 3.45077
+  type: 'test'
+  ...
+# Subtest: les validations futures comparent des instants et non le fuseau du navigateur
+ok 114 - les validations futures comparent des instants et non le fuseau du navigateur
+  ---
+  duration_ms: 1.663484
+  type: 'test'
+  ...
+# Subtest: les dates civiles invalides sont refusées
+ok 115 - les dates civiles invalides sont refusées
+  ---
+  duration_ms: 1.973504
+  type: 'test'
+  ...
+# Subtest: B3461-FE-01 masque la qualification et conserve la progression rendez-vous 40 %
+ok 116 - B3461-FE-01 masque la qualification et conserve la progression rendez-vous 40 %
+  ---
+  duration_ms: 2198.158576
+  type: 'test'
+  ...
+# Subtest: B346-FE-02 une vente gagnée vaut 100 % et une perte n’est jamais présentée à 100 %
+ok 117 - B346-FE-02 une vente gagnée vaut 100 % et une perte n’est jamais présentée à 100 %
+  ---
+  duration_ms: 533.956054
+  type: 'test'
+  ...
+# Subtest: B3461-FE-03 une progression absente est explicite et la liste ne réintroduit pas le score
+ok 118 - B3461-FE-03 une progression absente est explicite et la liste ne réintroduit pas le score
+  ---
+  duration_ms: 366.857545
+  type: 'test'
+  ...
+# Subtest: CRM affiche les actions avec les permissions dynamiques
+ok 119 - CRM affiche les actions avec les permissions dynamiques
+  ---
+  duration_ms: 5.074419
+  type: 'test'
+  ...
+# Subtest: le formulaire de création ne déduit plus l’affectation depuis un rôle
+ok 120 - le formulaire de création ne déduit plus l’affectation depuis un rôle
+  ---
+  duration_ms: 0.663793
+  type: 'test'
+  ...
+# Subtest: la chronologie CRM ne charge pas sans crm.activity.view
+ok 121 - la chronologie CRM ne charge pas sans crm.activity.view
+  ---
+  duration_ms: 7.499719
+  type: 'test'
+  ...
+# Subtest: CRM-15 la route CRM est gardée par crm.prospect.view et accepte les permissions dynamiques
+ok 122 - CRM-15 la route CRM est gardée par crm.prospect.view et accepte les permissions dynamiques
+  ---
+  duration_ms: 0.655423
+  type: 'test'
+  ...
+# Subtest: CRM-03 le Kanban utilise une pagination serveur indépendante par colonne
+ok 123 - CRM-03 le Kanban utilise une pagination serveur indépendante par colonne
+  ---
+  duration_ms: 7.52515
+  type: 'test'
+  ...
+# Subtest: CRM-02 avertit sans fusion ni blocage définitif
+ok 124 - CRM-02 avertit sans fusion ni blocage définitif
+  ---
+  duration_ms: 0.467298
+  type: 'test'
+  ...
+# Subtest: UX-01 les interactions auditées sont accessibles au clavier
+ok 125 - UX-01 les interactions auditées sont accessibles au clavier
+  ---
+  duration_ms: 1.488066
+  type: 'test'
+  ...
+# Subtest: CRM-NEG-09 Pipeline reflète Gagné et Perdu
+ok 126 - CRM-NEG-09 Pipeline reflète Gagné et Perdu
+  ---
+  duration_ms: 2.243261
+  type: 'test'
+  ...
+# Subtest: CRM-NEG-10 la fiche et la vue Liste utilisent la même source autoritaire
+ok 127 - CRM-NEG-10 la fiche et la vue Liste utilisent la même source autoritaire
+  ---
+  duration_ms: 0.436858
+  type: 'test'
+  ...
+# Subtest: CRM-NEG-11 les query keys paginées restent invalidées par préfixe
+ok 128 - CRM-NEG-11 les query keys paginées restent invalidées par préfixe
+  ---
+  duration_ms: 0.297093
+  type: 'test'
+  ...
+# Subtest: CRM-NEG-12 realtime recharge sans réinjecter un ancien état
+ok 129 - CRM-NEG-12 realtime recharge sans réinjecter un ancien état
+  ---
+  duration_ms: 0.38552
+  type: 'test'
+  ...
+# Subtest: CRM-NEG permissions et préconditions sont visibles dans le détail
+ok 130 - CRM-NEG permissions et préconditions sont visibles dans le détail
+  ---
+  duration_ms: 0.368296
+  type: 'test'
+  ...
+# Subtest: CRM-NEG-UI scope AGENCY compatible : bouton visible
+ok 131 - CRM-NEG-UI scope AGENCY compatible : bouton visible
+  ---
+  duration_ms: 1604.069788
+  type: 'test'
+  ...
+# Subtest: CRM-NEG-UI scope CONCESSION compatible : bouton visible
+ok 132 - CRM-NEG-UI scope CONCESSION compatible : bouton visible
+  ---
+  duration_ms: 344.235972
+  type: 'test'
+  ...
+# Subtest: CRM-NEG-UI scope GLOBAL compatible : bouton visible
+ok 133 - CRM-NEG-UI scope GLOBAL compatible : bouton visible
+  ---
+  duration_ms: 398.150154
+  type: 'test'
+  ...
+# Subtest: CRM-NEG-UI-01/07 utilisateur autorisé et devis convertible : bouton visible
+ok 134 - CRM-NEG-UI-01/07 utilisateur autorisé et devis convertible : bouton visible
+  ---
+  duration_ms: 382.513811
+  type: 'test'
+  ...

@@ -1,0 +1,118 @@
+TAP version 13
+# Subtest: DASH-01 endpoint exige dashboard.view
+ok 1 - DASH-01 endpoint exige dashboard.view
+  ---
+  duration_ms: 2.158187
+  type: 'test'
+  ...
+# Subtest: DASH-02 sections utilisent leurs permissions métier
+ok 2 - DASH-02 sections utilisent leurs permissions métier
+  ---
+  duration_ms: 0.757678
+  type: 'test'
+  ...
+# Subtest: DASH-03 aucun rôle historique ne gouverne le runtime
+ok 3 - DASH-03 aucun rôle historique ne gouverne le runtime
+  ---
+  duration_ms: 0.430675
+  type: 'test'
+  ...
+# Subtest: DASH-04 les prédicats restent limités à OWN et AGENCY
+ok 4 - DASH-04 les prédicats restent limités à OWN et AGENCY
+  ---
+  duration_ms: 0.304883
+  type: 'test'
+  ...
+# Subtest: DASH-05 OWN exige une vraie colonne owner
+ok 5 - DASH-05 OWN exige une vraie colonne owner
+  ---
+  duration_ms: 0.288349
+  type: 'test'
+  ...
+# Subtest: DASH-06 delta zéro reste neutre
+ok 6 - DASH-06 delta zéro reste neutre
+  ---
+  duration_ms: 0.413189
+  type: 'test'
+  ...
+# Subtest: DASH-07 montants ne sont pas multipliés par les avoirs
+ok 7 - DASH-07 montants ne sont pas multipliés par les avoirs
+  ---
+  duration_ms: 0.461705
+  type: 'test'
+  ...
+# Subtest: DASH-08 marge exige la permission financière véhicule
+ok 8 - DASH-08 marge exige la permission financière véhicule
+  ---
+  duration_ms: 0.225666
+  type: 'test'
+  ...
+# Subtest: DASH-09 KPI sans données utilisent null ou zéro SQL
+ok 9 - DASH-09 KPI sans données utilisent null ou zéro SQL
+  ---
+  duration_ms: 0.703473
+  type: 'test'
+  ...
+# Subtest: DASH-10 aucun ancien KPI fictif
+ok 10 - DASH-10 aucun ancien KPI fictif
+  ---
+  duration_ms: 0.953894
+  type: 'test'
+  ...
+# Subtest: SEARCH-01 endpoint exige dashboard.view et longueur minimale
+ok 11 - SEARCH-01 endpoint exige dashboard.view et longueur minimale
+  ---
+  duration_ms: 0.338978
+  type: 'test'
+  ...
+# Subtest: SEARCH-02 chaque type utilise sa permission et son scope
+ok 12 - SEARCH-02 chaque type utilise sa permission et son scope
+  ---
+  duration_ms: 0.282356
+  type: 'test'
+  ...
+# Subtest: SEARCH-03 résultats sont minimaux et bornés
+ok 13 - SEARCH-03 résultats sont minimaux et bornés
+  ---
+  duration_ms: 0.204133
+  type: 'test'
+  ...
+# Subtest: SEARCH-04 requêtes LIKE sont paramétrées et échappées
+ok 14 - SEARCH-04 requêtes LIKE sont paramétrées et échappées
+  ---
+  duration_ms: 0.244727
+  type: 'test'
+  ...
+# Subtest: SEARCH-05 filtres agency concession user client ne sont pas acceptés
+ok 15 - SEARCH-05 filtres agency concession user client ne sont pas acceptés
+  ---
+  duration_ms: 0.232136
+  type: 'test'
+  ...
+# Subtest: SEARCH-06 mixed scopes intersectent dashboard.view et chaque permission métier
+ok 16 - SEARCH-06 mixed scopes intersectent dashboard.view et chaque permission métier
+  ---
+  duration_ms: 0.223537
+  type: 'test'
+  ...
+# Subtest: SEARCH-07 navigation cible des routes existantes
+ok 17 - SEARCH-07 navigation cible des routes existantes
+  ---
+  duration_ms: 0.279851
+  type: 'test'
+  ...
+# Subtest: SEARCH-08 faux Super Admin ne peut pas être créé dans ce module
+ok 18 - SEARCH-08 faux Super Admin ne peut pas être créé dans ce module
+  ---
+  duration_ms: 0.256829
+  type: 'test'
+  ...
+1..18
+# tests 18
+# suites 0
+# pass 18
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 73.188006

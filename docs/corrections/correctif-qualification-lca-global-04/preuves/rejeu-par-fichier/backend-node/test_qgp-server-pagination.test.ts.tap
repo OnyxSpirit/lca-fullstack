@@ -1,0 +1,46 @@
+TAP version 13
+# Subtest: QGP-PAG-01 convention 10/20/50/100 et correction de page
+ok 1 - QGP-PAG-01 convention 10/20/50/100 et correction de page
+  ---
+  duration_ms: 20.136548
+  type: 'test'
+  ...
+# Subtest: QGP-UI-001 achats directs: scope, compte, filtres et tri précèdent LIMIT/OFFSET
+ok 2 - QGP-UI-001 achats directs: scope, compte, filtres et tri précèdent LIMIT/OFFSET
+  ---
+  duration_ms: 0.823688
+  type: 'test'
+  ...
+# Subtest: QGP-UI-002 fiscalité: agrégats globaux filtrés séparés de la page
+ok 3 - QGP-UI-002 fiscalité: agrégats globaux filtrés séparés de la page
+  ---
+  duration_ms: 0.53991
+  type: 'test'
+  ...
+# Subtest: QGP-UI-003 ventes directes: périmètre agence avant comptage et pagination
+ok 4 - QGP-UI-003 ventes directes: périmètre agence avant comptage et pagination
+  ---
+  duration_ms: 10.176126
+  type: 'test'
+  ...
+# Subtest: QGP-UI-004 transit SAV: soldes globaux et transferts paginés après scope
+ok 5 - QGP-UI-004 transit SAV: soldes globaux et transferts paginés après scope
+  ---
+  duration_ms: 0.595318
+  type: 'test'
+  ...
+# Subtest: QGP-UI-005 intégrations et schémas comptables paginent après scope
+ok 6 - QGP-UI-005 intégrations et schémas comptables paginent après scope
+  ---
+  duration_ms: 3.46677
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 505.615638

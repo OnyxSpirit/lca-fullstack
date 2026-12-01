@@ -1,0 +1,40 @@
+TAP version 13
+# Subtest: 2FA-GOV-01 migration 089 additive, permissions et amorçage système ciblé
+ok 1 - 2FA-GOV-01 migration 089 additive, permissions et amorçage système ciblé
+  ---
+  duration_ms: 12.031114
+  type: 'test'
+  ...
+# Subtest: 2FA-GOV-02 politique centrale expose uniquement les scopes autorisés
+ok 2 - 2FA-GOV-02 politique centrale expose uniquement les scopes autorisés
+  ---
+  duration_ms: 8.137628
+  type: 'test'
+  ...
+# Subtest: 2FA-GOV-03 routes séparent lecture et gestion, avec step-up sur écriture
+ok 3 - 2FA-GOV-03 routes séparent lecture et gestion, avec step-up sur écriture
+  ---
+  duration_ms: 0.504585
+  type: 'test'
+  ...
+# Subtest: 2FA-GOV-04 valeurs typées, bornées, fallback et audit sans secret
+ok 4 - 2FA-GOV-04 valeurs typées, bornées, fallback et audit sans secret
+  ---
+  duration_ms: 1.066559
+  type: 'test'
+  ...
+# Subtest: 2FA-GOV-05 le step-up lit la durée persistée et le refresh ne la renouvelle pas
+ok 5 - 2FA-GOV-05 le step-up lit la durée persistée et le refresh ne la renouvelle pas
+  ---
+  duration_ms: 5.109782
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 325.195179

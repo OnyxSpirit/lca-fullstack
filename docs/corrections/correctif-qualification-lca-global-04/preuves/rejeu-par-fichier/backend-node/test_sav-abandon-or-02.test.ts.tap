@@ -1,0 +1,40 @@
+TAP version 13
+# Subtest: SAV-AB-01..09 annulation administrative sûre
+ok 1 - SAV-AB-01..09 annulation administrative sûre
+  ---
+  duration_ms: 26.396003
+  type: 'test'
+  ...
+# Subtest: SAV-AB-10..20 pending gèle et conserve le réel
+ok 2 - SAV-AB-10..20 pending gèle et conserve le réel
+  ---
+  duration_ms: 3.719989
+  type: 'test'
+  ...
+# Subtest: SAV-AB-21..26 finance centrale uniquement
+ok 3 - SAV-AB-21..26 finance centrale uniquement
+  ---
+  duration_ms: 31.693944
+  type: 'test'
+  ...
+# Subtest: SAV-AB-27..33 restitution abandon distincte
+ok 4 - SAV-AB-27..33 restitution abandon distincte
+  ---
+  duration_ms: 0.825787
+  type: 'test'
+  ...
+# Subtest: SAV-AB migration 039 et RBAC dynamique additifs
+ok 5 - SAV-AB migration 039 et RBAC dynamique additifs
+  ---
+  duration_ms: 0.768757
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 451.059956

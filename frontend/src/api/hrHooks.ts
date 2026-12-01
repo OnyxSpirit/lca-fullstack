@@ -481,6 +481,18 @@ export const useEmployeeContractTypesQuery = (
       ),
     enabled: enabled && Boolean(concessionId),
   });
+export const useEmployeeContractTypesPageQuery = (
+  concessionId: string,
+  filters: { page: number; pageSize: number; search: string; active: string; durationKind: string },
+  enabled: boolean,
+) =>
+  useQuery({
+    queryKey: ["hr", "contract-types", concessionId, filters],
+    queryFn: () => apiRequest<{ items: EmployeeContractType[]; total: number; page: number; pageSize: number; totalPages: number }>(
+      `/hr/contract-types?${params({ concessionId, ...filters })}`,
+    ),
+    enabled: enabled && Boolean(concessionId),
+  });
 export const useContributionTypesQuery=(enabled=true,activeOnly=false)=>useQuery({queryKey:['hr','contribution-types',activeOnly],queryFn:()=>apiRequest<ContributionType[]>(`/hr/contribution-types?${params({active:activeOnly?'true':undefined})}`),enabled});
 export const useEmployeeContributionsQuery=(employeeId:string|undefined,enabled=true)=>useQuery({queryKey:['hr','employee',employeeId,'contributions'],queryFn:()=>apiRequest<EmployeeContributionAssignment[]>(`/hr/employees/${employeeId}/contributions`),enabled:enabled&&Boolean(employeeId)});
 export const useEmployeeLeavesQuery = (
@@ -831,7 +843,6 @@ export function useHrActions() {
         ...body
       }: {
         id?: string;
-        code: string;
         name: string;
         description?: string;
         concessionId?: string;

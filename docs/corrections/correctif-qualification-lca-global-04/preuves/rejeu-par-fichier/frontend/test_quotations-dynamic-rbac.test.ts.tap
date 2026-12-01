@@ -1,0 +1,40 @@
+TAP version 13
+# Subtest: QUOTE-FE-01/02 : lecture Devis et requêtes sont conditionnées par quotations.view
+ok 1 - QUOTE-FE-01/02 : lecture Devis et requêtes sont conditionnées par quotations.view
+  ---
+  duration_ms: 139.763148
+  type: 'test'
+  ...
+# Subtest: QUOTE-FE-03/04/05/06 : pro forma, validation, annulation et conversion utilisent des permissions indépendantes
+ok 2 - QUOTE-FE-03/04/05/06 : pro forma, validation, annulation et conversion utilisent des permissions indépendantes
+  ---
+  duration_ms: 29.646124
+  type: 'test'
+  ...
+# Subtest: QUOTE-FE-07 : remise pilotée par quotations.discount.manage
+ok 3 - QUOTE-FE-07 : remise pilotée par quotations.discount.manage
+  ---
+  duration_ms: 1.525002
+  type: 'test'
+  ...
+# Subtest: QUOTE-FE-08/09 : état expiré bloque préventivement la conversion et le backend reste autoritaire
+ok 4 - QUOTE-FE-08/09 : état expiré bloque préventivement la conversion et le backend reste autoritaire
+  ---
+  duration_ms: 83.836575
+  type: 'test'
+  ...
+# Subtest: QUOTE-FE-10 : aucun nom de rôle historique ne décide des actions Devis
+ok 5 - QUOTE-FE-10 : aucun nom de rôle historique ne décide des actions Devis
+  ---
+  duration_ms: 40.85078
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 360.161412

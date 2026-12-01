@@ -1,0 +1,16 @@
+TAP version 13
+# Subtest: PR-04 enrichit la liste en une requête groupée et conserve le scope agence
+ok 1 - PR-04 enrichit la liste en une requête groupée et conserve le scope agence
+  ---
+  duration_ms: 115.550685
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 352.169687

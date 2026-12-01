@@ -9,7 +9,7 @@ for(const[key,value]of Object.entries({window:dom.window,document:dom.window.doc
 
 const testing=await import('@testing-library/react');
 const {AppBootstrap}=await import('../src/components/AppBootstrap.js');
-const {apiRequest,markAuthSessionBoundary}=await import('../src/services/apiClient.js');
+const {ApiError,isDefinitiveAuthenticationFailure,markAuthSessionBoundary}=await import('../src/services/apiClient.js');
 const {disconnectRealtime}=await import('../src/services/realtime.js');
 const {useAuthStore}=await import('../src/stores/authStore.js');
 
@@ -70,4 +70,23 @@ test('bootstrap conserve la session authentifiée lorsque /auth/me répond 403',
   assert.equal(useAuthStore.getState().isAuthenticated,true);
   assert.equal(localStorage.getItem('lca-access-token'),'access-2fa-verified');
   useAuthStore.setState({logout:originalLogout});
+});
+
+test('la révocation du dernier rôle invalide la session, un refus métier la conserve',()=>{
+  assert.equal(isDefinitiveAuthenticationFailure(new ApiError(403,'ROLE_INACTIVE_OR_MISSING')),true);
+  assert.equal(isDefinitiveAuthenticationFailure(new ApiError(403,'Rôle actif introuvable')),true);
+  assert.equal(isDefinitiveAuthenticationFailure(new ApiError(403,'Permission insuffisante')),false);
+});
+
+test('le refus rapide du contexte agence ne masque pas la perte du dernier rôle',async()=>{
+  markAuthSessionBoundary();
+  localStorage.setItem('lca-access-token','access-revoked-role');
+  globalThis.fetch=async input=>{
+    if(String(input).endsWith('/auth/me')){
+      await new Promise(resolve=>setTimeout(resolve,10));
+      return json({message:'Rôle actif introuvable'},403);
+    }
+    return json({message:'Permission insuffisante'},403);
+  };
+  await assert.rejects(useAuthStore.getState().refreshPermissions(),isDefinitiveAuthenticationFailure);
 });

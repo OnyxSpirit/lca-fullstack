@@ -1,0 +1,28 @@
+TAP version 13
+# Subtest: CRM-03 le Kanban utilise une pagination serveur indépendante par colonne
+ok 1 - CRM-03 le Kanban utilise une pagination serveur indépendante par colonne
+  ---
+  duration_ms: 14.415163
+  type: 'test'
+  ...
+# Subtest: CRM-02 avertit sans fusion ni blocage définitif
+ok 2 - CRM-02 avertit sans fusion ni blocage définitif
+  ---
+  duration_ms: 0.77754
+  type: 'test'
+  ...
+# Subtest: UX-01 les interactions auditées sont accessibles au clavier
+ok 3 - UX-01 les interactions auditées sont accessibles au clavier
+  ---
+  duration_ms: 8.245159
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 110.902317

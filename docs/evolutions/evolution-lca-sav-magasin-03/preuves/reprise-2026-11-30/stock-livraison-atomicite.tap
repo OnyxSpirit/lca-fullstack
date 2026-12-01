@@ -1,0 +1,46 @@
+TAP version 13
+# [GED] document généré {
+#   sourceKey: 'part-quotation:3:issued:v1',
+#   documentId: '25',
+#   entityType: 'customer',
+#   entityId: '26'
+# }
+# {"id":"LIV-014","status":400,"receipts":0,"received":0,"movements":0}
+# {"id":"LIV-015","status":400,"receipts":0,"received":0,"movements":0}
+# {"id":"LIV-016","status":409,"receipts":0,"received":0,"movements":0,"stockRows":0}
+# {"id":"LIV-012","status":409,"receipts":0,"received":0,"movements":0}
+# [GED] document généré {
+#   sourceKey: 'parts-purchase-receipt:8:finalized:v1',
+#   documentId: '26',
+#   entityType: 'purchase_order_receipt',
+#   entityId: '8'
+# }
+# {"id":"LIV-013","status":200,"sameReceipt":true,"receipts":1,"received":2,"movements":1,"stock":2}
+# {"id":"APPRO-006","status":409,"stock":[2,0]}
+# {"id":"APPRO-008","statuses":[201,409],"reservations":1,"stock":[2,2]}
+# {"id":"APPRO-007","status":200,"stock":[2,2],"sameReservation":true}
+# {"id":"LIV-009","status":409,"created":0,"stock":[2,2]}
+# {"id":"LIV-017","status":409,"deliveries":0,"movements":0,"delivered":0,"stock":[2,2]}
+# {"id":"LIV-010","status":200,"sameDelivery":true,"movements":1,"stock":[1,1]}
+# {"id":"LIV-011","statuses":[201,409],"deliveries":2,"movements":2,"stock":[0,0]}
+# [GED] document généré {
+#   sourceKey: 'invoice:14:issued:v2',
+#   documentId: '27',
+#   entityType: 'invoice',
+#   entityId: '14'
+# }
+# Subtest: SAV-MAGASIN-03 — devis Magasin HTTP/MySQL, rupture, concurrence, PDF GED et cloisonnement
+ok 1 - SAV-MAGASIN-03 — devis Magasin HTTP/MySQL, rupture, concurrence, PDF GED et cloisonnement
+  ---
+  duration_ms: 3074.633536
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 6129.262275

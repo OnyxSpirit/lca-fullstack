@@ -1,0 +1,52 @@
+TAP version 13
+# Subtest: LOGO-01..04 un logo configuré rend les quatre documents sans fallback de production
+ok 1 - LOGO-01..04 un logo configuré rend les quatre documents sans fallback de production
+  ---
+  duration_ms: 5404.736282
+  type: 'test'
+  ...
+# Subtest: LOGO-05..07 snapshot et configuration sont isolés, sans fallback graphique
+ok 2 - LOGO-05..07 snapshot et configuration sont isolés, sans fallback graphique
+  ---
+  duration_ms: 3365.271681
+  type: 'test'
+  ...
+# Subtest: PV-01..10 contenu métier, VIN long, observations, signatures et pagination A4
+ok 3 - PV-01..10 contenu métier, VIN long, observations, signatures et pagination A4
+  ---
+  duration_ms: 1557.362677
+  type: 'test'
+  ...
+# Subtest: PV-07 conserve la signature électronique PNG persistée
+ok 4 - PV-07 conserve la signature électronique PNG persistée
+  ---
+  duration_ms: 484.396256
+  type: 'test'
+  ...
+# Subtest: PV-06 sans logo reste générable et correctement structuré
+ok 5 - PV-06 sans logo reste générable et correctement structuré
+  ---
+  duration_ms: 12.442623
+  type: 'test'
+  ...
+# Subtest: PV-DESIGN-01 version courte, listes et signatures tiennent sur une page A4
+ok 6 - PV-DESIGN-01 version courte, listes et signatures tiennent sur une page A4
+  ---
+  duration_ms: 346.84755
+  type: 'test'
+  ...
+# Subtest: PV-DESIGN-02 réserves et contrôles longs conservent pagination et signature
+ok 7 - PV-DESIGN-02 réserves et contrôles longs conservent pagination et signature
+  ---
+  duration_ms: 4903.899031
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 16096.304592

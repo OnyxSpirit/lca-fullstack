@@ -1,0 +1,460 @@
+TAP version 13
+# Subtest: ATELIER-01 contrôle RBAC dynamique
+ok 1 - ATELIER-01 contrôle RBAC dynamique
+  ---
+  duration_ms: 25.830827
+  type: 'test'
+  ...
+# Subtest: ATELIER-02 contrôle RBAC dynamique
+ok 2 - ATELIER-02 contrôle RBAC dynamique
+  ---
+  duration_ms: 0.299139
+  type: 'test'
+  ...
+# Subtest: ATELIER-03 contrôle RBAC dynamique
+ok 3 - ATELIER-03 contrôle RBAC dynamique
+  ---
+  duration_ms: 0.263345
+  type: 'test'
+  ...
+# Subtest: ATELIER-04 contrôle RBAC dynamique
+ok 4 - ATELIER-04 contrôle RBAC dynamique
+  ---
+  duration_ms: 0.241395
+  type: 'test'
+  ...
+# Subtest: ATELIER-05 contrôle RBAC dynamique
+ok 5 - ATELIER-05 contrôle RBAC dynamique
+  ---
+  duration_ms: 23.392037
+  type: 'test'
+  ...
+# Subtest: ATELIER-06 contrôle RBAC dynamique
+ok 6 - ATELIER-06 contrôle RBAC dynamique
+  ---
+  duration_ms: 0.339458
+  type: 'test'
+  ...
+# Subtest: ATELIER-07 contrôle RBAC dynamique
+ok 7 - ATELIER-07 contrôle RBAC dynamique
+  ---
+  duration_ms: 11.614349
+  type: 'test'
+  ...
+# Subtest: ATELIER-08 contrôle RBAC dynamique
+ok 8 - ATELIER-08 contrôle RBAC dynamique
+  ---
+  duration_ms: 0.51246
+  type: 'test'
+  ...
+# Subtest: ATELIER-09 contrôle RBAC dynamique
+ok 9 - ATELIER-09 contrôle RBAC dynamique
+  ---
+  duration_ms: 0.774587
+  type: 'test'
+  ...
+# Subtest: ATELIER-10 contrôle RBAC dynamique
+ok 10 - ATELIER-10 contrôle RBAC dynamique
+  ---
+  duration_ms: 0.884683
+  type: 'test'
+  ...
+# Subtest: ATELIER-11 contrôle RBAC dynamique
+ok 11 - ATELIER-11 contrôle RBAC dynamique
+  ---
+  duration_ms: 3.185206
+  type: 'test'
+  ...
+# Subtest: ATELIER-12 contrôle RBAC dynamique
+ok 12 - ATELIER-12 contrôle RBAC dynamique
+  ---
+  duration_ms: 0.26521
+  type: 'test'
+  ...
+# Subtest: ATELIER-13 contrôle RBAC dynamique
+ok 13 - ATELIER-13 contrôle RBAC dynamique
+  ---
+  duration_ms: 4.625323
+  type: 'test'
+  ...
+# Subtest: ATELIER-14 contrôle RBAC dynamique
+ok 14 - ATELIER-14 contrôle RBAC dynamique
+  ---
+  duration_ms: 0.317744
+  type: 'test'
+  ...
+# Subtest: ATELIER-15 contrôle RBAC dynamique
+ok 15 - ATELIER-15 contrôle RBAC dynamique
+  ---
+  duration_ms: 9.667831
+  type: 'test'
+  ...
+# Subtest: ATELIER-16 contrôle RBAC dynamique
+ok 16 - ATELIER-16 contrôle RBAC dynamique
+  ---
+  duration_ms: 0.262542
+  type: 'test'
+  ...
+# Subtest: ATELIER-17 contrôle RBAC dynamique
+ok 17 - ATELIER-17 contrôle RBAC dynamique
+  ---
+  duration_ms: 0.242847
+  type: 'test'
+  ...
+# Subtest: ATELIER-18 contrôle RBAC dynamique
+ok 18 - ATELIER-18 contrôle RBAC dynamique
+  ---
+  duration_ms: 0.205285
+  type: 'test'
+  ...
+# Subtest: ATELIER-19 contrôle RBAC dynamique
+ok 19 - ATELIER-19 contrôle RBAC dynamique
+  ---
+  duration_ms: 0.227293
+  type: 'test'
+  ...
+# Subtest: ATELIER-20 contrôle RBAC dynamique
+ok 20 - ATELIER-20 contrôle RBAC dynamique
+  ---
+  duration_ms: 0.383204
+  type: 'test'
+  ...
+# Subtest: ATELIER-21 contrôle RBAC dynamique
+ok 21 - ATELIER-21 contrôle RBAC dynamique
+  ---
+  duration_ms: 0.170279
+  type: 'test'
+  ...
+# Subtest: ATELIER-22 contrôle RBAC dynamique
+ok 22 - ATELIER-22 contrôle RBAC dynamique
+  ---
+  duration_ms: 7.843865
+  type: 'test'
+  ...
+# Subtest: ATELIER-23 contrôle RBAC dynamique
+ok 23 - ATELIER-23 contrôle RBAC dynamique
+  ---
+  duration_ms: 0.216085
+  type: 'test'
+  ...
+# Subtest: ATELIER-24 contrôle RBAC dynamique
+ok 24 - ATELIER-24 contrôle RBAC dynamique
+  ---
+  duration_ms: 8.661057
+  type: 'test'
+  ...
+# Subtest: ATELIER-25 contrôle RBAC dynamique
+ok 25 - ATELIER-25 contrôle RBAC dynamique
+  ---
+  duration_ms: 0.191904
+  type: 'test'
+  ...
+# Subtest: ATELIER-26 contrôle RBAC dynamique
+ok 26 - ATELIER-26 contrôle RBAC dynamique
+  ---
+  duration_ms: 0.17406
+  type: 'test'
+  ...
+# Subtest: ATELIER-27 contrôle RBAC dynamique
+ok 27 - ATELIER-27 contrôle RBAC dynamique
+  ---
+  duration_ms: 0.171291
+  type: 'test'
+  ...
+# Subtest: ATELIER-28 contrôle RBAC dynamique
+ok 28 - ATELIER-28 contrôle RBAC dynamique
+  ---
+  duration_ms: 0.146737
+  type: 'test'
+  ...
+# Subtest: ATELIER-29 contrôle RBAC dynamique
+ok 29 - ATELIER-29 contrôle RBAC dynamique
+  ---
+  duration_ms: 0.143457
+  type: 'test'
+  ...
+# Subtest: ATELIER-30 contrôle RBAC dynamique
+ok 30 - ATELIER-30 contrôle RBAC dynamique
+  ---
+  duration_ms: 0.145853
+  type: 'test'
+  ...
+# Subtest: ATELIER-31 contrôle RBAC dynamique
+ok 31 - ATELIER-31 contrôle RBAC dynamique
+  ---
+  duration_ms: 0.185025
+  type: 'test'
+  ...
+# Subtest: ATELIER-32 contrôle RBAC dynamique
+ok 32 - ATELIER-32 contrôle RBAC dynamique
+  ---
+  duration_ms: 0.195455
+  type: 'test'
+  ...
+# Subtest: ATELIER-33 contrôle RBAC dynamique
+ok 33 - ATELIER-33 contrôle RBAC dynamique
+  ---
+  duration_ms: 0.158783
+  type: 'test'
+  ...
+# Subtest: ATELIER-34 contrôle RBAC dynamique
+ok 34 - ATELIER-34 contrôle RBAC dynamique
+  ---
+  duration_ms: 0.115934
+  type: 'test'
+  ...
+# Subtest: ATELIER-35 contrôle RBAC dynamique
+ok 35 - ATELIER-35 contrôle RBAC dynamique
+  ---
+  duration_ms: 0.210892
+  type: 'test'
+  ...
+# Subtest: ATELIER-36 contrôle RBAC dynamique
+ok 36 - ATELIER-36 contrôle RBAC dynamique
+  ---
+  duration_ms: 0.223724
+  type: 'test'
+  ...
+# Subtest: ATELIER-37 contrôle RBAC dynamique
+ok 37 - ATELIER-37 contrôle RBAC dynamique
+  ---
+  duration_ms: 17.014065
+  type: 'test'
+  ...
+# Subtest: ATELIER-38 contrôle RBAC dynamique
+ok 38 - ATELIER-38 contrôle RBAC dynamique
+  ---
+  duration_ms: 0.402284
+  type: 'test'
+  ...
+# Subtest: ATELIER-39 contrôle RBAC dynamique
+ok 39 - ATELIER-39 contrôle RBAC dynamique
+  ---
+  duration_ms: 0.289789
+  type: 'test'
+  ...
+# Subtest: ATELIER-40 contrôle RBAC dynamique
+ok 40 - ATELIER-40 contrôle RBAC dynamique
+  ---
+  duration_ms: 0.230103
+  type: 'test'
+  ...
+# Subtest: ATELIER-41 contrôle RBAC dynamique
+ok 41 - ATELIER-41 contrôle RBAC dynamique
+  ---
+  duration_ms: 13.317645
+  type: 'test'
+  ...
+# Subtest: ATELIER-42 contrôle RBAC dynamique
+ok 42 - ATELIER-42 contrôle RBAC dynamique
+  ---
+  duration_ms: 0.210979
+  type: 'test'
+  ...
+# Subtest: ATELIER-43 contrôle RBAC dynamique
+ok 43 - ATELIER-43 contrôle RBAC dynamique
+  ---
+  duration_ms: 0.190795
+  type: 'test'
+  ...
+# Subtest: ATELIER-44 contrôle RBAC dynamique
+ok 44 - ATELIER-44 contrôle RBAC dynamique
+  ---
+  duration_ms: 0.182852
+  type: 'test'
+  ...
+# Subtest: ATELIER-45 contrôle RBAC dynamique
+ok 45 - ATELIER-45 contrôle RBAC dynamique
+  ---
+  duration_ms: 0.190887
+  type: 'test'
+  ...
+# Subtest: ATELIER-46 contrôle RBAC dynamique
+ok 46 - ATELIER-46 contrôle RBAC dynamique
+  ---
+  duration_ms: 0.182413
+  type: 'test'
+  ...
+# Subtest: ATELIER-47 contrôle RBAC dynamique
+ok 47 - ATELIER-47 contrôle RBAC dynamique
+  ---
+  duration_ms: 0.178526
+  type: 'test'
+  ...
+# Subtest: ATELIER-48 contrôle RBAC dynamique
+ok 48 - ATELIER-48 contrôle RBAC dynamique
+  ---
+  duration_ms: 0.16603
+  type: 'test'
+  ...
+# Subtest: ATELIER-49 contrôle RBAC dynamique
+ok 49 - ATELIER-49 contrôle RBAC dynamique
+  ---
+  duration_ms: 6.107472
+  type: 'test'
+  ...
+# Subtest: ATELIER-50 contrôle RBAC dynamique
+ok 50 - ATELIER-50 contrôle RBAC dynamique
+  ---
+  duration_ms: 0.293731
+  type: 'test'
+  ...
+# Subtest: ATELIER-51 contrôle RBAC dynamique
+ok 51 - ATELIER-51 contrôle RBAC dynamique
+  ---
+  duration_ms: 0.118106
+  type: 'test'
+  ...
+# Subtest: ATELIER-52 contrôle RBAC dynamique
+ok 52 - ATELIER-52 contrôle RBAC dynamique
+  ---
+  duration_ms: 0.107763
+  type: 'test'
+  ...
+# Subtest: ATELIER-53 contrôle RBAC dynamique
+ok 53 - ATELIER-53 contrôle RBAC dynamique
+  ---
+  duration_ms: 0.111429
+  type: 'test'
+  ...
+# Subtest: ATELIER-54 contrôle RBAC dynamique
+ok 54 - ATELIER-54 contrôle RBAC dynamique
+  ---
+  duration_ms: 0.155772
+  type: 'test'
+  ...
+# Subtest: ATELIER-55 contrôle RBAC dynamique
+ok 55 - ATELIER-55 contrôle RBAC dynamique
+  ---
+  duration_ms: 9.605871
+  type: 'test'
+  ...
+# Subtest: ATELIER-56 contrôle RBAC dynamique
+ok 56 - ATELIER-56 contrôle RBAC dynamique
+  ---
+  duration_ms: 0.192786
+  type: 'test'
+  ...
+# Subtest: ATELIER-57 contrôle RBAC dynamique
+ok 57 - ATELIER-57 contrôle RBAC dynamique
+  ---
+  duration_ms: 0.150249
+  type: 'test'
+  ...
+# Subtest: ATELIER-58 contrôle RBAC dynamique
+ok 58 - ATELIER-58 contrôle RBAC dynamique
+  ---
+  duration_ms: 0.112352
+  type: 'test'
+  ...
+# Subtest: ATELIER-59 contrôle RBAC dynamique
+ok 59 - ATELIER-59 contrôle RBAC dynamique
+  ---
+  duration_ms: 0.117976
+  type: 'test'
+  ...
+# Subtest: ATELIER-60 contrôle RBAC dynamique
+ok 60 - ATELIER-60 contrôle RBAC dynamique
+  ---
+  duration_ms: 0.112943
+  type: 'test'
+  ...
+# Subtest: ATELIER-61 intervention.update ne délègue pas technician_id
+ok 61 - ATELIER-61 intervention.update ne délègue pas technician_id
+  ---
+  duration_ms: 0.198585
+  type: 'test'
+  ...
+# Subtest: ATELIER-62 plan ne permet pas un pont sans assign_bay
+ok 62 - ATELIER-62 plan ne permet pas un pont sans assign_bay
+  ---
+  duration_ms: 0.151281
+  type: 'test'
+  ...
+# Subtest: ATELIER-63 time.adjust applique son propre scope agence
+ok 63 - ATELIER-63 time.adjust applique son propre scope agence
+  ---
+  duration_ms: 0.464831
+  type: 'test'
+  ...
+# Subtest: ATELIER-64 OWN planning collectif est refusé
+ok 64 - ATELIER-64 OWN planning collectif est refusé
+  ---
+  duration_ms: 0.240923
+  type: 'test'
+  ...
+# Subtest: ATELIER-65 OWN productivité correspond au currentUser
+ok 65 - ATELIER-65 OWN productivité correspond au currentUser
+  ---
+  duration_ms: 0.173403
+  type: 'test'
+  ...
+# Subtest: ATELIER-66 planning limité à OWN et AGENCY
+ok 66 - ATELIER-66 planning limité à OWN et AGENCY
+  ---
+  duration_ms: 11.07353
+  type: 'test'
+  ...
+# Subtest: ATELIER-67 productivité limitée à OWN et AGENCY
+ok 67 - ATELIER-67 productivité limitée à OWN et AGENCY
+  ---
+  duration_ms: 55.001047
+  type: 'test'
+  ...
+# Subtest: ATELIER-68 technicianId reste un filtre additif
+ok 68 - ATELIER-68 technicianId reste un filtre additif
+  ---
+  duration_ms: 0.286883
+  type: 'test'
+  ...
+# Subtest: ATELIER-69 agencyId ne pilote pas la productivité
+ok 69 - ATELIER-69 agencyId ne pilote pas la productivité
+  ---
+  duration_ms: 8.249131
+  type: 'test'
+  ...
+# Subtest: ATELIER-70 session active bloque réaffectation
+ok 70 - ATELIER-70 session active bloque réaffectation
+  ---
+  duration_ms: 0.276904
+  type: 'test'
+  ...
+# Subtest: ATELIER-71 pont maintenance refusé
+ok 71 - ATELIER-71 pont maintenance refusé
+  ---
+  duration_ms: 5.065055
+  type: 'test'
+  ...
+# Subtest: ATELIER-72 pont inactive refusé
+ok 72 - ATELIER-72 pont inactive refusé
+  ---
+  duration_ms: 0.261759
+  type: 'test'
+  ...
+# Subtest: ATELIER-73 double affectation pont verrouillée
+ok 73 - ATELIER-73 double affectation pont verrouillée
+  ---
+  duration_ms: 0.419635
+  type: 'test'
+  ...
+# Subtest: ATELIER-74 double session technicien verrouillée
+ok 74 - ATELIER-74 double session technicien verrouillée
+  ---
+  duration_ms: 7.496002
+  type: 'test'
+  ...
+# Subtest: ATELIER-75 aucun rôle historique implicite
+ok 75 - ATELIER-75 aucun rôle historique implicite
+  ---
+  duration_ms: 0.384356
+  type: 'test'
+  ...
+1..75
+# tests 75
+# suites 0
+# pass 75
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 989.984202

@@ -1,0 +1,58 @@
+TAP version 13
+# Subtest: 2FA-01: les secrets TOTP sont chiffrés en AES-256-GCM et une altération est refusée
+ok 1 - 2FA-01: les secrets TOTP sont chiffrés en AES-256-GCM et une altération est refusée
+  ---
+  duration_ms: 16.010203
+  type: 'test'
+  ...
+# Subtest: 2FA-02: les codes de récupération ne sont persistés que sous forme de hash non réversible
+ok 2 - 2FA-02: les codes de récupération ne sont persistés que sous forme de hash non réversible
+  ---
+  duration_ms: 0.64459
+  type: 'test'
+  ...
+# Subtest: 2FA-03: la migration est additive, relationnelle et n’accorde les droits qu’au Super Admin système
+ok 3 - 2FA-03: la migration est additive, relationnelle et n’accorde les droits qu’au Super Admin système
+  ---
+  duration_ms: 0.509833
+  type: 'test'
+  ...
+# Subtest: 2FA-04: aucun jeton de session n’est émis avant le second facteur requis
+ok 4 - 2FA-04: aucun jeton de session n’est émis avant le second facteur requis
+  ---
+  duration_ms: 0.48166
+  type: 'test'
+  ...
+# Subtest: 2FA-05: challenge, anti-rejeu, récupération atomique et limitation progressive sont présents
+ok 5 - 2FA-05: challenge, anti-rejeu, récupération atomique et limitation progressive sont présents
+  ---
+  duration_ms: 0.382193
+  type: 'test'
+  ...
+# Subtest: 2FA-06: les opérations administratives imposent périmètre, authentification forte et protections Super Admin
+ok 6 - 2FA-06: les opérations administratives imposent périmètre, authentification forte et protections Super Admin
+  ---
+  duration_ms: 8.93035
+  type: 'test'
+  ...
+# Subtest: 2FA-07: le step-up est additif, lié à la session et comparé en UTC sans parsing JavaScript
+ok 7 - 2FA-07: le step-up est additif, lié à la session et comparé en UTC sans parsing JavaScript
+  ---
+  duration_ms: 0.563009
+  type: 'test'
+  ...
+# Subtest: 2FA-08: le step-up exige mot de passe, TOTP actif, anti-rejeu, audit et n’accorde aucune permission
+ok 8 - 2FA-08: le step-up exige mot de passe, TOTP actif, anti-rejeu, audit et n’accorde aucune permission
+  ---
+  duration_ms: 0.330122
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 456.49013

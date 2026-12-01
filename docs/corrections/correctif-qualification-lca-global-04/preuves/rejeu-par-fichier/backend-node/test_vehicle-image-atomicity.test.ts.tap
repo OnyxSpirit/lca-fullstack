@@ -1,0 +1,58 @@
+TAP version 13
+# Subtest: F01/V8-V11: format, MIME, signature, taille et upload coupé sont refusés avant écriture
+ok 1 - F01/V8-V11: format, MIME, signature, taille et upload coupé sont refusés avant écriture
+  ---
+  duration_ms: 459.040269
+  type: 'test'
+  ...
+# Subtest: F02-F04/F06/F12/V17-V19: toute erreur DB simulée compense staging et fichiers finalisés
+ok 2 - F02-F04/F06/F12/V17-V19: toute erreur DB simulée compense staging et fichiers finalisés
+  ---
+  duration_ms: 14.612069
+  type: 'test'
+  ...
+# Subtest: F06 ambigu: un commit confirmé ou invérifiable conserve le fichier final sans référence cassée
+ok 3 - F06 ambigu: un commit confirmé ou invérifiable conserve le fichier final sans référence cassée
+  ---
+  duration_ms: 2.19437
+  type: 'test'
+  ...
+# Subtest: F05/F08/F09/F10: finalisation absente, inaccessible ou en collision ne laisse aucun orphelin
+ok 4 - F05/F08/F09/F10: finalisation absente, inaccessible ou en collision ne laisse aucun orphelin
+  ---
+  duration_ms: 9.650016
+  type: 'test'
+  ...
+# Subtest: V3-V6/V16/V20: staging et finalisation utilisent des noms UUID serveur persistants
+ok 5 - V3-V6/V16/V20: staging et finalisation utilisent des noms UUID serveur persistants
+  ---
+  duration_ms: 7.356063
+  type: 'test'
+  ...
+# Subtest: F07/V7/V15: suppression confinée, idempotente sur fichier absent et échec journalisé
+ok 6 - F07/V7/V15: suppression confinée, idempotente sur fichier absent et échec journalisé
+  ---
+  duration_ms: 10.184805
+  type: 'test'
+  ...
+# Subtest: VC1-VC6: lots concurrents sont distincts et la compensation ne touche jamais un autre lot
+ok 7 - VC1-VC6: lots concurrents sont distincts et la compensation ne touche jamais un autre lot
+  ---
+  duration_ms: 1.105061
+  type: 'test'
+  ...
+# Subtest: V1-V7/V12-V14 et RBAC: les frontières API, transactions et verrous restent explicites
+ok 8 - V1-V7/V12-V14 et RBAC: les frontières API, transactions et verrous restent explicites
+  ---
+  duration_ms: 49.673732
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 984.672445

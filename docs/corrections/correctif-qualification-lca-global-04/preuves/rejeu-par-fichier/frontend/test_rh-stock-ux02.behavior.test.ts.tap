@@ -1,0 +1,28 @@
+TAP version 13
+# Subtest: RH-STOCK-UX-02 clarifie l unité de mesure sans la convertir en nombre
+ok 1 - RH-STOCK-UX-02 clarifie l unité de mesure sans la convertir en nombre
+  ---
+  duration_ms: 3.698979
+  type: 'test'
+  ...
+# Subtest: RH-STOCK-UX-02 laisse le seuil vide, conserve zéro explicite et les décimales
+ok 2 - RH-STOCK-UX-02 laisse le seuil vide, conserve zéro explicite et les décimales
+  ---
+  duration_ms: 0.877385
+  type: 'test'
+  ...
+# Subtest: RH-STOCK-UX-02 bloque avant API une unité purement numérique
+ok 3 - RH-STOCK-UX-02 bloque avant API une unité purement numérique
+  ---
+  duration_ms: 0.761884
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 34.502638

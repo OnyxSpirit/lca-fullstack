@@ -1,0 +1,34 @@
+TAP version 13
+# Subtest: B348-01 la migration est additive et ne réécrit pas l’historique
+ok 1 - B348-01 la migration est additive et ne réécrit pas l’historique
+  ---
+  duration_ms: 7.864317
+  type: 'test'
+  ...
+# Subtest: B348-02 le service résout les snapshots avant insertion et émet seulement un hint privé
+ok 2 - B348-02 le service résout les snapshots avant insertion et émet seulement un hint privé
+  ---
+  duration_ms: 0.32826
+  type: 'test'
+  ...
+# Subtest: B348-03 les snapshots sont exposés sans participer à la visibilité RBAC
+ok 3 - B348-03 les snapshots sont exposés sans participer à la visibilité RBAC
+  ---
+  duration_ms: 0.270271
+  type: 'test'
+  ...
+# Subtest: B348-04 les producteurs métier transmettent un auteur explicite
+ok 4 - B348-04 les producteurs métier transmettent un auteur explicite
+  ---
+  duration_ms: 25.544644
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 365.37136

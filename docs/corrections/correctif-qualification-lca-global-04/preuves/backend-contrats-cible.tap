@@ -1,0 +1,120 @@
+TAP version 13
+# Subtest: HR11A-01..05 types configurables, désactivables et snapshots historiques
+ok 1 - HR11A-01..05 types configurables, désactivables et snapshots historiques
+  ---
+  duration_ms: 2.54732
+  type: 'test'
+  ...
+# Subtest: HR11A-06..23 contrats liés exclusivement à employee et historique immuable
+ok 2 - HR11A-06..23 contrats liés exclusivement à employee et historique immuable
+  ---
+  duration_ms: 0.663698
+  type: 'test'
+  ...
+# Subtest: HR11A-24..30 GED, audit, realtime et transitions dédiées
+ok 3 - HR11A-24..30 GED, audit, realtime et transitions dédiées
+  ---
+  duration_ms: 0.766523
+  type: 'test'
+  ...
+# Subtest: HR11A-RBAC-01..12 permissions persistées sans bypass de rôle
+ok 4 - HR11A-RBAC-01..12 permissions persistées sans bypass de rôle
+  ---
+  duration_ms: 0.801745
+  type: 'test'
+  ...
+# Subtest: HR11A-MIG historique sans backfill et contrat toujours présent dans la baseline courante
+ok 5 - HR11A-MIG historique sans backfill et contrat toujours présent dans la baseline courante
+  ---
+  duration_ms: 0.642824
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 37.740747
+TAP version 13
+# Subtest: GED : les modifications catégorie/type utilisent les modales accessibles
+ok 1 - GED : les modifications catégorie/type utilisent les modales accessibles
+  ---
+  duration_ms: 2.517403
+  type: 'test'
+  ...
+# Subtest: RH : le référentiel existant est administrable sans liste juridique codée en dur
+ok 2 - RH : le référentiel existant est administrable sans liste juridique codée en dur
+  ---
+  duration_ms: 0.92921
+  type: 'test'
+  ...
+# Subtest: RH : création utilise seulement un type actif et préserve les snapshots historiques
+ok 3 - RH : création utilise seulement un type actif et préserve les snapshots historiques
+  ---
+  duration_ms: 2.779114
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 34.027317
+TAP version 13
+# Subtest: la clôture est autorisée après 5 minutes sans durée minimale
+ok 1 - la clôture est autorisée après 5 minutes sans durée minimale
+  ---
+  duration_ms: 1.984824
+  type: 'test'
+  ...
+# Subtest: la clôture est autorisée après 12 minutes sans durée minimale
+ok 2 - la clôture est autorisée après 12 minutes sans durée minimale
+  ---
+  duration_ms: 0.294291
+  type: 'test'
+  ...
+# Subtest: la clôture est autorisée après 30 minutes sans durée minimale
+ok 3 - la clôture est autorisée après 30 minutes sans durée minimale
+  ---
+  duration_ms: 0.311042
+  type: 'test'
+  ...
+# Subtest: la clôture est autorisée après 45 minutes sans durée minimale
+ok 4 - la clôture est autorisée après 45 minutes sans durée minimale
+  ---
+  duration_ms: 0.298058
+  type: 'test'
+  ...
+# Subtest: un essai planned ne peut pas être clôturé
+ok 5 - un essai planned ne peut pas être clôturé
+  ---
+  duration_ms: 4.190064
+  type: 'test'
+  ...
+# Subtest: une deuxième clôture est refusée
+ok 6 - une deuxième clôture est refusée
+  ---
+  duration_ms: 3.760331
+  type: 'test'
+  ...
+# Subtest: le kilométrage de retour doit être entier et supérieur ou égal au départ
+ok 7 - le kilométrage de retour doit être entier et supérieur ou égal au départ
+  ---
+  duration_ms: 0.854035
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 49.259306

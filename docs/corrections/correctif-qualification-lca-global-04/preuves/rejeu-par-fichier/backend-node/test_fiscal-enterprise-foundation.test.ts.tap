@@ -1,0 +1,40 @@
+TAP version 13
+# Subtest: FISC-01 infrastructure générique, historisée et sans taux inventé
+ok 1 - FISC-01 infrastructure générique, historisée et sans taux inventé
+  ---
+  duration_ms: 15.164669
+  type: 'test'
+  ...
+# Subtest: FISC-02 permissions distinctes et branchement API
+ok 2 - FISC-02 permissions distinctes et branchement API
+  ---
+  duration_ms: 0.368227
+  type: 'test'
+  ...
+# Subtest: FISC-03 même acteur autorisé à soumettre puis valider
+ok 3 - FISC-03 même acteur autorisé à soumettre puis valider
+  ---
+  duration_ms: 40.516174
+  type: 'test'
+  ...
+# Subtest: FISC-04 GED, reporting et traçabilité
+ok 4 - FISC-04 GED, reporting et traçabilité
+  ---
+  duration_ms: 0.323303
+  type: 'test'
+  ...
+# Subtest: FISC-05 un règlement nul est refusé avant toute persistance
+ok 5 - FISC-05 un règlement nul est refusé avant toute persistance
+  ---
+  duration_ms: 0.329084
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 453.452134

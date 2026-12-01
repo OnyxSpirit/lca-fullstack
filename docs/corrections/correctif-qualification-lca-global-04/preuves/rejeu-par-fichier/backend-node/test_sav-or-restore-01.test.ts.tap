@@ -1,0 +1,58 @@
+TAP version 13
+# Subtest: RESTORE-01 sans garantie: validation client disponible après diagnostic, devis et waiting_approval
+ok 1 - RESTORE-01 sans garantie: validation client disponible après diagnostic, devis et waiting_approval
+  ---
+  duration_ms: 1.869085
+  type: 'test'
+  ...
+# Subtest: RESTORE-02 Warranty PENDING: validation client bloquée
+ok 2 - RESTORE-02 Warranty PENDING: validation client bloquée
+  ---
+  duration_ms: 0.405789
+  type: 'test'
+  ...
+# Subtest: RESTORE-03 PENDING vers APPROVED FULL: validation client disponible
+ok 3 - RESTORE-03 PENDING vers APPROVED FULL: validation client disponible
+  ---
+  duration_ms: 0.316229
+  type: 'test'
+  ...
+# Subtest: RESTORE-04 PENDING vers APPROVED PARTIAL: validation client disponible
+ok 4 - RESTORE-04 PENDING vers APPROVED PARTIAL: validation client disponible
+  ---
+  duration_ms: 0.220044
+  type: 'test'
+  ...
+# Subtest: RESTORE-05 PENDING vers REJECTED: validation client disponible
+ok 5 - RESTORE-05 PENDING vers REJECTED: validation client disponible
+  ---
+  duration_ms: 0.225809
+  type: 'test'
+  ...
+# Subtest: RESTORE-06 aucun attribut financier Warranty ne participe au verrou
+ok 6 - RESTORE-06 aucun attribut financier Warranty ne participe au verrou
+  ---
+  duration_ms: 1.43019
+  type: 'test'
+  ...
+# Subtest: RESTORE-07 acceptation persistée restaure la continuité vers les travaux
+ok 7 - RESTORE-07 acceptation persistée restaure la continuité vers les travaux
+  ---
+  duration_ms: 0.411916
+  type: 'test'
+  ...
+# Subtest: RESTORE-08 refus persisté reste terminal
+ok 8 - RESTORE-08 refus persisté reste terminal
+  ---
+  duration_ms: 0.215932
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 339.673583

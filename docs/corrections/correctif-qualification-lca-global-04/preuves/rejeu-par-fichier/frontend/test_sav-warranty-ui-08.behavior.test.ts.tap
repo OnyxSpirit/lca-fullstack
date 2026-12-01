@@ -1,0 +1,94 @@
+TAP version 13
+# Subtest: UI08-FE-01 la sélection véhicule interne ou externe interroge automatiquement l’éligibilité
+ok 1 - UI08-FE-01 la sélection véhicule interne ou externe interroge automatiquement l’éligibilité
+  ---
+  duration_ms: 2.490909
+  type: 'test'
+  ...
+# Subtest: UI08-FE-02 le nom et le code constructeur sont affichés
+ok 2 - UI08-FE-02 le nom et le code constructeur sont affichés
+  ---
+  duration_ms: 0.530838
+  type: 'test'
+  ...
+# Subtest: UI08-FE-03 la limite NULL n’est jamais rendue à zéro
+ok 3 - UI08-FE-03 la limite NULL n’est jamais rendue à zéro
+  ---
+  duration_ms: 0.394623
+  type: 'test'
+  ...
+# Subtest: UI08-FE-04 dates, statut, durée et kilométrage de référence sont affichés
+ok 4 - UI08-FE-04 dates, statut, durée et kilométrage de référence sont affichés
+  ---
+  duration_ms: 0.464011
+  type: 'test'
+  ...
+# Subtest: UI08-FE-05 aucun sélecteur manuel constructeur ni checkbox garantie
+ok 5 - UI08-FE-05 aucun sélecteur manuel constructeur ni checkbox garantie
+  ---
+  duration_ms: 0.567698
+  type: 'test'
+  ...
+# Subtest: UI08-FE-06 absence de contrat, expiration et limite dépassée sont distinctes
+ok 6 - UI08-FE-06 absence de contrat, expiration et limite dépassée sont distinctes
+  ---
+  duration_ms: 0.249593
+  type: 'test'
+  ...
+# Subtest: UI08-FE-07 chargement et erreur API sont distincts de l’absence de garantie
+ok 7 - UI08-FE-07 chargement et erreur API sont distincts de l’absence de garantie
+  ---
+  duration_ms: 0.337385
+  type: 'test'
+  ...
+# Subtest: UI08-FE-08 le cache est isolé par véhicule et kilométrage
+ok 8 - UI08-FE-08 le cache est isolé par véhicule et kilométrage
+  ---
+  duration_ms: 2.311589
+  type: 'test'
+  ...
+# Subtest: UI08-FE-09 fermeture et remount désactivent puis reconstruisent la requête
+ok 9 - UI08-FE-09 fermeture et remount désactivent puis reconstruisent la requête
+  ---
+  duration_ms: 0.719752
+  type: 'test'
+  ...
+# Subtest: UI08-FE-10 WarrantyCard affiche nom et code en lecture seule
+ok 10 - UI08-FE-10 WarrantyCard affiche nom et code en lecture seule
+  ---
+  duration_ms: 1.039386
+  type: 'test'
+  ...
+# Subtest: UI08-FE-11 seuls type, autorisation et commentaire sont éditables pour la décision
+ok 11 - UI08-FE-11 seuls type, autorisation et commentaire sont éditables pour la décision
+  ---
+  duration_ms: 0.389808
+  type: 'test'
+  ...
+# Subtest: UI08-FE-12 FULL et PARTIAL restent disponibles
+ok 12 - UI08-FE-12 FULL et PARTIAL restent disponibles
+  ---
+  duration_ms: 2.815096
+  type: 'test'
+  ...
+# Subtest: UI08-FE-13 code constructeur et autorisation restent distincts
+ok 13 - UI08-FE-13 code constructeur et autorisation restent distincts
+  ---
+  duration_ms: 0.385853
+  type: 'test'
+  ...
+# Subtest: UI08-FE-14 UI-07 conserve canDecide et blockReason serveur
+ok 14 - UI08-FE-14 UI-07 conserve canDecide et blockReason serveur
+  ---
+  duration_ms: 1.564107
+  type: 'test'
+  ...
+1..14
+# tests 14
+# suites 0
+# pass 14
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 74.812406

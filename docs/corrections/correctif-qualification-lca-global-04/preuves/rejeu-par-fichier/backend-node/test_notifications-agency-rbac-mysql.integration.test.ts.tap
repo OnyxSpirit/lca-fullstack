@@ -1,0 +1,16 @@
+TAP version 13
+# Subtest: PH2C2B LOT1 notifications HTTP, MySQL et Socket.IO
+ok 1 - PH2C2B LOT1 notifications HTTP, MySQL et Socket.IO # SKIP
+  ---
+  duration_ms: 1.99413
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 0
+# cancelled 0
+# skipped 1
+# todo 0
+# duration_ms 488.155036

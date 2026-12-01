@@ -1,0 +1,40 @@
+TAP version 13
+# Subtest: CRM-NEG-09 Pipeline reflète Gagné et Perdu
+ok 1 - CRM-NEG-09 Pipeline reflète Gagné et Perdu
+  ---
+  duration_ms: 8.886397
+  type: 'test'
+  ...
+# Subtest: CRM-NEG-10 la fiche et la vue Liste utilisent la même source autoritaire
+ok 2 - CRM-NEG-10 la fiche et la vue Liste utilisent la même source autoritaire
+  ---
+  duration_ms: 0.579201
+  type: 'test'
+  ...
+# Subtest: CRM-NEG-11 les query keys paginées restent invalidées par préfixe
+ok 3 - CRM-NEG-11 les query keys paginées restent invalidées par préfixe
+  ---
+  duration_ms: 0.320584
+  type: 'test'
+  ...
+# Subtest: CRM-NEG-12 realtime recharge sans réinjecter un ancien état
+ok 4 - CRM-NEG-12 realtime recharge sans réinjecter un ancien état
+  ---
+  duration_ms: 7.530962
+  type: 'test'
+  ...
+# Subtest: CRM-NEG permissions et préconditions sont visibles dans le détail
+ok 5 - CRM-NEG permissions et préconditions sont visibles dans le détail
+  ---
+  duration_ms: 0.493238
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 95.19832

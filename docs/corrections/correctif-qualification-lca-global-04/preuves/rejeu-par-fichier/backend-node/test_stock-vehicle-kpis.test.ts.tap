@@ -1,0 +1,46 @@
+TAP version 13
+# Subtest: STOCK-KPI-01/02 : sold est exclu de la disponibilité et de la valeur du parc
+ok 1 - STOCK-KPI-01/02 : sold est exclu de la disponibilité et de la valeur du parc
+  ---
+  duration_ms: 23.836612
+  type: 'test'
+  ...
+# Subtest: STOCK-KPI-03/04 : reserved reste valorisé et seuls les quatre statuts du parc commercial sont inclus
+ok 2 - STOCK-KPI-03/04 : reserved reste valorisé et seuls les quatre statuts du parc commercial sont inclus
+  ---
+  duration_ms: 0.325837
+  type: 'test'
+  ...
+# Subtest: STOCK-KPI-06/07/08 : le scope financier AGENCY reste borné à agence active
+ok 3 - STOCK-KPI-06/07/08 : le scope financier AGENCY reste borné à agence active
+  ---
+  duration_ms: 20.985199
+  type: 'test'
+  ...
+# Subtest: STOCK-KPI-09/10 : les scopes financiers historiques ne donnent aucune valeur
+ok 4 - STOCK-KPI-09/10 : les scopes financiers historiques ne donnent aucune valeur
+  ---
+  duration_ms: 0.53597
+  type: 'test'
+  ...
+# Subtest: STOCK-KPI-11 : VN et VO suivent exactement la même règle fondée sur le statut
+ok 5 - STOCK-KPI-11 : VN et VO suivent exactement la même règle fondée sur le statut
+  ---
+  duration_ms: 0.445111
+  type: 'test'
+  ...
+# Subtest: un scope financier OWN reste refusé pour le stock véhicules
+ok 6 - un scope financier OWN reste refusé pour le stock véhicules
+  ---
+  duration_ms: 0.281353
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 414.74419

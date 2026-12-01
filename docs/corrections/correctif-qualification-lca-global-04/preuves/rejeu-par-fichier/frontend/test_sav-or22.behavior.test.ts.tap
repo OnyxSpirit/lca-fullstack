@@ -1,0 +1,22 @@
+TAP version 13
+# Subtest: SAV-OR-22 bloque le bouton qualité depuis l’état serveur et explique la raison
+ok 1 - SAV-OR-22 bloque le bouton qualité depuis l’état serveur et explique la raison
+  ---
+  duration_ms: 33.675186
+  type: 'test'
+  ...
+# Subtest: SAV-OR-22 conserve l’ordre métier SAV
+ok 2 - SAV-OR-22 conserve l’ordre métier SAV
+  ---
+  duration_ms: 9.498483
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 64.592106

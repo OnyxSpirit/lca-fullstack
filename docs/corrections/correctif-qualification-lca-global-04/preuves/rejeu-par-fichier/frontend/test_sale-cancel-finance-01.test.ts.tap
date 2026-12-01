@@ -1,0 +1,40 @@
+TAP version 13
+# Subtest: SCF-08 affiche un blocage métier exploitable pour un encaissement net
+ok 1 - SCF-08 affiche un blocage métier exploitable pour un encaissement net
+  ---
+  duration_ms: 4.163092
+  type: 'test'
+  ...
+# Subtest: SCF-09 oriente vers la facture sans dupliquer avoir et remboursement
+ok 2 - SCF-09 oriente vers la facture sans dupliquer avoir et remboursement
+  ---
+  duration_ms: 0.57922
+  type: 'test'
+  ...
+# Subtest: SCF-14/15/21 repose sur les données serveur et exige une nouvelle annulation
+ok 3 - SCF-14/15/21 repose sur les données serveur et exige une nouvelle annulation
+  ---
+  duration_ms: 1.049395
+  type: 'test'
+  ...
+# Subtest: SCF-04/22/23 présente le verrou sans exception de rôle ou permission
+ok 4 - SCF-04/22/23 présente le verrou sans exception de rôle ou permission
+  ---
+  duration_ms: 0.417609
+  type: 'test'
+  ...
+# Subtest: VENTE-01 masque toute nouvelle autorisation de livraison après annulation
+ok 5 - VENTE-01 masque toute nouvelle autorisation de livraison après annulation
+  ---
+  duration_ms: 0.353536
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 42.399866

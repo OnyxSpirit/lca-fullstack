@@ -1,0 +1,22 @@
+TAP version 13
+# Subtest: SAV-OR-23 reconstruit le verrou serveur et masque les actions sensibles
+ok 1 - SAV-OR-23 reconstruit le verrou serveur et masque les actions sensibles
+  ---
+  duration_ms: 22.903861
+  type: 'test'
+  ...
+# Subtest: SAV-OR-23 préserve le verrou SAV-OR-22 et le workflow
+ok 2 - SAV-OR-23 préserve le verrou SAV-OR-22 et le workflow
+  ---
+  duration_ms: 3.960593
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 59.792911

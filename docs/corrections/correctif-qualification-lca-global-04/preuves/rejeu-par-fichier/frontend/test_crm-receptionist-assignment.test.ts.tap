@@ -1,0 +1,28 @@
+TAP version 13
+# Subtest: REC-CRM-01..05 le sélecteur Réceptionniste ne propose que les commerciaux actifs de son agence
+ok 1 - REC-CRM-01..05 le sélecteur Réceptionniste ne propose que les commerciaux actifs de son agence
+  ---
+  duration_ms: 24.033069
+  type: 'test'
+  ...
+# Subtest: REC-CRM-10/11 l’UI gouverne l’affectation avec crm.prospect.assign
+ok 2 - REC-CRM-10/11 l’UI gouverne l’affectation avec crm.prospect.assign
+  ---
+  duration_ms: 1.9271
+  type: 'test'
+  ...
+# Subtest: REC-CRM-12/13 les parcours commerciaux restent disponibles
+ok 3 - REC-CRM-12/13 les parcours commerciaux restent disponibles
+  ---
+  duration_ms: 23.310315
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 200.296282

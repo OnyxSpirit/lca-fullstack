@@ -1,0 +1,46 @@
+TAP version 13
+# Subtest: STOCK-FILTER-02/03 Marque et Modèle utilisent les options accessibles du backend
+ok 1 - STOCK-FILTER-02/03 Marque et Modèle utilisent les options accessibles du backend
+  ---
+  duration_ms: 1.835428
+  type: 'test'
+  ...
+# Subtest: STOCK-FILTER-04 les nouveaux filtres participent au contrat, à la requête et au queryKey
+ok 2 - STOCK-FILTER-04 les nouveaux filtres participent au contrat, à la requête et au queryKey
+  ---
+  duration_ms: 0.47671
+  type: 'test'
+  ...
+# Subtest: STOCK-FILTER-06 le reset rétablit Marque et Modèle à Tous
+ok 3 - STOCK-FILTER-06 le reset rétablit Marque et Modèle à Tous
+  ---
+  duration_ms: 0.523791
+  type: 'test'
+  ...
+# Subtest: STOCK-FILTER-07 le compteur utilise le total serveur et non la taille de la page
+ok 4 - STOCK-FILTER-07 le compteur utilise le total serveur et non la taille de la page
+  ---
+  duration_ms: 0.871274
+  type: 'test'
+  ...
+# Subtest: STOCK-KPI-05 le KPI vient de MySQL et reste correct après rechargement
+ok 5 - STOCK-KPI-05 le KPI vient de MySQL et reste correct après rechargement
+  ---
+  duration_ms: 0.393892
+  type: 'test'
+  ...
+# Subtest: la vente invalide liste, total, options et KPI en mutation locale et realtime
+ok 6 - la vente invalide liste, total, options et KPI en mutation locale et realtime
+  ---
+  duration_ms: 0.568686
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 29.717121

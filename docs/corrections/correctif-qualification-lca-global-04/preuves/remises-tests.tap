@@ -1,0 +1,58 @@
+TAP version 13
+# Subtest: TAX-01 taxable HT
+ok 1 - TAX-01 taxable HT
+  ---
+  duration_ms: 2.093748
+  type: 'test'
+  ...
+# Subtest: TAX-02 taxable TTC
+ok 2 - TAX-02 taxable TTC
+  ---
+  duration_ms: 0.282961
+  type: 'test'
+  ...
+# Subtest: TAX-03 sans TVA
+ok 3 - TAX-03 sans TVA
+  ---
+  duration_ms: 0.269339
+  type: 'test'
+  ...
+# Subtest: TAX-04 remise avant TVA
+ok 4 - TAX-04 remise avant TVA
+  ---
+  duration_ms: 0.194554
+  type: 'test'
+  ...
+# Subtest: TAX-05 arrondi déterministe
+ok 5 - TAX-05 arrondi déterministe
+  ---
+  duration_ms: 0.306263
+  type: 'test'
+  ...
+# Subtest: baseline et renderer conservent fiscalité, identité et logo
+ok 6 - baseline et renderer conservent fiscalité, identité et logo
+  ---
+  duration_ms: 1.793083
+  type: 'test'
+  ...
+# Subtest: permission fiscale dynamique et upload validé
+ok 7 - permission fiscale dynamique et upload validé
+  ---
+  duration_ms: 0.652942
+  type: 'test'
+  ...
+# Subtest: les remises au montant et au pourcentage sont exclusives et calculées avant TVA
+ok 8 - les remises au montant et au pourcentage sont exclusives et calculées avant TVA
+  ---
+  duration_ms: 1.116917
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 33.440019

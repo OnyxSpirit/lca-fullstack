@@ -16,7 +16,7 @@ after(()=>restorePool());
 
 test('TEST-DRIVE-01/02 un essai démarré reste en cours et bloque le devis avec une erreur métier',()=>{
   const showroom=read('../src/modules/showroom/showroom.routes.ts');
-  assert.match(showroom,/period\.status==='in_progress'\?new Date\(\):null/);
+  assert.equal([...showroom.matchAll(/duration_minutes,started_at,created_by\) VALUES\([^\n]+IF\(\?,NOW\(\),NULL\)[^\n]+period\.status==='in_progress'/g)].length,2);
   assert.match(showroom,/if\(period\.status==='in_progress'\)await markCrmTestDriveStarted/);
   assert.throws(()=>assertTestDriveReturned(row('in_progress',null)),error=>Boolean(error&&typeof error==='object'&&'status'in error&&(error as any).status===409&&/retour du véhicule doit être enregistré/.test((error as Error).message)));
 });

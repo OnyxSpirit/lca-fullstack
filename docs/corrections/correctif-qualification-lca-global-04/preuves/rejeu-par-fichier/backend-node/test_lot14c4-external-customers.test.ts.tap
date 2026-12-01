@@ -1,0 +1,46 @@
+TAP version 13
+# Subtest: 14C4-BE-01 qualification fondée exclusivement sur le snapshot OR
+ok 1 - 14C4-BE-01 qualification fondée exclusivement sur le snapshot OR
+  ---
+  duration_ms: 4.007672
+  type: 'test'
+  ...
+# Subtest: 14C4-BE-02 liste paginée, stable et dédupliquée
+ok 2 - 14C4-BE-02 liste paginée, stable et dédupliquée
+  ---
+  duration_ms: 0.420355
+  type: 'test'
+  ...
+# Subtest: 14C4-BE-03 recherche couvre identité, société, téléphone et code
+ok 3 - 14C4-BE-03 recherche couvre identité, société, téléphone et code
+  ---
+  duration_ms: 0.563915
+  type: 'test'
+  ...
+# Subtest: 14C4-BE-04 scopes et permissions existantes gouvernent les routes
+ok 4 - 14C4-BE-04 scopes et permissions existantes gouvernent les routes
+  ---
+  duration_ms: 0.351881
+  type: 'test'
+  ...
+# Subtest: 14C4-BE-05 détail conserve uniquement véhicules et OR extérieurs historiques
+ok 5 - 14C4-BE-05 détail conserve uniquement véhicules et OR extérieurs historiques
+  ---
+  duration_ms: 0.356022
+  type: 'test'
+  ...
+# Subtest: 14C4-BE-06 aucune donnée financière ni structure redondante
+ok 6 - 14C4-BE-06 aucune donnée financière ni structure redondante
+  ---
+  duration_ms: 2.546369
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 263.777429

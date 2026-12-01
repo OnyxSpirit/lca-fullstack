@@ -1,0 +1,41 @@
+[
+  {
+    "step": "Réponse authentification",
+    "path": "/api/auth/login",
+    "status": 200
+  },
+  {
+    "step": "Réponse authentification",
+    "path": "/api/auth/2fa/challenge/setup",
+    "status": 200
+  },
+  {
+    "step": "Réponse authentification",
+    "path": "/api/auth/2fa/challenge/confirm",
+    "status": 200
+  },
+  {
+    "step": "Connexion officielle et enrôlement TOTP validés"
+  },
+  {
+    "step": "Réponse authentification",
+    "path": "/api/auth/me",
+    "status": 200
+  },
+  {
+    "step": "Réponse authentification",
+    "path": "/api/auth/me",
+    "status": 200
+  },
+  {
+    "step": "Vente directe remisée et facture émises depuis Chromium",
+    "saleId": "1",
+    "subtotal": "50000.00",
+    "discount_total": "4400.00",
+    "tax_total": "8618.40",
+    "total": "54218.40",
+    "status": "issued",
+    "current_stock": "4.00",
+    "reserved_stock": "2.00"
+  }
+]

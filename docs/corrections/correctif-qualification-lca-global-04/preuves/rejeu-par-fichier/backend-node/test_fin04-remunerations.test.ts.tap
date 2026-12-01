@@ -1,0 +1,64 @@
+TAP version 13
+# Subtest: FIN04-01/02/03 préparation par période et salaire historique
+ok 1 - FIN04-01/02/03 préparation par période et salaire historique
+  ---
+  duration_ms: 2.282799
+  type: 'test'
+  ...
+# Subtest: FIN04-04/05/06 primes éligibles et liées une seule fois
+ok 2 - FIN04-04/05/06 primes éligibles et liées une seule fois
+  ---
+  duration_ms: 0.299677
+  type: 'test'
+  ...
+# Subtest: FIN04-07/08/09/10/11 validation traçable pilotée par permission
+ok 3 - FIN04-07/08/09/10/11 validation traçable pilotée par permission
+  ---
+  duration_ms: 0.628908
+  type: 'test'
+  ...
+# Subtest: FIN04-12/13 engagement FIN-02 unique et borné
+ok 4 - FIN04-12/13 engagement FIN-02 unique et borné
+  ---
+  duration_ms: 0.24913
+  type: 'test'
+  ...
+# Subtest: FIN04-14/15/16/17/18/19/20 paiements réutilisent Treasury
+ok 5 - FIN04-14/15/16/17/18/19/20 paiements réutilisent Treasury
+  ---
+  duration_ms: 0.33766
+  type: 'test'
+  ...
+# Subtest: FIN04-21 et 30 réservation sans double mouvement
+ok 6 - FIN04-21 et 30 réservation sans double mouvement
+  ---
+  duration_ms: 0.448943
+  type: 'test'
+  ...
+# Subtest: FIN04-22/23 doublons et concurrence protégés
+ok 7 - FIN04-22/23 doublons et concurrence protégés
+  ---
+  duration_ms: 0.439536
+  type: 'test'
+  ...
+# Subtest: FIN04-24/25/26/27 scopes et confidentialité
+ok 8 - FIN04-24/25/26/27 scopes et confidentialité
+  ---
+  duration_ms: 0.5314
+  type: 'test'
+  ...
+# Subtest: FIN04-28/29 historique sans backfill ni mutation salariale
+ok 9 - FIN04-28/29 historique sans backfill ni mutation salariale
+  ---
+  duration_ms: 0.858469
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 188.275415

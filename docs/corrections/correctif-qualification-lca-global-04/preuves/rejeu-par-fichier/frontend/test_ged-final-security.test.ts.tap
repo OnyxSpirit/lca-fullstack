@@ -1,0 +1,58 @@
+TAP version 13
+# Subtest: GED-FE-01 navigation et module reposent sur ged.view
+ok 1 - GED-FE-01 navigation et module reposent sur ged.view
+  ---
+  duration_ms: 2.178665
+  type: 'test'
+  ...
+# Subtest: GED-FE-02 les queries sont conditionnées par permission
+ok 2 - GED-FE-02 les queries sont conditionnées par permission
+  ---
+  duration_ms: 0.308796
+  type: 'test'
+  ...
+# Subtest: GED-FE-03 cache contextualisé utilisateur et agence
+ok 3 - GED-FE-03 cache contextualisé utilisateur et agence
+  ---
+  duration_ms: 0.268204
+  type: 'test'
+  ...
+# Subtest: GED-FE-04 téléchargement passe uniquement par API protégée
+ok 4 - GED-FE-04 téléchargement passe uniquement par API protégée
+  ---
+  duration_ms: 0.466584
+  type: 'test'
+  ...
+# Subtest: GED-FE-05 upload est permissionné et le rattachement reste facultatif
+ok 5 - GED-FE-05 upload est permissionné et le rattachement reste facultatif
+  ---
+  duration_ms: 0.318569
+  type: 'test'
+  ...
+# Subtest: GED-FE-06 archivage est distinct de la lecture
+ok 6 - GED-FE-06 archivage est distinct de la lecture
+  ---
+  duration_ms: 0.247743
+  type: 'test'
+  ...
+# Subtest: GED-FE-07 erreurs et empty state sont explicites
+ok 7 - GED-FE-07 erreurs et empty state sont explicites
+  ---
+  duration_ms: 0.366822
+  type: 'test'
+  ...
+# Subtest: GED-FE-08 React rend les métadonnées comme texte
+ok 8 - GED-FE-08 React rend les métadonnées comme texte
+  ---
+  duration_ms: 0.338792
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 39.907888

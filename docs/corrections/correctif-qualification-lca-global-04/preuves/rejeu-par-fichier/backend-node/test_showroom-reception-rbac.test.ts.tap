@@ -1,0 +1,58 @@
+TAP version 13
+# Subtest: SHOWROOM-01 les routes utilisent les permissions agence exactes
+ok 1 - SHOWROOM-01 les routes utilisent les permissions agence exactes
+  ---
+  duration_ms: 18.944395
+  type: 'test'
+  ...
+# Subtest: SHOWROOM-02 aucun rôle ni scope historique ne pilote le runtime
+ok 2 - SHOWROOM-02 aucun rôle ni scope historique ne pilote le runtime
+  ---
+  duration_ms: 0.873313
+  type: 'test'
+  ...
+# Subtest: SHOWROOM-03 OWN suit le conseiller ou le réceptionnaire avant affectation
+ok 3 - SHOWROOM-03 OWN suit le conseiller ou le réceptionnaire avant affectation
+  ---
+  duration_ms: 11.743181
+  type: 'test'
+  ...
+# Subtest: SHOWROOM-04 une agence client ne peut pas changer l’agence active
+ok 4 - SHOWROOM-04 une agence client ne peut pas changer l’agence active
+  ---
+  duration_ms: 0.260042
+  type: 'test'
+  ...
+# Subtest: SHOWROOM-05 le conseiller est habilité localement et opérationnel
+ok 5 - SHOWROOM-05 le conseiller est habilité localement et opérationnel
+  ---
+  duration_ms: 0.521342
+  type: 'test'
+  ...
+# Subtest: SHOWROOM-06 les mutations verrouillent et contrôlent la version lue
+ok 6 - SHOWROOM-06 les mutations verrouillent et contrôlent la version lue
+  ---
+  duration_ms: 0.286133
+  type: 'test'
+  ...
+# Subtest: SHOWROOM-07 affectation idempotente et annulation avec permission exacte
+ok 7 - SHOWROOM-07 affectation idempotente et annulation avec permission exacte
+  ---
+  duration_ms: 9.541059
+  type: 'test'
+  ...
+# Subtest: SHOWROOM-08 création et affectation persistent les statuts canoniques
+ok 8 - SHOWROOM-08 création et affectation persistent les statuts canoniques
+  ---
+  duration_ms: 0.367535
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 602.635515

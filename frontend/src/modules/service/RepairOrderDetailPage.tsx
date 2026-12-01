@@ -13,6 +13,7 @@ import{Card,CardDescription,CardHeader,CardTitle}from'../../components/ui/Card';
 import{StatusBadge}from'../../components/common/StatusBadge';
 import{formatCurrency}from'../../lib/utils';
 import{openBusinessPdf,openOfficialPdf}from'../../services/businessPdf';
+import{CommercialDiscountField,commercialDiscountPayload,noCommercialDiscount}from'../../components/common/CommercialDiscountField';
 import{generateUuid}from'../../lib/uuid';
 import{numberOrUndefined,requiredNumber}from'../../lib/numericInput';
 import type{RepairOrderStatus}from'../../types';
@@ -33,6 +34,44 @@ const translatedStatus=(status:string,translations:Record<string,string>)=>trans
 const field='w-full rounded-md border border-slate-300 p-2 text-sm';
 const workflowNotice=(message:string)=><p className="rounded border border-slate-200 bg-slate-50 p-3 text-sm text-slate-600">{message}</p>;
 
+const RepairCommercialDiscountForm=({order,notify}:{order:RepairOrder;notify:(toast:any)=>void})=>{
+ const {commercialDiscount}=useRepairOrderActions();
+ const [discount,setDiscount]=useState(noCommercialDiscount),[reason,setReason]=useState(''),[itemId,setItemId]=useState('');
+ const request=useRef<{body:string;key:string}|null>(null),saving=useRef(false);
+ const items=[...order.parts.map(item=>({id:item.id,description:item.description,total:item.totalHT})),
+   ...(order.laborItems??[]).map(item=>({id:item.id,description:item.description,total:item.lineTotal}))];
+ const base=itemId?items.find(item=>item.id===itemId)?.total??0:order.financialSummary.subtotal;
+ const submit=async(event:React.FormEvent)=>{
+  event.preventDefault();
+  if(saving.current||discount.value<=0||!reason.trim())return;
+  const payload={...commercialDiscountPayload(discount),reason:reason.trim(),itemId:itemId||null};
+  const body=JSON.stringify(payload);
+  if(request.current?.body!==body)request.current={body,key:generateUuid()};
+  saving.current=true;
+  try{
+   await commercialDiscount.mutateAsync({repairOrderId:order.id,...payload,requestKey:request.current.key});
+   request.current=null;setDiscount(noCommercialDiscount);setReason('');
+   notify({type:'success',title:'Remise supplémentaire enregistrée'});
+  }catch(error){
+   notify({type:'error',title:'Remise impossible',description:error instanceof Error?error.message:'Erreur API'});
+  }finally{saving.current=false;}
+ };
+ return <Card>
+  <CardHeader><CardTitle>Remise commerciale supplémentaire</CardTitle></CardHeader>
+  <form className="space-y-3" onSubmit={submit}>
+   <label className="block text-sm">Périmètre
+    <select className={field} value={itemId} onChange={event=>{setItemId(event.target.value);setDiscount(noCommercialDiscount)}}>
+     <option value="">Toutes les lignes facturables</option>
+     {items.filter(item=>item.total>0).map(item=><option key={item.id} value={item.id}>{item.description}</option>)}
+    </select>
+   </label>
+   <CommercialDiscountField label="Valeur de la remise" discount={discount} base={base} onChange={setDiscount}/>
+   <label className="block text-sm">Motif<input className={field} required maxLength={500} value={reason} onChange={event=>setReason(event.target.value)}/></label>
+   <Button type="submit" disabled={!reason.trim()||discount.value<=0||base<=0} loading={commercialDiscount.isPending}>Enregistrer la remise</Button>
+  </form>
+ </Card>;
+};
+
 const SequentialRepairOrder=({ro,onBack,can,notify}:{ro:RepairOrder;onBack:()=>void;can:(permission:string)=>boolean;notify:(toast:any)=>void})=>{
  const candidates=useRepairTechnicianEmployeesQuery(ro.id,can('service.order.assign_technician')).data??[],assignTeam=useAssignRepairOrderTechnicians(),workflow=useRepairOrderWorkflowActions(),actions=useRepairOrderActions();
  const[team,setTeam]=useState<string[]>(ro.workflowTechnicians?.map(item=>item.id)??[]),[notes,setNotes]=useState(''),[hours,setHours]=useState<Record<string,string>>({});
@@ -51,6 +90,7 @@ const SequentialRepairOrder=({ro,onBack,can,notify}:{ro:RepairOrder;onBack:()=>v
    {step==='OR05'&&<div className="grid grid-cols-2 gap-2 text-sm"><span>Sous-total HT</span><b>{formatCurrency(ro.financialSummary.subtotal)}</b><span>TVA</span><b>{formatCurrency(ro.financialSummary.tax)}</b><span>Total TTC</span><b>{formatCurrency(ro.financialSummary.total)}</b></div>}
    {step==='COMPLETED'?<p className="text-sm text-emerald-700">Parcours opérationnel finalisé.</p>:!['OR04'].includes(step)&&<><textarea className={`${field} mt-4`} placeholder="Notes de l’étape" value={notes} onChange={event=>setNotes(event.target.value)}/><Button className="mt-3" onClick={()=>void next()}>{step==='OR01'?'Lancer les travaux':step==='OR02'?'Terminer les travaux':step==='OR03'?'Valider le rapprochement':'Finaliser l’ordre'}</Button></>}
   </Card>
+  {ro.status==='EN_COURS'&&ro.financialSummary.subtotal>0&&can('service.order.invoice')&&<RepairCommercialDiscountForm key={ro.id} order={ro} notify={notify}/>}
   <Card><CardHeader><CardTitle>Historique du parcours</CardTitle></CardHeader>{ro.workflowHistory?.map(entry=><div key={entry.id} className="border-l-2 pl-3 text-sm"><b>{entry.fromStep?`${entry.fromStep} → ${entry.toStep}`:entry.toStep}</b><p>{entry.note||entry.actionCode} · {entry.changedByName||'Système'} · {entry.changedAt}</p></div>)}</Card>
  </div>;
 };
@@ -122,6 +162,7 @@ export const RepairOrderDetailPage:React.FC=()=>{
 
   {can("service.order.quality_control")&&<Card><CardHeader><CardTitle>Contrôle qualité</CardTitle></CardHeader>{ro.status==='CONTROLE_QUALITE'&&!completed.quality?<><div className="grid gap-2 md:grid-cols-2">{[['plannedWorkCompleted','Travaux prévus réalisés'],['defectCorrected','Défaut corrigé'],['roadTestPerformed','Essai routier effectué'],['noLeaks','Absence de fuite'],['levelsChecked','Niveaux contrôlés'],['cleanlinessChecked','Nettoyage / propreté']].map(([key,label])=><label key={key} className="flex gap-2 text-sm"><input type="checkbox" checked={Boolean(qControl[key as keyof typeof qControl])} onChange={e=>setQControl(key as keyof typeof qControl,e.target.checked)}/>{label}</label>)}</div><textarea className={`${field} mt-3`} placeholder="Observations" value={qControl.observations} onChange={e=>setQControl('observations',e.target.value)}/><input className={`${field} mt-3`} placeholder="Motif obligatoire si refus" value={qControl.reason} onChange={e=>setQControl('reason',e.target.value)}/><div className="mt-3 flex flex-wrap gap-2"><Button variant="danger" loading={actions.qualityControl.isPending} onClick={()=>submit(actions.qualityControl,{repairOrderId:ro.id,...qControl,result:'failed'},'Contrôle refusé',()=>setQControlDraft({contextKey:qualityContextKey,values:{...emptyQualityChecklist}}))}>Refuser</Button><Button variant="success" loading={actions.qualityControl.isPending} onClick={()=>submit(actions.qualityControl,{repairOrderId:ro.id,...qControl,result:'passed'},'Contrôle validé',()=>setQControlDraft({contextKey:qualityContextKey,values:{...emptyQualityChecklist}}))}>Valider</Button>{latestQc?.result==='failed'&&<Button variant="outline" onClick={()=>changeStatus('EN_COURS')}>Retour en travaux</Button>}</div></>:workflowNotice(['PLANIFIE','RECEPTIONNE','DIAGNOSTIC','ATTENTE_VALIDATION','EN_COURS'].includes(ro.status)?'Disponible après achèvement des interventions.':'Étape terminée — contrôles en consultation uniquement.')}<div className="mt-4 space-y-2">{ro.qualityControls?.map(q=><div key={q.id} className="rounded border p-3 text-sm"><Badge variant={q.result==='passed'?'success':'danger'}>{q.result==='passed'?'Validé':'Refusé'}</Badge> {q.observations||q.reason||'Sans observation'} · {q.controlledAt}</div>)}</div></Card>}
 
+  {ro.status==='EN_COURS'&&ro.financialSummary.subtotal>0&&can('service.order.invoice')&&<RepairCommercialDiscountForm key={ro.id} order={ro} notify={addToast}/>}
   <Card><CardHeader><CardTitle>Récapitulatif final</CardTitle><CardDescription>Montants calculés par le serveur à partir des lignes réellement facturables.</CardDescription></CardHeader><div className="overflow-x-auto"><table className="w-full min-w-[560px] text-sm"><tbody><tr><td className="py-2 text-slate-500">Sous-total HT</td><td className="text-right font-semibold">{money(ro.financialSummary.subtotal)}</td></tr><tr><td className="py-2 text-slate-500">Remises</td><td className="text-right font-semibold">{money(ro.financialSummary.discount)}</td></tr><tr><td className="py-2 text-slate-500">TVA</td><td className="text-right font-semibold">{money(ro.financialSummary.tax)}</td></tr><tr className="border-t"><td className="py-2 font-bold">Total TTC</td><td className="text-right font-bold text-[#8f1722]">{money(ro.financialSummary.total)}</td></tr><tr><td className="py-2 text-slate-500">Solde restant</td><td className="text-right font-semibold">{money(ro.invoice?.balanceDue??ro.financialSummary.total)}</td></tr></tbody></table></div><p className="mt-2 text-xs text-slate-500">Devise : {ro.financialSummary.currencyCode}</p></Card>
   {!ro.invoice?<Card><CardHeader><CardTitle>Facturation</CardTitle><CardDescription>En attente : la facture est générée automatiquement après validation positive du contrôle qualité.</CardDescription></CardHeader></Card>:<Card><CardHeader><CardTitle>Facturation</CardTitle><CardDescription>Lecture seule. Les encaissements et l’historique des règlements sont gérés dans Facturation SAV.</CardDescription></CardHeader><div className="grid gap-3 text-sm sm:grid-cols-2 lg:grid-cols-5"><div><span className="text-slate-500">Facture</span><p className="font-semibold">{ro.invoice.invoiceNumber}</p></div><div><span className="text-slate-500">Total TTC</span><p className="font-semibold">{money(ro.invoice.total)}</p></div>{(canViewPayments||canCollectPayment)&&<><div><span className="text-slate-500">Encaissé</span><p className="font-semibold text-emerald-700">{money(ro.invoice.amountPaid)}</p></div><div><span className="text-slate-500">Reste à payer</span><p className="font-semibold">{money(ro.invoice.balanceDue)}</p></div></>}<div><span className="text-slate-500">Statut</span><p><StatusBadge status={ro.invoice.status} type="invoice"/></p></div></div><div className="mt-4 flex flex-wrap gap-2">{canViewInvoice&&<Button size="sm" variant="outline" onClick={()=>navigate(detailRoutes.invoice(ro.invoice!.id))}>Voir le document</Button>}<Button size="sm" onClick={()=>navigate('/service?section=billing')}>Ouvrir Facturation SAV</Button></div></Card>}
 

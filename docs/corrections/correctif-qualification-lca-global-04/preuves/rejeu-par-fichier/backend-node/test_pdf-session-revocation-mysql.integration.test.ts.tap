@@ -1,0 +1,16 @@
+TAP version 13
+# Subtest: PDF GED : une session révoquée perd immédiatement le téléchargement, une nouvelle session légitime le retrouve
+ok 1 - PDF GED : une session révoquée perd immédiatement le téléchargement, une nouvelle session légitime le retrouve # SKIP
+  ---
+  duration_ms: 6.907434
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 0
+# cancelled 0
+# skipped 1
+# todo 0
+# duration_ms 355.980997

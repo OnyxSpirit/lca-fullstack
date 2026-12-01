@@ -1,0 +1,167 @@
+TAP version 13
+# Subtest: QUALIFICATION-LCA-02 — EVO-45
+    # Subtest: EVO45-T01 véhicule VN complet
+    ok 1 - EVO45-T01 véhicule VN complet
+      ---
+      duration_ms: 1.094095
+      type: 'test'
+      ...
+    # Subtest: EVO45-T02 véhicule VO complet
+    ok 2 - EVO45-T02 véhicule VO complet
+      ---
+      duration_ms: 24.351766
+      type: 'test'
+      ...
+    # Subtest: EVO45-T03 sans photographie
+    ok 3 - EVO45-T03 sans photographie
+      ---
+      duration_ms: 0.377312
+      type: 'test'
+      ...
+    # Subtest: EVO45-T04 une photographie
+    ok 4 - EVO45-T04 une photographie
+      ---
+      duration_ms: 0.299134
+      type: 'test'
+      ...
+    # Subtest: EVO45-T05 quatre photographies
+    ok 5 - EVO45-T05 quatre photographies
+      ---
+      duration_ms: 0.242361
+      type: 'test'
+      ...
+    # Subtest: EVO45-T06 huit photographies
+    ok 6 - EVO45-T06 huit photographies
+      ---
+      duration_ms: 0.291209
+      type: 'test'
+      ...
+    # Subtest: EVO45-T07 davantage de photographies
+    ok 7 - EVO45-T07 davantage de photographies
+      ---
+      duration_ms: 0.237656
+      type: 'test'
+      ...
+    # Subtest: EVO45-T08 photographie corrompue isolée
+    ok 8 - EVO45-T08 photographie corrompue isolée
+      ---
+      duration_ms: 0.476328
+      type: 'test'
+      ...
+    # Subtest: EVO45-T09 caractéristiques nombreuses
+    ok 9 - EVO45-T09 caractéristiques nombreuses
+      ---
+      duration_ms: 0.508374
+      type: 'test'
+      ...
+    # Subtest: EVO45-T10 caractéristiques longues
+    ok 10 - EVO45-T10 caractéristiques longues
+      ---
+      duration_ms: 0.376061
+      type: 'test'
+      ...
+    # Subtest: EVO45-T11 commande sans VIN
+    ok 11 - EVO45-T11 commande sans VIN
+      ---
+      duration_ms: 0.303095
+      type: 'test'
+      ...
+    # Subtest: EVO45-T12 véhicule réceptionné
+    ok 12 - EVO45-T12 véhicule réceptionné
+      ---
+      duration_ms: 9.312485
+      type: 'test'
+      ...
+    # Subtest: EVO45-T13 démonstration en français
+    ok 13 - EVO45-T13 démonstration en français
+      ---
+      duration_ms: 0.263596
+      type: 'test'
+      ...
+    # Subtest: EVO45-T14 véhicule vendu lisible selon droit existant
+    ok 14 - EVO45-T14 véhicule vendu lisible selon droit existant
+      ---
+      duration_ms: 0.15232
+      type: 'test'
+      ...
+    # Subtest: EVO45-T15 données facultatives absentes
+    ok 15 - EVO45-T15 données facultatives absentes
+      ---
+      duration_ms: 0.148323
+      type: 'test'
+      ...
+    # Subtest: EVO45-T16 document multipage
+    ok 16 - EVO45-T16 document multipage
+      ---
+      duration_ms: 0.136832
+      type: 'test'
+      ...
+    # Subtest: EVO45-T17 permission requise sur route
+    ok 17 - EVO45-T17 permission requise sur route
+      ---
+      duration_ms: 0.144028
+      type: 'test'
+      ...
+    # Subtest: EVO45-T18 refus sans permission
+    ok 18 - EVO45-T18 refus sans permission
+      ---
+      duration_ms: 0.148038
+      type: 'test'
+      ...
+    # Subtest: EVO45-T19 refus autre agence
+    ok 19 - EVO45-T19 refus autre agence
+      ---
+      duration_ms: 0.151944
+      type: 'test'
+      ...
+    # Subtest: EVO45-T20 coûts internes absents du rendu
+    ok 20 - EVO45-T20 coûts internes absents du rendu
+      ---
+      duration_ms: 0.288659
+      type: 'test'
+      ...
+    # Subtest: EVO45-T21 données sources transmises
+    ok 21 - EVO45-T21 données sources transmises
+      ---
+      duration_ms: 0.15845
+      type: 'test'
+      ...
+    # Subtest: EVO45-T22 libellés français
+    ok 22 - EVO45-T22 libellés français
+      ---
+      duration_ms: 13.266687
+      type: 'test'
+      ...
+    # Subtest: EVO45-T23 PDF intègre
+    ok 23 - EVO45-T23 PDF intègre
+      ---
+      duration_ms: 0.204284
+      type: 'test'
+      ...
+    # Subtest: EVO45-T24 images sources conservées
+    ok 24 - EVO45-T24 images sources conservées
+      ---
+      duration_ms: 0.284725
+      type: 'test'
+      ...
+    # Subtest: EVO45-T25 stock préservé
+    ok 25 - EVO45-T25 stock préservé
+      ---
+      duration_ms: 0.187902
+      type: 'test'
+      ...
+    1..25
+ok 1 - QUALIFICATION-LCA-02 — EVO-45
+  ---
+  duration_ms: 764.581732
+  type: 'test'
+  ...
+1..1
+# tests 26
+# suites 0
+# pass 26
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 881.296004

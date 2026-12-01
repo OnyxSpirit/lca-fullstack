@@ -1,0 +1,106 @@
+TAP version 13
+# Subtest: UI07-BE-01 PENDING bloque la validation client
+ok 1 - UI07-BE-01 PENDING bloque la validation client
+  ---
+  duration_ms: 14.766231
+  type: 'test'
+  ...
+# Subtest: UI07-BE-02 APPROVED FULL ne constitue pas un blocage
+ok 2 - UI07-BE-02 APPROVED FULL ne constitue pas un blocage
+  ---
+  duration_ms: 0.480026
+  type: 'test'
+  ...
+# Subtest: UI07-BE-03 APPROVED PARTIAL ne constitue pas un blocage
+ok 3 - UI07-BE-03 APPROVED PARTIAL ne constitue pas un blocage
+  ---
+  duration_ms: 0.22011
+  type: 'test'
+  ...
+# Subtest: UI07-BE-04 REJECTED ne constitue pas un blocage
+ok 4 - UI07-BE-04 REJECTED ne constitue pas un blocage
+  ---
+  duration_ms: 0.200791
+  type: 'test'
+  ...
+# Subtest: UI07-BE-05 un OR sans garantie satisfait la condition Warranty
+ok 5 - UI07-BE-05 un OR sans garantie satisfait la condition Warranty
+  ---
+  duration_ms: 11.586096
+  type: 'test'
+  ...
+# Subtest: UI07-BE-06 canDecide est calculé et retourné par le serveur
+ok 6 - UI07-BE-06 canDecide est calculé et retourné par le serveur
+  ---
+  duration_ms: 0.220096
+  type: 'test'
+  ...
+# Subtest: UI07-BE-07/08/09 le contrat est reconstructible après refetch
+ok 7 - UI07-BE-07/08/09 le contrat est reconstructible après refetch
+  ---
+  duration_ms: 0.446477
+  type: 'test'
+  ...
+# Subtest: UI07-BE-10 RBAC de la décision client reste serveur
+ok 8 - UI07-BE-10 RBAC de la décision client reste serveur
+  ---
+  duration_ms: 0.218191
+  type: 'test'
+  ...
+# Subtest: UI07-BE-11 acceptation client est persistée
+ok 9 - UI07-BE-11 acceptation client est persistée
+  ---
+  duration_ms: 0.50328
+  type: 'test'
+  ...
+# Subtest: UI07-BE-12 refus client est persisté et terminalise l’OR
+ok 10 - UI07-BE-12 refus client est persisté et terminalise l’OR
+  ---
+  duration_ms: 14.833596
+  type: 'test'
+  ...
+# Subtest: UI07-BE-13 refus client reste incompatible avec démarrage
+ok 11 - UI07-BE-13 refus client reste incompatible avec démarrage
+  ---
+  duration_ms: 0.395003
+  type: 'test'
+  ...
+# Subtest: UI07-BE-14 code constructeur vient du snapshot avec relation provider en repli
+ok 12 - UI07-BE-14 code constructeur vient du snapshot avec relation provider en repli
+  ---
+  duration_ms: 0.242563
+  type: 'test'
+  ...
+# Subtest: UI07-BE-15 autorisation et code constructeur sont des champs distincts
+ok 13 - UI07-BE-15 autorisation et code constructeur sont des champs distincts
+  ---
+  duration_ms: 0.23191
+  type: 'test'
+  ...
+# Subtest: UI07-BE-16 aucune comparaison entre autorisation et code constructeur
+ok 14 - UI07-BE-16 aucune comparaison entre autorisation et code constructeur
+  ---
+  duration_ms: 18.538752
+  type: 'test'
+  ...
+# Subtest: UI07-BE-17 la raison PENDING est explicite et autoritaire
+ok 15 - UI07-BE-17 la raison PENDING est explicite et autoritaire
+  ---
+  duration_ms: 0.33602
+  type: 'test'
+  ...
+# Subtest: UI07-BE-18 chiffrage positif, statut, décision et travaux composent la formule
+ok 16 - UI07-BE-18 chiffrage positif, statut, décision et travaux composent la formule
+  ---
+  duration_ms: 0.271138
+  type: 'test'
+  ...
+1..16
+# tests 16
+# suites 0
+# pass 16
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 601.864792

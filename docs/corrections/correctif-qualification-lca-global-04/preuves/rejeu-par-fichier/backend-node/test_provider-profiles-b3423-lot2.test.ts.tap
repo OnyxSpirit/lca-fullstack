@@ -1,0 +1,40 @@
+TAP version 13
+# Subtest: LOT2 expose uniquement les profils prestataires derrière le RBAC dynamique
+ok 1 - LOT2 expose uniquement les profils prestataires derrière le RBAC dynamique
+  ---
+  duration_ms: 2.039084
+  type: 'test'
+  ...
+# Subtest: LOT2 refuse OWN et limite les profils prestataires à AGENCY
+ok 2 - LOT2 refuse OWN et limite les profils prestataires à AGENCY
+  ---
+  duration_ms: 31.940067
+  type: 'test'
+  ...
+# Subtest: LOT2 impose sélection explicite et contrôle backend des doublons
+ok 3 - LOT2 impose sélection explicite et contrôle backend des doublons
+  ---
+  duration_ms: 0.332993
+  type: 'test'
+  ...
+# Subtest: LOT2 journalise les mutations et ne suspend pas l’identité commune
+ok 4 - LOT2 journalise les mutations et ne suspend pas l’identité commune
+  ---
+  duration_ms: 0.321549
+  type: 'test'
+  ...
+# Subtest: LOT2 conserve les médias en espace privé avec validation de contenu
+ok 5 - LOT2 conserve les médias en espace privé avec validation de contenu
+  ---
+  duration_ms: 0.361412
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1156.354812

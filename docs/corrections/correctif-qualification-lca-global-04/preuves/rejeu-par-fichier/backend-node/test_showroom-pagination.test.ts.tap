@@ -1,0 +1,82 @@
+TAP version 13
+# Subtest: PAG6-01 applique pageSize=6 par défaut et ne rend jamais plus de six visites
+ok 1 - PAG6-01 applique pageSize=6 par défaut et ne rend jamais plus de six visites
+  ---
+  duration_ms: 788.814943
+  type: 'test'
+  ...
+# Subtest: PAG6-02 répartit sept résultats en pages de six puis un
+ok 2 - PAG6-02 répartit sept résultats en pages de six puis un
+  ---
+  duration_ms: 342.556811
+  type: 'test'
+  ...
+# Subtest: PAG6-03 répartit quinze résultats sur trois pages
+ok 3 - PAG6-03 répartit quinze résultats sur trois pages
+  ---
+  duration_ms: 117.50784
+  type: 'test'
+  ...
+# Subtest: PAG-06/12/13 conserve un tri stable sans doublon ni omission
+ok 4 - PAG-06/12/13 conserve un tri stable sans doublon ni omission
+  ---
+  duration_ms: 2420.420177
+  type: 'test'
+  ...
+# Subtest: PAG-07/08 valide strictement page et pageSize
+ok 5 - PAG-07/08 valide strictement page et pageSize
+  ---
+  duration_ms: 818.661881
+  type: 'test'
+  ...
+# Subtest: PAG-09/10/11 borne pageSize, clamp une page hors plage et gère zéro résultat
+ok 6 - PAG-09/10/11 borne pageSize, clamp une page hors plage et gère zéro résultat
+  ---
+  duration_ms: 394.888568
+  type: 'test'
+  ...
+# Subtest: COUNT-01..06 et METRIC-01..05 restent globaux indépendamment de la page
+ok 7 - COUNT-01..06 et METRIC-01..05 restent globaux indépendamment de la page
+  ---
+  duration_ms: 142.910783
+  type: 'test'
+  ...
+# Subtest: FILTER-01..06 recalcule items, total, counts et metrics pour aujourd’hui, all et from/to
+ok 8 - FILTER-01..06 recalcule items, total, counts et metrics pour aujourd’hui, all et from/to
+  ---
+  duration_ms: 324.448576
+  type: 'test'
+  ...
+# Subtest: SCOPE-01..07 applique le scope avant total, counts et pagination
+ok 9 - SCOPE-01..07 applique le scope avant total, counts et pagination
+  ---
+  duration_ms: 464.971019
+  type: 'test'
+  ...
+# Subtest: LIST-SEARCH-01..04 recherche serveur nom et téléphone puis gère zéro résultat
+ok 10 - LIST-SEARCH-01..04 recherche serveur nom et téléphone puis gère zéro résultat
+  ---
+  duration_ms: 339.732706
+  type: 'test'
+  ...
+# Subtest: LIST-SEARCH-05..07 combine recherche avec Aujourd’hui, Toutes et période
+ok 11 - LIST-SEARCH-05..07 combine recherche avec Aujourd’hui, Toutes et période
+  ---
+  duration_ms: 290.89256
+  type: 'test'
+  ...
+# Subtest: LIST-SEARCH-08..12 applique chaque scope avant recherche et recalcule agrégats
+ok 12 - LIST-SEARCH-08..12 applique chaque scope avant recherche et recalcule agrégats
+  ---
+  duration_ms: 260.20401
+  type: 'test'
+  ...
+1..12
+# tests 12
+# suites 0
+# pass 12
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 6846.431454

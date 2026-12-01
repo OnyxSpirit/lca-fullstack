@@ -10,6 +10,7 @@ import { TableEmptyState } from '../../components/common/TableEmptyState';
 import { ServerPagination } from '../../components/common/ServerPagination';
 import { promptAction } from '../../components/ui/BusinessDialog';
 import { usePartsQuery } from '../../api/erpHooks';
+import { CommercialDiscountField, noCommercialDiscount } from '../../components/common/CommercialDiscountField';
 import { formatCurrency } from '../../lib/utils';
 import { useAuthStore } from '../../stores/authStore';
 import { useUiStore } from '../../stores/uiStore';
@@ -81,7 +82,10 @@ export function DiagnosticsPanel({ mode = 'diagnostics' }: { mode?: 'diagnostics
   const [partId, setPartId] = useState('');
   const [partQuantity, setPartQuantity] = useState('1');
   const [partUnitPrice, setPartUnitPrice] = useState('');
+  const [quoteDiscount, setQuoteDiscount] = useState(noCommercialDiscount);
+  useEffect(() => setQuoteDiscount(noCommercialDiscount), [selected]);
   const [partDiscount, setPartDiscount] = useState('0');
+  const [partDiscountMode, setPartDiscountMode] = useState<'amount' | 'percent'>('amount');
   const parts = usePartsQuery(agencyId, { search: partSearch }, partPickerOpen);
 
   const list = useQuery({
@@ -215,12 +219,12 @@ export function DiagnosticsPanel({ mode = 'diagnostics' }: { mode?: 'diagnostics
     const quantity = Number(partQuantity);
     const unitPrice = Number(partUnitPrice);
     const discount = Number(partDiscount);
-    if (!part || !Number.isInteger(quantity) || quantity <= 0 || !Number.isFinite(unitPrice) || unitPrice < 0 || !Number.isFinite(discount) || discount < 0) {
+    if (!part || !Number.isInteger(quantity) || quantity <= 0 || !Number.isFinite(unitPrice) || unitPrice < 0 || !Number.isFinite(discount) || discount < 0 || discount > (partDiscountMode === 'percent' ? 100 : quantity * unitPrice)) {
       toast({ type: 'error', title: 'Données de pièce invalides', description: 'Sélectionnez une pièce, une quantité entière positive et des montants valides.' });
       return;
     }
     await action(
-      () => run.mutateAsync({ path: `/service-diagnostics/${selected}/items`, body: { itemType: 'part', partId: Number(part.id), description: part.name, quantity, unitPrice, discount } }),
+      () => run.mutateAsync({ path: `/service-diagnostics/${selected}/items`, body: { itemType: 'part', partId: Number(part.id), description: part.name, quantity, unitPrice, ...(partDiscountMode === 'percent' ? { discountPercent: discount } : { discount }) } }),
       'Pièce ajoutée au chiffrage',
     );
     setPartPickerOpen(false);
@@ -228,6 +232,7 @@ export function DiagnosticsPanel({ mode = 'diagnostics' }: { mode?: 'diagnostics
     setPartQuantity('1');
     setPartUnitPrice('');
     setPartDiscount('0');
+    setPartDiscountMode('amount');
   };
   const issue = async (taxMode: 'TAXABLE' | 'TAX_EXEMPT') => {
     const taxJustification =
@@ -241,7 +246,7 @@ export function DiagnosticsPanel({ mode = 'diagnostics' }: { mode?: 'diagnostics
       () =>
         run.mutateAsync({
           path: `/service-diagnostics/${selected}/issue`,
-          body: { taxMode, taxJustification },
+          body: { taxMode, taxJustification, ...(quoteDiscount.mode === 'percent' ? { globalDiscountPercent: quoteDiscount.value } : { globalDiscount: quoteDiscount.value }) },
         }),
       'Devis émis',
     );
@@ -394,6 +399,7 @@ export function DiagnosticsPanel({ mode = 'diagnostics' }: { mode?: 'diagnostics
               )}
               {mode === 'diagnostics' && can('service.diagnostic.prepare') && detail.data.active_step === 'D05' && (
                 <>
+                  <CommercialDiscountField label="Remise commerciale globale du devis" discount={quoteDiscount} base={Number(detail.data.subtotal)} onChange={setQuoteDiscount} />
                   <Button onClick={() => void issue('TAXABLE')}>Émettre avec TVA</Button>
                   <Button onClick={() => void issue('TAX_EXEMPT')}>Émettre sans TVA</Button>
                 </>
@@ -425,7 +431,14 @@ export function DiagnosticsPanel({ mode = 'diagnostics' }: { mode?: 'diagnostics
           <div className="grid grid-cols-3 gap-2">
             <label className="text-xs font-semibold">Quantité<input className="mt-1 w-full rounded border p-2" type="number" min="1" step="1" value={partQuantity} onChange={(event) => setPartQuantity(event.target.value)} /></label>
             <label className="text-xs font-semibold">Prix unitaire HT<input className="mt-1 w-full rounded border p-2" type="number" min="0" step="0.01" value={partUnitPrice} onChange={(event) => setPartUnitPrice(event.target.value)} /></label>
-            <label className="text-xs font-semibold">Remise HT<input className="mt-1 w-full rounded border p-2" type="number" min="0" step="0.01" value={partDiscount} onChange={(event) => setPartDiscount(event.target.value)} /></label>
+            <label className="text-xs font-semibold">Mode de remise
+              <select className="mt-1 w-full rounded border p-2" value={partDiscountMode} onChange={(event) => { setPartDiscountMode(event.target.value === 'percent' ? 'percent' : 'amount'); setPartDiscount('0'); }}>
+                <option value="amount">Montant (FCFA)</option><option value="percent">Pourcentage (%)</option>
+              </select>
+            </label>
+            <label className="text-xs font-semibold">{partDiscountMode === 'percent' ? 'Remise (%)' : 'Remise HT (FCFA)'}
+              <input className="mt-1 w-full rounded border p-2" type="number" min="0" max={partDiscountMode === 'percent' ? 100 : undefined} step="0.01" value={partDiscount} onChange={(event) => setPartDiscount(event.target.value)} />
+            </label>
           </div>
           <p className="text-xs text-slate-600">La disponibilité est informative : la pièce peut être chiffrée même si le stock est nul. Aucune réservation n’est créée à cette étape.</p>
           <div className="flex justify-end"><Button onClick={() => void addPart()}>Ajouter au chiffrage</Button></div>

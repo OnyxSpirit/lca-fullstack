@@ -1,0 +1,82 @@
+TAP version 13
+# Subtest: CONC-RET-01 double création sérialisée et unique
+ok 1 - CONC-RET-01 double création sérialisée et unique # SKIP
+  ---
+  duration_ms: 14.380416
+  type: 'test'
+  ...
+# Subtest: CONC-RET-02 approve contre reject: un seul décideur gagne
+ok 2 - CONC-RET-02 approve contre reject: un seul décideur gagne # SKIP
+  ---
+  duration_ms: 4.943145
+  type: 'test'
+  ...
+# Subtest: CONC-RET-03A paiement gagne, résolution relit 15M
+ok 3 - CONC-RET-03A paiement gagne, résolution relit 15M # SKIP
+  ---
+  duration_ms: 1.659578
+  type: 'test'
+  ...
+# Subtest: CONC-RET-03B résolution gagne, paiement tardif refusé
+ok 4 - CONC-RET-03B résolution gagne, paiement tardif refusé # SKIP
+  ---
+  duration_ms: 0.19148
+  type: 'test'
+  ...
+# Subtest: CONC-RET-04 avoir externe gagne, résolution ne recrédite pas son montant
+ok 5 - CONC-RET-04 avoir externe gagne, résolution ne recrédite pas son montant # SKIP
+  ---
+  duration_ms: 16.172737
+  type: 'test'
+  ...
+# Subtest: CONC-RET-05 deux refunds de 7M ne dépassent pas 10M
+ok 6 - CONC-RET-05 deux refunds de 7M ne dépassent pas 10M # SKIP
+  ---
+  duration_ms: 0.216959
+  type: 'test'
+  ...
+# Subtest: CONC-RET-06 double résolution: un avoir et un remboursement uniques
+ok 7 - CONC-RET-06 double résolution: un avoir et un remboursement uniques # SKIP
+  ---
+  duration_ms: 0.316872
+  type: 'test'
+  ...
+# Subtest: CONC-RET-07 double réception: un seul événement
+ok 8 - CONC-RET-07 double réception: un seul événement # SKIP
+  ---
+  duration_ms: 0.260258
+  type: 'test'
+  ...
+# Subtest: CONC-RET-08 décision stock et vraie vente sont sérialisées dans les deux ordres
+ok 9 - CONC-RET-08 décision stock et vraie vente sont sérialisées dans les deux ordres # SKIP
+  ---
+  duration_ms: 3.26784
+  type: 'test'
+  ...
+# Subtest: CONC-RET-09 retenue gagne puis résolution la fige
+ok 10 - CONC-RET-09 retenue gagne puis résolution la fige # SKIP
+  ---
+  duration_ms: 45.124275
+  type: 'test'
+  ...
+# Subtest: CONC-RET-10 CLOSED rend les mutations tardives impossibles
+ok 11 - CONC-RET-10 CLOSED rend les mutations tardives impossibles # SKIP
+  ---
+  duration_ms: 0.164301
+  type: 'test'
+  ...
+# Subtest: CONC-RET-12 rollback puis retry sans artefact orphelin
+ok 12 - CONC-RET-12 rollback puis retry sans artefact orphelin # SKIP
+  ---
+  duration_ms: 0.104728
+  type: 'test'
+  ...
+1..12
+# tests 12
+# suites 0
+# pass 0
+# fail 0
+# cancelled 0
+# skipped 12
+# todo 0
+# duration_ms 766.888034

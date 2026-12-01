@@ -1,0 +1,52 @@
+TAP version 13
+# Subtest: VENTE-UI-01A sans paiement ne présente pas la vente comme soldée
+ok 1 - VENTE-UI-01A sans paiement ne présente pas la vente comme soldée
+  ---
+  duration_ms: 1.711233
+  type: 'test'
+  ...
+# Subtest: VENTE-UI-01B un paiement partiel reste un acompte
+ok 2 - VENTE-UI-01B un paiement partiel reste un acompte
+  ---
+  duration_ms: 0.334033
+  type: 'test'
+  ...
+# Subtest: VENTE-UI-01C/01E un paiement intégral en une fois est soldé
+ok 3 - VENTE-UI-01C/01E un paiement intégral en une fois est soldé
+  ---
+  duration_ms: 0.263208
+  type: 'test'
+  ...
+# Subtest: VENTE-UI-01D le cumul intégral de plusieurs paiements est soldé
+ok 4 - VENTE-UI-01D le cumul intégral de plusieurs paiements est soldé
+  ---
+  duration_ms: 0.297406
+  type: 'test'
+  ...
+# Subtest: un montant encaissé supérieur ne revient jamais à acompte
+ok 5 - un montant encaissé supérieur ne revient jamais à acompte
+  ---
+  duration_ms: 0.433774
+  type: 'test'
+  ...
+# Subtest: VENTE-UI-01F suit le solde autoritaire après remboursement ou avoir
+ok 6 - VENTE-UI-01F suit le solde autoritaire après remboursement ou avoir
+  ---
+  duration_ms: 0.224132
+  type: 'test'
+  ...
+# Subtest: le tableau Vente utilise le libellé financier calculé
+ok 7 - le tableau Vente utilise le libellé financier calculé
+  ---
+  duration_ms: 0.894943
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 170.621377

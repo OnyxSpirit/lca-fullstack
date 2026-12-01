@@ -1,0 +1,58 @@
+TAP version 13
+# Subtest: REC-01 le réceptionniste lit le stock sans commandes de mutation
+ok 1 - REC-01 le réceptionniste lit le stock sans commandes de mutation
+  ---
+  duration_ms: 47.786401
+  type: 'test'
+  ...
+# Subtest: REC-02 le dashboard conditionne finance, ventes, rapports et expose l’accueil réel
+ok 2 - REC-02 le dashboard conditionne finance, ventes, rapports et expose l’accueil réel
+  ---
+  duration_ms: 11.631798
+  type: 'test'
+  ...
+# Subtest: REC-03 Client 360 filtre compteurs, onglets, requête GED et action OR
+ok 3 - REC-03 Client 360 filtre compteurs, onglets, requête GED et action OR
+  ---
+  duration_ms: 14.268144
+  type: 'test'
+  ...
+# Subtest: REC-04 le commercial doit être actif, commercial et appartenir à la même agence
+ok 4 - REC-04 le commercial doit être actif, commercial et appartenir à la même agence
+  ---
+  duration_ms: 17.193161
+  type: 'test'
+  ...
+# Subtest: REC-06 la validation showroom est contrôlée et conserve le formulaire
+ok 5 - REC-06 la validation showroom est contrôlée et conserve le formulaire
+  ---
+  duration_ms: 12.097609
+  type: 'test'
+  ...
+# Subtest: REC-07 le portail retire les coûts internes pour les profils non financiers
+ok 6 - REC-07 le portail retire les coûts internes pour les profils non financiers
+  ---
+  duration_ms: 5.748669
+  type: 'test'
+  ...
+# Subtest: REC-08 les filtres et destinations de notifications respectent le rôle
+ok 7 - REC-08 les filtres et destinations de notifications respectent le rôle
+  ---
+  duration_ms: 3.840511
+  type: 'test'
+  ...
+# Subtest: REC-09 les logos publics utilisent une URL racine stable
+ok 8 - REC-09 les logos publics utilisent une URL racine stable
+  ---
+  duration_ms: 7.722899
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 170.386467

@@ -1,0 +1,40 @@
+TAP version 13
+# Subtest: normalise un CSV exact sans confondre débit et crédit
+ok 1 - normalise un CSV exact sans confondre débit et crédit
+  ---
+  duration_ms: 45.942398
+  type: 'test'
+  ...
+# Subtest: convertit XLSX en aperçu CSV vérifiable
+ok 2 - convertit XLSX en aperçu CSV vérifiable
+  ---
+  duration_ms: 1285.423566
+  type: 'test'
+  ...
+# Subtest: extrait un PDF textuel avec un profil explicite
+ok 3 - extrait un PDF textuel avec un profil explicite
+  ---
+  duration_ms: 361.301367
+  type: 'test'
+  ...
+# Subtest: migration 123 protège affectations et ajoute les profils
+ok 4 - migration 123 protège affectations et ajoute les profils
+  ---
+  duration_ms: 9.756275
+  type: 'test'
+  ...
+# Subtest: interface et KPI restent en français
+ok 5 - interface et KPI restent en français
+  ---
+  duration_ms: 11.286478
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1756.770004

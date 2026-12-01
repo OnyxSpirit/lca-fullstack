@@ -1,0 +1,46 @@
+TAP version 13
+# Subtest: WL01-FE-A Paramètres expose Constructeurs
+ok 1 - WL01-FE-A Paramètres expose Constructeurs
+  ---
+  duration_ms: 2.012601
+  type: 'test'
+  ...
+# Subtest: WL01-FE-B création et modification utilisent le référentiel API
+ok 2 - WL01-FE-B création et modification utilisent le référentiel API
+  ---
+  duration_ms: 0.300404
+  type: 'test'
+  ...
+# Subtest: WL01-FE-C activation et désactivation sans suppression
+ok 3 - WL01-FE-C activation et désactivation sans suppression
+  ---
+  duration_ms: 0.418792
+  type: 'test'
+  ...
+# Subtest: WL01-FE-D defaults durée et kilométrage sont éditables
+ok 4 - WL01-FE-D defaults durée et kilométrage sont éditables
+  ---
+  duration_ms: 0.296405
+  type: 'test'
+  ...
+# Subtest: WL01-FE-E marques sont rattachables séparément
+ok 5 - WL01-FE-E marques sont rattachables séparément
+  ---
+  duration_ms: 3.384741
+  type: 'test'
+  ...
+# Subtest: WL01-FE-F actions suivent les permissions granulaires
+ok 6 - WL01-FE-F actions suivent les permissions granulaires
+  ---
+  duration_ms: 0.520121
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 40.005006

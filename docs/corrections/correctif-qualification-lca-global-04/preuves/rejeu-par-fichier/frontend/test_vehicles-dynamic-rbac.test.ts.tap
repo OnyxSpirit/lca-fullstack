@@ -1,0 +1,40 @@
+TAP version 13
+# Subtest: VEH-17/18/19 : créer, modifier, images et statut dépendent de can(permission)
+ok 1 - VEH-17/18/19 : créer, modifier, images et statut dépendent de can(permission)
+  ---
+  duration_ms: 41.084887
+  type: 'test'
+  ...
+# Subtest: VEH-20 : la route et le portail utilisent les permissions dynamiques du profil
+ok 2 - VEH-20 : la route et le portail utilisent les permissions dynamiques du profil
+  ---
+  duration_ms: 22.622979
+  type: 'test'
+  ...
+# Subtest: les actions rapides Véhicules ne contiennent plus de whitelist de rôles
+ok 3 - les actions rapides Véhicules ne contiennent plus de whitelist de rôles
+  ---
+  duration_ms: 3.235985
+  type: 'test'
+  ...
+# Subtest: le frontend résout les URL /uploads sur l’origine backend
+ok 4 - le frontend résout les URL /uploads sur l’origine backend
+  ---
+  duration_ms: 29.385342
+  type: 'test'
+  ...
+# Subtest: les statuts réservée, vendue et livrée ne sont jamais proposés manuellement
+ok 5 - les statuts réservée, vendue et livrée ne sont jamais proposés manuellement
+  ---
+  duration_ms: 8.417785
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 157.452364

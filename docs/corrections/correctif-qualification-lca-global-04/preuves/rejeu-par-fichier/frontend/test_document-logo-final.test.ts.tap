@@ -1,0 +1,22 @@
+TAP version 13
+# Subtest: DOCUMENT-LOGO-RBAC le scope AGENCY permet la modification collective
+ok 1 - DOCUMENT-LOGO-RBAC le scope AGENCY permet la modification collective
+  ---
+  duration_ms: 7.434056
+  type: 'test'
+  ...
+# Subtest: DOCUMENT-LOGO-UX rend import, remplacement, contraintes et suppression explicites
+ok 2 - DOCUMENT-LOGO-UX rend import, remplacement, contraintes et suppression explicites
+  ---
+  duration_ms: 0.658953
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 67.931369

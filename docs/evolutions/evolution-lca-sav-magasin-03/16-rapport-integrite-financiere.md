@@ -17,3 +17,7 @@ Le contrôle des écritures du scénario espèces constate un numéro unique par
 ## Seconde reprise du 30 novembre 2026
 
 Les créances de diagnostic sont restées cohérentes lors des essais de déduction après paiement intégral ou partiel. Le catalogue SAV a restitué 25 000 XAF HT en D04 sans altération du calcul de TVA. Les opérations de reliquat n’écrivent aucun montant de facture. [Preuve financière](preuves/cloture-tls-2026-11-30/deduction.tap).
+
+### Qualification complémentaire Global 04
+
+Les factures de recette SAV et Magasin ont été relues. La déduction SAV des frais de diagnostic figure séparément de la remise commerciale. Les résultats attestés et les contrôles comptables encore ouverts sont consignés dans le [rapport financier Global 04](../../corrections/correctif-qualification-lca-global-04/24-rapport-integrite-financiere.md).

@@ -1,0 +1,40 @@
+TAP version 13
+# Subtest: LOT14B2A-01 les sous-arbres RH lourds utilisent des imports dynamiques ciblés
+ok 1 - LOT14B2A-01 les sous-arbres RH lourds utilisent des imports dynamiques ciblés
+  ---
+  duration_ms: 4.04193
+  type: 'test'
+  ...
+# Subtest: LOT14B2A-02 la vue d’ensemble reste immédiate et les onglets sensibles restent permissionnés
+ok 2 - LOT14B2A-02 la vue d’ensemble reste immédiate et les onglets sensibles restent permissionnés
+  ---
+  duration_ms: 0.606795
+  type: 'test'
+  ...
+# Subtest: LOT14B2A-03 les états qui doivent survivre aux chargements restent dans le parent
+ok 3 - LOT14B2A-03 les états qui doivent survivre aux chargements restent dans le parent
+  ---
+  duration_ms: 1.734653
+  type: 'test'
+  ...
+# Subtest: LOT14B2A-04 le fallback local est accessible et ne bloque que la section
+ok 4 - LOT14B2A-04 le fallback local est accessible et ne bloque que la section
+  ---
+  duration_ms: 0.814835
+  type: 'test'
+  ...
+# Subtest: LOT14B2A-05 les composants modaux ne sont montés et téléchargés qu’à leur ouverture
+ok 5 - LOT14B2A-05 les composants modaux ne sont montés et téléchargés qu’à leur ouverture
+  ---
+  duration_ms: 0.373319
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 37.93959

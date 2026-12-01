@@ -1,0 +1,28 @@
+TAP version 13
+# Subtest: OPS-UX-01 refuse les quantités physiques décimales côté API
+ok 1 - OPS-UX-01 refuse les quantités physiques décimales côté API
+  ---
+  duration_ms: 131.747565
+  type: 'test'
+  ...
+# Subtest: OPS-UX-01 conserve les décimales de durée et de finance
+ok 2 - OPS-UX-01 conserve les décimales de durée et de finance
+  ---
+  duration_ms: 160.179403
+  type: 'test'
+  ...
+# Subtest: OPS-UX-01 conserve les verrous et idempotences métier
+ok 3 - OPS-UX-01 conserve les verrous et idempotences métier
+  ---
+  duration_ms: 62.311792
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 545.48946

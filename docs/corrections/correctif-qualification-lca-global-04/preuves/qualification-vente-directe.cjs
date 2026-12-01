@@ -1,0 +1,137 @@
+const assert=require('node:assert/strict');
+const {createRequire}=require('node:module');
+const {pathToFileURL}=require('node:url');
+const {randomUUID}=require('node:crypto');
+const {writeFile}=require('node:fs/promises');
+const {join}=require('node:path');
+const load=file=>import(pathToFileURL(process.cwd()+'/'+file).href);
+const supertest=createRequire(process.cwd()+'/package.json')('supertest');
+async function main(){
+ assert.match(process.env.DB_NAME,/^lca_sav_magasin_03_test_reprise_[0-9]+$/);
+ assert.equal(process.env.DB_HOST+':'+process.env.DB_PORT,'127.0.0.1:33403');
+ const {createApp}=await load('src/app.ts');
+ const {query,pool}=await load('src/config/database.ts');
+ const {createMysqlActor}=await load('test/helpers/mysql-auth-session-fixture.ts');
+ try{
+  const [concession]=await query('SELECT id FROM concessions ORDER BY id LIMIT 1');
+  const suffix=Date.now().toString(36);
+  const insert=async(sql,args)=>String((await pool.execute(sql,args))[0].insertId);
+  const agencyId=await insert('INSERT INTO agencies(concession_id,name,code) VALUES(?,?,?)',[concession.id,'Vente directe de recette '+suffix,'VDR'+suffix]);
+  const chain=process.argv.includes('--chaine');
+  const permissions=['sales.create'];
+  if(chain) permissions.push('sales.confirm','proformas.create','proformas.issue','proformas.export','vehicles.view','billing.invoice.create','billing.invoice.issue','billing.payment.collect','delivery.schedule','delivery.prepare');
+  if(chain) permissions.push('delivery.checklist.manage','delivery.signature.capture','delivery.complete','delivery.view','delivery.documents.view');
+  const actor=await createMysqlActor({label:'Vente directe '+suffix,agencyId,twoFactorVerified:true,permissions:permissions.map(code=>({code,scope:code==='vehicles.view'||code.startsWith('billing.')||code.startsWith('delivery.')?'AGENCY':'OWN'}))});
+  const customerId=await insert("INSERT INTO customers(customer_code,agency_id,first_name,last_name,assigned_user_id,created_by) VALUES(?,?,'Client','Recette',?,?)",['VDR'+suffix,agencyId,actor.userId,actor.userId]);
+  const leadId=await insert("INSERT INTO leads(agency_id,customer_id,assigned_user_id,created_by,status,priority,lead_type,first_name,last_name) VALUES(?,?,?,?,'new','medium','individual','Client','Recette')",[agencyId,customerId,actor.userId,actor.userId]);
+  const opportunityId=await insert("INSERT INTO opportunities(lead_id,customer_id,assigned_user_id,title,stage) VALUES(?,?,?,'Recette vente directe','new')",[leadId,customerId,actor.userId]);
+  const vehicleId=await insert("INSERT INTO vehicles(agency_id,identity_brand,identity_model,vin,stock_number,status,sale_price,purchase_price) VALUES(?,'Recette','Vente directe',?,?,'available',10000000,5000000)",[agencyId,'VDR'+suffix,'VDR'+suffix]);
+  const payload={customerId,opportunityId,vehicleId,idempotencyKey:randomUUID(),...(chain?{warranty:{decision:'NOT_APPLICABLE'}}:{})};
+  const api=supertest(createApp());
+  const request=(method,path)=>api[method]('/api'+path).set('Authorization','Bearer '+actor.accessToken);
+  if(chain){
+   const validUntil=new Date(Date.now()+7*86400000).toISOString().slice(0,10);
+   const draft=await request('post','/proformas').send({opportunityId,validUntil,items:[{vehicleId}],clientRequestId:randomUUID()});
+   assert.equal(draft.status,201,draft.text);
+   const [proforma]=await query('SELECT opportunity_id,customer_id,source_quotation_id,status FROM proformas WHERE id=?',[draft.body.id]);
+   assert.deepEqual([String(proforma.opportunity_id),String(proforma.customer_id),proforma.source_quotation_id,proforma.status],[opportunityId,customerId,null,'draft']);
+   console.log(JSON.stringify({case:'G04-171',proformaId:String(draft.body.id),...proforma}));
+   const issued=await request('post','/proformas/'+draft.body.id+'/issue').send({});
+   assert.equal(issued.status,200,issued.text);
+   assert.equal(issued.body.status,'issued');
+   const pdf=await request('get','/proformas/'+draft.body.id+'/pdf');
+   assert.equal(pdf.status,200,pdf.text);
+   assert.equal(pdf.body.subarray(0,4).toString(),'%PDF');
+   console.log(JSON.stringify({case:'G04-172',proformaId:String(draft.body.id),status:issued.body.status,pdf:pdf.status}));
+  }
+  const http=()=>request('post','/sales').send(payload);
+  const response=await http();
+  assert.equal(response.status,201,response.text);
+  const replay=await http();
+  assert.equal(replay.status,201,replay.text);
+  assert.equal(String(replay.body.id),String(response.body.id));
+  const [row]=await query('SELECT s.quotation_id,s.status,o.stage,l.status lead_status,v.status vehicle_status FROM sales s JOIN opportunities o ON o.id=s.opportunity_id JOIN leads l ON l.id=o.lead_id JOIN sale_items si ON si.sale_id=s.id JOIN vehicles v ON v.id=si.vehicle_id WHERE s.id=?',[response.body.id]);
+  assert.deepEqual([row.quotation_id,row.status,row.stage,row.lead_status,row.vehicle_status],[null,'reserved','won','converted','reserved']);
+  console.log(JSON.stringify({case:'COR-24',create:response.status,replay:replay.status,sameSale:true,...row}));
+  if(chain){
+   const confirmed=await request('patch','/sales/'+response.body.id+'/status').send({status:'confirmed'});
+   assert.equal(confirmed.status,200,confirmed.text);
+   const [state]=await query('SELECT s.status,s.quotation_id,v.status vehicle_status FROM sales s JOIN sale_items si ON si.sale_id=s.id JOIN vehicles v ON v.id=si.vehicle_id WHERE s.id=?',[response.body.id]);
+   assert.deepEqual([state.status,state.quotation_id,state.vehicle_status],['confirmed',null,'sold']);
+   console.log(JSON.stringify({case:'G04-173',saleId:String(response.body.id),...state}));
+   const issueDate=new Date().toISOString().slice(0,10);
+   const billing=await request('post','/invoices').send({agencyId,customerId,invoiceType:'vehicle',saleId:String(response.body.id),issueDate,dueDate:issueDate,items:[{description:'Véhicule de recette',quantity:1,unitPrice:10000000}],idempotencyKey:randomUUID()});
+   assert.equal(billing.status,201,billing.text);
+   const [invoice]=await query('SELECT i.status,i.sale_id,i.total,i.balance_due,s.total sale_total FROM invoices i JOIN sales s ON s.id=i.sale_id WHERE i.id=?',[billing.body.id]);
+   assert.deepEqual([invoice.status,String(invoice.sale_id),Number(invoice.total),Number(invoice.balance_due)],['draft',String(response.body.id),Number(invoice.sale_total),Number(invoice.sale_total)]);
+   console.log(JSON.stringify({case:'G04-174',invoiceId:String(billing.body.id),...invoice}));
+   const issue=await request('patch','/invoices/'+billing.body.id+'/status').send({status:'issued'});
+   assert.equal(issue.status,200,issue.text);
+   const [receivable]=await query('SELECT status,balance_due,invoice_number FROM invoices WHERE id=?',[billing.body.id]);
+   assert.equal(receivable.status,'issued');
+   assert.ok(receivable.invoice_number);
+   assert.equal(Number(receivable.balance_due),Number(invoice.total));
+   console.log(JSON.stringify({case:'G04-175',invoiceId:String(billing.body.id),...receivable}));
+   const [method]=await query('SELECT id FROM payment_methods WHERE is_active=TRUE AND requires_attachment=FALSE ORDER BY id LIMIT 1');
+   const [currency]=await query('SELECT currency_code FROM invoices WHERE id=?',[billing.body.id]);
+   const account=await insert("INSERT INTO treasury_accounts(concession_id,agency_id,attachment_type,code,name,account_type,currency_code,created_by) VALUES(?,?,'AGENCY',?,?,'CASH',?,?)",[concession.id,agencyId,'VDR'+suffix,'Caisse vente de recette',currency.currency_code,actor.userId]);
+   await insert('INSERT INTO treasury_account_mappings(concession_id,agency_id,payment_method_id,treasury_account_id,created_by,updated_by) VALUES(?,?,?,?,?,?)',[concession.id,agencyId,method.id,account,actor.userId,actor.userId]);
+   const pay=(amount,key)=>request('post','/invoices/'+billing.body.id+'/payments').send({paymentMethodId:String(method.id),treasuryAccountId:account,amount,reference:'Règlement fictif',idempotencyKey:key});
+   const readBalances=async()=> (await query('SELECT i.status,i.balance_due,s.balance_due sale_balance FROM invoices i JOIN sales s ON s.id=i.sale_id WHERE i.id=?',[billing.body.id]))[0];
+   const partial=await pay(1000000,randomUUID());
+   assert.equal(partial.status,201,partial.text);
+   const partialBalance=await readBalances();
+   const remainder=Number(invoice.total)-1000000;
+   assert.deepEqual([partialBalance.status,Number(partialBalance.balance_due),Number(partialBalance.sale_balance)],['partially_paid',remainder,remainder]);
+   console.log(JSON.stringify({case:'G04-176',paymentId:String(partial.body.id),...partialBalance}));
+   const paymentKey=randomUUID();
+   const settlement=await pay(remainder,paymentKey);
+   assert.equal(settlement.status,201,settlement.text);
+   const paymentReplay=await pay(remainder,paymentKey);
+   assert.equal(paymentReplay.status,200,paymentReplay.text);
+   assert.equal(String(paymentReplay.body.id),String(settlement.body.id));
+   const settled=await readBalances();
+   assert.deepEqual([settled.status,Number(settled.balance_due),Number(settled.sale_balance)],['paid',0,0]);
+   console.log(JSON.stringify({case:'G04-177',paymentId:String(settlement.body.id),replay:paymentReplay.status,...settled}));
+   for(const status of ['preparation','ready_for_delivery']){
+    const next=await request('patch','/sales/'+response.body.id+'/status').send({status});
+    assert.equal(next.status,200,next.text);
+   }
+   const scheduledAt=new Date(Date.now()+86400000).toISOString().slice(0,16);
+   const delivery=await request('post','/deliveries').send({saleId:String(response.body.id),scheduledAt,deliveryLocation:'Site de recette',deliverySpecialistId:actor.userId});
+   assert.equal(delivery.status,201,delivery.text);
+   const [planned]=await query('SELECT d.status,d.sale_id,d.vehicle_id,s.status sale_status FROM deliveries d JOIN sales s ON s.id=d.sale_id WHERE d.id=?',[delivery.body.id]);
+   assert.deepEqual([planned.status,String(planned.sale_id),String(planned.vehicle_id),planned.sale_status],['planned',String(response.body.id),vehicleId,'ready_for_delivery']);
+   console.log(JSON.stringify({case:'G04-178',deliveryId:String(delivery.body.id),...planned}));
+   const path='/deliveries/'+delivery.body.id;
+   const category=await insert('INSERT INTO delivery_checklist_categories(concession_id,code,name,sort_order) SELECT ?,?,?,COALESCE(MAX(sort_order),0)+1 FROM delivery_checklist_categories WHERE concession_id=?',[concession.id,'VDR'+suffix,'Contrôles de remise',concession.id]);
+   await insert("INSERT INTO delivery_checklist_items(category_id,code,name,is_mandatory,sort_order) VALUES(?,'REMIS','Vérification des clés',TRUE,1)",[category]);
+   const setDelivery=status=>request('patch',path+'/status').send({status,categoryIds:[category]});
+   for(const status of ['preparing','quality_control']){
+    const next=await setDelivery(status);
+    assert.equal(next.status,200,next.text);
+   }
+   const blocked=await setDelivery('ready');
+   assert.equal(blocked.status,409,blocked.text);
+   assert.match(blocked.body.message,/éléments obligatoires/i);
+   const [item]=await query('SELECT ii.id,ii.name_snapshot,ii.is_completed FROM delivery_checklist_item_instances ii JOIN delivery_checklist_category_instances ci ON ci.id=ii.category_instance_id WHERE ci.delivery_id=?',[delivery.body.id]);
+   assert.deepEqual([item.name_snapshot,Boolean(item.is_completed)],['Vérification des clés',false]);
+   console.log(JSON.stringify({case:'G04-179',status:blocked.status,item:item.name_snapshot}));
+   const checklist=await request('patch',path+'/checklist/'+item.id).send({completed:true,notes:'Deux clés contrôlées'});
+   assert.equal(checklist.status,200,checklist.text);
+   const ready=await setDelivery('ready');
+   assert.equal(ready.status,200,ready.text);
+   const signed=await request('post',path+'/sign').send({signerName:'Client Recette',consentText:'Remise de recette confirmée',mileageAtDelivery:12});
+   assert.equal(signed.status,200,signed.text);
+   const [handover]=await query('SELECT d.status,s.status sale_status,v.status vehicle_status,v.mileage,ds.document_hash FROM deliveries d JOIN sales s ON s.id=d.sale_id JOIN vehicles v ON v.id=d.vehicle_id JOIN delivery_signatures ds ON ds.delivery_id=d.id WHERE d.id=?',[delivery.body.id]);
+   assert.deepEqual([handover.status,handover.sale_status,handover.vehicle_status,Number(handover.mileage)],['delivered','delivered','delivered',12]);
+   assert.match(handover.document_hash,/^[a-f0-9]{64}$/);
+   const finalPdf=await request('get',path+'/pdf');
+   assert.equal(finalPdf.status,200,finalPdf.text);
+   assert.equal(finalPdf.body.subarray(0,4).toString(),'%PDF');
+   await writeFile(join(process.env.LCA_GLOBAL04_PROOF,'pv-remise-vente-directe.pdf'),finalPdf.body);
+   console.log(JSON.stringify({case:'G04-180',deliveryId:String(delivery.body.id),pdf:finalPdf.status,...handover}));
+  }
+ }finally{await pool.end()}
+}
+main().catch(error=>{console.error(error);process.exitCode=1});

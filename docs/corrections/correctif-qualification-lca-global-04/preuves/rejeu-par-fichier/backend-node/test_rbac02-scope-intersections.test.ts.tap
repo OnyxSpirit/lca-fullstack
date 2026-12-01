@@ -1,0 +1,70 @@
+TAP version 13
+# Subtest: RBAC02-01 AGENCY x AGENCY reste borné à l’agence
+ok 1 - RBAC02-01 AGENCY x AGENCY reste borné à l’agence
+  ---
+  duration_ms: 21.953122
+  type: 'test'
+  ...
+# Subtest: RBAC02-02 OWN x AGENCY conserve agence et propriétaire
+ok 2 - RBAC02-02 OWN x AGENCY conserve agence et propriétaire
+  ---
+  duration_ms: 0.327071
+  type: 'test'
+  ...
+# Subtest: RBAC02-03 AGENCY x OWN conserve agence et propriétaire
+ok 3 - RBAC02-03 AGENCY x OWN conserve agence et propriétaire
+  ---
+  duration_ms: 0.399396
+  type: 'test'
+  ...
+# Subtest: RBAC02-04 OWN x OWN conserve les deux contrôles de propriété
+ok 4 - RBAC02-04 OWN x OWN conserve les deux contrôles de propriété
+  ---
+  duration_ms: 0.247217
+  type: 'test'
+  ...
+# Subtest: RBAC02-08 deux agences différentes restent séparées
+ok 5 - RBAC02-08 deux agences différentes restent séparées
+  ---
+  duration_ms: 8.816127
+  type: 'test'
+  ...
+# Subtest: RBAC02-09 les anciens scopes sont refusés
+ok 6 - RBAC02-09 les anciens scopes sont refusés
+  ---
+  duration_ms: 0.366124
+  type: 'test'
+  ...
+# Subtest: RBAC02-10 un rôle dynamique est gouverné uniquement par sa map de permissions
+ok 7 - RBAC02-10 un rôle dynamique est gouverné uniquement par sa map de permissions
+  ---
+  duration_ms: 0.438132
+  type: 'test'
+  ...
+# Subtest: RBAC02-11 un faux SUPER_ADMIN sans permission ne bénéficie d’aucun bypass
+ok 8 - RBAC02-11 un faux SUPER_ADMIN sans permission ne bénéficie d’aucun bypass
+  ---
+  duration_ms: 3.611873
+  type: 'test'
+  ...
+# Subtest: RBAC02-12 une permission secondaire absente rend la section inaccessible
+ok 9 - RBAC02-12 une permission secondaire absente rend la section inaccessible
+  ---
+  duration_ms: 0.536275
+  type: 'test'
+  ...
+# Subtest: RBAC02 les six périmètres composites emploient des prédicats de permission secondaires
+ok 10 - RBAC02 les six périmètres composites emploient des prédicats de permission secondaires
+  ---
+  duration_ms: 17.890276
+  type: 'test'
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 10
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 365.294344

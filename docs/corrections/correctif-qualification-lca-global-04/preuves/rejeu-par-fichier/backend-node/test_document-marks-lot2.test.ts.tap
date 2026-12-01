@@ -1,0 +1,76 @@
+TAP version 13
+# Subtest: LOT2 migration additive: catégories, rôles, politiques et snapshots
+ok 1 - LOT2 migration additive: catégories, rôles, politiques et snapshots
+  ---
+  duration_ms: 2.141138
+  type: 'test'
+  ...
+# Subtest: LOT2 conserve le stockage et le versionnement existants
+ok 2 - LOT2 conserve le stockage et le versionnement existants
+  ---
+  duration_ms: 0.382915
+  type: 'test'
+  ...
+# Subtest: LOT2 résolution déterministe et contrôle serveur des cachets
+ok 3 - LOT2 résolution déterministe et contrôle serveur des cachets
+  ---
+  duration_ms: 0.394246
+  type: 'test'
+  ...
+# Subtest: CORRECTIF-SC-001 lecture des politiques utilise un prédicat agence/concession dédié
+ok 4 - CORRECTIF-SC-001 lecture des politiques utilise un prédicat agence/concession dédié
+  ---
+  duration_ms: 0.307701
+  type: 'test'
+  ...
+# Subtest: CORRECTIF-SC-002 chaque formulaire de politique possède sa mutation indépendante et des libellés français
+ok 5 - CORRECTIF-SC-002 chaque formulaire de politique possède sa mutation indépendante et des libellés français
+  ---
+  duration_ms: 0.276034
+  type: 'test'
+  ...
+# Subtest: CORRECTIF-SC-003 résolution de signature utilise une affectation active dans l’agence du document
+ok 6 - CORRECTIF-SC-003 résolution de signature utilise une affectation active dans l’agence du document
+  ---
+  duration_ms: 0.220292
+  type: 'test'
+  ...
+# Subtest: CORRECTIF-SC-004 la livraison exige une autorisation de rôle active pour le cachet
+ok 7 - CORRECTIF-SC-004 la livraison exige une autorisation de rôle active pour le cachet
+  ---
+  duration_ms: 0.297537
+  type: 'test'
+  ...
+# Subtest: B3.2 affectations multi-documents additives et rétrocompatibles
+ok 8 - B3.2 affectations multi-documents additives et rétrocompatibles
+  ---
+  duration_ms: 0.259447
+  type: 'test'
+  ...
+# Subtest: LOT2 documents officiels intégrés et historique jamais recalculé
+ok 9 - LOT2 documents officiels intégrés et historique jamais recalculé
+  ---
+  duration_ms: 0.772602
+  type: 'test'
+  ...
+# Subtest: LOT2 interface: import ou dessin, catégories, politiques et rôles
+ok 10 - LOT2 interface: import ou dessin, catégories, politiques et rôles
+  ---
+  duration_ms: 0.814661
+  type: 'test'
+  ...
+# Subtest: LOT2 aucune extension RBAC parallèle
+ok 11 - LOT2 aucune extension RBAC parallèle
+  ---
+  duration_ms: 0.464876
+  type: 'test'
+  ...
+1..11
+# tests 11
+# suites 0
+# pass 11
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 31.499513

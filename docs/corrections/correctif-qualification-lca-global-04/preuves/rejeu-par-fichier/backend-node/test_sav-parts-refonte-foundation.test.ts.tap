@@ -1,0 +1,40 @@
+TAP version 13
+# Subtest: SAV-PARTS-01 la demande interne est unique par acceptation
+ok 1 - SAV-PARTS-01 la demande interne est unique par acceptation
+  ---
+  duration_ms: 10.99052
+  type: 'test'
+  ...
+# Subtest: SAV-PARTS-02 les quantités logistiques sont bornées dans l’ordre métier
+ok 2 - SAV-PARTS-02 les quantités logistiques sont bornées dans l’ordre métier
+  ---
+  duration_ms: 0.312082
+  type: 'test'
+  ...
+# Subtest: SAV-PARTS-03 livraison, réception et retour sont rejouables sans doublon
+ok 3 - SAV-PARTS-03 livraison, réception et retour sont rejouables sans doublon
+  ---
+  duration_ms: 0.271323
+  type: 'test'
+  ...
+# Subtest: SAV-PARTS-04 les permissions remplacent la séparation de personnes codée en dur
+ok 4 - SAV-PARTS-04 les permissions remplacent la séparation de personnes codée en dur
+  ---
+  duration_ms: 0.479745
+  type: 'test'
+  ...
+# Subtest: SAV-PARTS-05 la remise clôt automatiquement l’OR
+ok 5 - SAV-PARTS-05 la remise clôt automatiquement l’OR
+  ---
+  duration_ms: 11.918685
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 275.961309

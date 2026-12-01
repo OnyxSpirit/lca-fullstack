@@ -1,0 +1,30 @@
+[
+  {
+    "step": "Réponse authentification",
+    "path": "/api/auth/login",
+    "status": 200
+  },
+  {
+    "step": "Réponse authentification",
+    "path": "/api/auth/me",
+    "status": 200
+  },
+  {
+    "step": "Réponse authentification",
+    "path": "/api/auth/me",
+    "status": 200
+  },
+  {
+    "step": "Essai actif détecté dans le CRM et sur une autre visite Showroom",
+    "driveId": "2",
+    "vehicleId": "36"
+  },
+  {
+    "step": "Retour anticipé visible dans les deux sessions sans rechargement",
+    "driveId": "2",
+    "status": "completed",
+    "vehicle_status": "available",
+    "mileage": 102,
+    "elapsed": "2"
+  }
+]

@@ -1,0 +1,22 @@
+TAP version 13
+# Subtest: 14C5B-FE le modèle des trois origines réconcilie les KPI y compris un CA négatif
+ok 1 - 14C5B-FE le modèle des trois origines réconcilie les KPI y compris un CA négatif
+  ---
+  duration_ms: 2.564485
+  type: 'test'
+  ...
+# Subtest: 14C5B-FE filtrer une origine ne reclassifie pas UNKNOWN
+ok 2 - 14C5B-FE filtrer une origine ne reclassifie pas UNKNOWN
+  ---
+  duration_ms: 40.483363
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 84.120579

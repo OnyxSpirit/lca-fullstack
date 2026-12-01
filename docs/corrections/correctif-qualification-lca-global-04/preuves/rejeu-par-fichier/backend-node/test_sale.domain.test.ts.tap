@@ -1,0 +1,64 @@
+TAP version 13
+# Subtest: Sales accepte un payload minimal sans données de démonstration
+ok 1 - Sales accepte un payload minimal sans données de démonstration
+  ---
+  duration_ms: 27.038929
+  type: 'test'
+  ...
+# Subtest: Sales exige client, véhicule et clé idempotente
+ok 2 - Sales exige client, véhicule et clé idempotente
+  ---
+  duration_ms: 1.319176
+  type: 'test'
+  ...
+# Subtest: Sales refuse les montants non finis ou négatifs
+ok 3 - Sales refuse les montants non finis ou négatifs
+  ---
+  duration_ms: 3.154999
+  type: 'test'
+  ...
+# Subtest: Sales calcule le total depuis le prix backend
+ok 4 - Sales calcule le total depuis le prix backend
+  ---
+  duration_ms: 10.504374
+  type: 'test'
+  ...
+# Subtest: Sales refuse remise et acompte supérieurs au total
+ok 5 - Sales refuse remise et acompte supérieurs au total
+  ---
+  duration_ms: 0.333889
+  type: 'test'
+  ...
+# Subtest: Sales confirme directement une réservation et conserve le chemin ordered historique
+ok 6 - Sales confirme directement une réservation et conserve le chemin ordered historique
+  ---
+  duration_ms: 0.424004
+  type: 'test'
+  ...
+# Subtest: Sales fusionne atomiquement la réservation dans la confirmation sans toucher sold_at
+ok 7 - Sales fusionne atomiquement la réservation dans la confirmation sans toucher sold_at
+  ---
+  duration_ms: 17.328277
+  type: 'test'
+  ...
+# Subtest: Sales verrouille les agrégats et protège le double traitement
+ok 8 - Sales verrouille les agrégats et protège le double traitement
+  ---
+  duration_ms: 4.58823
+  type: 'test'
+  ...
+# Subtest: la migration Sales conserve les historiques et ajoute une unicité idempotente
+ok 9 - la migration Sales conserve les historiques et ajoute une unicité idempotente
+  ---
+  duration_ms: 0.940562
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 602.391057

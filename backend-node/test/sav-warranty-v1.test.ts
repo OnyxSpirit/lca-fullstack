@@ -15,7 +15,14 @@ test('GAR-12 ventilation et réel confirmés autorisent QC',()=>assert.match(rou
 test('GAR-13 modification après verrou refusée',()=>assert.match(warranty,/quality_control.*ready.*invoiced.*delivered.*closed/));
 test('GAR-14 stock pièce inchangé fonctionnellement',()=>assert.match(route,/UPDATE part_stocks SET current_stock=current_stock-/));
 test('GAR-15 heures réelles conservées',()=>assert.match(route,/repair_order_items.*item_type/s));
-test('GAR-16 facture client égale reste client',()=>assert.match(route,/customerHt:money\(line-manufacturerHt\)/));
+test('GAR-16 facture client égale reste client',()=>{
+  const splits=Array.from(route.matchAll(/const split=actualItems\.map\([^\n]+/g),match=>match[0]);
+  assert.equal(splits.length,2);
+  for(const split of splits){
+    assert.match(split,/customerHt=money\(line-manufacturerHt\)/);
+    assert.match(split,/return\{[^}]*\bcustomerHt\b/);
+  }
+});
 test('GAR-17 garantie totale donne client zéro',()=>assert.equal(money(500000-500000),0));
 test('GAR-18 créance constructeur correcte',()=>assert.match(route,/INSERT INTO warranty_claims/));
 test('GAR-19 règlement partiel',()=>assert.match(warranty,/partially_paid/));

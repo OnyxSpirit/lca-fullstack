@@ -1,0 +1,76 @@
+TAP version 13
+# Subtest: PAY-SALE-01 un acompte de 5 000 000 laisse 15 000 000
+ok 1 - PAY-SALE-01 un acompte de 5 000 000 laisse 15 000 000
+  ---
+  duration_ms: 4.621638
+  type: 'test'
+  ...
+# Subtest: PAY-SALE-02 un deuxième versement conserve le premier et cumule 8 000 000
+ok 2 - PAY-SALE-02 un deuxième versement conserve le premier et cumule 8 000 000
+  ---
+  duration_ms: 0.378997
+  type: 'test'
+  ...
+# Subtest: PAY-SALE-03 un troisième versement partiel cumule 15 000 000
+ok 3 - PAY-SALE-03 un troisième versement partiel cumule 15 000 000
+  ---
+  duration_ms: 0.285214
+  type: 'test'
+  ...
+# Subtest: PAY-SALE-04 le solde exact clôt le calcul financier
+ok 4 - PAY-SALE-04 le solde exact clôt le calcul financier
+  ---
+  duration_ms: 0.252408
+  type: 'test'
+  ...
+# Subtest: PAY-SALE-05 un dépassement est refusé sans modifier l’état précédent
+ok 5 - PAY-SALE-05 un dépassement est refusé sans modifier l’état précédent
+  ---
+  duration_ms: 2.520862
+  type: 'test'
+  ...
+# Subtest: PAY-SALE-06 la finalisation refuse une vente partiellement payée
+ok 6 - PAY-SALE-06 la finalisation refuse une vente partiellement payée
+  ---
+  duration_ms: 44.590798
+  type: 'test'
+  ...
+# Subtest: PAY-SALE-07 la finalisation accepte une vente soldée
+ok 7 - PAY-SALE-07 la finalisation accepte une vente soldée
+  ---
+  duration_ms: 0.641369
+  type: 'test'
+  ...
+# Subtest: PAY-SALE-08 deux paiements du solde ne peuvent pas être appliqués au même état verrouillé
+ok 8 - PAY-SALE-08 deux paiements du solde ne peuvent pas être appliqués au même état verrouillé
+  ---
+  duration_ms: 0.353346
+  type: 'test'
+  ...
+# Subtest: PAY-DELIVERY-01 un solde restant ne supprime pas la possibilité de planifier
+ok 9 - PAY-DELIVERY-01 un solde restant ne supprime pas la possibilité de planifier
+  ---
+  duration_ms: 0.710274
+  type: 'test'
+  ...
+# Subtest: PAY-DELIVERY-02 / DEL-FIN-01 la remise finale refuse une vente partiellement payée
+ok 10 - PAY-DELIVERY-02 / DEL-FIN-01 la remise finale refuse une vente partiellement payée
+  ---
+  duration_ms: 0.971219
+  type: 'test'
+  ...
+# Subtest: PAY-DELIVERY-03 / DEL-FIN-02 la remise financière est éligible quand la vente est soldée
+ok 11 - PAY-DELIVERY-03 / DEL-FIN-02 la remise financière est éligible quand la vente est soldée
+  ---
+  duration_ms: 0.350407
+  type: 'test'
+  ...
+1..11
+# tests 11
+# suites 0
+# pass 11
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 115.333807

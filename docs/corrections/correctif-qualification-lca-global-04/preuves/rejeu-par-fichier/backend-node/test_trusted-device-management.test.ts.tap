@@ -1,0 +1,88 @@
+TAP version 13
+# Subtest: DEV-MGMT-01 routes personnelles et administratives séparent leurs permissions
+ok 1 - DEV-MGMT-01 routes personnelles et administratives séparent leurs permissions
+  ---
+  duration_ms: 13.625189
+  type: 'test'
+  ...
+# Subtest: DEV-MGMT-02 scopes OWN/AGENCY appliqués avant total et pagination
+ok 2 - DEV-MGMT-02 scopes OWN/AGENCY appliqués avant total et pagination
+  ---
+  duration_ms: 0.495871
+  type: 'test'
+  ...
+# Subtest: DEV-MGMT-03 recherche, états, tris et réponses sans secrets
+ok 3 - DEV-MGMT-03 recherche, états, tris et réponses sans secrets
+  ---
+  duration_ms: 0.614386
+  type: 'test'
+  ...
+# Subtest: DEV-MGMT-04 révocation tierce exige step-up et protège le Super Admin
+ok 4 - DEV-MGMT-04 révocation tierce exige step-up et protège le Super Admin
+  ---
+  duration_ms: 0.330764
+  type: 'test'
+  ...
+# Subtest: DEV-MGMT-05 appareil courant avec permission personnelle, cookie supprimé et session préservée
+ok 5 - DEV-MGMT-05 appareil courant avec permission personnelle, cookie supprimé et session préservée
+  ---
+  duration_ms: 0.742762
+  type: 'test'
+  ...
+# Subtest: DEV-MGMT-06 audit et notification administrative sans jeton
+ok 6 - DEV-MGMT-06 audit et notification administrative sans jeton
+  ---
+  duration_ms: 24.436692
+  type: 'test'
+  ...
+# Subtest: DEV-MGMT-07 mode personnel impose l’identité de session et ignore les scopes administratifs
+ok 7 - DEV-MGMT-07 mode personnel impose l’identité de session et ignore les scopes administratifs
+  ---
+  duration_ms: 0.469039
+  type: 'test'
+  ...
+# Subtest: DEV-MGMT-08 authentification globale précède les routes 2FA protégées
+ok 8 - DEV-MGMT-08 authentification globale précède les routes 2FA protégées
+  ---
+  duration_ms: 0.400527
+  type: 'test'
+  ...
+# Subtest: DEV-DELETE-01 permission additive, indépendante et limitée aux scopes collectifs
+ok 9 - DEV-DELETE-01 permission additive, indépendante et limitée aux scopes collectifs
+  ---
+  duration_ms: 0.816779
+  type: 'test'
+  ...
+# Subtest: DEV-DELETE-02 endpoint distinct et permission indépendante
+ok 10 - DEV-DELETE-02 endpoint distinct et permission indépendante
+  ---
+  duration_ms: 27.965087
+  type: 'test'
+  ...
+# Subtest: DEV-DELETE-03 step-up, scope, verrou et état révoqué sont obligatoires
+ok 11 - DEV-DELETE-03 step-up, scope, verrou et état révoqué sont obligatoires
+  ---
+  duration_ms: 0.443987
+  type: 'test'
+  ...
+# Subtest: DEV-DELETE-04 suppression et audit sont dans la même transaction sans secret
+ok 12 - DEV-DELETE-04 suppression et audit sont dans la même transaction sans secret
+  ---
+  duration_ms: 0.613992
+  type: 'test'
+  ...
+# Subtest: DEV-DELETE-05 appareil SUPER_ADMIN protégé et appareil hors scope non divulgué
+ok 13 - DEV-DELETE-05 appareil SUPER_ADMIN protégé et appareil hors scope non divulgué
+  ---
+  duration_ms: 0.355505
+  type: 'test'
+  ...
+1..13
+# tests 13
+# suites 0
+# pass 13
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 477.71653

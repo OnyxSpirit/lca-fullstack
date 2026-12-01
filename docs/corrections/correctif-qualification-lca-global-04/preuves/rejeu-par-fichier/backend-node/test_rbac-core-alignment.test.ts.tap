@@ -1,0 +1,40 @@
+TAP version 13
+# Subtest: un rôle dynamique inconnu est autorisé uniquement par ses permissions
+ok 1 - un rôle dynamique inconnu est autorisé uniquement par ses permissions
+  ---
+  duration_ms: 1.552945
+  type: 'test'
+  ...
+# Subtest: la délégation respecte OWN < AGENCY et refuse les valeurs hors contrat
+ok 2 - la délégation respecte OWN < AGENCY et refuse les valeurs hors contrat
+  ---
+  duration_ms: 7.95014
+  type: 'test'
+  ...
+# Subtest: une permission absente ne peut pas être déléguée
+ok 3 - une permission absente ne peut pas être déléguée
+  ---
+  duration_ms: 0.343924
+  type: 'test'
+  ...
+# Subtest: SUPER_ADMIN système ne contourne ni le catalogue ni la délégation
+ok 4 - SUPER_ADMIN système ne contourne ni le catalogue ni la délégation
+  ---
+  duration_ms: 0.357886
+  type: 'test'
+  ...
+# Subtest: un scope NULL est invalide et ne permet pas de déléguer un scope de données
+ok 5 - un scope NULL est invalide et ne permet pas de déléguer un scope de données
+  ---
+  duration_ms: 0.40965
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 268.040837

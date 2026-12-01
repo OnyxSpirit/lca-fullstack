@@ -79,7 +79,8 @@ export async function resolveTechnicalProfileByVersion(executor: SqlExecutor, ve
 
 export async function resolveVehicleCommercialSnapshot(executor: SqlExecutor, vehicleId: string) {
   const [rows] = await executor.execute<RowDataPacket[]>(`
-    SELECT v.*, ve.name version, m.name model, b.name brand, cm.id commercial_model_id,
+    SELECT v.*, COALESCE(ve.name,v.identity_version) version, COALESCE(m.name,v.identity_model) model,
+      COALESCE(b.name,v.identity_brand) brand, cm.id commercial_model_id,
       cm.availability_text, cm.warranty_text, cm.catalog_price profile_catalog_price,
       (SELECT JSON_ARRAYAGG(JSON_OBJECT('id', vf.id, 'name', vf.name))
        FROM vehicle_feature_assignments vfa JOIN vehicle_features vf ON vf.id=vfa.feature_id
@@ -89,16 +90,16 @@ export async function resolveVehicleCommercialSnapshot(executor: SqlExecutor, ve
       (SELECT JSON_ARRAYAGG(JSON_OBJECT('id', cmi.id, 'url', cmi.file_path, 'isPrimary', cmi.is_primary, 'sortOrder', cmi.sort_order))
        FROM commercial_model_images cmi WHERE cmi.commercial_model_id=cm.id) profile_images
     FROM vehicles v
-    JOIN versions ve ON ve.id=v.version_id
-    JOIN models m ON m.id=ve.model_id
-    JOIN brands b ON b.id=m.brand_id
+    LEFT JOIN versions ve ON ve.id=v.version_id
+    LEFT JOIN models m ON m.id=ve.model_id
+    LEFT JOIN brands b ON b.id=m.brand_id
     LEFT JOIN commercial_models cm ON cm.version_id=v.version_id
     WHERE v.id=? AND v.archived_at IS NULL
     FOR UPDATE
   `, [vehicleId]);
   const vehicle = rows[0];
   if (!vehicle) return null;
-  const profile = await resolveTechnicalProfileByVersion(executor, String(vehicle.version_id));
+  const profile = vehicle.version_id == null ? null : await resolveTechnicalProfileByVersion(executor, String(vehicle.version_id));
   const orderedImages=(value:unknown)=>(parseJson(value, []) as Array<{id:number;url:string;isPrimary:boolean;sortOrder:number}>).sort((a,b)=>Number(b.isPrimary)-Number(a.isPrimary)||Number(a.sortOrder)-Number(b.sortOrder)||Number(a.id)-Number(b.id));
   const unitImages = orderedImages(vehicle.unit_images);
   const profileImages = orderedImages(vehicle.profile_images);
@@ -117,6 +118,6 @@ export async function resolveVehicleCommercialSnapshot(executor: SqlExecutor, ve
     availability: vehicle.availability_text ?? null,
     warranty: vehicle.warranty_text ?? null,
     price: Number(vehicle.sale_price ?? vehicle.catalog_price ?? vehicle.profile_catalog_price ?? 0),
-    description: `${vehicle.brand} ${vehicle.model} ${vehicle.version}${vehicle.vin ? ` — VIN ${vehicle.vin}` : ''}`,
+    description: `${[vehicle.brand, vehicle.model, vehicle.version].filter(Boolean).join(' ')}${vehicle.vin ? ` — VIN ${vehicle.vin}` : ''}`,
   };
 }

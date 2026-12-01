@@ -1,0 +1,22 @@
+TAP version 13
+# Subtest: MIG094 — snapshots historiques, reprise et divergence MySQL 8.4
+ok 1 - MIG094 — snapshots historiques, reprise et divergence MySQL 8.4 # SKIP
+  ---
+  duration_ms: 1.406118
+  type: 'test'
+  ...
+# Subtest: MIG094 — baseline déjà conforme reconnue sans perte
+ok 2 - MIG094 — baseline déjà conforme reconnue sans perte # SKIP
+  ---
+  duration_ms: 0.246884
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 0
+# fail 0
+# cancelled 0
+# skipped 2
+# todo 0
+# duration_ms 213.061842

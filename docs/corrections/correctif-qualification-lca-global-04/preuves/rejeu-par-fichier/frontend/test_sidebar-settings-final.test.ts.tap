@@ -1,0 +1,22 @@
+TAP version 13
+# Subtest: NAV-FINAL-01 conserve Paramètres Concession sans entrée Agences autonome
+ok 1 - NAV-FINAL-01 conserve Paramètres Concession sans entrée Agences autonome
+  ---
+  duration_ms: 1.608769
+  type: 'test'
+  ...
+# Subtest: SET-FINAL-01 le conteneur et la barre d’onglets peuvent rétrécir sur mobile
+ok 2 - SET-FINAL-01 le conteneur et la barre d’onglets peuvent rétrécir sur mobile
+  ---
+  duration_ms: 0.347115
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 19.846957

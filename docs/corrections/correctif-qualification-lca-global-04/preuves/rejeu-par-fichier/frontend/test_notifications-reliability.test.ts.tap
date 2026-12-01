@@ -1,0 +1,70 @@
+TAP version 13
+# Subtest: NOTIF-FE-01 les queries exigent session, utilisateur et permission appelante
+ok 1 - NOTIF-FE-01 les queries exigent session, utilisateur et permission appelante
+  ---
+  duration_ms: 2.475983
+  type: 'test'
+  ...
+# Subtest: NOTIF-FE-02 le cache est isolé par utilisateur et nettoyé au logout
+ok 2 - NOTIF-FE-02 le cache est isolé par utilisateur et nettoyé au logout
+  ---
+  duration_ms: 0.307344
+  type: 'test'
+  ...
+# Subtest: NOTIF-FE-03 un seul événement invalide le cache sans insertion locale dupliquée
+ok 3 - NOTIF-FE-03 un seul événement invalide le cache sans insertion locale dupliquée
+  ---
+  duration_ms: 0.584729
+  type: 'test'
+  ...
+# Subtest: NOTIF-FE-04 les listeners sont retirés avec leur référence exacte
+ok 4 - NOTIF-FE-04 les listeners sont retirés avec leur référence exacte
+  ---
+  duration_ms: 0.291893
+  type: 'test'
+  ...
+# Subtest: NOTIF-FE-05 les routes actionnables sont déclarées et le type inconnu reste sûr
+ok 5 - NOTIF-FE-05 les routes actionnables sont déclarées et le type inconnu reste sûr
+  ---
+  duration_ms: 0.686384
+  type: 'test'
+  ...
+# Subtest: NOTIF-FE-06 le clic vérifie encore la permission de la destination
+ok 6 - NOTIF-FE-06 le clic vérifie encore la permission de la destination
+  ---
+  duration_ms: 4.072655
+  type: 'test'
+  ...
+# Subtest: NOTIF-FE-07 titre et message sont rendus comme texte React sans HTML injecté
+ok 7 - NOTIF-FE-07 titre et message sont rendus comme texte React sans HTML injecté
+  ---
+  duration_ms: 0.444053
+  type: 'test'
+  ...
+# Subtest: NOTIF-FE-08 date invalide et état vide restent explicites
+ok 8 - NOTIF-FE-08 date invalide et état vide restent explicites
+  ---
+  duration_ms: 3.021858
+  type: 'test'
+  ...
+# Subtest: NOTIF-FE-09 archive remplace la suppression et dépend de la permission dynamique
+ok 9 - NOTIF-FE-09 archive remplace la suppression et dépend de la permission dynamique
+  ---
+  duration_ms: 2.826146
+  type: 'test'
+  ...
+# Subtest: NOTIF-FE-10 le marquage comme lu dépend de notifications.update
+ok 10 - NOTIF-FE-10 le marquage comme lu dépend de notifications.update
+  ---
+  duration_ms: 5.470435
+  type: 'test'
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 10
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 48.850744

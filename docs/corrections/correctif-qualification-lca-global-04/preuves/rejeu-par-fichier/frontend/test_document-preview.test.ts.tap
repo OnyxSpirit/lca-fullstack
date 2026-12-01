@@ -1,0 +1,46 @@
+TAP version 13
+# Subtest: UI-DOC-01/02 Aperçu ouvre le composant commun
+ok 1 - UI-DOC-01/02 Aperçu ouvre le composant commun
+  ---
+  duration_ms: 1.992768
+  type: 'test'
+  ...
+# Subtest: UI-DOC-03/04 PDF et images utilisent une source backend sécurisée
+ok 2 - UI-DOC-03/04 PDF et images utilisent une source backend sécurisée
+  ---
+  duration_ms: 0.390864
+  type: 'test'
+  ...
+# Subtest: UI-DOC-05/06 chargement, erreur et format non supporté sont explicites
+ok 3 - UI-DOC-05/06 chargement, erreur et format non supporté sont explicites
+  ---
+  duration_ms: 0.268327
+  type: 'test'
+  ...
+# Subtest: UI-DOC-07 téléchargement et fermeture restent disponibles
+ok 4 - UI-DOC-07 téléchargement et fermeture restent disponibles
+  ---
+  duration_ms: 0.307582
+  type: 'test'
+  ...
+# Subtest: UI-DOC-09/10 la visionneuse est une modal indépendante de la liste
+ok 5 - UI-DOC-09/10 la visionneuse est une modal indépendante de la liste
+  ---
+  duration_ms: 12.357882
+  type: 'test'
+  ...
+# Subtest: UI-DOC-10 la fiche véhicule réutilise la visionneuse commune
+ok 6 - UI-DOC-10 la fiche véhicule réutilise la visionneuse commune
+  ---
+  duration_ms: 1.113545
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 168.983771

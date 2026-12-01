@@ -1,0 +1,28 @@
+TAP version 13
+# Subtest: B3491 clic, clavier, sélection, remplacement et retrait restent accessibles
+ok 1 - B3491 clic, clavier, sélection, remplacement et retrait restent accessibles
+  ---
+  duration_ms: 1603.382075
+  type: 'test'
+  ...
+# Subtest: B3491 dépôt valide sélectionne sans enregistrer automatiquement
+ok 2 - B3491 dépôt valide sélectionne sans enregistrer automatiquement
+  ---
+  duration_ms: 72.112874
+  type: 'test'
+  ...
+# Subtest: B3491 format interdit et fichier volumineux sont refusés sans remplacer le fichier valide
+ok 3 - B3491 format interdit et fichier volumineux sont refusés sans remplacer le fichier valide
+  ---
+  duration_ms: 97.769244
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1832.31687

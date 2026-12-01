@@ -1,0 +1,40 @@
+TAP version 13
+# Subtest: LOT1 expose cinq routes Treasury réelles et gardées
+ok 1 - LOT1 expose cinq routes Treasury réelles et gardées
+  ---
+  duration_ms: 1.77412
+  type: 'test'
+  ...
+# Subtest: LOT1 filtres dashboard sont conservés dans URL et envoyés à API
+ok 2 - LOT1 filtres dashboard sont conservés dans URL et envoyés à API
+  ---
+  duration_ms: 0.341393
+  type: 'test'
+  ...
+# Subtest: LOT1 refuse une période inversée avant requête et export
+ok 3 - LOT1 refuse une période inversée avant requête et export
+  ---
+  duration_ms: 0.452869
+  type: 'test'
+  ...
+# Subtest: LOT1 visualisations, états et exports sont présents
+ok 4 - LOT1 visualisations, états et exports sont présents
+  ---
+  duration_ms: 0.321666
+  type: 'test'
+  ...
+# Subtest: LOT1 pages spécialisées réutilisent les workflows existants sans les simuler
+ok 5 - LOT1 pages spécialisées réutilisent les workflows existants sans les simuler
+  ---
+  duration_ms: 0.312384
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 26.617207

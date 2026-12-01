@@ -1,0 +1,46 @@
+TAP version 13
+# Subtest: création détecte automatiquement la garantie contractuelle
+ok 1 - création détecte automatiquement la garantie contractuelle
+  ---
+  duration_ms: 1.826002
+  type: 'test'
+  ...
+# Subtest: réel affiche total, constructeur et reste client
+ok 2 - réel affiche total, constructeur et reste client
+  ---
+  duration_ms: 0.299387
+  type: 'test'
+  ...
+# Subtest: permissions manage et approve pilotent les actions
+ok 3 - permissions manage et approve pilotent les actions
+  ---
+  duration_ms: 0.396693
+  type: 'test'
+  ...
+# Subtest: SAV-OR-22 frontend inclut la ventilation garantie
+ok 4 - SAV-OR-22 frontend inclut la ventilation garantie
+  ---
+  duration_ms: 0.398169
+  type: 'test'
+  ...
+# Subtest: reporting garantie affiche KPI et tableau
+ok 5 - reporting garantie affiche KPI et tableau
+  ---
+  duration_ms: 0.328123
+  type: 'test'
+  ...
+# Subtest: règlement constructeur et filtres reporting sont exposés sous permissions
+ok 6 - règlement constructeur et filtres reporting sont exposés sous permissions
+  ---
+  duration_ms: 0.356737
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 40.039943

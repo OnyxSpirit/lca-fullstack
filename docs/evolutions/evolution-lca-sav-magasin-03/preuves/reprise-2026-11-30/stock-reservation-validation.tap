@@ -1,0 +1,54 @@
+TAP version 13
+# [GED] document généré {
+#   sourceKey: 'part-quotation:16:issued:v1',
+#   documentId: '72',
+#   entityType: 'customer',
+#   entityId: '55'
+# }
+# {"id":"LIV-018","status":409,"receipts":0,"received":0,"movements":0}
+# {"id":"LIV-014","status":400,"receipts":0,"received":0,"movements":0}
+# {"id":"LIV-015","status":400,"receipts":0,"received":0,"movements":0}
+# {"id":"LIV-019","quantity":0,"status":400,"receipts":0,"received":0,"movements":0}
+# {"id":"LIV-020","quantity":-1,"status":400,"receipts":0,"received":0,"movements":0}
+# {"id":"LIV-016","status":409,"receipts":0,"received":0,"movements":0,"stockRows":0}
+# {"id":"LIV-012","status":409,"receipts":0,"received":0,"movements":0}
+# [GED] document généré {
+#   sourceKey: 'parts-purchase-receipt:14:finalized:v1',
+#   documentId: '73',
+#   entityType: 'purchase_order_receipt',
+#   entityId: '14'
+# }
+# {"id":"LIV-013","status":200,"sameReceipt":true,"receipts":1,"received":2,"movements":1,"stock":2}
+# {"id":"APPRO-011","status":400,"reservations":0,"stock":[2,0]}
+# {"id":"APPRO-012","status":400,"reservations":0,"stock":[2,0]}
+# {"id":"APPRO-009","status":409,"reservations":0,"orderedStock":[2,0],"alternateStocks":[[6,0],[6,0]]}
+# {"id":"RBAC-011","status":409,"reservations":0,"orderedStock":[2,0],"alternateStocks":[[6,0],[6,0]]}
+# {"id":"APPRO-010","status":409,"reservations":0,"orderedStock":[2,0],"alternateStocks":[[6,0],[6,0]]}
+# {"id":"APPRO-006","status":409,"stock":[2,0]}
+# {"id":"APPRO-008","statuses":[201,409],"reservations":1,"stock":[2,2]}
+# {"id":"APPRO-007","status":200,"stock":[2,2],"sameReservation":true}
+# {"id":"LIV-009","status":409,"created":0,"stock":[2,2]}
+# {"id":"LIV-017","status":409,"deliveries":0,"movements":0,"delivered":0,"stock":[2,2]}
+# {"id":"LIV-010","status":200,"sameDelivery":true,"movements":1,"stock":[1,1]}
+# {"id":"LIV-011","statuses":[201,409],"deliveries":2,"movements":2,"stock":[0,0]}
+# [GED] document généré {
+#   sourceKey: 'invoice:25:issued:v2',
+#   documentId: '74',
+#   entityType: 'invoice',
+#   entityId: '25'
+# }
+# Subtest: SAV-MAGASIN-03 — devis Magasin HTTP/MySQL, rupture, concurrence, PDF GED et cloisonnement
+ok 1 - SAV-MAGASIN-03 — devis Magasin HTTP/MySQL, rupture, concurrence, PDF GED et cloisonnement
+  ---
+  duration_ms: 8953.94719
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 11114.304494

@@ -17,3 +17,7 @@ Les essais complémentaires couvrent le stock suffisant (6 physiques pour 4 dema
 ## Seconde reprise du 30 novembre 2026
 
 CHR-14, CHR-15 et CHR-16 ont créé puis émis les devis Magasin à travers HTTPS. La consultation est déclenchée en interface et les PDF sont extraits depuis la même session authentifiée. [PDF, captures et états](preuves/cloture-tls-2026-11-30/chromium/).
+
+### Qualification complémentaire Global 04
+
+Le devis a été rapproché d’une vente directe sur deux lignes remisées avec une remise globale. Le net HT de 279 000 FCFA et la TVA de 52 731 FCFA concordent avec la facture. Le cumul invalide de deux modes a été rejeté avec conservation des réservations. [Trace](../../corrections/correctif-qualification-lca-global-04/preuves/http-remises-magasin.log)

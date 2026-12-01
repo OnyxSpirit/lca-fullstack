@@ -1,0 +1,70 @@
+TAP version 13
+# Subtest: le formulaire bloque VIN techniquement invalide, traitement image et double clic
+ok 1 - le formulaire bloque VIN techniquement invalide, traitement image et double clic
+  ---
+  duration_ms: 29.208193
+  type: 'test'
+  ...
+# Subtest: VEH-STOCK-UX-01 limite aussi l’état VIN et le payload lors d’une saisie ou d’un collage long
+ok 2 - VEH-STOCK-UX-01 limite aussi l’état VIN et le payload lors d’une saisie ou d’un collage long
+  ---
+  duration_ms: 18.271311
+  type: 'test'
+  ...
+# Subtest: la création annonce le statut sélectionné et garde le doublon VIN dans le formulaire
+ok 3 - la création annonce le statut sélectionné et garde le doublon VIN dans le formulaire
+  ---
+  duration_ms: 14.756243
+  type: 'test'
+  ...
+# Subtest: les filtres couvrent Réceptionné et En transit et les KPI viennent du backend
+ok 4 - les filtres couvrent Réceptionné et En transit et les KPI viennent du backend
+  ---
+  duration_ms: 11.390293
+  type: 'test'
+  ...
+# Subtest: le détail expose une modification autorisée hors statut terminal, un transfert séparé et les images ont un fallback
+ok 5 - le détail expose une modification autorisée hors statut terminal, un transfert séparé et les images ont un fallback
+  ---
+  duration_ms: 22.448886
+  type: 'test'
+  ...
+# Subtest: VEH-STOCK-UX-01 sélectionne une image en rouge et centralise les actions sur son identifiant
+ok 6 - VEH-STOCK-UX-01 sélectionne une image en rouge et centralise les actions sur son identifiant
+  ---
+  duration_ms: 30.228013
+  type: 'test'
+  ...
+# Subtest: VEH-STOCK-UX-01 conserve des clés stables et le reset cohérent des filtres sans manipulation DOM
+ok 7 - VEH-STOCK-UX-01 conserve des clés stables et le reset cohérent des filtres sans manipulation DOM
+  ---
+  duration_ms: 14.629487
+  type: 'test'
+  ...
+# Subtest: les prix publics restent visibles, utilisent la devise concession et les marges dépendent de vehicles.financials.view
+ok 8 - les prix publics restent visibles, utilisent la devise concession et les marges dépendent de vehicles.financials.view
+  ---
+  duration_ms: 137.620973
+  type: 'test'
+  ...
+# Subtest: la fiche détail protège tous les calculs internes par permission dynamique
+ok 9 - la fiche détail protège tous les calculs internes par permission dynamique
+  ---
+  duration_ms: 14.033567
+  type: 'test'
+  ...
+# Subtest: Nginx donne la priorité au proxy uploads sur la regex des images
+ok 10 - Nginx donne la priorité au proxy uploads sur la regex des images
+  ---
+  duration_ms: 1.083786
+  type: 'test'
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 10
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 343.367602

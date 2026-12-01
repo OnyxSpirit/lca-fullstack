@@ -1,0 +1,22 @@
+TAP version 13
+# Subtest: PH2C2B-NOTIF visibilité personnelle combine destinataire et agence active
+ok 1 - PH2C2B-NOTIF visibilité personnelle combine destinataire et agence active
+  ---
+  duration_ms: 20.135518
+  type: 'test'
+  ...
+# Subtest: PH2C2B-NOTIF refuse portée forgée, scope historique et élévation OWN
+ok 2 - PH2C2B-NOTIF refuse portée forgée, scope historique et élévation OWN
+  ---
+  duration_ms: 12.557782
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 588.916603

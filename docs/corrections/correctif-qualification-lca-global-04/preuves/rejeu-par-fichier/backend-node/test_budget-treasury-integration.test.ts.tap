@@ -1,0 +1,46 @@
+TAP version 13
+# Subtest: BUD-TREAS-01..07 modèle explicite, partiels et source spécialisée
+ok 1 - BUD-TREAS-01..07 modèle explicite, partiels et source spécialisée
+  ---
+  duration_ms: 15.80913
+  type: 'test'
+  ...
+# Subtest: BUD-TREAS-08..18 plafond, solde, scopes, devise, catégorie et date protégés
+ok 2 - BUD-TREAS-08..18 plafond, solde, scopes, devise, catégorie et date protégés
+  ---
+  duration_ms: 14.700801
+  type: 'test'
+  ...
+# Subtest: BUD-TREAS-19..27 bénéficiaire, idempotence et reversal net
+ok 3 - BUD-TREAS-19..27 bénéficiaire, idempotence et reversal net
+  ---
+  duration_ms: 0.838801
+  type: 'test'
+  ...
+# Subtest: BUD-TREAS-28..30 GED déterministe et historique immuable
+ok 4 - BUD-TREAS-28..30 GED déterministe et historique immuable
+  ---
+  duration_ms: 1.143675
+  type: 'test'
+  ...
+# Subtest: BUD-TREAS-31..36 RBAC dynamique, double permission et SUPER_ADMIN persisté
+ok 5 - BUD-TREAS-31..36 RBAC dynamique, double permission et SUPER_ADMIN persisté
+  ---
+  duration_ms: 13.486887
+  type: 'test'
+  ...
+# Subtest: BUD-TREAS-37..47 intégrité, absence de double consommation et coexistence des sources
+ok 6 - BUD-TREAS-37..47 intégrité, absence de double consommation et coexistence des sources
+  ---
+  duration_ms: 23.397646
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 191.403594

@@ -1,0 +1,58 @@
+TAP version 13
+# Subtest: ACC-UX-01 création et modification utilisent des modales sans prompt compte
+ok 1 - ACC-UX-01 création et modification utilisent des modales sans prompt compte
+  ---
+  duration_ms: 4.536421
+  type: 'test'
+  ...
+# Subtest: ACC-UX-02 formulaire respecte les champs et validations backend
+ok 2 - ACC-UX-02 formulaire respecte les champs et validations backend
+  ---
+  duration_ms: 0.70388
+  type: 'test'
+  ...
+# Subtest: ACC-UX-03 création délègue la devise mais transmet un rattachement explicite sans solde ouverture
+ok 3 - ACC-UX-03 création délègue la devise mais transmet un rattachement explicite sans solde ouverture
+  ---
+  duration_ms: 1.995782
+  type: 'test'
+  ...
+# Subtest: ACC-UX-04 modification conserve code/devise, verrouille le rattachement utilisé et utilise PATCH
+ok 4 - ACC-UX-04 modification conserve code/devise, verrouille le rattachement utilisé et utilise PATCH
+  ---
+  duration_ms: 2.802087
+  type: 'test'
+  ...
+# Subtest: ACC-UX-05 permission et scope autorisent AGENCY mais refusent OWN
+ok 5 - ACC-UX-05 permission et scope autorisent AGENCY mais refusent OWN
+  ---
+  duration_ms: 0.365067
+  type: 'test'
+  ...
+# Subtest: ACC-UX-06 statut est confirmé avec contexte et historique préservé
+ok 6 - ACC-UX-06 statut est confirmé avec contexte et historique préservé
+  ---
+  duration_ms: 0.432847
+  type: 'test'
+  ...
+# Subtest: ACC-UX-07 erreurs restent inline, pending bloque et succès invalide puis notifie
+ok 7 - ACC-UX-07 erreurs restent inline, pending bloque et succès invalide puis notifie
+  ---
+  duration_ms: 0.433645
+  type: 'test'
+  ...
+# Subtest: ACC-UX-08 annulation ferme sans mutation et Phase A reste présente
+ok 8 - ACC-UX-08 annulation ferme sans mutation et Phase A reste présente
+  ---
+  duration_ms: 0.528436
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 87.804524

@@ -1,0 +1,40 @@
+TAP version 13
+# Subtest: WL02-24 vente propose les valeurs constructeur
+ok 1 - WL02-24 vente propose les valeurs constructeur
+  ---
+  duration_ms: 5.81392
+  type: 'test'
+  ...
+# Subtest: WL02-25 vente exige une décision explicite
+ok 2 - WL02-25 vente exige une décision explicite
+  ---
+  duration_ms: 0.315802
+  type: 'test'
+  ...
+# Subtest: WL02-26 dossier vente affiche et permet la correction pré-activation
+ok 3 - WL02-26 dossier vente affiche et permet la correction pré-activation
+  ---
+  duration_ms: 0.280932
+  type: 'test'
+  ...
+# Subtest: WL02-27 livraison affiche des libellés français sans statuts bruts
+ok 4 - WL02-27 livraison affiche des libellés français sans statuts bruts
+  ---
+  duration_ms: 2.711572
+  type: 'test'
+  ...
+# Subtest: WL02-28 livraison bloque visuellement et fonctionnellement une décision absente
+ok 5 - WL02-28 livraison bloque visuellement et fonctionnellement une décision absente
+  ---
+  duration_ms: 0.473632
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 101.439882

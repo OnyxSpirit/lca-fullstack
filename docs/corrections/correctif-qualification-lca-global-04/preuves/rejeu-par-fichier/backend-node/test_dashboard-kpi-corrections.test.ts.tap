@@ -1,0 +1,40 @@
+TAP version 13
+# Subtest: CORR-DASH-01 le CA facturé exclut brouillons et annulations
+ok 1 - CORR-DASH-01 le CA facturé exclut brouillons et annulations
+  ---
+  duration_ms: 1.655325
+  type: 'test'
+  ...
+# Subtest: CORR-DASH-02 les avoirs suivent leur propre date comptable
+ok 2 - CORR-DASH-02 les avoirs suivent leur propre date comptable
+  ---
+  duration_ms: 0.294844
+  type: 'test'
+  ...
+# Subtest: CORR-DASH-03 marge et ventes partagent les statuts admissibles
+ok 3 - CORR-DASH-03 marge et ventes partagent les statuts admissibles
+  ---
+  duration_ms: 0.399885
+  type: 'test'
+  ...
+# Subtest: CORR-DASH-04 périodes courantes ont une borne haute et séries complètes
+ok 4 - CORR-DASH-04 périodes courantes ont une borne haute et séries complètes
+  ---
+  duration_ms: 0.384404
+  type: 'test'
+  ...
+# Subtest: CORR-DASH-05 widgets filtrent côté serveur avec les contrats métier
+ok 5 - CORR-DASH-05 widgets filtrent côté serveur avec les contrats métier
+  ---
+  duration_ms: 1.238666
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 30.225372

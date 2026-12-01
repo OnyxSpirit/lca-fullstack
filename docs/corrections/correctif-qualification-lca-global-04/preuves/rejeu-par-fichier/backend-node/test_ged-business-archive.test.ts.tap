@@ -1,0 +1,70 @@
+TAP version 13
+# Subtest: GED-AUTO-01/02 devis émis et idempotent
+ok 1 - GED-AUTO-01/02 devis émis et idempotent
+  ---
+  duration_ms: 3.183941
+  type: 'test'
+  ...
+# Subtest: GED-AUTO-03/04 vente confirmée sans effet sur GET PDF
+ok 2 - GED-AUTO-03/04 vente confirmée sans effet sur GET PDF
+  ---
+  duration_ms: 0.611057
+  type: 'test'
+  ...
+# Subtest: GED-AUTO-05 facture émise avec archive obligatoire
+ok 3 - GED-AUTO-05 facture émise avec archive obligatoire
+  ---
+  duration_ms: 0.493071
+  type: 'test'
+  ...
+# Subtest: GED-AUTO-05B facture atelier émise avec archive obligatoire
+ok 4 - GED-AUTO-05B facture atelier émise avec archive obligatoire
+  ---
+  duration_ms: 0.599059
+  type: 'test'
+  ...
+# Subtest: GED-AUTO-06/07/08 un reçu stable par paiement
+ok 5 - GED-AUTO-06/07/08 un reçu stable par paiement
+  ---
+  duration_ms: 0.488274
+  type: 'test'
+  ...
+# Subtest: GED-AUTO-09/10 livraison finalisée et retry réparateur
+ok 6 - GED-AUTO-09/10 livraison finalisée et retry réparateur
+  ---
+  duration_ms: 0.697304
+  type: 'test'
+  ...
+# Subtest: GED-MANUAL-01..04 dépôt manuel conservé
+ok 7 - GED-MANUAL-01..04 dépôt manuel conservé
+  ---
+  duration_ms: 0.687175
+  type: 'test'
+  ...
+# Subtest: GED-SEARCH-01..04 recherche globale et contextes transversaux
+ok 8 - GED-SEARCH-01..04 recherche globale et contextes transversaux
+  ---
+  duration_ms: 0.341295
+  type: 'test'
+  ...
+# Subtest: GED-RBAC-01..05 politiques dynamiques et agence conservées
+ok 9 - GED-RBAC-01..05 politiques dynamiques et agence conservées
+  ---
+  duration_ms: 0.959078
+  type: 'test'
+  ...
+# Subtest: archivage après commit obligatoire et consultation sans INSERT
+ok 10 - archivage après commit obligatoire et consultation sans INSERT
+  ---
+  duration_ms: 0.976232
+  type: 'test'
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 10
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 368.044052

@@ -1,0 +1,40 @@
+TAP version 13
+# Subtest: les horaires métier restent identiques avec un navigateur Africa/Brazzaville
+ok 1 - les horaires métier restent identiques avec un navigateur Africa/Brazzaville
+  ---
+  duration_ms: 75.008654
+  type: 'test'
+  ...
+# Subtest: les horaires métier restent identiques avec un navigateur UTC
+ok 2 - les horaires métier restent identiques avec un navigateur UTC
+  ---
+  duration_ms: 3.81812
+  type: 'test'
+  ...
+# Subtest: les horaires métier restent identiques avec un navigateur America/New_York
+ok 3 - les horaires métier restent identiques avec un navigateur America/New_York
+  ---
+  duration_ms: 2.905194
+  type: 'test'
+  ...
+# Subtest: les validations futures comparent des instants et non le fuseau du navigateur
+ok 4 - les validations futures comparent des instants et non le fuseau du navigateur
+  ---
+  duration_ms: 0.657143
+  type: 'test'
+  ...
+# Subtest: les dates civiles invalides sont refusées
+ok 5 - les dates civiles invalides sont refusées
+  ---
+  duration_ms: 0.941767
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 109.796544

@@ -1,0 +1,52 @@
+TAP version 13
+# Subtest: REASSIGN-01 un commercial ne peut pas transférer son prospect à Carlos
+ok 1 - REASSIGN-01 un commercial ne peut pas transférer son prospect à Carlos
+  ---
+  duration_ms: 224.189563
+  type: 'test'
+  ...
+# Subtest: REASSIGN-02/05 Malik réaffecte Elion vers Carlos avec historique
+ok 2 - REASSIGN-02/05 Malik réaffecte Elion vers Carlos avec historique
+  ---
+  duration_ms: 82.606428
+  type: 'test'
+  ...
+# Subtest: REASSIGN-03 Malik ne peut pas cibler un commercial d’une autre agence
+ok 3 - REASSIGN-03 Malik ne peut pas cibler un commercial d’une autre agence
+  ---
+  duration_ms: 28.530731
+  type: 'test'
+  ...
+# Subtest: REASSIGN-04 Malik ne peut cibler ni utilisateur inactif ni utilisateur sans capacité commerciale
+ok 4 - REASSIGN-04 Malik ne peut cibler ni utilisateur inactif ni utilisateur sans capacité commerciale
+  ---
+  duration_ms: 26.044826
+  type: 'test'
+  ...
+# Subtest: REC-CRM-10 le Réceptionniste affecte un prospect Nouveau non pris en charge
+ok 5 - REC-CRM-10 le Réceptionniste affecte un prospect Nouveau non pris en charge
+  ---
+  duration_ms: 16.744603
+  type: 'test'
+  ...
+# Subtest: crm.prospect.assign AGENCY autorise la réaffectation sans dépendre du nom du rôle
+ok 6 - crm.prospect.assign AGENCY autorise la réaffectation sans dépendre du nom du rôle
+  ---
+  duration_ms: 26.345026
+  type: 'test'
+  ...
+# Subtest: le Réceptionniste ne peut pas modifier les données commerciales du prospect
+ok 7 - le Réceptionniste ne peut pas modifier les données commerciales du prospect
+  ---
+  duration_ms: 10.665065
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 449.7705

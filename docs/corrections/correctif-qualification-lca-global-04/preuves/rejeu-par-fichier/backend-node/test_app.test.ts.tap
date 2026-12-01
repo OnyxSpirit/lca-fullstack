@@ -1,0 +1,724 @@
+TAP version 13
+# Subtest: une route inconnue renvoie un JSON 404
+ok 1 - une route inconnue renvoie un JSON 404
+  ---
+  duration_ms: 1354.532987
+  type: 'test'
+  ...
+# Subtest: les routes métier refusent un appel sans JWT
+ok 2 - les routes métier refusent un appel sans JWT
+  ---
+  duration_ms: 45.263876
+  type: 'test'
+  ...
+# Subtest: la déconnexion exige un access token
+ok 3 - la déconnexion exige un access token
+  ---
+  duration_ms: 54.805935
+  type: 'test'
+  ...
+# Subtest: la connexion valide les entrées avant MySQL
+ok 4 - la connexion valide les entrées avant MySQL
+  ---
+  duration_ms: 20.530178
+  type: 'test'
+  ...
+# Subtest: CORS autorise uniquement le frontend configuré
+ok 5 - CORS autorise uniquement le frontend configuré
+  ---
+  duration_ms: 20.532826
+  type: 'test'
+  ...
+# Subtest: le CRM refuse un rôle sans permission
+ok 6 - le CRM refuse un rôle sans permission
+  ---
+  duration_ms: 83.309405
+  type: 'test'
+  ...
+# Subtest: la création CRM valide le corps avant MySQL
+ok 7 - la création CRM valide le corps avant MySQL
+  ---
+  duration_ms: 27.872573
+  type: 'test'
+  ...
+# Subtest: le CRM refuse une priorité inconnue avant MySQL
+ok 8 - le CRM refuse une priorité inconnue avant MySQL
+  ---
+  duration_ms: 10.788714
+  type: 'test'
+  ...
+# Subtest: la recherche CRM textuelle ne transforme pas un téléphone vide en LIKE universel
+ok 9 - la recherche CRM textuelle ne transforme pas un téléphone vide en LIKE universel
+  ---
+  duration_ms: 1.01542
+  type: 'test'
+  ...
+# Subtest: un réceptionniste ne peut pas changer une étape commerciale
+ok 10 - un réceptionniste ne peut pas changer une étape commerciale
+  ---
+  duration_ms: 28.449344
+  type: 'test'
+  ...
+# Subtest: un réceptionniste ne peut pas alimenter le journal commercial
+ok 11 - un réceptionniste ne peut pas alimenter le journal commercial
+  ---
+  duration_ms: 27.66742
+  type: 'test'
+  ...
+# Subtest: la création d’activité exige un prospect
+ok 12 - la création d’activité exige un prospect
+  ---
+  duration_ms: 34.685732
+  type: 'test'
+  ...
+# Subtest: les identifiants CRM sont strictement numériques
+ok 13 - les identifiants CRM sont strictement numériques
+  ---
+  duration_ms: 21.872882
+  type: 'test'
+  ...
+# Subtest: les notifications exigent une authentification
+ok 14 - les notifications exigent une authentification
+  ---
+  duration_ms: 24.330018
+  type: 'test'
+  ...
+# Subtest: le module clients refuse un rôle sans accès
+ok 15 - le module clients refuse un rôle sans accès
+  ---
+  duration_ms: 51.217405
+  type: 'test'
+  ...
+# Subtest: la création client valide le métier avant MySQL
+ok 16 - la création client valide le métier avant MySQL
+  ---
+  duration_ms: 30.612749
+  type: 'test'
+  ...
+# Subtest: les identifiants clients sont strictement numériques
+ok 17 - les identifiants clients sont strictement numériques
+  ---
+  duration_ms: 14.639131
+  type: 'test'
+  ...
+# Subtest: Clients valide email et téléphone sans imposer un format français
+ok 18 - Clients valide email et téléphone sans imposer un format français
+  ---
+  duration_ms: 23.103775
+  type: 'test'
+  ...
+# Subtest: la fiche Client 360 journalise chaque sous-requête SQL
+ok 19 - la fiche Client 360 journalise chaque sous-requête SQL
+  ---
+  duration_ms: 0.961219
+  type: 'test'
+  ...
+# Subtest: la sous-requête véhicules Client 360 utilise EXISTS sans DISTINCT incompatible
+ok 20 - la sous-requête véhicules Client 360 utilise EXISTS sans DISTINCT incompatible
+  ---
+  duration_ms: 0.657021
+  type: 'test'
+  ...
+# Subtest: la migration Client 360 est additive, idempotente et couvre les dépendances historiques
+ok 21 - la migration Client 360 est additive, idempotente et couvre les dépendances historiques
+  ---
+  duration_ms: 0.530768
+  type: 'test'
+  ...
+# Subtest: le scope agence et commercial reste appliqué avant la fiche 360
+ok 22 - le scope agence et commercial reste appliqué avant la fiche 360
+  ---
+  duration_ms: 0.552339
+  type: 'test'
+  ...
+# Subtest: le stock refuse un rôle sans permission
+ok 23 - le stock refuse un rôle sans permission
+  ---
+  duration_ms: 26.292266
+  type: 'test'
+  ...
+# Subtest: un réceptionniste ne peut pas créer un véhicule
+ok 24 - un réceptionniste ne peut pas créer un véhicule
+  ---
+  duration_ms: 22.145766
+  type: 'test'
+  ...
+# Subtest: un réceptionniste ne peut modifier ni statut ni images véhicule
+ok 25 - un réceptionniste ne peut modifier ni statut ni images véhicule
+  ---
+  duration_ms: 110.697853
+  type: 'test'
+  ...
+# Subtest: la création véhicule valide le VIN avant MySQL
+ok 26 - la création véhicule valide le VIN avant MySQL
+  ---
+  duration_ms: 27.572933
+  type: 'test'
+  ...
+# Subtest: la marque et le modèle sont obligatoires avant MySQL
+ok 27 - la marque et le modèle sont obligatoires avant MySQL
+  ---
+  duration_ms: 44.962444
+  type: 'test'
+  ...
+# Subtest: les identifiants véhicules sont strictement numériques
+ok 28 - les identifiants véhicules sont strictement numériques
+  ---
+  duration_ms: 23.571541
+  type: 'test'
+  ...
+# Subtest: le showroom refuse un rôle sans permission
+ok 29 - le showroom refuse un rôle sans permission
+  ---
+  duration_ms: 32.593585
+  type: 'test'
+  ...
+# Subtest: la réception valide un visiteur avant MySQL
+ok 30 - la réception valide un visiteur avant MySQL
+  ---
+  duration_ms: 24.114356
+  type: 'test'
+  ...
+# Subtest: seul un rôle commercial peut démarrer un essai
+ok 31 - seul un rôle commercial peut démarrer un essai
+  ---
+  duration_ms: 7.679101
+  type: 'test'
+  ...
+# Subtest: la réception ne peut ni prendre en charge ni clôturer commercialement
+ok 32 - la réception ne peut ni prendre en charge ni clôturer commercialement
+  ---
+  duration_ms: 25.370911
+  type: 'test'
+  ...
+# Subtest: la réception ne peut pas créer une vente
+ok 33 - la réception ne peut pas créer une vente
+  ---
+  duration_ms: 23.859257
+  type: 'test'
+  ...
+# Subtest: les identifiants showroom sont strictement numériques
+ok 34 - les identifiants showroom sont strictement numériques
+  ---
+  duration_ms: 23.426776
+  type: 'test'
+  ...
+# Subtest: les livraisons refusent un rôle atelier
+ok 35 - les livraisons refusent un rôle atelier
+  ---
+  duration_ms: 30.939891
+  type: 'test'
+  ...
+# Subtest: la réception ne peut pas planifier une livraison
+ok 36 - la réception ne peut pas planifier une livraison
+  ---
+  duration_ms: 42.89075
+  type: 'test'
+  ...
+# Subtest: la planification valide la vente avant MySQL
+ok 37 - la planification valide la vente avant MySQL
+  ---
+  duration_ms: 35.118355
+  type: 'test'
+  ...
+# Subtest: les identifiants livraison sont strictement numériques
+ok 38 - les identifiants livraison sont strictement numériques
+  ---
+  duration_ms: 29.433553
+  type: 'test'
+  ...
+# Subtest: le planning PDF valide sa date avant MySQL
+ok 39 - le planning PDF valide sa date avant MySQL
+  ---
+  duration_ms: 51.589534
+  type: 'test'
+  ...
+# Subtest: le SAV refuse un rôle sans accès atelier
+ok 40 - le SAV refuse un rôle sans accès atelier
+  ---
+  duration_ms: 83.942378
+  type: 'test'
+  ...
+# Subtest: la création OR valide les identifiants
+ok 41 - la création OR valide les identifiants
+  ---
+  duration_ms: 52.858224
+  type: 'test'
+  ...
+# Subtest: les identifiants OR sont strictement numériques
+ok 42 - les identifiants OR sont strictement numériques
+  ---
+  duration_ms: 37.536132
+  type: 'test'
+  ...
+# Subtest: un réceptionniste ne peut pas affecter un technicien
+ok 43 - un réceptionniste ne peut pas affecter un technicien
+  ---
+  duration_ms: 35.06779
+  type: 'test'
+  ...
+# Subtest: un rendez-vous SAV exige client et véhicule
+ok 44 - un rendez-vous SAV exige client et véhicule
+  ---
+  duration_ms: 33.872936
+  type: 'test'
+  ...
+# Subtest: une intervention refuse un identifiant OR invalide
+ok 45 - une intervention refuse un identifiant OR invalide
+  ---
+  duration_ms: 25.837729
+  type: 'test'
+  ...
+# Subtest: la réservation de pièce est refusée au réceptionniste
+ok 46 - la réservation de pièce est refusée au réceptionniste
+  ---
+  duration_ms: 15.176426
+  type: 'test'
+  ...
+# Subtest: la facturation atelier est réservée aux managers
+ok 47 - la facturation atelier est réservée aux managers
+  ---
+  duration_ms: 15.214805
+  type: 'test'
+  ...
+# Subtest: un technicien ne peut pas administrer les ponts
+ok 48 - un technicien ne peut pas administrer les ponts
+  ---
+  duration_ms: 16.914188
+  type: 'test'
+  ...
+# Subtest: le planning refuse une date invalide avant MySQL
+ok 49 - le planning refuse une date invalide avant MySQL
+  ---
+  duration_ms: 11.355415
+  type: 'test'
+  ...
+# Subtest: les KPI atelier refusent une période invalide
+ok 50 - les KPI atelier refusent une période invalide
+  ---
+  duration_ms: 11.721137
+  type: 'test'
+  ...
+# Subtest: le pointage exige un OR numérique
+ok 51 - le pointage exige un OR numérique
+  ---
+  duration_ms: 25.996906
+  type: 'test'
+  ...
+# Subtest: le stock PR refuse un rôle sans accès
+ok 52 - le stock PR refuse un rôle sans accès
+  ---
+  duration_ms: 12.264322
+  type: 'test'
+  ...
+# Subtest: un technicien ne peut pas enregistrer un mouvement manuel PR
+ok 53 - un technicien ne peut pas enregistrer un mouvement manuel PR
+  ---
+  duration_ms: 8.531032
+  type: 'test'
+  ...
+# Subtest: la création PR valide le catalogue avant MySQL
+ok 54 - la création PR valide le catalogue avant MySQL
+  ---
+  duration_ms: 19.434841
+  type: 'test'
+  ...
+# Subtest: une route générique ne peut pas contourner les workflows PR
+ok 55 - une route générique ne peut pas contourner les workflows PR
+  ---
+  duration_ms: 12.776362
+  type: 'test'
+  ...
+# Subtest: un magasinier ne peut pas cibler une autre agence
+ok 56 - un magasinier ne peut pas cibler une autre agence
+  ---
+  duration_ms: 10.615439
+  type: 'test'
+  ...
+# Subtest: un inventaire exige un motif avant MySQL
+ok 57 - un inventaire exige un motif avant MySQL
+  ---
+  duration_ms: 20.728022
+  type: 'test'
+  ...
+# Subtest: un ajustement nul est refusé avant MySQL
+ok 58 - un ajustement nul est refusé avant MySQL
+  ---
+  duration_ms: 12.940515
+  type: 'test'
+  ...
+# Subtest: une réception exige une clé idempotente
+ok 59 - une réception exige une clé idempotente
+  ---
+  duration_ms: 8.839371
+  type: 'test'
+  ...
+# Subtest: une commande fournisseur exige une ligne
+ok 60 - une commande fournisseur exige une ligne
+  ---
+  duration_ms: 17.878573
+  type: 'test'
+  ...
+# Subtest: un technicien ne peut pas créer une commande fournisseur
+ok 61 - un technicien ne peut pas créer une commande fournisseur
+  ---
+  duration_ms: 36.256196
+  type: 'test'
+  ...
+# Subtest: l’acceptation du devis crée l’OR et initialise la garantie depuis le contrat véhicule
+ok 62 - l’acceptation du devis crée l’OR et initialise la garantie depuis le contrat véhicule
+  ---
+  duration_ms: 5.414956
+  type: 'test'
+  ...
+# Subtest: une inspection OR refuse un identifiant invalide avant MySQL
+ok 63 - une inspection OR refuse un identifiant invalide avant MySQL
+  ---
+  duration_ms: 17.493332
+  type: 'test'
+  ...
+# Subtest: un technicien ne peut pas enregistrer la remise véhicule
+ok 64 - un technicien ne peut pas enregistrer la remise véhicule
+  ---
+  duration_ms: 39.666744
+  type: 'test'
+  ...
+# Subtest: un conseiller SAV ne peut pas valider le contrôle qualité manager
+ok 65 - un conseiller SAV ne peut pas valider le contrôle qualité manager
+  ---
+  duration_ms: 22.290838
+  type: 'test'
+  ...
+# Subtest: une correction de ligne OR exige un identifiant numérique
+ok 66 - une correction de ligne OR exige un identifiant numérique
+  ---
+  duration_ms: 16.9869
+  type: 'test'
+  ...
+# Subtest: la facturation refuse un rôle sans accès financier
+ok 67 - la facturation refuse un rôle sans accès financier
+  ---
+  duration_ms: 14.336155
+  type: 'test'
+  ...
+# Subtest: une facture manuelle exige au moins une ligne
+ok 68 - une facture manuelle exige au moins une ligne
+  ---
+  duration_ms: 8.966224
+  type: 'test'
+  ...
+# Subtest: une ligne de facture refuse une remise supérieure au brut
+ok 69 - une ligne de facture refuse une remise supérieure au brut
+  ---
+  duration_ms: 8.537037
+  type: 'test'
+  ...
+# Subtest: une échéance antérieure à émission est refusée
+ok 70 - une échéance antérieure à émission est refusée
+  ---
+  duration_ms: 17.510595
+  type: 'test'
+  ...
+# Subtest: un paiement exige une clé idempotente avant MySQL
+ok 71 - un paiement exige une clé idempotente avant MySQL
+  ---
+  duration_ms: 8.074711
+  type: 'test'
+  ...
+# Subtest: un avoir exige un motif avant MySQL
+ok 72 - un avoir exige un motif avant MySQL
+  ---
+  duration_ms: 25.673071
+  type: 'test'
+  ...
+# Subtest: un remboursement exige un motif avant MySQL
+ok 73 - un remboursement exige un motif avant MySQL
+  ---
+  duration_ms: 8.02065
+  type: 'test'
+  ...
+# Subtest: Billing accepte un GET sans body et conserve son périmètre global
+ok 74 - Billing accepte un GET sans body et conserve son périmètre global
+  ---
+  duration_ms: 0.744977
+  type: 'test'
+  ...
+# Subtest: les rôles pièces ne peuvent pas ouvrir Billing
+ok 75 - les rôles pièces ne peuvent pas ouvrir Billing
+  ---
+  duration_ms: 26.676289
+  type: 'test'
+  ...
+# Subtest: un conseiller SAV ne peut pas rembourser un paiement
+ok 76 - un conseiller SAV ne peut pas rembourser un paiement
+  ---
+  duration_ms: 16.769812
+  type: 'test'
+  ...
+# Subtest: le reporting exige une période complète
+ok 77 - le reporting exige une période complète
+  ---
+  duration_ms: 39.019255
+  type: 'test'
+  ...
+# Subtest: le reporting refuse une période inversée
+ok 78 - le reporting refuse une période inversée
+  ---
+  duration_ms: 8.759828
+  type: 'test'
+  ...
+# Subtest: le reporting refuse une granularité inconnue
+ok 79 - le reporting refuse une granularité inconnue
+  ---
+  duration_ms: 7.446943
+  type: 'test'
+  ...
+# Subtest: un utilisateur agence ne peut pas analyser une autre agence
+ok 80 - un utilisateur agence ne peut pas analyser une autre agence
+  ---
+  duration_ms: 17.019472
+  type: 'test'
+  ...
+# Subtest: un technicien ne peut pas accéder au reporting direction
+ok 81 - un technicien ne peut pas accéder au reporting direction
+  ---
+  duration_ms: 16.733655
+  type: 'test'
+  ...
+# Subtest: le dashboard exige un JWT
+ok 82 - le dashboard exige un JWT
+  ---
+  duration_ms: 9.443544
+  type: 'test'
+  ...
+# Subtest: le dashboard croise le scope dashboard avec chaque permission métier
+ok 83 - le dashboard croise le scope dashboard avec chaque permission métier
+  ---
+  duration_ms: 0.50141
+  type: 'test'
+  ...
+# Subtest: le dashboard interdit une autre agence à un rôle local
+ok 84 - le dashboard interdit une autre agence à un rôle local
+  ---
+  duration_ms: 19.599693
+  type: 'test'
+  ...
+# Subtest: un responsable SAV ne peut pas lire la performance commerciale
+ok 85 - un responsable SAV ne peut pas lire la performance commerciale
+  ---
+  duration_ms: 14.222308
+  type: 'test'
+  ...
+# Subtest: un export reporting refuse une section inconnue avant MySQL
+ok 86 - un export reporting refuse une section inconnue avant MySQL
+  ---
+  duration_ms: 14.08299
+  type: 'test'
+  ...
+# Subtest: un responsable pièces ne peut pas exporter les données financières
+ok 87 - un responsable pièces ne peut pas exporter les données financières
+  ---
+  duration_ms: 15.017406
+  type: 'test'
+  ...
+# Subtest: la GED exige une authentification
+ok 88 - la GED exige une authentification
+  ---
+  duration_ms: 10.594992
+  type: 'test'
+  ...
+# Subtest: un rôle sans accès GED est refusé
+ok 89 - un rôle sans accès GED est refusé
+  ---
+  duration_ms: 16.844919
+  type: 'test'
+  ...
+# Subtest: la GED refuse un type d’entité inconnu avant MySQL
+ok 90 - la GED refuse un type d’entité inconnu avant MySQL
+  ---
+  duration_ms: 19.577083
+  type: 'test'
+  ...
+# Subtest: un upload GED exige multipart/form-data
+ok 91 - un upload GED exige multipart/form-data
+  ---
+  duration_ms: 44.105596
+  type: 'test'
+  ...
+# Subtest: la GED refuse un format exécutable avant accès MySQL
+ok 92 - la GED refuse un format exécutable avant accès MySQL
+  ---
+  duration_ms: 426.16307
+  type: 'test'
+  ...
+# Subtest: la GED refuse un fichier supérieur à 15 Mo
+ok 93 - la GED refuse un fichier supérieur à 15 Mo
+  ---
+  duration_ms: 348.418541
+  type: 'test'
+  ...
+# Subtest: un lecteur GED ne peut pas demander les archives
+ok 94 - un lecteur GED ne peut pas demander les archives
+  ---
+  duration_ms: 49.798768
+  type: 'test'
+  ...
+# Subtest: un identifiant notification invalide est refusé avant MySQL
+ok 95 - un identifiant notification invalide est refusé avant MySQL
+  ---
+  duration_ms: 40.681083
+  type: 'test'
+  ...
+# Subtest: Users interdit toute suppression physique et expose les workflows requis
+ok 96 - Users interdit toute suppression physique et expose les workflows requis
+  ---
+  duration_ms: 15.67618
+  type: 'test'
+  ...
+# Subtest: la sécurité Users protège agence, sessions et dernier SUPER_ADMIN
+ok 97 - la sécurité Users protège agence, sessions et dernier SUPER_ADMIN
+  ---
+  duration_ms: 0.717349
+  type: 'test'
+  ...
+# Subtest: les notifications globales dépendent du rôle et excluent les inactifs
+ok 98 - les notifications globales dépendent du rôle et excluent les inactifs
+  ---
+  duration_ms: 0.265942
+  type: 'test'
+  ...
+# Subtest: le marquage lu ne modifie jamais le statut d’acheminement
+ok 99 - le marquage lu ne modifie jamais le statut d’acheminement
+  ---
+  duration_ms: 0.285939
+  type: 'test'
+  ...
+# Subtest: le compteur non lu est indépendant de la pagination et partage les filtres de visibilité
+ok 100 - le compteur non lu est indépendant de la pagination et partage les filtres de visibilité
+  ---
+  duration_ms: 0.249744
+  type: 'test'
+  ...
+# Subtest: le service central persiste puis émet notifications:created
+ok 101 - le service central persiste puis émet notifications:created
+  ---
+  duration_ms: 0.204636
+  type: 'test'
+  ...
+# Subtest: les paramètres concession refusent les rôles non administratifs
+ok 102 - les paramètres concession refusent les rôles non administratifs
+  ---
+  duration_ms: 104.133102
+  type: 'test'
+  ...
+# Subtest: la mise à jour des paramètres valide les taux avant MySQL
+ok 103 - la mise à jour des paramètres valide les taux avant MySQL
+  ---
+  duration_ms: 91.450231
+  type: 'test'
+  ...
+# Subtest: la création agence valide nom et code avant MySQL
+ok 104 - la création agence valide nom et code avant MySQL
+  ---
+  duration_ms: 63.457261
+  type: 'test'
+  ...
+# Subtest: le module paramètres utilise des clés explicites et une résolution hiérarchique
+ok 105 - le module paramètres utilise des clés explicites et une résolution hiérarchique
+  ---
+  duration_ms: 0.492321
+  type: 'test'
+  ...
+# Subtest: une modification concession est diffusée à toutes ses agences et aux rôles globaux
+ok 106 - une modification concession est diffusée à toutes ses agences et aux rôles globaux
+  ---
+  duration_ms: 0.377322
+  type: 'test'
+  ...
+# Subtest: la suppression physique des agences est absente et la portée concession est contrôlée
+ok 107 - la suppression physique des agences est absente et la portée concession est contrôlée
+  ---
+  duration_ms: 0.60826
+  type: 'test'
+  ...
+# Subtest: facturation et atelier consomment le résolveur métier central
+ok 108 - facturation et atelier consomment le résolveur métier central
+  ---
+  duration_ms: 23.833465
+  type: 'test'
+  ...
+# Subtest: la facturation SAV utilise la séquence FAC partagée
+ok 109 - la facturation SAV utilise la séquence FAC partagée
+  ---
+  duration_ms: 2.168022
+  type: 'test'
+  ...
+# Subtest: la migration Billing est additive et couvre les colonnes financières
+ok 110 - la migration Billing est additive et couvre les colonnes financières
+  ---
+  duration_ms: 9.543447
+  type: 'test'
+  ...
+# Subtest: Sales refuse un rôle non commercial
+ok 111 - Sales refuse un rôle non commercial
+  ---
+  duration_ms: 55.031243
+  type: 'test'
+  ...
+# Subtest: Sales valide la clé idempotente avant MySQL
+ok 112 - Sales valide la clé idempotente avant MySQL
+  ---
+  duration_ms: 33.625755
+  type: 'test'
+  ...
+# Subtest: Sales refuse un identifiant de détail invalide avant MySQL
+ok 113 - Sales refuse un identifiant de détail invalide avant MySQL
+  ---
+  duration_ms: 32.005017
+  type: 'test'
+  ...
+# Subtest: CRM refuse une étape initiale inconnue avant MySQL
+ok 114 - CRM refuse une étape initiale inconnue avant MySQL
+  ---
+  duration_ms: 14.308781
+  type: 'test'
+  ...
+# Subtest: CRM persiste l’étape initiale et partage la règle leads status
+ok 115 - CRM persiste l’étape initiale et partage la règle leads status
+  ---
+  duration_ms: 1.408542
+  type: 'test'
+  ...
+# Subtest: CRM valide email et téléphone sans format français exclusif
+ok 116 - CRM valide email et téléphone sans format français exclusif
+  ---
+  duration_ms: 18.360871
+  type: 'test'
+  ...
+# Subtest: Vehicles refuse un VIN trop long ou techniquement invalide avant MySQL
+ok 117 - Vehicles refuse un VIN trop long ou techniquement invalide avant MySQL
+  ---
+  duration_ms: 76.309984
+  type: 'test'
+  ...
+# Subtest: Vehicles agrège les KPI hors pagination et préserve les zéros du PATCH
+ok 118 - Vehicles agrège les KPI hors pagination et préserve les zéros du PATCH
+  ---
+  duration_ms: 11.255753
+  type: 'test'
+  ...
+# Subtest: Vehicles conserve le chemin durable des images et un doublon VIN métier
+ok 119 - Vehicles conserve le chemin durable des images et un doublon VIN métier
+  ---
+  duration_ms: 1.04891
+  type: 'test'
+  ...
+1..119
+# tests 119
+# suites 0
+# pass 119
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4961.56093

@@ -39,8 +39,18 @@ test('EVOLUTION-LCA-SAV-02 MySQL 8.4 : parcours séquentiel D02-D05 et OR01-OR05
   const intervention=response.body.interventions?.[0];assert.ok(intervention?.id,'Intervention de main-d’œuvre absente');assert.equal(intervention.status,'assigned');assert.ok(intervention.technician_assignments?.some((item:{employeeId:number|string})=>String(item.employeeId)===employee),'L’équipe OR01 ne s’est pas propagée à la tâche');
   response=await auth(api.post(orderRoute(`/workflow/tasks/${intervention.id}/complete`))).send({actualHours:2});assert.equal(response.status,200,JSON.stringify(response.body));assert.equal(response.body.interventions[0].status,'completed');
   response=await auth(api.post(orderRoute('/workflow/complete-work'))).send({notes:'Travaux terminés'});assert.equal(response.status,200,JSON.stringify(response.body));assert.equal(response.body.workflow_step,'OR03');
+  const prematureQuality=await auth(api.post(orderRoute('/quality-control'))).send({result:'failed',reason:'Contrôle avant rapprochement'});
+  assert.equal(prematureQuality.status,409,prematureQuality.text);
+  const [beforeReconciliation]=await rows('SELECT workflow_step FROM repair_orders WHERE id=?',[orderId]);
+  assert.equal(beforeReconciliation.workflow_step,'OR03');
+  console.log(JSON.stringify({case:'SAV02-068',status:prematureQuality.status,step:beforeReconciliation.workflow_step}));
   response=await auth(api.post(orderRoute('/workflow/reconcile'))).send({notes:'Réel rapproché'});assert.equal(response.status,200,JSON.stringify(response.body));assert.equal(response.body.workflow_step,'OR04');
   response=await auth(api.post(orderRoute('/quality-control'))).send({result:'failed',reason:'Reprise requise'});assert.equal(response.status,201,JSON.stringify(response.body));assert.equal(response.body.workflow_step,'OR02');
+  const repeatedQuality=await auth(api.post(orderRoute('/quality-control'))).send({result:'failed',reason:'Second contrôle avant reprise'});
+  assert.equal(repeatedQuality.status,409,repeatedQuality.text);
+  const [beforeRework]=await rows('SELECT workflow_step FROM repair_orders WHERE id=?',[orderId]);
+  assert.equal(beforeRework.workflow_step,'OR02');
+  console.log(JSON.stringify({case:'SAV02-043',status:repeatedQuality.status,step:beforeRework.workflow_step}));
   response=await auth(api.post(orderRoute('/workflow/complete-work'))).send({notes:'Reprise terminée'});assert.equal(response.status,200,JSON.stringify(response.body));
   response=await auth(api.post(orderRoute('/workflow/reconcile'))).send({notes:'Second rapprochement'});assert.equal(response.status,200,JSON.stringify(response.body));
   response=await auth(api.post(orderRoute('/quality-control'))).send({result:'passed',plannedWorkCompleted:true,defectCorrected:true,noLeaks:true,levelsChecked:true,cleanlinessChecked:true,roadTestPerformed:false,observations:'Conforme'});assert.equal(response.status,201,JSON.stringify(response.body));assert.equal(response.body.workflow_step,'OR05');assert.equal(response.body.status,'invoiced');

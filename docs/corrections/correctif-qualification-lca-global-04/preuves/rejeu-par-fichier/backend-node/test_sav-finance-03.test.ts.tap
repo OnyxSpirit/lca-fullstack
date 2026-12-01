@@ -1,0 +1,22 @@
+TAP version 13
+# Subtest: SAV-FINANCE-03 encaissements Atelier suivent les mouvements sans double comptage
+ok 1 - SAV-FINANCE-03 encaissements Atelier suivent les mouvements sans double comptage
+  ---
+  duration_ms: 6.901425
+  type: 'test'
+  ...
+# Subtest: SAV-FINANCE-03 agencyId intersecte le scope RBAC du listing central
+ok 2 - SAV-FINANCE-03 agencyId intersecte le scope RBAC du listing central
+  ---
+  duration_ms: 0.304419
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 249.476945

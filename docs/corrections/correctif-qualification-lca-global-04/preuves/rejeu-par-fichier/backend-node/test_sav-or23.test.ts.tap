@@ -1,0 +1,40 @@
+TAP version 13
+# Subtest: SAV-OR-23 définit le début effectif par une preuve d’exécution persistante
+ok 1 - SAV-OR-23 définit le début effectif par une preuve d’exécution persistante
+  ---
+  duration_ms: 19.790128
+  type: 'test'
+  ...
+# Subtest: SAV-OR-23 protège annulation, demande et finalisation d’abandon
+ok 2 - SAV-OR-23 protège annulation, demande et finalisation d’abandon
+  ---
+  duration_ms: 0.693743
+  type: 'test'
+  ...
+# Subtest: SAV-OR-23 sérialise le verrou avec le démarrage de session
+ok 3 - SAV-OR-23 sérialise le verrou avec le démarrage de session
+  ---
+  duration_ms: 0.941451
+  type: 'test'
+  ...
+# Subtest: SAV-OR-23 conserve l’isolation par identifiant d’OR et les cas avant travaux
+ok 4 - SAV-OR-23 conserve l’isolation par identifiant d’OR et les cas avant travaux
+  ---
+  duration_ms: 19.639957
+  type: 'test'
+  ...
+# Subtest: SAV-OR-23 planification, temps orphelin et préparation ne valent pas démarrage
+ok 5 - SAV-OR-23 planification, temps orphelin et préparation ne valent pas démarrage
+  ---
+  duration_ms: 0.297149
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 414.9514

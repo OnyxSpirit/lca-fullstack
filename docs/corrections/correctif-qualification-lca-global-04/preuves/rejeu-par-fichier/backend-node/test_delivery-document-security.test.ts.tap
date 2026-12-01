@@ -1,0 +1,46 @@
+TAP version 13
+# Subtest: D1/D2 les URL statique et API sans JWT restent inaccessibles
+ok 1 - D1/D2 les URL statique et API sans JWT restent inaccessibles
+  ---
+  duration_ms: 787.448068
+  type: 'test'
+  ...
+# Subtest: D3-D10 permissions, scopes, Super Admin système et anti-IDOR
+ok 2 - D3-D10 permissions, scopes, Super Admin système et anti-IDOR
+  ---
+  duration_ms: 406.645808
+  type: 'test'
+  ...
+# Subtest: D11/D12 traversal et fichier manquant sont refusés proprement
+ok 3 - D11/D12 traversal et fichier manquant sont refusés proprement
+  ---
+  duration_ms: 15.722487
+  type: 'test'
+  ...
+# Subtest: U1-U6 contenu réel PDF/PNG/JPEG, types interdits et limite
+ok 4 - U1-U6 contenu réel PDF/PNG/JPEG, types interdits et limite
+  ---
+  duration_ms: 82.670976
+  type: 'test'
+  ...
+# Subtest: U7/U8 les noms traversal, Unicode et double extension n’influencent pas le chemin physique
+ok 5 - U7/U8 les noms traversal, Unicode et double extension n’influencent pas le chemin physique
+  ---
+  duration_ms: 4.709751
+  type: 'test'
+  ...
+# Subtest: U9/U10 permission absente et scope upload incorrect sont refusés avant persistance
+ok 6 - U9/U10 permission absente et scope upload incorrect sont refusés avant persistance
+  ---
+  duration_ms: 38.285298
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1351.471921

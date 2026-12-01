@@ -1,0 +1,40 @@
+TAP version 13
+# Subtest: P0 page et navbar partagent la présentation sans code événement visible
+ok 1 - P0 page et navbar partagent la présentation sans code événement visible
+  ---
+  duration_ms: 1.696147
+  type: 'test'
+  ...
+# Subtest: P0 portées compatibles, erreurs et états vides contextualisés
+ok 2 - P0 portées compatibles, erreurs et états vides contextualisés
+  ---
+  duration_ms: 0.517376
+  type: 'test'
+  ...
+# Subtest: P1 liste, lecture, icônes, actions, détails et accessibilité
+ok 3 - P1 liste, lecture, icônes, actions, détails et accessibilité
+  ---
+  duration_ms: 0.358502
+  type: 'test'
+  ...
+# Subtest: P1 pagination serveur 10 ou 20 et chargement dédié
+ok 4 - P1 pagination serveur 10 ou 20 et chargement dédié
+  ---
+  duration_ms: 0.310782
+  type: 'test'
+  ...
+# Subtest: navbar conserve compteur, cinq éléments et navigation sûre
+ok 5 - navbar conserve compteur, cinq éléments et navigation sûre
+  ---
+  duration_ms: 0.469431
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 28.155866

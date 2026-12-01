@@ -1,0 +1,22 @@
+TAP version 13
+# Subtest: ABS-001..018 exposent les routes explicites, permissions et scopes documentaires
+ok 1 - ABS-001..018 exposent les routes explicites, permissions et scopes documentaires
+  ---
+  duration_ms: 104.947901
+  type: 'test'
+  ...
+# Subtest: renderer officiel produit un A4 multipage avec identité et signatures manuscrites
+ok 2 - renderer officiel produit un A4 multipage avec identité et signatures manuscrites
+  ---
+  duration_ms: 524.525787
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 857.512096

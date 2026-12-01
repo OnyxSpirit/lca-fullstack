@@ -1,0 +1,31 @@
+TAP version 13
+# {"case":"SAV02-068","status":409,"step":"OR03"}
+# {"case":"SAV02-043","status":409,"step":"OR02"}
+# [GED] document généré {
+#   sourceKey: 'invoice:67:issued:v2',
+#   documentId: '205',
+#   entityType: 'invoice',
+#   entityId: '67'
+# }
+# [GED] document généré {
+#   sourceKey: 'repair-order:13:quality-control:6:v1',
+#   documentId: '206',
+#   entityType: 'repair_order',
+#   entityId: '13'
+# }
+# EVOLUTION_LCA_SAV_02_EVIDENCE {"diagnosticId":"175","requestReplay":true,"employeeWithoutAccount":"36","diagnosticSteps":["D02","D03","D04","D05","CLOSED"],"decisionRace":[201,200],"orderId":"13","orderSteps":["OR01","OR02","OR03","OR04","OR02","OR03","OR04","OR05","COMPLETED"],"qualityRetry":true,"rejectedDiagnostic":"176","history":8}
+# Subtest: EVOLUTION-LCA-SAV-02 MySQL 8.4 : parcours séquentiel D02-D05 et OR01-OR05
+ok 1 - EVOLUTION-LCA-SAV-02 MySQL 8.4 : parcours séquentiel D02-D05 et OR01-OR05
+  ---
+  duration_ms: 5446.766275
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 7913.123778

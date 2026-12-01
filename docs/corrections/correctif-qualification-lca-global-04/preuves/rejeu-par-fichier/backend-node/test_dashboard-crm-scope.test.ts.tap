@@ -1,0 +1,70 @@
+TAP version 13
+# Subtest: DASH-CRM-01 les anciens scopes CRM sont refusés
+ok 1 - DASH-CRM-01 les anciens scopes CRM sont refusés
+  ---
+  duration_ms: 2.443309
+  type: 'test'
+  ...
+# Subtest: DASH-CRM-02 OWN conserve agence immuable et propriétaire CRM
+ok 2 - DASH-CRM-02 OWN conserve agence immuable et propriétaire CRM
+  ---
+  duration_ms: 1.178864
+  type: 'test'
+  ...
+# Subtest: DASH-CRM-03 AGENCY utilise l’agence immuable du prospect
+ok 3 - DASH-CRM-03 AGENCY utilise l’agence immuable du prospect
+  ---
+  duration_ms: 0.253348
+  type: 'test'
+  ...
+# Subtest: DASH-CRM-05/06 une permission CRM absente omet le KPI malgré dashboard.view
+ok 4 - DASH-CRM-05/06 une permission CRM absente omet le KPI malgré dashboard.view
+  ---
+  duration_ms: 0.341563
+  type: 'test'
+  ...
+# Subtest: DASH-CRM-07 deux agences différentes sont séparées par AGENCY
+ok 5 - DASH-CRM-07 deux agences différentes sont séparées par AGENCY
+  ---
+  duration_ms: 0.505007
+  type: 'test'
+  ...
+# Subtest: DASH-CRM-08/09 AGENCY sépare toujours deux agences, même dans une même concession
+ok 6 - DASH-CRM-08/09 AGENCY sépare toujours deux agences, même dans une même concession
+  ---
+  duration_ms: 0.225445
+  type: 'test'
+  ...
+# Subtest: DASH-CRM-10 prospect non affecté hérite de l’agence du créateur, mais jamais de OWN
+ok 7 - DASH-CRM-10 prospect non affecté hérite de l’agence du créateur, mais jamais de OWN
+  ---
+  duration_ms: 0.32972
+  type: 'test'
+  ...
+# Subtest: DASH-CRM-11 prospect affecté au même utilisateur est visible en OWN
+ok 8 - DASH-CRM-11 prospect affecté au même utilisateur est visible en OWN
+  ---
+  duration_ms: 0.210886
+  type: 'test'
+  ...
+# Subtest: DASH-CRM-12 prospect affecté à une autre agence est exclu de OWN et AGENCY
+ok 9 - DASH-CRM-12 prospect affecté à une autre agence est exclu de OWN et AGENCY
+  ---
+  duration_ms: 0.638704
+  type: 'test'
+  ...
+# Subtest: Dashboard réutilise le filtre CRM centralisé
+ok 10 - Dashboard réutilise le filtre CRM centralisé
+  ---
+  duration_ms: 0.705783
+  type: 'test'
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 10
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 67.53966

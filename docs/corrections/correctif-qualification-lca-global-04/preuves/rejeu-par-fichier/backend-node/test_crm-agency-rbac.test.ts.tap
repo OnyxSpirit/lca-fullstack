@@ -1,0 +1,40 @@
+TAP version 13
+# Subtest: CRM multi-agences utilise une provenance d’agence persistée
+ok 1 - CRM multi-agences utilise une provenance d’agence persistée
+  ---
+  duration_ms: 19.971827
+  type: 'test'
+  ...
+# Subtest: toutes les routes CRM utilisent les guards métier OWN/AGENCY
+ok 2 - toutes les routes CRM utilisent les guards métier OWN/AGENCY
+  ---
+  duration_ms: 0.582102
+  type: 'test'
+  ...
+# Subtest: toutes les écritures CRM revalident le contexte et verrouillent le prospect
+ok 3 - toutes les écritures CRM revalident le contexte et verrouillent le prospect
+  ---
+  duration_ms: 3.398543
+  type: 'test'
+  ...
+# Subtest: les affectataires proviennent des rôles de l’agence active
+ok 4 - les affectataires proviennent des rôles de l’agence active
+  ---
+  duration_ms: 9.124318
+  type: 'test'
+  ...
+# Subtest: le hint temps réel est borné par agence active et scopes métier
+ok 5 - le hint temps réel est borné par agence active et scopes métier
+  ---
+  duration_ms: 0.305418
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 136.565525

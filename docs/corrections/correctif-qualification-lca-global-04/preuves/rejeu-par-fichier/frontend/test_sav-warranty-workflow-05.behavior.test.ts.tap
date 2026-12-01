@@ -1,0 +1,52 @@
+TAP version 13
+# Subtest: WW05-FE-01 création affiche automatiquement le contrat du véhicule
+ok 1 - WW05-FE-01 création affiche automatiquement le contrat du véhicule
+  ---
+  duration_ms: 1.984633
+  type: 'test'
+  ...
+# Subtest: WW05-FE-02 tous les états techniques ont une traduction métier
+ok 2 - WW05-FE-02 tous les états techniques ont une traduction métier
+  ---
+  duration_ms: 0.45083
+  type: 'test'
+  ...
+# Subtest: WW05-FE-03 réception PENDING est désactivée et expliquée
+ok 3 - WW05-FE-03 réception PENDING est désactivée et expliquée
+  ---
+  duration_ms: 0.388511
+  type: 'test'
+  ...
+# Subtest: WW05-FE-04 décision finale débloque par condition PENDING exacte
+ok 4 - WW05-FE-04 décision finale débloque par condition PENDING exacte
+  ---
+  duration_ms: 0.241977
+  type: 'test'
+  ...
+# Subtest: WW05-FE-05 inconnu est À déterminer et non zéro
+ok 5 - WW05-FE-05 inconnu est À déterminer et non zéro
+  ---
+  duration_ms: 0.238882
+  type: 'test'
+  ...
+# Subtest: WW05-FE-06 vocabulaire Répartition remplace Ventilation
+ok 6 - WW05-FE-06 vocabulaire Répartition remplace Ventilation
+  ---
+  duration_ms: 0.245191
+  type: 'test'
+  ...
+# Subtest: WW05-FE-07 raison du bouton Approuver désactivé visible
+ok 7 - WW05-FE-07 raison du bouton Approuver désactivé visible
+  ---
+  duration_ms: 0.270941
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 44.703936

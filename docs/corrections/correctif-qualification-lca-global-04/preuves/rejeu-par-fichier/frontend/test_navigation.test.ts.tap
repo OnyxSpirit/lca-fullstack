@@ -1,0 +1,148 @@
+TAP version 13
+# Subtest: chaque module possède une route absolue et unique
+ok 1 - chaque module possède une route absolue et unique
+  ---
+  duration_ms: 2.058462
+  type: 'test'
+  ...
+# Subtest: les routes profondes liste → détail sont encodées
+ok 2 - les routes profondes liste → détail sont encodées
+  ---
+  duration_ms: 0.333598
+  type: 'test'
+  ...
+# Subtest: les notifications ouvrent uniquement des écrans déclarés
+ok 3 - les notifications ouvrent uniquement des écrans déclarés
+  ---
+  duration_ms: 0.36992
+  type: 'test'
+  ...
+# Subtest: dashboard, portail et notifications restent visibles pour les 13 rôles
+ok 4 - dashboard, portail et notifications restent visibles pour les 13 rôles
+  ---
+  duration_ms: 0.522091
+  type: 'test'
+  ...
+# Subtest: les permissions métier représentatives sont cloisonnées
+ok 5 - les permissions métier représentatives sont cloisonnées
+  ---
+  duration_ms: 0.243437
+  type: 'test'
+  ...
+# Subtest: la réception affecte le showroom sans obtenir les droits commerciaux
+ok 6 - la réception affecte le showroom sans obtenir les droits commerciaux
+  ---
+  duration_ms: 0.268021
+  type: 'test'
+  ...
+# Subtest: les alias backend sont normalisés vers les 13 rôles frontend supportés
+ok 7 - les alias backend sont normalisés vers les 13 rôles frontend supportés
+  ---
+  duration_ms: 0.308887
+  type: 'test'
+  ...
+# Subtest: les modules visibles respectent la matrice des 13 rôles
+ok 8 - les modules visibles respectent la matrice des 13 rôles
+  ---
+  duration_ms: 0.591261
+  type: 'test'
+  ...
+# Subtest: une route inconnue affiche une page 404 explicite
+ok 9 - une route inconnue affiche une page 404 explicite
+  ---
+  duration_ms: 14.583646
+  type: 'test'
+  ...
+# Subtest: la route demandée est conservée pendant la connexion
+ok 10 - la route demandée est conservée pendant la connexion
+  ---
+  duration_ms: 6.314477
+  type: 'test'
+  ...
+# Subtest: le modal OR fermé ne peut plus déclencher une boucle de rendu
+ok 11 - le modal OR fermé ne peut plus déclencher une boucle de rendu
+  ---
+  duration_ms: 21.429739
+  type: 'test'
+  ...
+# Subtest: les compteurs notifications utilisent unreadCount serveur
+ok 12 - les compteurs notifications utilisent unreadCount serveur
+  ---
+  duration_ms: 6.648392
+  type: 'test'
+  ...
+# Subtest: Header et Dashboard marquent une notification avant navigation
+ok 13 - Header et Dashboard marquent une notification avant navigation
+  ---
+  duration_ms: 4.081307
+  type: 'test'
+  ...
+# Subtest: les routes sensibles possèdent un garde alimenté par les permissions dynamiques
+ok 14 - les routes sensibles possèdent un garde alimenté par les permissions dynamiques
+  ---
+  duration_ms: 12.555605
+  type: 'test'
+  ...
+# Subtest: l’administration et l’annuaire Users sont séparés
+ok 15 - l’administration et l’annuaire Users sont séparés
+  ---
+  duration_ms: 47.815654
+  type: 'test'
+  ...
+# Subtest: Paramètres possède un garde par section et des hooks dédiés typés
+ok 16 - Paramètres possède un garde par section et des hooks dédiés typés
+  ---
+  duration_ms: 4.714931
+  type: 'test'
+  ...
+# Subtest: l’écran Paramètres ne simule aucune intégration et délègue les barèmes dynamiques
+ok 17 - l’écran Paramètres ne simule aucune intégration et délègue les barèmes dynamiques
+  ---
+  duration_ms: 3.99171
+  type: 'test'
+  ...
+# Subtest: l’atelier sélectionne les barèmes backend dynamiques sans TVA codée en dur
+ok 18 - l’atelier sélectionne les barèmes backend dynamiques sans TVA codée en dur
+  ---
+  duration_ms: 10.356233
+  type: 'test'
+  ...
+# Subtest: les agences inactives sont exclues des nouvelles affectations utilisateur
+ok 19 - les agences inactives sont exclues des nouvelles affectations utilisateur
+  ---
+  duration_ms: 3.447716
+  type: 'test'
+  ...
+# Subtest: le wizard Vente ne contient plus de données de démonstration et protège le double submit
+ok 20 - le wizard Vente ne contient plus de données de démonstration et protège le double submit
+  ---
+  duration_ms: 3.087046
+  type: 'test'
+  ...
+# Subtest: les mutations Sales invalident ventes et véhicules
+ok 21 - les mutations Sales invalident ventes et véhicules
+  ---
+  duration_ms: 54.21528
+  type: 'test'
+  ...
+# Subtest: Dashboard et Portail utilisent exclusivement l’agrégat backend pour leurs KPI
+ok 22 - Dashboard et Portail utilisent exclusivement l’agrégat backend pour leurs KPI
+  ---
+  duration_ms: 4.889398
+  type: 'test'
+  ...
+# Subtest: les événements métier invalident l’agrégat Dashboard
+ok 23 - les événements métier invalident l’agrégat Dashboard
+  ---
+  duration_ms: 3.6561
+  type: 'test'
+  ...
+1..23
+# tests 23
+# suites 0
+# pass 23
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 288.970135

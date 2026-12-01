@@ -1,0 +1,100 @@
+TAP version 13
+# Subtest: HR-SCHEMA-01 le modèle RH conserve historique et précision exacte
+ok 1 - HR-SCHEMA-01 le modèle RH conserve historique et précision exacte
+  ---
+  duration_ms: 22.713475
+  type: 'test'
+  ...
+# Subtest: HR-RBAC-01 le catalogue est granulaire et SUPER_ADMIN reste générique
+ok 2 - HR-RBAC-01 le catalogue est granulaire et SUPER_ADMIN reste générique
+  ---
+  duration_ms: 23.697328
+  type: 'test'
+  ...
+# Subtest: HR-EMP-01 à 10 le dossier RH reste autonome et accepte un rattachement ERP explicite
+ok 3 - HR-EMP-01 à 10 le dossier RH reste autonome et accepte un rattachement ERP explicite
+  ---
+  duration_ms: 52.08411
+  type: 'test'
+  ...
+# Subtest: HR-SAL-01 à 07 les salaires sont historisés et isolés par permissions
+ok 4 - HR-SAL-01 à 07 les salaires sont historisés et isolés par permissions
+  ---
+  duration_ms: 0.742444
+  type: 'test'
+  ...
+# Subtest: HR-STOCK-01 à 08 les mouvements verrouillent le stock et refusent un solde négatif
+ok 5 - HR-STOCK-01 à 08 les mouvements verrouillent le stock et refusent un solde négatif
+  ---
+  duration_ms: 28.803487
+  type: 'test'
+  ...
+# Subtest: RH-FIX-03 gouverne catégories, agences et historique inactif
+ok 6 - RH-FIX-03 gouverne catégories, agences et historique inactif
+  ---
+  duration_ms: 0.45579
+  type: 'test'
+  ...
+# Subtest: RH-FIX-05 modifie uniquement le seuil minimum sous verrou et audit
+ok 7 - RH-FIX-05 modifie uniquement le seuil minimum sous verrou et audit
+  ---
+  duration_ms: 0.775646
+  type: 'test'
+  ...
+# Subtest: HR-BUDGET-01 à 08 les demandes sont créées en brouillon et le plafond est verrouillé à l’approbation
+ok 8 - HR-BUDGET-01 à 08 les demandes sont créées en brouillon et le plafond est verrouillé à l’approbation
+  ---
+  duration_ms: 7.967575
+  type: 'test'
+  ...
+# Subtest: REC13-RH-03 les synthèses ne consomment que les dépenses approuvées
+ok 9 - REC13-RH-03 les synthèses ne consomment que les dépenses approuvées
+  ---
+  duration_ms: 42.052242
+  type: 'test'
+  ...
+# Subtest: RH-BUDGET-AGENCY-01 expose des cibles dédiées et garde le backend autoritaire
+ok 10 - RH-BUDGET-AGENCY-01 expose des cibles dédiées et garde le backend autoritaire
+  ---
+  duration_ms: 59.547252
+  type: 'test'
+  ...
+# Subtest: RH-BUDGET-CATEGORIES-02 prépare le référentiel, les FK et un backfill déterministe
+ok 11 - RH-BUDGET-CATEGORIES-02 prépare le référentiel, les FK et un backfill déterministe
+  ---
+  duration_ms: 0.592835
+  type: 'test'
+  ...
+# Subtest: RH-BUDGET-CATEGORIES-02 rend category_id autoritaire et conserve les snapshots
+ok 12 - RH-BUDGET-CATEGORIES-02 rend category_id autoritaire et conserve les snapshots
+  ---
+  duration_ms: 0.687712
+  type: 'test'
+  ...
+# Subtest: RH-FIX-04 conserve le montant initial et journalise chaque rallonge
+ok 13 - RH-FIX-04 conserve le montant initial et journalise chaque rallonge
+  ---
+  duration_ms: 0.784006
+  type: 'test'
+  ...
+# Subtest: HR-IDOR-01 les ressources existantes sont relues dans le scope persistant
+ok 14 - HR-IDOR-01 les ressources existantes sont relues dans le scope persistant
+  ---
+  duration_ms: 29.52051
+  type: 'test'
+  ...
+# Subtest: HR-GED-01 aucun second stockage documentaire n’est créé
+ok 15 - HR-GED-01 aucun second stockage documentaire n’est créé
+  ---
+  duration_ms: 9.118595
+  type: 'test'
+  ...
+1..15
+# tests 15
+# suites 0
+# pass 15
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 762.813919

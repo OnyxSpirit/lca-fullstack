@@ -1,0 +1,31 @@
+TAP version 13
+# Résumé migrations: niveau 143, 0 avertissement(s) historique(s)
+# Subtest: FIN-01 MySQL 8.4 export réel, remboursements et scopes
+ok 1 - FIN-01 MySQL 8.4 export réel, remboursements et scopes
+  ---
+  duration_ms: 2643.633198
+  type: 'test'
+  ...
+# Résumé migrations: niveau 143, 0 avertissement(s) historique(s)
+# Subtest: FIN09 MySQL 8.4 protège les réservations contre les sorties libres concurrentes
+ok 2 - FIN09 MySQL 8.4 protège les réservations contre les sorties libres concurrentes
+  ---
+  duration_ms: 3039.476134
+  type: 'test'
+  ...
+# Résumé migrations: niveau 143, 0 avertissement(s) historique(s)
+# Subtest: FISCAL MySQL 8.4 : cycle, RBAC, agence, audit et concurrence
+ok 3 - FISCAL MySQL 8.4 : cycle, RBAC, agence, audit et concurrence
+  ---
+  duration_ms: 3728.947872
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 16790.654281

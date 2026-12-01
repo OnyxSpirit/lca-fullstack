@@ -1,0 +1,64 @@
+TAP version 13
+# Subtest: SETTINGS-FE-01 accès et queries reposent sur la permission générale dédiée
+ok 1 - SETTINGS-FE-01 accès et queries reposent sur la permission générale dédiée
+  ---
+  duration_ms: 1.776355
+  type: 'test'
+  ...
+# Subtest: SETTINGS-FE-02 lecture seule conserve les sections autorisées et désactive les champs
+ok 2 - SETTINGS-FE-02 lecture seule conserve les sections autorisées et désactive les champs
+  ---
+  duration_ms: 2.910514
+  type: 'test'
+  ...
+# Subtest: SETTINGS-FE-03 actions agence sont absentes sans settings.agencies.manage
+ok 3 - SETTINGS-FE-03 actions agence sont absentes sans settings.agencies.manage
+  ---
+  duration_ms: 0.562266
+  type: 'test'
+  ...
+# Subtest: SETTINGS-FE-04 ressources opérationnelles séparent view et manage
+ok 4 - SETTINGS-FE-04 ressources opérationnelles séparent view et manage
+  ---
+  duration_ms: 0.284459
+  type: 'test'
+  ...
+# Subtest: SETTINGS-FE-05 cache Settings est isolé par utilisateur et agence
+ok 5 - SETTINGS-FE-05 cache Settings est isolé par utilisateur et agence
+  ---
+  duration_ms: 0.270665
+  type: 'test'
+  ...
+# Subtest: SETTINGS-FE-06 devise affichée vient de Settings, pas d’un XAF décoratif
+ok 6 - SETTINGS-FE-06 devise affichée vient de Settings, pas d’un XAF décoratif
+  ---
+  duration_ms: 0.286822
+  type: 'test'
+  ...
+# Subtest: SETTINGS-FE-07 erreurs, loading et double clic utilisent les mutations
+ok 7 - SETTINGS-FE-07 erreurs, loading et double clic utilisent les mutations
+  ---
+  duration_ms: 0.400139
+  type: 'test'
+  ...
+# Subtest: SETTINGS-FE-08 aucune autorisation par rôle ni rendu HTML dangereux
+ok 8 - SETTINGS-FE-08 aucune autorisation par rôle ni rendu HTML dangereux
+  ---
+  duration_ms: 1.032081
+  type: 'test'
+  ...
+# Subtest: SETTINGS-FE-09 la durée CRM est chargée et sauvegardée avec les paramètres
+ok 9 - SETTINGS-FE-09 la durée CRM est chargée et sauvegardée avec les paramètres
+  ---
+  duration_ms: 4.185742
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 131.237124

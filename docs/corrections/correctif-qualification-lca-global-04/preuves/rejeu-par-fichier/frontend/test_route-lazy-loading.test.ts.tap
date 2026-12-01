@@ -1,0 +1,40 @@
+TAP version 13
+# Subtest: toutes les pages déclarées sont chargées par import dynamique
+ok 1 - toutes les pages déclarées sont chargées par import dynamique
+  ---
+  duration_ms: 2.69398
+  type: 'test'
+  ...
+# Subtest: Suspense fournit un fallback accessible sans navigation ni déconnexion
+ok 2 - Suspense fournit un fallback accessible sans navigation ni déconnexion
+  ---
+  duration_ms: 0.358634
+  type: 'test'
+  ...
+# Subtest: le shell authentifié est différé tandis que la session et les gardes RBAC restent synchrones
+ok 3 - le shell authentifié est différé tandis que la session et les gardes RBAC restent synchrones
+  ---
+  duration_ms: 0.584461
+  type: 'test'
+  ...
+# Subtest: les routes profondes et leurs gardes conservent leurs chemins
+ok 4 - les routes profondes et leurs gardes conservent leurs chemins
+  ---
+  duration_ms: 0.498025
+  type: 'test'
+  ...
+# Subtest: RouteErrorBoundary englobe les routes et traite les rejets de chunks sans reload automatique
+ok 5 - RouteErrorBoundary englobe les routes et traite les rejets de chunks sans reload automatique
+  ---
+  duration_ms: 0.46189
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 40.465396

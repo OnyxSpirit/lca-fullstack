@@ -1,0 +1,22 @@
+TAP version 13
+# Subtest: FRONT-01/04 conserve la qualification manuelle du parcours Showroom
+ok 1 - FRONT-01/04 conserve la qualification manuelle du parcours Showroom
+  ---
+  duration_ms: 5.024784
+  type: 'test'
+  ...
+# Subtest: FRONT-02/03 origine CRM exposée et rafraîchissement retire la visite de En cours
+ok 2 - FRONT-02/03 origine CRM exposée et rafraîchissement retire la visite de En cours
+  ---
+  duration_ms: 0.974732
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 51.548595

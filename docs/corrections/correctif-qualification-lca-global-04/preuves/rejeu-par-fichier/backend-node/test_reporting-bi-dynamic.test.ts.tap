@@ -1,0 +1,124 @@
+TAP version 13
+# Subtest: REPORTING-01 tous les endpoints exigent reporting.view
+ok 1 - REPORTING-01 tous les endpoints exigent reporting.view
+  ---
+  duration_ms: 16.916178
+  type: 'test'
+  ...
+# Subtest: REPORTING-02 export exige aussi reporting.export
+ok 2 - REPORTING-02 export exige aussi reporting.export
+  ---
+  duration_ms: 0.43182
+  type: 'test'
+  ...
+# Subtest: REPORTING-03 les sections sensibles exigent leur permission source
+ok 3 - REPORTING-03 les sections sensibles exigent leur permission source
+  ---
+  duration_ms: 0.467152
+  type: 'test'
+  ...
+# Subtest: REPORTING-04 OWN collectif est explicitement refusé
+ok 4 - REPORTING-04 OWN collectif est explicitement refusé
+  ---
+  duration_ms: 0.263281
+  type: 'test'
+  ...
+# Subtest: REPORTING-05 AGENCY refuse une agence client différente
+ok 5 - REPORTING-05 AGENCY refuse une agence client différente
+  ---
+  duration_ms: 0.246512
+  type: 'test'
+  ...
+# Subtest: REPORTING-06 le reporting reste borné à agence active
+ok 6 - REPORTING-06 le reporting reste borné à agence active
+  ---
+  duration_ms: 0.23263
+  type: 'test'
+  ...
+# Subtest: REPORTING-07 aucune consolidation inter-agences n’est proposée
+ok 7 - REPORTING-07 aucune consolidation inter-agences n’est proposée
+  ---
+  duration_ms: 0.446539
+  type: 'test'
+  ...
+# Subtest: REPORTING-07b avoirs et paiements réutilisent aussi le scope consolidé
+ok 8 - REPORTING-07b avoirs et paiements réutilisent aussi le scope consolidé
+  ---
+  duration_ms: 0.241528
+  type: 'test'
+  ...
+# Subtest: REPORTING-08 les anciens scopes sont absents du contrat actif
+ok 9 - REPORTING-08 les anciens scopes sont absents du contrat actif
+  ---
+  duration_ms: 26.690541
+  type: 'test'
+  ...
+# Subtest: REPORTING-09 comparaison agences reste bornée par AGENCY
+ok 10 - REPORTING-09 comparaison agences reste bornée par AGENCY
+  ---
+  duration_ms: 0.814227
+  type: 'test'
+  ...
+# Subtest: REPORTING-10 export réutilise la matrice de section et le même filtre
+ok 11 - REPORTING-10 export réutilise la matrice de section et le même filtre
+  ---
+  duration_ms: 0.253475
+  type: 'test'
+  ...
+# Subtest: REPORTING-17 le périmètre d’une section est borné par ses permissions source
+ok 12 - REPORTING-17 le périmètre d’une section est borné par ses permissions source
+  ---
+  duration_ms: 12.360491
+  type: 'test'
+  ...
+# Subtest: REPORTING-18 stock VN et VO compte les véhicules présents
+ok 13 - REPORTING-18 stock VN et VO compte les véhicules présents
+  ---
+  duration_ms: 0.351191
+  type: 'test'
+  ...
+# Subtest: REPORTING-11 période et granularité sont validées
+ok 14 - REPORTING-11 période et granularité sont validées
+  ---
+  duration_ms: 0.19326
+  type: 'test'
+  ...
+# Subtest: REPORTING-12 la période précédente conserve le même nombre de jours
+ok 15 - REPORTING-12 la période précédente conserve le même nombre de jours
+  ---
+  duration_ms: 13.617901
+  type: 'test'
+  ...
+# Subtest: REPORTING-13 zéro ne produit ni Infinity ni faux pourcentage
+ok 16 - REPORTING-13 zéro ne produit ni Infinity ni faux pourcentage
+  ---
+  duration_ms: 0.395862
+  type: 'test'
+  ...
+# Subtest: REPORTING-14 ventes multi-lignes ne multiplient plus les montants de vente
+ok 17 - REPORTING-14 ventes multi-lignes ne multiplient plus les montants de vente
+  ---
+  duration_ms: 0.302047
+  type: 'test'
+  ...
+# Subtest: REPORTING-15 Parts agrège part_stocks par agence
+ok 18 - REPORTING-15 Parts agrège part_stocks par agence
+  ---
+  duration_ms: 0.202152
+  type: 'test'
+  ...
+# Subtest: REPORTING-16 aucun rôle historique ne gouverne Reporting
+ok 19 - REPORTING-16 aucun rôle historique ne gouverne Reporting
+  ---
+  duration_ms: 0.44764
+  type: 'test'
+  ...
+1..19
+# tests 19
+# suites 0
+# pass 19
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 620.180493

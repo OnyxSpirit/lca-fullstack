@@ -7,6 +7,7 @@ export const saleRouter=Router();
 
 saleRouter.get('/sales',requireAgencyBusinessPermission('sales.view'),asyncHandler(async(request,response)=>response.json(await service.list(request.query,request))));
 saleRouter.get('/sales/config/direct-tax',requireAgencyBusinessPermission('sales.create'),asyncHandler(async(request,response)=>response.json(await service.config(request))));
+saleRouter.get('/sales/salesperson-candidates',requireAgencyBusinessPermission('sales.assign'),asyncHandler(async(request,response)=>response.json(await service.salespersonCandidates(request))));
 saleRouter.get('/sales/:id',requireAgencyBusinessPermission('sales.view'),asyncHandler(async(request,response)=>response.json(await service.one(String(request.params.id),request,'sales.view'))));
 saleRouter.get('/vehicles/:id/warranty-proposal',requireAgencyBusinessPermission('sales.create'),asyncHandler(async(request,response)=>response.json(await service.vehicleWarrantyProposal(String(request.params.id),request))));
 saleRouter.get('/sales/vehicles/:id/pricing-guard',requireAgencyBusinessPermission('sales.create'),asyncHandler(async(request,response)=>response.json(await service.vehiclePricingGuard(String(request.params.id),request))));

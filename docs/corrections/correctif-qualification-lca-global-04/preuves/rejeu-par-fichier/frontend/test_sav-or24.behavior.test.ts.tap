@@ -1,0 +1,58 @@
+TAP version 13
+# Subtest: OR24-FE-01 décision envoyée provient du bouton submit et non d’un setState asynchrone
+ok 1 - OR24-FE-01 décision envoyée provient du bouton submit et non d’un setState asynchrone
+  ---
+  duration_ms: 1.830263
+  type: 'test'
+  ...
+# Subtest: OR24-FE-02 refus persistant est dérivé du contrat serveur
+ok 2 - OR24-FE-02 refus persistant est dérivé du contrat serveur
+  ---
+  duration_ms: 0.286815
+  type: 'test'
+  ...
+# Subtest: OR24-FE-03 démarrer les travaux disparaît après refus
+ok 3 - OR24-FE-03 démarrer les travaux disparaît après refus
+  ---
+  duration_ms: 0.258297
+  type: 'test'
+  ...
+# Subtest: OR24-FE-04 message métier terminal est visible
+ok 4 - OR24-FE-04 message métier terminal est visible
+  ---
+  duration_ms: 0.472098
+  type: 'test'
+  ...
+# Subtest: OR24-FE-05 actions atelier ne sont plus exécutables après refus
+ok 5 - OR24-FE-05 actions atelier ne sont plus exécutables après refus
+  ---
+  duration_ms: 0.494121
+  type: 'test'
+  ...
+# Subtest: OR24-FE-06 refus survit au refresh sans état global partagé
+ok 6 - OR24-FE-06 refus survit au refresh sans état global partagé
+  ---
+  duration_ms: 0.448463
+  type: 'test'
+  ...
+# Subtest: OR24-FE-07 refus avant travaux dépend de la décision serveur
+ok 7 - OR24-FE-07 refus avant travaux dépend de la décision serveur
+  ---
+  duration_ms: 0.348082
+  type: 'test'
+  ...
+# Subtest: OR24-FE-08 garantie partielle ne modifie pas le verrou du refus
+ok 8 - OR24-FE-08 garantie partielle ne modifie pas le verrou du refus
+  ---
+  duration_ms: 0.373626
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 31.381155

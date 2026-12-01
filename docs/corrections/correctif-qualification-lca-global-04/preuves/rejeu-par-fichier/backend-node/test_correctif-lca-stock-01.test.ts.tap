@@ -1,0 +1,58 @@
+TAP version 13
+# Subtest: STOCK-01 utilise les réceptions comme source de vérité
+ok 1 - STOCK-01 utilise les réceptions comme source de vérité
+  ---
+  duration_ms: 1.595589
+  type: 'test'
+  ...
+# Subtest: STOCK-07 sélectionne les véhicules non encore présents dans les reçus
+ok 2 - STOCK-07 sélectionne les véhicules non encore présents dans les reçus
+  ---
+  duration_ms: 0.411697
+  type: 'test'
+  ...
+# Subtest: STOCK-09 restitue les identifiants lors du rejeu idempotent
+ok 3 - STOCK-09 restitue les identifiants lors du rejeu idempotent
+  ---
+  duration_ms: 0.329871
+  type: 'test'
+  ...
+# Subtest: STOCK-13 garde la pagination et les filtres serveur
+ok 4 - STOCK-13 garde la pagination et les filtres serveur
+  ---
+  duration_ms: 0.578929
+  type: 'test'
+  ...
+# Subtest: STOCK-14 calcule total, physique et en commande sur le serveur
+ok 5 - STOCK-14 calcule total, physique et en commande sur le serveur
+  ---
+  duration_ms: 0.369643
+  type: 'test'
+  ...
+# Subtest: migration 138 reste additive et conserve les profils historiques
+ok 6 - migration 138 reste additive et conserve les profils historiques
+  ---
+  duration_ms: 0.322895
+  type: 'test'
+  ...
+# Subtest: la saisie libre résout marque et modèle dans la transaction de commande
+ok 7 - la saisie libre résout marque et modèle dans la transaction de commande
+  ---
+  duration_ms: 0.634964
+  type: 'test'
+  ...
+# Subtest: la concurrence de création de références réutilise la référence gagnante
+ok 8 - la concurrence de création de références réutilise la référence gagnante
+  ---
+  duration_ms: 0.274883
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 113.670536

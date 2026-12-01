@@ -1,0 +1,58 @@
+TAP version 13
+# Subtest: TREAS-MAN-01..08 modèle source, précision et baseline consolidée
+ok 1 - TREAS-MAN-01..08 modèle source, précision et baseline consolidée
+  ---
+  duration_ms: 20.870861
+  type: 'test'
+  ...
+# Subtest: TREAS-MAN-09..16 routes et permissions séparées
+ok 2 - TREAS-MAN-09..16 routes et permissions séparées
+  ---
+  duration_ms: 1.327175
+  type: 'test'
+  ...
+# Subtest: TREAS-MAN-17..30 validations, scopes et concurrence
+ok 3 - TREAS-MAN-17..30 validations, scopes et concurrence
+  ---
+  duration_ms: 19.506446
+  type: 'test'
+  ...
+# Subtest: TREAS-MAN-31..40 écriture atomique, journal, audit et realtime
+ok 4 - TREAS-MAN-31..40 écriture atomique, journal, audit et realtime
+  ---
+  duration_ms: 0.759602
+  type: 'test'
+  ...
+# Subtest: TREAS-MAN-41..50 traçabilité et contrepassation existante
+ok 5 - TREAS-MAN-41..50 traçabilité et contrepassation existante
+  ---
+  duration_ms: 0.521879
+  type: 'test'
+  ...
+# Subtest: CLOSE-MAN-01..06 rattachement GED canonique et historique conservé
+ok 6 - CLOSE-MAN-01..06 rattachement GED canonique et historique conservé
+  ---
+  duration_ms: 6.607534
+  type: 'test'
+  ...
+# Subtest: CLOSE-MAN-07..09 idempotence par créateur sans effets de retry
+ok 7 - CLOSE-MAN-07..09 idempotence par créateur sans effets de retry
+  ---
+  duration_ms: 0.666023
+  type: 'test'
+  ...
+# Subtest: CLOSE-MAN-10..16 reversal sûr et source financière immuable
+ok 8 - CLOSE-MAN-10..16 reversal sûr et source financière immuable
+  ---
+  duration_ms: 0.570816
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 464.315901

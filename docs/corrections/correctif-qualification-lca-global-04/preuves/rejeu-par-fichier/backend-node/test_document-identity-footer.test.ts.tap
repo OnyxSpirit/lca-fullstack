@@ -1,0 +1,70 @@
+TAP version 13
+# Subtest: ID-DOC-01/02 le NIU reste tax_identifier sans nouveau NIU ou NIF
+ok 1 - ID-DOC-01/02 le NIU reste tax_identifier sans nouveau NIU ou NIF
+  ---
+  duration_ms: 2.145464
+  type: 'test'
+  ...
+# Subtest: ID-DOC-03/04/05 RCCM, RIB et site sont persistés et relus par le modèle canonique
+ok 2 - ID-DOC-03/04/05 RCCM, RIB et site sont persistés et relus par le modèle canonique
+  ---
+  duration_ms: 0.481985
+  type: 'test'
+  ...
+# Subtest: ID-DOC-06 validation normalise les valeurs et rejette longueurs et sites invalides
+ok 3 - ID-DOC-06 validation normalise les valeurs et rejette longueurs et sites invalides
+  ---
+  duration_ms: 695.248121
+  type: 'test'
+  ...
+# Subtest: ID-DOC-07/08 identité commune expose le légal concession et les coordonnées agence
+ok 4 - ID-DOC-07/08 identité commune expose le légal concession et les coordonnées agence
+  ---
+  duration_ms: 2.063293
+  type: 'test'
+  ...
+# Subtest: ID-DOC-09/10 écriture protégée par permission centrale persistée sans rôle codé
+ok 5 - ID-DOC-09/10 écriture protégée par permission centrale persistée sans rôle codé
+  ---
+  duration_ms: 0.616063
+  type: 'test'
+  ...
+# Subtest: PDF-FOOTER-01..05 valeurs absentes sans séparateurs orphelins
+ok 6 - PDF-FOOTER-01..05 valeurs absentes sans séparateurs orphelins
+  ---
+  duration_ms: 0.446864
+  type: 'test'
+  ...
+# Subtest: PDF-FOOTER-06..08 valeurs longues restent prises en charge par une taille adaptative
+ok 7 - PDF-FOOTER-06..08 valeurs longues restent prises en charge par une taille adaptative
+  ---
+  duration_ms: 0.835475
+  type: 'test'
+  ...
+# Subtest: PDF-FOOTER-09..12 rendu multipage, logo/header et réserve footer
+ok 8 - PDF-FOOTER-09..12 rendu multipage, logo/header et réserve footer
+  ---
+  duration_ms: 393.155841
+  type: 'test'
+  ...
+# Subtest: ID-DOC-11 nouveaux documents consomment l’identité légale étendue
+ok 9 - ID-DOC-11 nouveaux documents consomment l’identité légale étendue
+  ---
+  duration_ms: 22.651777
+  type: 'test'
+  ...
+# Subtest: ID-DOC-12..17 archives historiques restent autoritaires pour preview et download
+ok 10 - ID-DOC-12..17 archives historiques restent autoritaires pour preview et download
+  ---
+  duration_ms: 12.458109
+  type: 'test'
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 10
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1185.988404

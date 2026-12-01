@@ -1,0 +1,148 @@
+TAP version 13
+# Subtest: WL02-01 migration additive 048
+ok 1 - WL02-01 migration additive 048
+  ---
+  duration_ms: 5.988557
+  type: 'test'
+  ...
+# Subtest: WL02-02 états métier distincts
+ok 2 - WL02-02 états métier distincts
+  ---
+  duration_ms: 0.304604
+  type: 'test'
+  ...
+# Subtest: WL02-03 snapshot lié à la vente
+ok 3 - WL02-03 snapshot lié à la vente
+  ---
+  duration_ms: 0.192651
+  type: 'test'
+  ...
+# Subtest: WL02-04 snapshot lié au véhicule
+ok 4 - WL02-04 snapshot lié au véhicule
+  ---
+  duration_ms: 0.171884
+  type: 'test'
+  ...
+# Subtest: WL02-05 client historisé
+ok 5 - WL02-05 client historisé
+  ---
+  duration_ms: 0.184791
+  type: 'test'
+  ...
+# Subtest: WL02-06 identité constructeur snapshotée
+ok 6 - WL02-06 identité constructeur snapshotée
+  ---
+  duration_ms: 6.503367
+  type: 'test'
+  ...
+# Subtest: WL02-07 durée contractuelle bornée
+ok 7 - WL02-07 durée contractuelle bornée
+  ---
+  duration_ms: 0.775051
+  type: 'test'
+  ...
+# Subtest: WL02-08 plafond kilométrique optionnel positif
+ok 8 - WL02-08 plafond kilométrique optionnel positif
+  ---
+  duration_ms: 2.006205
+  type: 'test'
+  ...
+# Subtest: WL02-09 dates et kilométrage activation persistés
+ok 9 - WL02-09 dates et kilométrage activation persistés
+  ---
+  duration_ms: 0.578695
+  type: 'test'
+  ...
+# Subtest: WL02-10 acteurs décision et activation persistés
+ok 10 - WL02-10 acteurs décision et activation persistés
+  ---
+  duration_ms: 4.469906
+  type: 'test'
+  ...
+# Subtest: WL02-11 ventes historiques rétroalimentées indéterminées
+ok 11 - WL02-11 ventes historiques rétroalimentées indéterminées
+  ---
+  duration_ms: 0.321458
+  type: 'test'
+  ...
+# Subtest: WL02-12 baseline synchronisée
+ok 12 - WL02-12 baseline synchronisée
+  ---
+  duration_ms: 0.218638
+  type: 'test'
+  ...
+# Subtest: WL02-13 proposition issue de marque constructeur
+ok 13 - WL02-13 proposition issue de marque constructeur
+  ---
+  duration_ms: 0.246485
+  type: 'test'
+  ...
+# Subtest: WL02-14 constructeur inactif exclu des nouvelles décisions
+ok 14 - WL02-14 constructeur inactif exclu des nouvelles décisions
+  ---
+  duration_ms: 0.158289
+  type: 'test'
+  ...
+# Subtest: WL02-15 création vente crée le snapshot dans sa transaction
+ok 15 - WL02-15 création vente crée le snapshot dans sa transaction
+  ---
+  duration_ms: 0.162816
+  type: 'test'
+  ...
+# Subtest: WL02-16 valeurs applicables validées côté serveur
+ok 16 - WL02-16 valeurs applicables validées côté serveur
+  ---
+  duration_ms: 0.166439
+  type: 'test'
+  ...
+# Subtest: WL02-17 modification protégée par sales.update
+ok 17 - WL02-17 modification protégée par sales.update
+  ---
+  duration_ms: 0.154531
+  type: 'test'
+  ...
+# Subtest: WL02-18 garantie active immuable
+ok 18 - WL02-18 garantie active immuable
+  ---
+  duration_ms: 10.075841
+  type: 'test'
+  ...
+# Subtest: WL02-19 livraison refuse la décision indéterminée
+ok 19 - WL02-19 livraison refuse la décision indéterminée
+  ---
+  duration_ms: 0.167332
+  type: 'test'
+  ...
+# Subtest: WL02-20 activation dans la transaction de signature
+ok 20 - WL02-20 activation dans la transaction de signature
+  ---
+  duration_ms: 0.327676
+  type: 'test'
+  ...
+# Subtest: WL02-21 activation calcule échéance depuis le snapshot
+ok 21 - WL02-21 activation calcule échéance depuis le snapshot
+  ---
+  duration_ms: 0.169521
+  type: 'test'
+  ...
+# Subtest: WL02-22 activation est idempotente
+ok 22 - WL02-22 activation est idempotente
+  ---
+  duration_ms: 0.176061
+  type: 'test'
+  ...
+# Subtest: WL02-23 non applicable ne crée pas de contrat actif
+ok 23 - WL02-23 non applicable ne crée pas de contrat actif
+  ---
+  duration_ms: 0.191177
+  type: 'test'
+  ...
+1..23
+# tests 23
+# suites 0
+# pass 23
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 367.754684

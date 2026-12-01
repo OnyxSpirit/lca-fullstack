@@ -1,0 +1,40 @@
+TAP version 13
+# Subtest: CRM-02 verrouille le commercial et signale les chevauchements sans bloquer
+ok 1 - CRM-02 verrouille le commercial et signale les chevauchements sans bloquer
+  ---
+  duration_ms: 1.574991
+  type: 'test'
+  ...
+# Subtest: CRM-04 exige permission et motif pour forcer un conflit
+ok 2 - CRM-04 exige permission et motif pour forcer un conflit
+  ---
+  duration_ms: 0.428634
+  type: 'test'
+  ...
+# Subtest: CRM-04 borne la dérogation aux scopes métier OWN/AGENCY
+ok 3 - CRM-04 borne la dérogation aux scopes métier OWN/AGENCY
+  ---
+  duration_ms: 0.451193
+  type: 'test'
+  ...
+# Subtest: CRM-05 sépare auteur et responsable sans réécrire l’historique
+ok 4 - CRM-05 sépare auteur et responsable sans réécrire l’historique
+  ---
+  duration_ms: 0.311506
+  type: 'test'
+  ...
+# Subtest: API-01 applique les règles particulier et entreprise
+ok 5 - API-01 applique les règles particulier et entreprise
+  ---
+  duration_ms: 0.30823
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 69.820815

@@ -1,0 +1,60 @@
+[
+  {
+    "step": "Réponse authentification",
+    "path": "/api/auth/login",
+    "status": 200
+  },
+  {
+    "step": "Réponse authentification",
+    "path": "/api/auth/2fa/challenge/setup",
+    "status": 200
+  },
+  {
+    "step": "Réponse authentification",
+    "path": "/api/auth/2fa/challenge/confirm",
+    "status": 200
+  },
+  {
+    "step": "Connexion officielle et enrôlement TOTP validés"
+  },
+  {
+    "step": "Réponse authentification",
+    "path": "/api/auth/me",
+    "status": 200
+  },
+  {
+    "step": "Réponse authentification",
+    "path": "/api/auth/me",
+    "status": 200
+  },
+  {
+    "step": "Émission et postconditions SQL",
+    "id": "6",
+    "number": "DEV-PR-7A2ECAD0-0DD",
+    "stock": 0,
+    "missing": 4,
+    "status": "ISSUED",
+    "quantity": "4.00",
+    "unit_price": "25000.00",
+    "movements": "0",
+    "reserved": "0.00"
+  },
+  {
+    "step": "Achat lié à la commande client",
+    "purchaseId": "6",
+    "customerOrderId": "6",
+    "quantity": 4
+  },
+  {
+    "step": "Livraison depuis Chromium",
+    "quantity": 1,
+    "status": "PARTIALLY_DELIVERED",
+    "id": "1"
+  },
+  {
+    "step": "Livraison depuis Chromium",
+    "quantity": 3,
+    "status": "DELIVERED",
+    "id": "2"
+  }
+]

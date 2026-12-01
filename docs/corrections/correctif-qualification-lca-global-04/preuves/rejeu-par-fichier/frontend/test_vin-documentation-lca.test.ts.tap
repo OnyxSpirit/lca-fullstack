@@ -1,0 +1,28 @@
+TAP version 13
+# Subtest: VIN-LCA-01 tronque toujours l’état à 17 caractères
+ok 1 - VIN-LCA-01 tronque toujours l’état à 17 caractères
+  ---
+  duration_ms: 2.018348
+  type: 'test'
+  ...
+# Subtest: VIN-LCA-02 les deux formulaires normalisent avant état et payload
+ok 2 - VIN-LCA-02 les deux formulaires normalisent avant état et payload
+  ---
+  duration_ms: 1.080075
+  type: 'test'
+  ...
+# Subtest: DEL-LCA-01 la remise conserve le consentement textuel sans exiger de fac-similé PNG
+ok 3 - DEL-LCA-01 la remise conserve le consentement textuel sans exiger de fac-similé PNG
+  ---
+  duration_ms: 0.55078
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 31.021205

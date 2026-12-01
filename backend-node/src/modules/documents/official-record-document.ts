@@ -3,7 +3,7 @@ import{documentPresentationValue}from'../../shared/business-labels.js';
 
 export type OfficialField={label:string;value:unknown};
 export type OfficialColumn={label:string;key:string;width:number;align?:'left'|'right'};
-export type OfficialRecordInput={identity:any;title:string;reference:string;dateLabel?:string;fields?:OfficialField[];sections?:Array<{title:string;fields:OfficialField[]}>;columns?:OfficialColumn[];rows?:Array<Record<string,unknown>>;signatureLabels?:string[];notice?:string};
+export type OfficialRecordInput={identity:any;title:string;reference:string;dateLabel?:string;fields?:OfficialField[];sections?:Array<{title:string;fields:OfficialField[]}>;columns?:OfficialColumn[];rows?:Array<Record<string,unknown>>;signatureLabels?:string[];notice?:string;longText?:{title:string;text:string}};
 const value=(raw:unknown)=>documentText(raw)||'—';
 
 export async function renderOfficialRecord(input:OfficialRecordInput){
@@ -16,5 +16,18 @@ export async function renderOfficialRecord(input:OfficialRecordInput){
   if(input.columns?.length){ensure(50);y=drawSection(doc,'DÉTAIL',y);const tableHeader=()=>{doc.rect(42,y,511,24).fill('#f1f5f9');let x=42;for(const column of input.columns!){doc.fillColor('#334155').font('Helvetica-Bold').fontSize(6.2).text(column.label,x+3,y+8,{width:column.width-6,align:column.align??'left',lineBreak:false});x+=column.width}y+=24};tableHeader();for(const row of input.rows??[]){if(y+23>725){y=newPage();y=drawSection(doc,'DÉTAIL — SUITE',y);tableHeader()}let x=42;for(const column of input.columns){doc.fillColor('#111827').font('Helvetica').fontSize(6.3).text(value(documentPresentationValue(column.label,row[column.key])),x+3,y+6,{width:column.width-6,height:13,align:column.align??'left',ellipsis:true});x+=column.width}doc.moveTo(42,y+21).lineTo(553,y+21).strokeColor('#e2e8f0').lineWidth(.35).stroke();y+=22}y+=10}
   if(input.notice){ensure(42);doc.roundedRect(42,y,511,34,3).fill('#f8fafc');doc.fillColor('#475569').font('Helvetica').fontSize(7).text(value(input.notice),51,y+9,{width:493,height:18});y+=44}
   if(input.signatureLabels?.length){ensure(105);y=drawSection(doc,'VALIDATIONS',y);const width=511/input.signatureLabels.length;input.signatureLabels.forEach((label,index)=>{const x=42+index*width;doc.rect(x,y,width,78).strokeColor('#cbd5e1').stroke();doc.fillColor('#64748b').font('Helvetica-Bold').fontSize(7).text(label,x+5,y+9,{width:width-10,align:'center'});doc.font('Helvetica').fontSize(6.5).text('Nom, date et signature',x+5,y+59,{width:width-10,align:'center'})});y+=88}
+  if(input.longText){
+   ensure(50);
+   y=drawSection(doc,input.longText.title,y);
+   const top=doc.page.margins.top,bottom=doc.page.margins.bottom;
+   const reserveFooter=()=>{doc.page.margins.bottom=doc.page.height-725;};
+   const decorateContinuation=()=>{reserveFooter();doc.y=drawSection(doc,`${input.longText!.title} — SUITE`,header());doc.x=42;doc.fillColor('#111827').font('Helvetica').fontSize(8);};
+   reserveFooter();
+   doc.on('pageAdded',decorateContinuation);
+   doc.fillColor('#111827').font('Helvetica').fontSize(8).text(input.longText.text,42,y,{width:511,lineGap:3});
+   doc.off('pageAdded',decorateContinuation);
+   const pages=doc.bufferedPageRange();
+   for(let index=0;index<pages.count;index++){doc.switchToPage(index);doc.page.margins.top=top;doc.page.margins.bottom=bottom;}
+  }
   drawDocumentFooter(doc,input.identity);doc.end()})
 }

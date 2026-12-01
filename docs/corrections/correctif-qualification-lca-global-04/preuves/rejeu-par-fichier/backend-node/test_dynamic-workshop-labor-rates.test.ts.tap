@@ -1,0 +1,46 @@
+TAP version 13
+# Subtest: BAREMES-01 migration 040 crée le référentiel et migre T1-T4 sans écraser
+ok 1 - BAREMES-01 migration 040 crée le référentiel et migre T1-T4 sans écraser
+  ---
+  duration_ms: 1.398528
+  type: 'test'
+  ...
+# Subtest: BAREMES-02 snapshots historiques sont additifs et non destructifs
+ok 2 - BAREMES-02 snapshots historiques sont additifs et non destructifs
+  ---
+  duration_ms: 0.413099
+  type: 'test'
+  ...
+# Subtest: BAREMES-03 résolution explicite concession puis agence sans suppression historique
+ok 3 - BAREMES-03 résolution explicite concession puis agence sans suppression historique
+  ---
+  duration_ms: 0.405056
+  type: 'test'
+  ...
+# Subtest: BAREMES-04 administration reste RBAC dynamique et refuse OWN collectif
+ok 4 - BAREMES-04 administration reste RBAC dynamique et refuse OWN collectif
+  ---
+  duration_ms: 0.311527
+  type: 'test'
+  ...
+# Subtest: BAREMES-05 SAV résout le tarif serveur et snapshotte identité code libellé
+ok 5 - BAREMES-05 SAV résout le tarif serveur et snapshotte identité code libellé
+  ---
+  duration_ms: 0.496984
+  type: 'test'
+  ...
+# Subtest: BAREMES-06 interfaces Paramètres et SAV consomment une collection dynamique
+ok 6 - BAREMES-06 interfaces Paramètres et SAV consomment une collection dynamique
+  ---
+  duration_ms: 0.296935
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 40.272046

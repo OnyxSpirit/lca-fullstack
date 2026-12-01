@@ -1,0 +1,70 @@
+TAP version 13
+# Subtest: JWT-01 session active authentifie puis charge uniquement la permission demandée
+ok 1 - JWT-01 session active authentifie puis charge uniquement la permission demandée
+  ---
+  duration_ms: 17.669893
+  type: 'test'
+  ...
+# Subtest: JWT-02 token valide sans session persistée est rejeté
+ok 2 - JWT-02 token valide sans session persistée est rejeté
+  ---
+  duration_ms: 1.773059
+  type: 'test'
+  ...
+# Subtest: JWT-03 session révoquée est rejetée
+ok 3 - JWT-03 session révoquée est rejetée
+  ---
+  duration_ms: 3.09249
+  type: 'test'
+  ...
+# Subtest: JWT-04 session expirée est rejetée
+ok 4 - JWT-04 session expirée est rejetée
+  ---
+  duration_ms: 1.473019
+  type: 'test'
+  ...
+# Subtest: JWT-05 JWT expiré malgré une session active est rejeté
+ok 5 - JWT-05 JWT expiré malgré une session active est rejeté
+  ---
+  duration_ms: 4.753662
+  type: 'test'
+  ...
+# Subtest: JWT-06 signature invalide est rejetée
+ok 6 - JWT-06 signature invalide est rejetée
+  ---
+  duration_ms: 6.480626
+  type: 'test'
+  ...
+# Subtest: JWT-07 sid appartenant à un autre utilisateur est rejeté
+ok 7 - JWT-07 sid appartenant à un autre utilisateur est rejeté
+  ---
+  duration_ms: 3.593622
+  type: 'test'
+  ...
+# Subtest: JWT-08 utilisateur authentifié sans permission atteint RBAC et reçoit 403
+ok 8 - JWT-08 utilisateur authentifié sans permission atteint RBAC et reçoit 403
+  ---
+  duration_ms: 11.770319
+  type: 'test'
+  ...
+# Subtest: JWT-09 le scope AGENCY reste borné et n’est jamais promu GLOBAL
+ok 9 - JWT-09 le scope AGENCY reste borné et n’est jamais promu GLOBAL
+  ---
+  duration_ms: 5.727031
+  type: 'test'
+  ...
+# Subtest: JWT-10 révoquer après émission invalide immédiatement le JWT
+ok 10 - JWT-10 révoquer après émission invalide immédiatement le JWT
+  ---
+  duration_ms: 12.507867
+  type: 'test'
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 10
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 143.843857

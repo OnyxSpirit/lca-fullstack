@@ -1,0 +1,34 @@
+TAP version 13
+# Subtest: la pagination cliente partage les tailles 10, 20, 50 et 100 et borne la page courante
+ok 1 - la pagination cliente partage les tailles 10, 20, 50 et 100 et borne la page courante
+  ---
+  duration_ms: 11.235054
+  type: 'test'
+  ...
+# Subtest: les cartes budgets RH sont limitées à quatre et indépendantes des dépenses
+ok 2 - les cartes budgets RH sont limitées à quatre et indépendantes des dépenses
+  ---
+  duration_ms: 1.092818
+  type: 'test'
+  ...
+# Subtest: les listes principales RH et Treasury utilisent des paginations indépendantes
+ok 3 - les listes principales RH et Treasury utilisent des paginations indépendantes
+  ---
+  duration_ms: 6.808272
+  type: 'test'
+  ...
+# Subtest: le formulaire de réservation distingue chargement, erreur, absence et compatibilité
+ok 4 - le formulaire de réservation distingue chargement, erreur, absence et compatibilité
+  ---
+  duration_ms: 3.480774
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 80.203213

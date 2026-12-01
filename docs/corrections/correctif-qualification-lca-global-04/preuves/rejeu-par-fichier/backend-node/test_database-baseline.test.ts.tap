@@ -1,0 +1,226 @@
+TAP version 13
+# Subtest: BASELINE-01 est unique, versionné 068 et non destructif
+ok 1 - BASELINE-01 est unique, versionné 068 et non destructif
+  ---
+  duration_ms: 3.948196
+  type: 'test'
+  ...
+# Subtest: BASELINE-02 représente les structures finales critiques
+ok 2 - BASELINE-02 représente les structures finales critiques
+  ---
+  duration_ms: 1.665042
+  type: 'test'
+  ...
+# Subtest: BASELINE-03 le seed est système, idempotent et sans secret ni donnée métier
+ok 3 - BASELINE-03 le seed est système, idempotent et sans secret ni donnée métier
+  ---
+  duration_ms: 1.411353
+  type: 'test'
+  ...
+# Subtest: BASELINE-04 toutes les permissions runtime littérales sont initialisées par seed ou migration future
+ok 4 - BASELINE-04 toutes les permissions runtime littérales sont initialisées par seed ou migration future
+  ---
+  duration_ms: 81.542745
+  type: 'test'
+  ...
+# Subtest: BASELINE-04B le seed absorbe les permissions système 034–048 encore utilisées
+ok 5 - BASELINE-04B le seed absorbe les permissions système 034–048 encore utilisées
+  ---
+  duration_ms: 1.683625
+  type: 'test'
+  ...
+# Subtest: BASELINE-05 détection fail-safe base neuve, versionnée et ambiguë
+ok 6 - BASELINE-05 détection fail-safe base neuve, versionnée et ambiguë
+  ---
+  duration_ms: 0.255847
+  type: 'test'
+  ...
+# Subtest: BASELINE-06 seules les migrations futures strictement supérieures à 033 sont exécutées
+ok 7 - BASELINE-06 seules les migrations futures strictement supérieures à 033 sont exécutées
+  ---
+  duration_ms: 0.708187
+  type: 'test'
+  ...
+# Subtest: BASELINE-06B fresh saute 034–069 mais une base historique 046 conserve les suivantes
+ok 8 - BASELINE-06B fresh saute 034–069 mais une base historique 046 conserve les suivantes
+  ---
+  duration_ms: 0.369874
+  type: 'test'
+  ...
+# Subtest: BOOTSTRAP-10 la baseline 071 et ses migrations additives forment une séquence continue
+ok 9 - BOOTSTRAP-10 la baseline 071 et ses migrations additives forment une séquence continue
+  ---
+  duration_ms: 1.798613
+  type: 'test'
+  ...
+# Subtest: BOOT-01/02 fresh baseline_001_071 ne rejoue rien et reste idempotente
+ok 10 - BOOT-01/02 fresh baseline_001_071 ne rejoue rien et reste idempotente
+  ---
+  duration_ms: 1.12178
+  type: 'test'
+  ...
+# Subtest: BOOT-03 historique baseline 48 + 49 applique 050 à 058
+ok 11 - BOOT-03 historique baseline 48 + 49 applique 050 à 058
+  ---
+  duration_ms: 0.447176
+  type: 'test'
+  ...
+# Subtest: BOOT-04 ligne 034 redondante sous baseline 48 reste sans effet
+ok 12 - BOOT-04 ligne 034 redondante sous baseline 48 reste sans effet
+  ---
+  duration_ms: 0.249599
+  type: 'test'
+  ...
+# Subtest: BOOT-05 FAILED_PARTIAL 035 couvert ne rend pas 035 candidate
+ok 13 - BOOT-05 FAILED_PARTIAL 035 couvert ne rend pas 035 candidate
+  ---
+  duration_ms: 0.169363
+  type: 'test'
+  ...
+# Subtest: BOOT-06 FAILED_PARTIAL 050 post-baseline reste une candidate bloquante
+ok 14 - BOOT-06 FAILED_PARTIAL 050 post-baseline reste une candidate bloquante
+  ---
+  duration_ms: 0.141138
+  type: 'test'
+  ...
+# Subtest: BOOT-07 sans baseline les lignes individuelles gouvernent normalement
+ok 15 - BOOT-07 sans baseline les lignes individuelles gouvernent normalement
+  ---
+  duration_ms: 0.151502
+  type: 'test'
+  ...
+# Subtest: BOOT-08 sans baseline FAILED_PARTIAL 035 reste une candidate bloquante
+ok 16 - BOOT-08 sans baseline FAILED_PARTIAL 035 reste une candidate bloquante
+  ---
+  duration_ms: 0.178475
+  type: 'test'
+  ...
+# Subtest: BOOT-09 baseline 51 applique seulement 052
+ok 17 - BOOT-09 baseline 51 applique seulement 052
+  ---
+  duration_ms: 0.182207
+  type: 'test'
+  ...
+# Subtest: BOOT-09B baseline 52 applique seulement 053
+ok 18 - BOOT-09B baseline 52 applique seulement 053
+  ---
+  duration_ms: 0.186355
+  type: 'test'
+  ...
+# Subtest: BOOT-09C baseline 53 applique 054 à 056
+ok 19 - BOOT-09C baseline 53 applique 054 à 056
+  ---
+  duration_ms: 0.176365
+  type: 'test'
+  ...
+# Subtest: BOOT-09D baseline 55 applique seulement 056
+ok 20 - BOOT-09D baseline 55 applique seulement 056
+  ---
+  duration_ms: 0.275236
+  type: 'test'
+  ...
+# Subtest: BOOT-10 baseline 60 tolère une trace individuelle redondante
+ok 21 - BOOT-10 baseline 60 tolère une trace individuelle redondante
+  ---
+  duration_ms: 0.175203
+  type: 'test'
+  ...
+# Subtest: BOOTSTRAP-05/06/07 les dérives checksum compatibles avertissent et les incompatibilités DDL bloquent
+ok 22 - BOOTSTRAP-05/06/07 les dérives checksum compatibles avertissent et les incompatibilités DDL bloquent
+  ---
+  duration_ms: 3.986099
+  type: 'test'
+  ...
+# Subtest: BASELINE-06C le provisioning T1–T4 est central, idempotent et raccordé à seed:admin
+ok 23 - BASELINE-06C le provisioning T1–T4 est central, idempotent et raccordé à seed:admin
+  ---
+  duration_ms: 0.37555
+  type: 'test'
+  ...
+# Subtest: BASELINE-07 Docker initialise un volume vide avec baseline puis seed uniquement
+ok 24 - BASELINE-07 Docker initialise un volume vide avec baseline puis seed uniquement
+  ---
+  duration_ms: 0.300475
+  type: 'test'
+  ...
+# Subtest: BASELINE-08 l’historique 001–033 reste traçable et la prochaine version est 034
+ok 25 - BASELINE-08 l’historique 001–033 reste traçable et la prochaine version est 034
+  ---
+  duration_ms: 0.581669
+  type: 'test'
+  ...
+# Subtest: BASELINE-09 le baseline est l’unique source consolidée active
+ok 26 - BASELINE-09 le baseline est l’unique source consolidée active
+  ---
+  duration_ms: 0.285066
+  type: 'test'
+  ...
+# Subtest: DB-UNIFY-01 aucune source active ne dépend de l’ancien backend Database
+ok 27 - DB-UNIFY-01 aucune source active ne dépend de l’ancien backend Database
+  ---
+  duration_ms: 77.845666
+  type: 'test'
+  ...
+# Subtest: DB-UNIFY-02 baseline chargé depuis backend-node/database/baseline
+ok 28 - DB-UNIFY-02 baseline chargé depuis backend-node/database/baseline
+  ---
+  duration_ms: 0.386224
+  type: 'test'
+  ...
+# Subtest: DB-UNIFY-03 seed chargé depuis backend-node/database/seeds
+ok 29 - DB-UNIFY-03 seed chargé depuis backend-node/database/seeds
+  ---
+  duration_ms: 0.19249
+  type: 'test'
+  ...
+# Subtest: DB-UNIFY-04 migrations futures chargées depuis backend-node/database/migrations
+ok 30 - DB-UNIFY-04 migrations futures chargées depuis backend-node/database/migrations
+  ---
+  duration_ms: 0.187902
+  type: 'test'
+  ...
+# Subtest: DB-UNIFY-05 les migrations 001–033 ne sont jamais candidates au runner
+ok 31 - DB-UNIFY-05 les migrations 001–033 ne sont jamais candidates au runner
+  ---
+  duration_ms: 0.288376
+  type: 'test'
+  ...
+# Subtest: DB-UNIFY-06 034 est reconnue comme prochaine migration
+ok 32 - DB-UNIFY-06 034 est reconnue comme prochaine migration
+  ---
+  duration_ms: 0.193411
+  type: 'test'
+  ...
+# Subtest: DB-UNIFY-07 Docker utilise uniquement backend-node/database
+ok 33 - DB-UNIFY-07 Docker utilise uniquement backend-node/database
+  ---
+  duration_ms: 0.166695
+  type: 'test'
+  ...
+# Subtest: DB-UNIFY-08 le backend Express ne dépend pas du dossier NestJS
+ok 34 - DB-UNIFY-08 le backend Express ne dépend pas du dossier NestJS
+  ---
+  duration_ms: 0.222408
+  type: 'test'
+  ...
+# Subtest: DB-UNIFY-09 la base ambiguë reste fail-safe
+ok 35 - DB-UNIFY-09 la base ambiguë reste fail-safe
+  ---
+  duration_ms: 0.292192
+  type: 'test'
+  ...
+# Subtest: DB-UNIFY-10 baseline et seed restent sans secret ni donnée métier
+ok 36 - DB-UNIFY-10 baseline et seed restent sans secret ni donnée métier
+  ---
+  duration_ms: 1.785212
+  type: 'test'
+  ...
+1..36
+# tests 36
+# suites 0
+# pass 36
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 228.877767

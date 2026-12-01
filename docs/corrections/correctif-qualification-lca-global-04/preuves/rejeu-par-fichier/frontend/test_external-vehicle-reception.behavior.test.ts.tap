@@ -1,0 +1,34 @@
+TAP version 13
+# Subtest: 14C.3 sépare les modes et filtre les véhicules selon leur origine
+ok 1 - 14C.3 sépare les modes et filtre les véhicules selon leur origine
+  ---
+  duration_ms: 49.78495
+  type: 'test'
+  ...
+# Subtest: 14C.3 recherche les candidats SAV et crée dans les référentiels centraux avec RBAC dynamique
+ok 2 - 14C.3 recherche les candidats SAV et crée dans les référentiels centraux avec RBAC dynamique
+  ---
+  duration_ms: 20.989423
+  type: 'test'
+  ...
+# Subtest: 14C.3 gère détection, création, association et conflits véhicule
+ok 3 - 14C.3 gère détection, création, association et conflits véhicule
+  ---
+  duration_ms: 22.201781
+  type: 'test'
+  ...
+# Subtest: 14C.3 conserve auto-sélection interne et création OR avec verrou pending
+ok 4 - 14C.3 conserve auto-sélection interne et création OR avec verrou pending
+  ---
+  duration_ms: 11.223768
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 151.321162

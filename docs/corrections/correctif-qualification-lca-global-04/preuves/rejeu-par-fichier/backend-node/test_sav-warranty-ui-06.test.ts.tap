@@ -1,0 +1,94 @@
+TAP version 13
+# Subtest: UI06-BE-01 PENDING accepte APPROVED FULL
+ok 1 - UI06-BE-01 PENDING accepte APPROVED FULL
+  ---
+  duration_ms: 23.151076
+  type: 'test'
+  ...
+# Subtest: UI06-BE-02 PENDING accepte APPROVED PARTIAL
+ok 2 - UI06-BE-02 PENDING accepte APPROVED PARTIAL
+  ---
+  duration_ms: 0.315282
+  type: 'test'
+  ...
+# Subtest: UI06-BE-03 PENDING accepte REJECTED avec motif
+ok 3 - UI06-BE-03 PENDING accepte REJECTED avec motif
+  ---
+  duration_ms: 11.418946
+  type: 'test'
+  ...
+# Subtest: UI06-BE-04 la décision, la date et l’auteur sont persistés
+ok 4 - UI06-BE-04 la décision, la date et l’auteur sont persistés
+  ---
+  duration_ms: 0.310424
+  type: 'test'
+  ...
+# Subtest: UI06-BE-05 une seconde décision contradictoire est refusée sous verrou
+ok 5 - UI06-BE-05 une seconde décision contradictoire est refusée sous verrou
+  ---
+  duration_ms: 0.266487
+  type: 'test'
+  ...
+# Subtest: UI06-BE-06 PENDING bloque la réception
+ok 6 - UI06-BE-06 PENDING bloque la réception
+  ---
+  duration_ms: 0.203155
+  type: 'test'
+  ...
+# Subtest: UI06-BE-07 APPROVED ne bloque pas la réception
+ok 7 - UI06-BE-07 APPROVED ne bloque pas la réception
+  ---
+  duration_ms: 0.377878
+  type: 'test'
+  ...
+# Subtest: UI06-BE-08 REJECTED ne bloque pas la réception
+ok 8 - UI06-BE-08 REJECTED ne bloque pas la réception
+  ---
+  duration_ms: 0.207975
+  type: 'test'
+  ...
+# Subtest: UI06-BE-09 l’API directe exige permission et scope
+ok 9 - UI06-BE-09 l’API directe exige permission et scope
+  ---
+  duration_ms: 0.510402
+  type: 'test'
+  ...
+# Subtest: UI06-BE-10 aucune allocation définitive n’est exigée à l’approbation
+ok 10 - UI06-BE-10 aucune allocation définitive n’est exigée à l’approbation
+  ---
+  duration_ms: 0.947415
+  type: 'test'
+  ...
+# Subtest: UI06-BE-11 REJECTED préserve le constructeur et ne modifie pas le contrat véhicule
+ok 11 - UI06-BE-11 REJECTED préserve le constructeur et ne modifie pas le contrat véhicule
+  ---
+  duration_ms: 0.257412
+  type: 'test'
+  ...
+# Subtest: UI06-BE-12 deux OR sont isolés par repair_order_id
+ok 12 - UI06-BE-12 deux OR sont isolés par repair_order_id
+  ---
+  duration_ms: 0.183234
+  type: 'test'
+  ...
+# Subtest: UI06-BE-13 le constructeur du dossier ne peut pas être substitué
+ok 13 - UI06-BE-13 le constructeur du dossier ne peut pas être substitué
+  ---
+  duration_ms: 0.180445
+  type: 'test'
+  ...
+# Subtest: UI06-BE-14 la réception appelle le verrou serveur
+ok 14 - UI06-BE-14 la réception appelle le verrou serveur
+  ---
+  duration_ms: 0.206493
+  type: 'test'
+  ...
+1..14
+# tests 14
+# suites 0
+# pass 14
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 560.527128

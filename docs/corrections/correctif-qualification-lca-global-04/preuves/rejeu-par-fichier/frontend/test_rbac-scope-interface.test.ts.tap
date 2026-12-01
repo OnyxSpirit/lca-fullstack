@@ -1,0 +1,40 @@
+TAP version 13
+# Subtest: RBAC-15 : l'interface consomme les scopes autorisés du backend
+ok 1 - RBAC-15 : l'interface consomme les scopes autorisés du backend
+  ---
+  duration_ms: 1.776081
+  type: 'test'
+  ...
+# Subtest: RBAC-08 : un scope incompatible est signalé sans remplacement silencieux
+ok 2 - RBAC-08 : un scope incompatible est signalé sans remplacement silencieux
+  ---
+  duration_ms: 0.471624
+  type: 'test'
+  ...
+# Subtest: RBAC-09..10 : la délégabilité est visible et bornée
+ok 3 - RBAC-09..10 : la délégabilité est visible et bornée
+  ---
+  duration_ms: 0.278847
+  type: 'test'
+  ...
+# Subtest: RBAC-SUPER-01 : le rôle système ne reçoit jamais les alertes métier
+ok 4 - RBAC-SUPER-01 : le rôle système ne reçoit jamais les alertes métier
+  ---
+  duration_ms: 0.288402
+  type: 'test'
+  ...
+# Subtest: RBAC-SUPER-02 : les rôles métier gardent la correction explicite
+ok 5 - RBAC-SUPER-02 : les rôles métier gardent la correction explicite
+  ---
+  duration_ms: 0.451267
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 31.12177

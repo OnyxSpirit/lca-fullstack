@@ -1,0 +1,40 @@
+TAP version 13
+# Subtest: RBAC-P1-01 modèle additif multi-agences et rôles par affectation
+ok 1 - RBAC-P1-01 modèle additif multi-agences et rôles par affectation
+  ---
+  duration_ms: 7.05428
+  type: 'test'
+  ...
+# Subtest: RBAC-P1-02 reprise déterministe sans duplication du rôle système
+ok 2 - RBAC-P1-02 reprise déterministe sans duplication du rôle système
+  ---
+  duration_ms: 0.428501
+  type: 'test'
+  ...
+# Subtest: RBAC-P1-03 endpoints authentifiés et permissions administratives explicites
+ok 3 - RBAC-P1-03 endpoints authentifiés et permissions administratives explicites
+  ---
+  duration_ms: 0.333387
+  type: 'test'
+  ...
+# Subtest: RBAC-P1-04 la phase 1 ne remplace pas le moteur RBAC courant
+ok 4 - RBAC-P1-04 la phase 1 ne remplace pas le moteur RBAC courant
+  ---
+  duration_ms: 3.390372
+  type: 'test'
+  ...
+# Subtest: RBAC-P1-05 les écritures historiques synchronisent le modèle préparatoire
+ok 5 - RBAC-P1-05 les écritures historiques synchronisent le modèle préparatoire
+  ---
+  duration_ms: 0.320145
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 321.635217

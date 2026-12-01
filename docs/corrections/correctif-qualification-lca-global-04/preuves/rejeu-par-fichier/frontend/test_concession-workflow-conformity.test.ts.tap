@@ -1,0 +1,40 @@
+TAP version 13
+# Subtest: RBAC personnel utilise des rôles métier propres à chaque agence
+ok 1 - RBAC personnel utilise des rôles métier propres à chaque agence
+  ---
+  duration_ms: 1.951125
+  type: 'test'
+  ...
+# Subtest: RBAC Comptable conserve la facturation sans exposition SAV
+ok 2 - RBAC Comptable conserve la facturation sans exposition SAV
+  ---
+  duration_ms: 0.629902
+  type: 'test'
+  ...
+# Subtest: les actions commerciales sont pilotées uniquement par les permissions dynamiques
+ok 3 - les actions commerciales sont pilotées uniquement par les permissions dynamiques
+  ---
+  duration_ms: 0.586757
+  type: 'test'
+  ...
+# Subtest: PAY double clic désactive immédiatement la validation et conserve une intention
+ok 4 - PAY double clic désactive immédiatement la validation et conserve une intention
+  ---
+  duration_ms: 14.115637
+  type: 'test'
+  ...
+# Subtest: VEH-SOLD stock actif par défaut, vues historiques et sélecteurs disponibles
+ok 5 - VEH-SOLD stock actif par défaut, vues historiques et sélecteurs disponibles
+  ---
+  duration_ms: 0.924594
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 253.451735

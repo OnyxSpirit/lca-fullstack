@@ -1,0 +1,172 @@
+TAP version 13
+# Subtest: G04-036 · absence de remise [750,null,null]
+ok 1 - G04-036 · absence de remise [750,null,null]
+  ---
+  duration_ms: 4.434383
+  type: 'test'
+  ...
+# Subtest: G04-037 · montant décimal transmis par un formulaire [750,"11.25",null]
+ok 2 - G04-037 · montant décimal transmis par un formulaire [750,"11.25",null]
+  ---
+  duration_ms: 0.241541
+  type: 'test'
+  ...
+# Subtest: G04-038 · pourcentage décimal et arrondi au centime [333.99,null,12.5]
+ok 3 - G04-038 · pourcentage décimal et arrondi au centime [333.99,null,12.5]
+  ---
+  duration_ms: 0.238653
+  type: 'test'
+  ...
+# Subtest: G04-039 · remise maximale au montant [750,750,null]
+ok 4 - G04-039 · remise maximale au montant [750,750,null]
+  ---
+  duration_ms: 0.203396
+  type: 'test'
+  ...
+# Subtest: G04-040 · pourcentage sur une ligne gratuite [0,null,40]
+ok 5 - G04-040 · pourcentage sur une ligne gratuite [0,null,40]
+  ---
+  duration_ms: 0.197875
+  type: 'test'
+  ...
+# Subtest: G04-041 · rejet base négative
+ok 6 - G04-041 · rejet base négative
+  ---
+  duration_ms: 0.989654
+  type: 'test'
+  ...
+# Subtest: G04-042 · rejet base infinie
+ok 7 - G04-042 · rejet base infinie
+  ---
+  duration_ms: 0.208388
+  type: 'test'
+  ...
+# Subtest: G04-043 · rejet pourcentage négatif
+ok 8 - G04-043 · rejet pourcentage négatif
+  ---
+  duration_ms: 0.21318
+  type: 'test'
+  ...
+# Subtest: G04-044 · rejet pourcentage non numérique
+ok 9 - G04-044 · rejet pourcentage non numérique
+  ---
+  duration_ms: 0.624384
+  type: 'test'
+  ...
+# Subtest: G04-045 · rejet montant non numérique
+ok 10 - G04-045 · rejet montant non numérique
+  ---
+  duration_ms: 0.665075
+  type: 'test'
+  ...
+# Subtest: G04-046 · rejet montant positif sur une ligne gratuite
+ok 11 - G04-046 · rejet montant positif sur une ligne gratuite
+  ---
+  duration_ms: 0.289504
+  type: 'test'
+  ...
+# Subtest: G04-047 · rejet modes simultanés avec montant zéro
+ok 12 - G04-047 · rejet modes simultanés avec montant zéro
+  ---
+  duration_ms: 0.155981
+  type: 'test'
+  ...
+# Subtest: G04-048 · document sans ligne [[],null,5]
+ok 13 - G04-048 · document sans ligne [[],null,5]
+  ---
+  duration_ms: 1.113073
+  type: 'test'
+  ...
+# Subtest: G04-049 · document de lignes gratuites [[0,0],null,50]
+ok 14 - G04-049 · document de lignes gratuites [[0,0],null,50]
+  ---
+  duration_ms: 0.329402
+  type: 'test'
+  ...
+# Subtest: G04-050 · ligne gratuite entre deux lignes facturées [[100,0,300],40,null]
+ok 15 - G04-050 · ligne gratuite entre deux lignes facturées [[100,0,300],40,null]
+  ---
+  duration_ms: 0.18141
+  type: 'test'
+  ...
+# Subtest: G04-051 · remise de cent pour cent répartie sur les lignes nettes [[30.01,0,50.06],null,100]
+ok 16 - G04-051 · remise de cent pour cent répartie sur les lignes nettes [[30.01,0,50.06],null,100]
+  ---
+  duration_ms: 0.127914
+  type: 'test'
+  ...
+# Subtest: G04-052 · remise fixe sur une seule ligne facturée [[0,72.12],2.25,null]
+ok 17 - G04-052 · remise fixe sur une seule ligne facturée [[0,72.12],2.25,null]
+  ---
+  duration_ms: 0.127653
+  type: 'test'
+  ...
+# Subtest: G04-053 · arrondi sur les deux lignes extrêmes [[0.01,0.01,0.01],0.02,null]
+ok 18 - G04-053 · arrondi sur les deux lignes extrêmes [[0.01,0.01,0.01],0.02,null]
+  ---
+  duration_ms: 0.23324
+  type: 'test'
+  ...
+# Subtest: G04-054 · un centime à parts égales [[5,5],0.01,null]
+ok 19 - G04-054 · un centime à parts égales [[5,5],0.01,null]
+  ---
+  duration_ms: 0.167802
+  type: 'test'
+  ...
+# Subtest: G04-055 · un centime pondéré sur la ligne majoritaire [[0.01,500],0.01,null]
+ok 20 - G04-055 · un centime pondéré sur la ligne majoritaire [[0.01,500],0.01,null]
+  ---
+  duration_ms: 0.125402
+  type: 'test'
+  ...
+# Subtest: G04-056 · pourcentage générant moins d’un demi-centime [[0.01],null,10]
+ok 21 - G04-056 · pourcentage générant moins d’un demi-centime [[0.01],null,10]
+  ---
+  duration_ms: 0.230993
+  type: 'test'
+  ...
+# Subtest: G04-057 · remise de centime après conversion des bases en centimes [[1.004,1.005],0.01,null]
+ok 22 - G04-057 · remise de centime après conversion des bases en centimes [[1.004,1.005],0.01,null]
+  ---
+  duration_ms: 0.153209
+  type: 'test'
+  ...
+# Subtest: G04-058 · remise sur une ligne exonérée {"quantity":2,"unitPrice":500,"discount":75,"taxMode":"TAX_EXEMPT","priceInputMode":"HT","taxRate":18.9}
+ok 23 - G04-058 · remise sur une ligne exonérée {"quantity":2,"unitPrice":500,"discount":75,"taxMode":"TAX_EXEMPT","priceInputMode":"HT","taxRate":18.9}
+  ---
+  duration_ms: 0.464639
+  type: 'test'
+  ...
+# Subtest: G04-059 · remise et TVA sur un prix TTC {"quantity":1,"unitPrice":120,"discount":12,"taxMode":"TAXABLE","priceInputMode":"TTC","taxRate":20}
+ok 24 - G04-059 · remise et TVA sur un prix TTC {"quantity":1,"unitPrice":120,"discount":12,"taxMode":"TAXABLE","priceInputMode":"TTC","taxRate":20}
+  ---
+  duration_ms: 0.167839
+  type: 'test'
+  ...
+# Subtest: G04-060 · TVA locale non entière après remise {"quantity":3,"unitPrice":49.95,"discount":0.03,"taxMode":"TAXABLE","priceInputMode":"HT","taxRate":18.9}
+ok 25 - G04-060 · TVA locale non entière après remise {"quantity":3,"unitPrice":49.95,"discount":0.03,"taxMode":"TAXABLE","priceInputMode":"HT","taxRate":18.9}
+  ---
+  duration_ms: 0.156431
+  type: 'test'
+  ...
+# Subtest: G04-061 · remise intégrale et TVA nulle {"quantity":2,"unitPrice":25,"discount":50,"taxMode":"TAXABLE","priceInputMode":"HT","taxRate":18.9}
+ok 26 - G04-061 · remise intégrale et TVA nulle {"quantity":2,"unitPrice":25,"discount":50,"taxMode":"TAXABLE","priceInputMode":"HT","taxRate":18.9}
+  ---
+  duration_ms: 0.127471
+  type: 'test'
+  ...
+# Subtest: G04-062 · consolidation fiscale des lignes taxable et exonérée après remise
+ok 27 - G04-062 · consolidation fiscale des lignes taxable et exonérée après remise
+  ---
+  duration_ms: 0.403341
+  type: 'test'
+  ...
+1..27
+# tests 27
+# suites 0
+# pass 27
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 52.125729

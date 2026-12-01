@@ -1,0 +1,16 @@
+TAP version 13
+# Subtest: REC-05 la recherche CRM envoie le terme exact et remplace la liste par l’état vide
+ok 1 - REC-05 la recherche CRM envoie le terme exact et remplace la liste par l’état vide
+  ---
+  duration_ms: 2748.055848
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2766.543932

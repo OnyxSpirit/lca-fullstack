@@ -1,0 +1,22 @@
+TAP version 13
+# Subtest: SAV-FINANCE-03 affiche les trois montants SAV absolus
+ok 1 - SAV-FINANCE-03 affiche les trois montants SAV absolus
+  ---
+  duration_ms: 4.025683
+  type: 'test'
+  ...
+# Subtest: SAV-FINANCE-03 présente et relie une facture Atelier à son vrai OR selon permission
+ok 2 - SAV-FINANCE-03 présente et relie une facture Atelier à son vrai OR selon permission
+  ---
+  duration_ms: 0.568838
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 70.091989

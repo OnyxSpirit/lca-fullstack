@@ -1,0 +1,16 @@
+TAP version 13
+# Subtest: B3.2 génère les cinq cas PDF avec et sans marques officielles
+ok 1 - B3.2 génère les cinq cas PDF avec et sans marques officielles
+  ---
+  duration_ms: 775.883979
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 789.860788

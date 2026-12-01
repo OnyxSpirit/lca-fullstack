@@ -1,0 +1,52 @@
+TAP version 13
+# Subtest: GET /customers/:id/360 renvoie 200 et des collections vides pour un particulier neuf
+ok 1 - GET /customers/:id/360 renvoie 200 et des collections vides pour un particulier neuf
+  ---
+  duration_ms: 84.295717
+  type: 'test'
+  ...
+# Subtest: GET /customers/:id/360 ouvre aussi une entreprise sans historique
+ok 2 - GET /customers/:id/360 ouvre aussi une entreprise sans historique
+  ---
+  duration_ms: 57.363763
+  type: 'test'
+  ...
+# Subtest: GET /customers/:id/360 renvoie 404 pour un client absent
+ok 3 - GET /customers/:id/360 renvoie 404 pour un client absent
+  ---
+  duration_ms: 12.105434
+  type: 'test'
+  ...
+# Subtest: GET /customers/:id/360 ne révèle pas un client hors agence
+ok 4 - GET /customers/:id/360 ne révèle pas un client hors agence
+  ---
+  duration_ms: 10.914036
+  type: 'test'
+  ...
+# Subtest: la vue 360 renvoie un véhicule lié à une vente sans doublon
+ok 5 - la vue 360 renvoie un véhicule lié à une vente sans doublon
+  ---
+  duration_ms: 22.06449
+  type: 'test'
+  ...
+# Subtest: la vue 360 renvoie un véhicule lié à un OR sans doublon
+ok 6 - la vue 360 renvoie un véhicule lié à un OR sans doublon
+  ---
+  duration_ms: 10.016114
+  type: 'test'
+  ...
+# Subtest: un véhicule relié simultanément à une vente et un OR reste unique
+ok 7 - un véhicule relié simultanément à une vente et un OR reste unique
+  ---
+  duration_ms: 11.678067
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 218.651106

@@ -1,0 +1,34 @@
+TAP version 13
+# Subtest: ACT-01 pagine les identifiants avant de charger les snapshots JSON
+ok 1 - ACT-01 pagine les identifiants avant de charger les snapshots JSON
+  ---
+  duration_ms: 25.098877
+  type: 'test'
+  ...
+# Subtest: ACT-02 produit un modèle métier français sans dump JSON
+ok 2 - ACT-02 produit un modèle métier français sans dump JSON
+  ---
+  duration_ms: 260.612904
+  type: 'test'
+  ...
+# Subtest: ACT-03 retire IP, masque selon les permissions métier et sépare liste/détail
+ok 3 - ACT-03 retire IP, masque selon les permissions métier et sépare liste/détail
+  ---
+  duration_ms: 0.395594
+  type: 'test'
+  ...
+# Subtest: ACT-04/06 ajoutent concession, anti-rebond et nouvelle tentative
+ok 4 - ACT-04/06 ajoutent concession, anti-rebond et nouvelle tentative
+  ---
+  duration_ms: 0.252628
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 407.613461

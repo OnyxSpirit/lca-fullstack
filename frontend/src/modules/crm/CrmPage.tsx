@@ -129,6 +129,7 @@ export const CrmPage: React.FC = () => {
     [scheduledAt, setScheduledAt] = useState(""),
     [appointmentDuration, setAppointmentDuration] = useState(30),
     [testDriveLead, setTestDriveLead] = useState<Lead | null>(null),
+    [saleLead, setSaleLead] = useState<Lead | null>(null),
     [saleQuotation, setSaleQuotation] = useState<Quotation | null>(null);
   const priorityToDb: Record<string, string> = {
     Basse: "low",
@@ -147,6 +148,7 @@ export const CrmPage: React.FC = () => {
     canUpdateQuotation = can("quotations.update"),
     canValidateQuotation = can("quotations.validate"),
     canCancelQuotation = can("quotations.cancel"),
+    canCreateSale = can("sales.create"),
     canConvertQuotation = can("quotations.convert") && can("sales.create");
   const salesUsers = useCrmTeamMembersQuery(canAssignLead).data ?? [];
   const priority =
@@ -1532,7 +1534,7 @@ export const CrmPage: React.FC = () => {
               canCreateProforma ||
               canUpdateStage ||
               canLoseLead ||
-              canConvertQuotation) && (
+              canCreateSale) && (
               <div className="flex flex-wrap items-center justify-end gap-2 pt-3 border-t border-slate-100">
                 {canCreateAppointment &&
                   canPlanCrmAppointment(selectedLead) && (
@@ -1582,8 +1584,9 @@ export const CrmPage: React.FC = () => {
                     </Button>
                   )}
                 {canCreateProforma &&
-                  selectedLead.stage !== "GAGNE" &&
-                  selectedLead.stage !== "PERDU" && (
+                  selectedLead.stage !== "PERDU" &&
+                  (selectedLead.stage !== "GAGNE" ||
+                    selectedLead.saleAssociation.state === "NONE") && (
                     <Button
                       size="sm"
                       onClick={() => navigate(`/proformas?opportunityId=${encodeURIComponent(selectedLead.opportunityId)}`)}
@@ -1603,6 +1606,16 @@ export const CrmPage: React.FC = () => {
                     Entrer en négociation
                   </Button>
                 )}
+                {canCreateSale &&
+                  selectedLead.opportunityId &&
+                  selectedLead.customerId &&
+                  selectedLead.stage !== "PERDU" &&
+                  selectedLead.saleAssociation.state === "NONE" &&
+                  !(canConvertQuotation && convertibleQuotation) && (
+                    <Button size="sm" variant="primary" onClick={() => setSaleLead(selectedLead)}>
+                      Créer une vente directe
+                    </Button>
+                  )}
                 {canConvertQuotation &&
                   selectedLead.saleAssociation.state === "NONE" &&
                   ["OFFRE", "NEGOCIATION", "GAGNE"].includes(
@@ -1625,14 +1638,6 @@ export const CrmPage: React.FC = () => {
                     >
                       Créer une vente
                     </Button>
-                  )}
-                {canConvertQuotation &&
-                  selectedLead.saleAssociation.state === "NONE" &&
-                  selectedLead.stage === "GAGNE" &&
-                  !quotations.length && (
-                    <span className="text-xs text-amber-700">
-                      Création indisponible : un devis éligible est obligatoire.
-                    </span>
                   )}
                 {canUpdateStage &&
                   canLoseLead &&
@@ -1935,14 +1940,15 @@ export const CrmPage: React.FC = () => {
         )}
       </Modal>
       <SaleWizardModal
-        isOpen={Boolean(saleQuotation)}
+        isOpen={Boolean(saleQuotation || saleLead)}
         onClose={() => {
           setSaleQuotation(null);
+          setSaleLead(null);
           setSelectedLead(null);
         }}
-        initialCustomerId={saleQuotation?.customerId}
+        initialCustomerId={saleQuotation?.customerId ?? saleLead?.customerId}
         initialVehicleId={saleQuotation?.vehicleId}
-        initialOpportunityId={saleQuotation?.opportunityId}
+        initialOpportunityId={saleQuotation?.opportunityId ?? saleLead?.opportunityId}
         initialQuotationId={saleQuotation?.id}
         initialDiscount={saleQuotation?.discountTotal}
       />

@@ -1,0 +1,142 @@
+TAP version 13
+# Subtest: 14C1-01 origine commerciale explicite et conservatrice
+ok 1 - 14C1-01 origine commerciale explicite et conservatrice
+  ---
+  duration_ms: 35.952471
+  type: 'test'
+  ...
+# Subtest: 14C1-02 stock commercial est indépendant de l’origine
+ok 2 - 14C1-02 stock commercial est indépendant de l’origine
+  ---
+  duration_ms: 0.303138
+  type: 'test'
+  ...
+# Subtest: 14C1-03 anciens véhicules restent visibles sans reclassification
+ok 3 - 14C1-03 anciens véhicules restent visibles sans reclassification
+  ---
+  duration_ms: 0.35857
+  type: 'test'
+  ...
+# Subtest: 14C1-04 VIN nullable mais unicité réelle conservée
+ok 4 - 14C1-04 VIN nullable mais unicité réelle conservée
+  ---
+  duration_ms: 0.26102
+  type: 'test'
+  ...
+# Subtest: 14C1-05 créations commerciale et atelier conservent un VIN alphanumérique strict
+ok 5 - 14C1-05 créations commerciale et atelier conservent un VIN alphanumérique strict
+  ---
+  duration_ms: 0.265232
+  type: 'test'
+  ...
+# Subtest: 14C1-06 catalogue optionnel avec identité minimale contrôlée
+ok 6 - 14C1-06 catalogue optionnel avec identité minimale contrôlée
+  ---
+  duration_ms: 16.919832
+  type: 'test'
+  ...
+# Subtest: 14C1-06B MySQL 8.4 n’associe pas le CHECK identité à une cascade de clé
+ok 7 - 14C1-06B MySQL 8.4 n’associe pas le CHECK identité à une cascade de clé
+  ---
+  duration_ms: 0.371658
+  type: 'test'
+  ...
+# Subtest: 14C1-06C MySQL 8.4 supprime puis recrée la FK dans deux ALTER distincts
+ok 8 - 14C1-06C MySQL 8.4 supprime puis recrée la FK dans deux ALTER distincts
+  ---
+  duration_ms: 0.347197
+  type: 'test'
+  ...
+# Subtest: 14C1-07 table de relations client véhicule présente
+ok 9 - 14C1-07 table de relations client véhicule présente
+  ---
+  duration_ms: 0.498167
+  type: 'test'
+  ...
+# Subtest: 14C1-08 plusieurs types de relation métier
+ok 10 - 14C1-08 plusieurs types de relation métier
+  ---
+  duration_ms: 0.706476
+  type: 'test'
+  ...
+# Subtest: 14C1-09 source de relation obligatoire
+ok 11 - 14C1-09 source de relation obligatoire
+  ---
+  duration_ms: 22.468873
+  type: 'test'
+  ...
+# Subtest: 14C1-10 doublon courant identique interdit
+ok 12 - 14C1-10 doublon courant identique interdit
+  ---
+  duration_ms: 0.224762
+  type: 'test'
+  ...
+# Subtest: 14C1-11 historique daté et cohérent
+ok 13 - 14C1-11 historique daté et cohérent
+  ---
+  duration_ms: 0.174827
+  type: 'test'
+  ...
+# Subtest: 14C1-12 plusieurs clients historiques restent possibles
+ok 14 - 14C1-12 plusieurs clients historiques restent possibles
+  ---
+  duration_ms: 0.240556
+  type: 'test'
+  ...
+# Subtest: 14C1-13 lectures Atelier conservent vente et ancien OR
+ok 15 - 14C1-13 lectures Atelier conservent vente et ancien OR
+  ---
+  duration_ms: 0.273554
+  type: 'test'
+  ...
+# Subtest: 14C1-14 fiche 360 conserve transition à trois sources
+ok 16 - 14C1-14 fiche 360 conserve transition à trois sources
+  ---
+  duration_ms: 0.212036
+  type: 'test'
+  ...
+# Subtest: 14C1-15 OR photographie origine et source
+ok 17 - 14C1-15 OR photographie origine et source
+  ---
+  duration_ms: 0.217434
+  type: 'test'
+  ...
+# Subtest: 14C1-16 stock, dashboard et export excluent le non commercial
+ok 18 - 14C1-16 stock, dashboard et export excluent le non commercial
+  ---
+  duration_ms: 0.298011
+  type: 'test'
+  ...
+# Subtest: 14C1-17 ventes refusent véhicule Atelier
+ok 19 - 14C1-17 ventes refusent véhicule Atelier
+  ---
+  duration_ms: 13.982865
+  type: 'test'
+  ...
+# Subtest: 14C1-18 devis refusent véhicule Atelier
+ok 20 - 14C1-18 devis refusent véhicule Atelier
+  ---
+  duration_ms: 0.166941
+  type: 'test'
+  ...
+# Subtest: 14C1-19 vente confirmée prouve seulement une origine inconnue
+ok 21 - 14C1-19 vente confirmée prouve seulement une origine inconnue
+  ---
+  duration_ms: 0.160074
+  type: 'test'
+  ...
+# Subtest: 14C1-20 baseline fraîche absorbe 070
+ok 22 - 14C1-20 baseline fraîche absorbe 070
+  ---
+  duration_ms: 0.420916
+  type: 'test'
+  ...
+1..22
+# tests 22
+# suites 0
+# pass 22
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 702.645902

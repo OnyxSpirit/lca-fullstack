@@ -1,0 +1,214 @@
+TAP version 13
+# Subtest: WL03-02 NOT_APPLICABLE conserve le SAV normal
+ok 1 - WL03-02 NOT_APPLICABLE conserve le SAV normal
+  ---
+  duration_ms: 5.540343
+  type: 'test'
+  ...
+# Subtest: WL03-03 ACTIVE valide est détecté automatiquement
+ok 2 - WL03-03 ACTIVE valide est détecté automatiquement
+  ---
+  duration_ms: 0.316243
+  type: 'test'
+  ...
+# Subtest: WL03-04 constructeur provient du snapshot
+ok 3 - WL03-04 constructeur provient du snapshot
+  ---
+  duration_ms: 0.240009
+  type: 'test'
+  ...
+# Subtest: WL03-05 conditions proviennent du snapshot
+ok 4 - WL03-05 conditions proviennent du snapshot
+  ---
+  duration_ms: 0.211717
+  type: 'test'
+  ...
+# Subtest: WL03-06 ACTIVE initialise Warranty V1
+ok 5 - WL03-06 ACTIVE initialise Warranty V1
+  ---
+  duration_ms: 1.059328
+  type: 'test'
+  ...
+# Subtest: WL03-07 demande automatique reste PENDING
+ok 6 - WL03-07 demande automatique reste PENDING
+  ---
+  duration_ms: 3.46845
+  type: 'test'
+  ...
+# Subtest: WL03-08 PENDING bloque réception
+ok 7 - WL03-08 PENDING bloque réception
+  ---
+  duration_ms: 0.405701
+  type: 'test'
+  ...
+# Subtest: WL03-09 API directe conserve le verrou PENDING
+ok 8 - WL03-09 API directe conserve le verrou PENDING
+  ---
+  duration_ms: 0.394518
+  type: 'test'
+  ...
+# Subtest: WL03-10 APPROVED autorise la suite
+ok 9 - WL03-10 APPROVED autorise la suite
+  ---
+  duration_ms: 0.517419
+  type: 'test'
+  ...
+# Subtest: WL03-11 REJECTED autorise le SAV hors prise en charge
+ok 10 - WL03-11 REJECTED autorise le SAV hors prise en charge
+  ---
+  duration_ms: 0.720136
+  type: 'test'
+  ...
+# Subtest: WL03-12 REJECTED ne modifie pas le contrat véhicule
+ok 11 - WL03-12 REJECTED ne modifie pas le contrat véhicule
+  ---
+  duration_ms: 0.266823
+  type: 'test'
+  ...
+# Subtest: WL03-13 un nouvel OR réévalue le contrat persistant
+ok 12 - WL03-13 un nouvel OR réévalue le contrat persistant
+  ---
+  duration_ms: 0.228061
+  type: 'test'
+  ...
+# Subtest: WL03-14 expiration par date
+ok 13 - WL03-14 expiration par date
+  ---
+  duration_ms: 0.189988
+  type: 'test'
+  ...
+# Subtest: WL03-15 dépassement kilométrique
+ok 14 - WL03-15 dépassement kilométrique
+  ---
+  duration_ms: 0.261377
+  type: 'test'
+  ...
+# Subtest: WL03-16 limite NULL sans comparaison à zéro
+ok 15 - WL03-16 limite NULL sans comparaison à zéro
+  ---
+  duration_ms: 0.171544
+  type: 'test'
+  ...
+# Subtest: WL03-17 kilométrage du diagnostic accepté autoritaire à la création
+ok 16 - WL03-17 kilométrage du diagnostic accepté autoritaire à la création
+  ---
+  duration_ms: 0.197191
+  type: 'test'
+  ...
+# Subtest: WL03-18 APPLICABLE non ACTIVE reste non éligible
+ok 17 - WL03-18 APPLICABLE non ACTIVE reste non éligible
+  ---
+  duration_ms: 2.80329
+  type: 'test'
+  ...
+# Subtest: WL03-19 UNDETERMINED distinct de NOT_COVERED
+ok 18 - WL03-19 UNDETERMINED distinct de NOT_COVERED
+  ---
+  duration_ms: 4.194937
+  type: 'test'
+  ...
+# Subtest: WL03-20 détail reconstruit contrat et demande
+ok 19 - WL03-20 détail reconstruit contrat et demande
+  ---
+  duration_ms: 0.238487
+  type: 'test'
+  ...
+# Subtest: WL03-21 anciens OR restent lisibles
+ok 20 - WL03-21 anciens OR restent lisibles
+  ---
+  duration_ms: 0.170566
+  type: 'test'
+  ...
+# Subtest: WL03-22 ancien PENDING conservé
+ok 21 - WL03-22 ancien PENDING conservé
+  ---
+  duration_ms: 0.15047
+  type: 'test'
+  ...
+# Subtest: WL03-23 ancien APPROVED conservé
+ok 22 - WL03-23 ancien APPROVED conservé
+  ---
+  duration_ms: 0.257271
+  type: 'test'
+  ...
+# Subtest: WL03-24 ancien REJECTED conservé
+ok 23 - WL03-24 ancien REJECTED conservé
+  ---
+  duration_ms: 0.251866
+  type: 'test'
+  ...
+# Subtest: WL03-25 paramètres constructeur non relus
+ok 24 - WL03-25 paramètres constructeur non relus
+  ---
+  duration_ms: 0.158498
+  type: 'test'
+  ...
+# Subtest: WL03-26 constructeur désactivé sans effet historique
+ok 25 - WL03-26 constructeur désactivé sans effet historique
+  ---
+  duration_ms: 0.203632
+  type: 'test'
+  ...
+# Subtest: WL03-27 véhicules isolés par vehicle_id
+ok 26 - WL03-27 véhicules isolés par vehicle_id
+  ---
+  duration_ms: 0.148588
+  type: 'test'
+  ...
+# Subtest: WL03-28 décisions isolées par repair_order_id
+ok 27 - WL03-28 décisions isolées par repair_order_id
+  ---
+  duration_ms: 0.235908
+  type: 'test'
+  ...
+# Subtest: WL03-29 RBAC et scope préservés
+ok 28 - WL03-29 RBAC et scope préservés
+  ---
+  duration_ms: 0.219332
+  type: 'test'
+  ...
+# Subtest: WL03-30 à 33 verrous SAV restent présents
+ok 29 - WL03-30 à 33 verrous SAV restent présents
+  ---
+  duration_ms: 0.315959
+  type: 'test'
+  ...
+# Subtest: WL03-34 FULL reste fonctionnel
+ok 30 - WL03-34 FULL reste fonctionnel
+  ---
+  duration_ms: 0.132843
+  type: 'test'
+  ...
+# Subtest: WL03-35 PARTIAL reste fonctionnel
+ok 31 - WL03-35 PARTIAL reste fonctionnel
+  ---
+  duration_ms: 0.121152
+  type: 'test'
+  ...
+# Subtest: WL03-36 créance constructeur reste fonctionnelle
+ok 32 - WL03-36 créance constructeur reste fonctionnelle
+  ---
+  duration_ms: 0.132814
+  type: 'test'
+  ...
+# Subtest: WL03-37 encaissement constructeur reste fonctionnel
+ok 33 - WL03-37 encaissement constructeur reste fonctionnel
+  ---
+  duration_ms: 0.134405
+  type: 'test'
+  ...
+# Subtest: WL03-38 reporting Warranty reste fonctionnel
+ok 34 - WL03-38 reporting Warranty reste fonctionnel
+  ---
+  duration_ms: 0.130623
+  type: 'test'
+  ...
+1..34
+# tests 34
+# suites 0
+# pass 34
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 230.004765

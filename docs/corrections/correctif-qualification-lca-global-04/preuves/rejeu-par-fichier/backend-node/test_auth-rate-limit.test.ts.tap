@@ -1,0 +1,88 @@
+TAP version 13
+# Subtest: RL1-RL4 login: passage sous seuil, blocage exact, JSON 429 et en-têtes standards
+ok 1 - RL1-RL4 login: passage sous seuil, blocage exact, JSON 429 et en-têtes standards
+  ---
+  duration_ms: 1427.875749
+  type: 'test'
+  ...
+# Subtest: RL5 login: la casse et les espaces ne permettent pas de changer de bucket
+ok 2 - RL5 login: la casse et les espaces ne permettent pas de changer de bucket
+  ---
+  duration_ms: 63.583662
+  type: 'test'
+  ...
+# Subtest: RL6 login: deux identifiants derrière le même NAT ont des petits quotas indépendants
+ok 3 - RL6 login: deux identifiants derrière le même NAT ont des petits quotas indépendants
+  ---
+  duration_ms: 111.625614
+  type: 'test'
+  ...
+# Subtest: RL7 login: le plafond IP bloque la rotation massive des identifiants
+ok 4 - RL7 login: le plafond IP bloque la rotation massive des identifiants
+  ---
+  duration_ms: 73.129554
+  type: 'test'
+  ...
+# Subtest: RL8-RL11 refresh: quota séparé, 429 JSON et en-têtes
+ok 5 - RL8-RL11 refresh: quota séparé, 429 JSON et en-têtes
+  ---
+  duration_ms: 73.348468
+  type: 'test'
+  ...
+# Subtest: RL12-RL14: expiration de fenêtre et stores indépendants après redémarrage
+ok 6 - RL12-RL14: expiration de fenêtre et stores indépendants après redémarrage
+  ---
+  duration_ms: 130.111899
+  type: 'test'
+  ...
+# Subtest: RL15-RL18: me/logout et les autres routes ne reçoivent aucun quota auth
+ok 7 - RL15-RL18: me/logout et les autres routes ne reçoivent aucun quota auth
+  ---
+  duration_ms: 65.596803
+  type: 'test'
+  ...
+# Subtest: RL19: le step-up possède un quota indépendant lié à l’acteur authentifié
+ok 8 - RL19: le step-up possède un quota indépendant lié à l’acteur authentifié
+  ---
+  duration_ms: 31.3565
+  type: 'test'
+  ...
+# Subtest: RL13/RL17/RL18: rotation, utilisateur actif et absence de journalisation sensible sont préservés
+ok 9 - RL13/RL17/RL18: rotation, utilisateur actif et absence de journalisation sensible sont préservés
+  ---
+  duration_ms: 9.543896
+  type: 'test'
+  ...
+# Subtest: P1-P2 accès direct: XFF forgé est ignoré et ne permet pas de tourner la clé
+ok 10 - P1-P2 accès direct: XFF forgé est ignoré et ne permet pas de tourner la clé
+  ---
+  duration_ms: 34.272326
+  type: 'test'
+  ...
+# Subtest: P3-P5 un proxy: la valeur ajoutée la plus à droite est la clé client
+ok 11 - P3-P5 un proxy: la valeur ajoutée la plus à droite est la clé client
+  ---
+  duration_ms: 42.213713
+  type: 'test'
+  ...
+# Subtest: P6-P8 deux proxies: Express ignore le préfixe forgé et retient le client observé par le proxy externe
+ok 12 - P6-P8 deux proxies: Express ignore le préfixe forgé et retient le client observé par le proxy externe
+  ---
+  duration_ms: 45.557342
+  type: 'test'
+  ...
+# Subtest: P5-P6 les clés IPv4 et IPv6 restent stables et distinctes via le proxy attendu
+ok 13 - P5-P6 les clés IPv4 et IPv6 restent stables et distinctes via le proxy attendu
+  ---
+  duration_ms: 30.875447
+  type: 'test'
+  ...
+1..13
+# tests 13
+# suites 0
+# pass 13
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2151.698274

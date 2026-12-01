@@ -1,0 +1,310 @@
+TAP version 13
+# Subtest: SAV-01 no view
+ok 1 - SAV-01 no view
+  ---
+  duration_ms: 2.804048
+  type: 'test'
+  ...
+# Subtest: SAV-02 OWN
+ok 2 - SAV-02 OWN
+  ---
+  duration_ms: 0.289366
+  type: 'test'
+  ...
+# Subtest: SAV-03 AGENCY
+ok 3 - SAV-03 AGENCY
+  ---
+  duration_ms: 0.25172
+  type: 'test'
+  ...
+# Subtest: SAV-04 CONCESSION refusé
+ok 4 - SAV-04 CONCESSION refusé
+  ---
+  duration_ms: 0.354204
+  type: 'test'
+  ...
+# Subtest: SAV-05 GLOBAL refusé
+ok 5 - SAV-05 GLOBAL refusé
+  ---
+  duration_ms: 0.34004
+  type: 'test'
+  ...
+# Subtest: SAV-06 no create
+ok 6 - SAV-06 no create
+  ---
+  duration_ms: 0.248708
+  type: 'test'
+  ...
+# Subtest: SAV-07 create out of scope
+ok 7 - SAV-07 create out of scope
+  ---
+  duration_ms: 0.419953
+  type: 'test'
+  ...
+# Subtest: SAV-08 no update
+ok 8 - SAV-08 no update
+  ---
+  duration_ms: 0.289286
+  type: 'test'
+  ...
+# Subtest: SAV-09 update OWN other advisor
+ok 9 - SAV-09 update OWN other advisor
+  ---
+  duration_ms: 0.574283
+  type: 'test'
+  ...
+# Subtest: SAV-10 no assign advisor
+ok 10 - SAV-10 no assign advisor
+  ---
+  duration_ms: 1.172915
+  type: 'test'
+  ...
+# Subtest: SAV-11 invalid advisor
+ok 11 - SAV-11 invalid advisor
+  ---
+  duration_ms: 0.360995
+  type: 'test'
+  ...
+# Subtest: SAV-12 no receive
+ok 12 - SAV-12 no receive
+  ---
+  duration_ms: 0.193306
+  type: 'test'
+  ...
+# Subtest: SAV-13 invalid transition
+ok 13 - SAV-13 invalid transition
+  ---
+  duration_ms: 1.19856
+  type: 'test'
+  ...
+# Subtest: SAV-14 no diagnose
+ok 14 - SAV-14 no diagnose
+  ---
+  duration_ms: 3.270891
+  type: 'test'
+  ...
+# Subtest: SAV-15 diagnosis != approval
+ok 15 - SAV-15 diagnosis != approval
+  ---
+  duration_ms: 0.373272
+  type: 'test'
+  ...
+# Subtest: SAV-16 no approve
+ok 16 - SAV-16 no approve
+  ---
+  duration_ms: 0.183274
+  type: 'test'
+  ...
+# Subtest: SAV-17 intervention without approval
+ok 17 - SAV-17 intervention without approval
+  ---
+  duration_ms: 0.154204
+  type: 'test'
+  ...
+# Subtest: SAV-18 no quality
+ok 18 - SAV-18 no quality
+  ---
+  duration_ms: 0.149273
+  type: 'test'
+  ...
+# Subtest: SAV-19 incomplete quality
+ok 19 - SAV-19 incomplete quality
+  ---
+  duration_ms: 0.195736
+  type: 'test'
+  ...
+# Subtest: SAV-20 no Billing create bypass
+ok 20 - SAV-20 no Billing create bypass
+  ---
+  duration_ms: 0.202414
+  type: 'test'
+  ...
+# Subtest: SAV-21 payment collection remains central
+ok 21 - SAV-21 payment collection remains central
+  ---
+  duration_ms: 9.235354
+  type: 'test'
+  ...
+# Subtest: SAV-22 financial details hidden
+ok 22 - SAV-22 financial details hidden
+  ---
+  duration_ms: 0.241452
+  type: 'test'
+  ...
+# Subtest: SAV-23 positive balance requires explicit scoped override
+ok 23 - SAV-23 positive balance requires explicit scoped override
+  ---
+  duration_ms: 0.161033
+  type: 'test'
+  ...
+# Subtest: SAV-24 no handover permission
+ok 24 - SAV-24 no handover permission
+  ---
+  duration_ms: 0.137908
+  type: 'test'
+  ...
+# Subtest: SAV-25 handover no commercial vehicle delivery
+ok 25 - SAV-25 handover no commercial vehicle delivery
+  ---
+  duration_ms: 0.149264
+  type: 'test'
+  ...
+# Subtest: SAV-26 no close
+ok 26 - SAV-26 no close
+  ---
+  duration_ms: 0.146083
+  type: 'test'
+  ...
+# Subtest: SAV-27 close before handover
+ok 27 - SAV-27 close before handover
+  ---
+  duration_ms: 0.140827
+  type: 'test'
+  ...
+# Subtest: SAV-28 closed immutable
+ok 28 - SAV-28 closed immutable
+  ---
+  duration_ms: 0.240607
+  type: 'test'
+  ...
+# Subtest: SAV-29 cancel terminal refused
+ok 29 - SAV-29 cancel terminal refused
+  ---
+  duration_ms: 0.206592
+  type: 'test'
+  ...
+# Subtest: SAV-30 DIRECTOR no bypass
+ok 30 - SAV-30 DIRECTOR no bypass
+  ---
+  duration_ms: 0.330295
+  type: 'test'
+  ...
+# Subtest: SAV-31 SERVICE_MANAGER no bypass
+ok 31 - SAV-31 SERVICE_MANAGER no bypass
+  ---
+  duration_ms: 0.265221
+  type: 'test'
+  ...
+# Subtest: SAV-32 SERVICE_ADVISOR no bypass
+ok 32 - SAV-32 SERVICE_ADVISOR no bypass
+  ---
+  duration_ms: 0.249276
+  type: 'test'
+  ...
+# Subtest: SAV-33 SUPER_ADMIN sans bypass
+ok 33 - SAV-33 SUPER_ADMIN sans bypass
+  ---
+  duration_ms: 13.388677
+  type: 'test'
+  ...
+# Subtest: SAV-34 unknown dynamic role
+ok 34 - SAV-34 unknown dynamic role
+  ---
+  duration_ms: 0.590811
+  type: 'test'
+  ...
+# Subtest: SAV-35 frontend hidden actions
+ok 35 - SAV-35 frontend hidden actions
+  ---
+  duration_ms: 0.280233
+  type: 'test'
+  ...
+# Subtest: SAV-36 direct API no bypass
+ok 36 - SAV-36 direct API no bypass
+  ---
+  duration_ms: 0.19731
+  type: 'test'
+  ...
+# Subtest: SAV-37 PDF document scope
+ok 37 - SAV-37 PDF document scope
+  ---
+  duration_ms: 0.264871
+  type: 'test'
+  ...
+# Subtest: SAV-38 customer 360 separation
+ok 38 - SAV-38 customer 360 separation
+  ---
+  duration_ms: 0.587309
+  type: 'test'
+  ...
+# Subtest: SAV-39 payment details separation
+ok 39 - SAV-39 payment details separation
+  ---
+  duration_ms: 0.181727
+  type: 'test'
+  ...
+# Subtest: SAV-40 transition history
+ok 40 - SAV-40 transition history
+  ---
+  duration_ms: 0.164134
+  type: 'test'
+  ...
+# Subtest: SAV-41 update cannot receive
+ok 41 - SAV-41 update cannot receive
+  ---
+  duration_ms: 14.335807
+  type: 'test'
+  ...
+# Subtest: SAV-42 update cannot handover
+ok 42 - SAV-42 update cannot handover
+  ---
+  duration_ms: 0.183501
+  type: 'test'
+  ...
+# Subtest: SAV-43 update cannot close
+ok 43 - SAV-43 update cannot close
+  ---
+  duration_ms: 0.147085
+  type: 'test'
+  ...
+# Subtest: SAV-44 update cannot cancel
+ok 44 - SAV-44 update cannot cancel
+  ---
+  duration_ms: 0.158757
+  type: 'test'
+  ...
+# Subtest: SAV-45 create cannot handover
+ok 45 - SAV-45 create cannot handover
+  ---
+  duration_ms: 0.154744
+  type: 'test'
+  ...
+# Subtest: SAV-46 assignments independent
+ok 46 - SAV-46 assignments independent
+  ---
+  duration_ms: 0.148664
+  type: 'test'
+  ...
+# Subtest: SAV-47 view masks amounts
+ok 47 - SAV-47 view masks amounts
+  ---
+  duration_ms: 0.192428
+  type: 'test'
+  ...
+# Subtest: SAV-48 stock movement requires Parts
+ok 48 - SAV-48 stock movement requires Parts
+  ---
+  duration_ms: 0.166293
+  type: 'test'
+  ...
+# Subtest: migration 030 est additive, idempotente et bootstrapée
+ok 49 - migration 030 est additive, idempotente et bootstrapée
+  ---
+  duration_ms: 0.241928
+  type: 'test'
+  ...
+# Subtest: navigation et Quick Action sont dynamiques
+ok 50 - navigation et Quick Action sont dynamiques
+  ---
+  duration_ms: 0.223244
+  type: 'test'
+  ...
+1..50
+# tests 50
+# suites 0
+# pass 50
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 615.692686

@@ -1,0 +1,40 @@
+TAP version 13
+# Subtest: RBAC-01..03 et 12..14 : amorçage ciblé, idempotent et durable
+ok 1 - RBAC-01..03 et 12..14 : amorçage ciblé, idempotent et durable
+  ---
+  duration_ms: 1.806337
+  type: 'test'
+  ...
+# Subtest: RBAC-04..08 : les scopes exposés suivent la politique métier
+ok 2 - RBAC-04..08 : les scopes exposés suivent la politique métier
+  ---
+  duration_ms: 6.724893
+  type: 'test'
+  ...
+# Subtest: RBAC-09..10 : délégation bornée et refus d'un acteur non autorisé
+ok 3 - RBAC-09..10 : délégation bornée et refus d'un acteur non autorisé
+  ---
+  duration_ms: 0.849462
+  type: 'test'
+  ...
+# Subtest: RBAC-15..17 : catalogue dynamique et permissions effectives
+ok 4 - RBAC-15..17 : catalogue dynamique et permissions effectives
+  ---
+  duration_ms: 5.787991
+  type: 'test'
+  ...
+# Subtest: RBAC-11 et 18..20 : protections historiques conservées
+ok 5 - RBAC-11 et 18..20 : protections historiques conservées
+  ---
+  duration_ms: 8.215449
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 323.146646

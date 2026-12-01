@@ -1,0 +1,70 @@
+TAP version 13
+# Subtest: DEL-SVC-01..07 catalogue configurable, désactivation et snapshots
+ok 1 - DEL-SVC-01..07 catalogue configurable, désactivation et snapshots
+  ---
+  duration_ms: 6.548618
+  type: 'test'
+  ...
+# Subtest: DEL-SVC-08..16 ressource Delivery et vraie facture complémentaire immuable
+ok 2 - DEL-SVC-08..16 ressource Delivery et vraie facture complémentaire immuable
+  ---
+  duration_ms: 1.567398
+  type: 'test'
+  ...
+# Subtest: DEL-SVC-09/10/47/48/49 provenance structurée et transaction atomique
+ok 3 - DEL-SVC-09/10/47/48/49 provenance structurée et transaction atomique
+  ---
+  duration_ms: 0.352586
+  type: 'test'
+  ...
+# Subtest: DEL-SVC-11/12/17..21 aucun faux paiement, Billing et Treasury réutilisés
+ok 4 - DEL-SVC-11/12/17..21 aucun faux paiement, Billing et Treasury réutilisés
+  ---
+  duration_ms: 3.808343
+  type: 'test'
+  ...
+# Subtest: DEL-SVC-22/23 devise et prix sont autoritaires côté backend
+ok 5 - DEL-SVC-22/23 devise et prix sont autoritaires côté backend
+  ---
+  duration_ms: 1.715583
+  type: 'test'
+  ...
+# Subtest: DEL-SVC-24..30 RBAC dynamique, scopes et SUPER_ADMIN canonique
+ok 6 - DEL-SVC-24..30 RBAC dynamique, scopes et SUPER_ADMIN canonique
+  ---
+  duration_ms: 1.359596
+  type: 'test'
+  ...
+# Subtest: DEL-SVC-31..35 idempotence, multiplicité et concurrence protégées
+ok 7 - DEL-SVC-31..35 idempotence, multiplicité et concurrence protégées
+  ---
+  duration_ms: 0.474826
+  type: 'test'
+  ...
+# Subtest: DEL-SVC-36..41 exposition agrégée et finalisation sérialisée
+ok 8 - DEL-SVC-36..41 exposition agrégée et finalisation sérialisée
+  ---
+  duration_ms: 0.395405
+  type: 'test'
+  ...
+# Subtest: DEL-SVC-42..46 PV informatif, GED, audit et realtime post-commit
+ok 9 - DEL-SVC-42..46 PV informatif, GED, audit et realtime post-commit
+  ---
+  duration_ms: 4.420357
+  type: 'test'
+  ...
+# Subtest: DEL-SVC-50 migration 061 et baseline convergent
+ok 10 - DEL-SVC-50 migration 061 et baseline convergent
+  ---
+  duration_ms: 1.201326
+  type: 'test'
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 10
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 106.593366

@@ -1,0 +1,112 @@
+TAP version 13
+# Subtest: WORKSTART-01 Warranty REJECTED sans session laisse la validation disponible
+ok 1 - WORKSTART-01 Warranty REJECTED sans session laisse la validation disponible
+  ---
+  duration_ms: 5.03134
+  type: 'test'
+  ...
+# Subtest: WORKSTART-02 Warranty APPROVED FULL sans session laisse la validation disponible
+ok 2 - WORKSTART-02 Warranty APPROVED FULL sans session laisse la validation disponible
+  ---
+  duration_ms: 6.058728
+  type: 'test'
+  ...
+# Subtest: WORKSTART-03 Warranty APPROVED PARTIAL sans session laisse la validation disponible
+ok 3 - WORKSTART-03 Warranty APPROVED PARTIAL sans session laisse la validation disponible
+  ---
+  duration_ms: 0.264479
+  type: 'test'
+  ...
+# Subtest: WORKSTART-04 absence de Warranty sans session laisse la validation disponible
+ok 4 - WORKSTART-04 absence de Warranty sans session laisse la validation disponible
+  ---
+  duration_ms: 0.221807
+  type: 'test'
+  ...
+# Subtest: WORKSTART-05 réception sans session ne vaut pas démarrage
+ok 5 - WORKSTART-05 réception sans session ne vaut pas démarrage
+  ---
+  duration_ms: 0.257697
+  type: 'test'
+  ...
+# Subtest: WORKSTART-06 diagnostic sans session ne vaut pas démarrage
+ok 6 - WORKSTART-06 diagnostic sans session ne vaut pas démarrage
+  ---
+  duration_ms: 0.186096
+  type: 'test'
+  ...
+# Subtest: WORKSTART-07 chiffrage sans session ne vaut pas démarrage
+ok 7 - WORKSTART-07 chiffrage sans session ne vaut pas démarrage
+  ---
+  duration_ms: 0.165445
+  type: 'test'
+  ...
+# Subtest: WORKSTART-08 affectation technicien sans session ne vaut pas démarrage
+ok 8 - WORKSTART-08 affectation technicien sans session ne vaut pas démarrage
+  ---
+  duration_ms: 0.18358
+  type: 'test'
+  ...
+# Subtest: WORKSTART-09 planification sans session ne vaut pas démarrage
+ok 9 - WORKSTART-09 planification sans session ne vaut pas démarrage
+  ---
+  duration_ms: 0.525445
+  type: 'test'
+  ...
+# Subtest: WORKSTART-10 préparation ou réservation de pièces sans session ne vaut pas démarrage
+ok 10 - WORKSTART-10 préparation ou réservation de pièces sans session ne vaut pas démarrage
+  ---
+  duration_ms: 5.588136
+  type: 'test'
+  ...
+# Subtest: WORKSTART-11 une session avec started_at vaut démarrage
+ok 11 - WORKSTART-11 une session avec started_at vaut démarrage
+  ---
+  duration_ms: 0.255361
+  type: 'test'
+  ...
+# Subtest: WORKSTART-12 une session démarrée puis en pause conserve la preuve historique
+ok 12 - WORKSTART-12 une session démarrée puis en pause conserve la preuve historique
+  ---
+  duration_ms: 0.17446
+  type: 'test'
+  ...
+# Subtest: WORKSTART-13 une session démarrée puis arrêtée conserve la preuve historique
+ok 13 - WORKSTART-13 une session démarrée puis arrêtée conserve la preuve historique
+  ---
+  duration_ms: 0.188063
+  type: 'test'
+  ...
+# Subtest: WORKSTART-14 time_entries seuls ne sont pas une preuve canonique
+ok 14 - WORKSTART-14 time_entries seuls ne sont pas une preuve canonique
+  ---
+  duration_ms: 0.324043
+  type: 'test'
+  ...
+# Subtest: WORKSTART-15 la preuve SQL est corrélée à l’OR demandé
+ok 15 - WORKSTART-15 la preuve SQL est corrélée à l’OR demandé
+  ---
+  duration_ms: 0.20376
+  type: 'test'
+  ...
+# Subtest: WORKSTART-16 les représentations SQL de zéro ne deviennent jamais vraies
+ok 16 - WORKSTART-16 les représentations SQL de zéro ne deviennent jamais vraies
+  ---
+  duration_ms: 2.776849
+  type: 'test'
+  ...
+# Subtest: WORKSTART-17 le workflow séquentiel reste faux jusqu’au démarrage explicite
+ok 17 - WORKSTART-17 le workflow séquentiel reste faux jusqu’au démarrage explicite
+  ---
+  duration_ms: 0.255085
+  type: 'test'
+  ...
+1..17
+# tests 17
+# suites 0
+# pass 17
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 482.297985

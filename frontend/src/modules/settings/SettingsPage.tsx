@@ -47,6 +47,7 @@ export const SettingsPage: React.FC = () => {
   const [agencyForm, setAgencyForm] = useState<AgencyInput>(emptyAgency);
   const [editedAgency, setEditedAgency] = useState<SettingsAgency | null>(null);
   const settings = useSettingsQuery(canView), concession = useCurrentConcessionQuery(canView), agencies = useSettingsAgenciesQuery(canViewAgencies);
+  const contractConcessionId = concession.data?.concessionId ?? concession.data?.id;
   const agencyPage=useClientPagination(agencies.data??[],undefined,'agence(s)');
   const updateSettings = useUpdateSettings(), updateConcession = useUpdateConcession(), logo=useDocumentLogo(), agencyActions = useAgencyActions();
   const addToast = useUiStore(s => s.addToast);
@@ -93,7 +94,7 @@ export const SettingsPage: React.FC = () => {
 
     {tab === 'suppliers' && <SettingsSectionBoundary><SuppliersSettings/></SettingsSectionBoundary>}
     {tab === 'vehicle-locations' && <SettingsSectionBoundary><VehicleLocationsSettings canManage={can('vehicles.assignments.manage')}/></SettingsSectionBoundary>}
-    {tab === 'contracts' && concession.data && <SettingsSectionBoundary><Card><CardHeader><div><CardTitle>Contrats</CardTitle><CardDescription>Configuration centralisée des types de contrats. Les affectations individuelles restent dans les fiches employés.</CardDescription></div></CardHeader><ContractTypesManager concessionId={concession.data.id} embedded/></Card></SettingsSectionBoundary>}
+    {tab === 'contracts' && contractConcessionId && <SettingsSectionBoundary><Card><CardHeader><div><CardTitle>Contrats</CardTitle><CardDescription>Configuration centralisée des types de contrats. Les affectations individuelles restent dans les fiches employés.</CardDescription></div></CardHeader><ContractTypesManager concessionId={contractConcessionId} embedded/></Card></SettingsSectionBoundary>}
 
     {tab === 'agencies' && <div className="space-y-4">{canManageAgencies&&<Card><CardHeader><div><CardTitle>Créer une agence</CardTitle><CardDescription>Les codes doivent être uniques dans la base.</CardDescription></div></CardHeader><form onSubmit={createAgency} className="grid gap-3 md:grid-cols-3">{agencyFields.map(({ key, label, placeholder, required }) => <label key={key} htmlFor={`create-agency-${key}`} className="text-xs font-semibold text-slate-700">{label}<input id={`create-agency-${key}`} required={required} className={`${field} mt-1`} placeholder={placeholder} value={String(agencyForm[key] ?? '')} onChange={e => setAgencyForm(current => ({ ...current, [key]: e.target.value }))} /></label>)}<div><Button type="submit" icon={<Plus className="h-4 w-4" />} loading={agencyActions.create.isPending}>Créer l’agence</Button></div></form></Card>}
       {agencies.isError && <Card className="border-red-200 text-sm text-red-700">{agencies.error instanceof Error ? agencies.error.message : 'Chargement impossible'}</Card>}

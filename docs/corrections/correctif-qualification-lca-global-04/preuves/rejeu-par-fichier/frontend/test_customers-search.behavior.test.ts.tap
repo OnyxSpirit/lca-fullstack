@@ -1,0 +1,16 @@
+TAP version 13
+# Subtest: la recherche conserve la saisie, appelle l’API et remplace réellement les résultats
+ok 1 - la recherche conserve la saisie, appelle l’API et remplace réellement les résultats
+  ---
+  duration_ms: 5081.499354
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5167.960453

@@ -1,0 +1,40 @@
+TAP version 13
+# Subtest: COM-RM-01 valide date et heure, explique le blocage et produit un instant ISO
+ok 1 - COM-RM-01 valide date et heure, explique le blocage et produit un instant ISO
+  ---
+  duration_ms: 8.099345
+  type: 'test'
+  ...
+# Subtest: RDV-03/04/07 interprète datetime-local explicitement dans le fuseau Africa/Brazzaville
+ok 2 - RDV-03/04/07 interprète datetime-local explicitement dans le fuseau Africa/Brazzaville
+  ---
+  duration_ms: 0.839124
+  type: 'test'
+  ...
+# Subtest: COM-RM-04 expose commercial, étape et priorité avec la permission dynamique et les envoie au backend
+ok 3 - COM-RM-04 expose commercial, étape et priorité avec la permission dynamique et les envoie au backend
+  ---
+  duration_ms: 7.082102
+  type: 'test'
+  ...
+# Subtest: COM-RM-05 conditionne la gestion d’équipe par crm.prospect.assign
+ok 4 - COM-RM-05 conditionne la gestion d’équipe par crm.prospect.assign
+  ---
+  duration_ms: 0.682761
+  type: 'test'
+  ...
+# Subtest: le devis exige quotations.validate, expose le PDF et conserve le propriétaire
+ok 5 - le devis exige quotations.validate, expose le PDF et conserve le propriétaire
+  ---
+  duration_ms: 5.939304
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 56.833439

@@ -1,0 +1,171 @@
+[
+  {
+    "step": "Réponse authentification",
+    "path": "/api/auth/login",
+    "status": 200
+  },
+  {
+    "step": "Réponse authentification",
+    "path": "/api/auth/2fa/challenge/setup",
+    "status": 200
+  },
+  {
+    "step": "Réponse authentification",
+    "path": "/api/auth/2fa/challenge/confirm",
+    "status": 200
+  },
+  {
+    "step": "Connexion officielle et enrôlement TOTP validés"
+  },
+  {
+    "step": "Réponse authentification",
+    "path": "/api/auth/me",
+    "status": 200
+  },
+  {
+    "step": "Réponse authentification",
+    "path": "/api/auth/me",
+    "status": 200
+  },
+  {
+    "step": "Réponse authentification",
+    "path": "/api/service-diagnostics/17/technicians",
+    "status": 200
+  },
+  {
+    "step": "Réponse authentification",
+    "path": "/api/service-diagnostics/17/pricing",
+    "status": 200
+  },
+  {
+    "step": "Affichage D02",
+    "width": 1440,
+    "documentWidth": 1440
+  },
+  {
+    "step": "Affichage D02",
+    "width": 1024,
+    "documentWidth": 1024
+  },
+  {
+    "step": "Affichage D02",
+    "width": 390,
+    "documentWidth": 390
+  },
+  {
+    "step": "Réponse authentification",
+    "path": "/api/service-diagnostics/17/open",
+    "status": 200
+  },
+  {
+    "step": "Réponse authentification",
+    "path": "/api/service-diagnostics/17/complete",
+    "status": 200
+  },
+  {
+    "step": "Réponse authentification",
+    "path": "/api/service-diagnostics/17/items",
+    "status": 201
+  },
+  {
+    "step": "Réponse authentification",
+    "path": "/api/service-diagnostics/17/pricing/validate",
+    "status": 200
+  },
+  {
+    "step": "Réponse authentification",
+    "path": "/api/service-diagnostics/17/issue",
+    "status": 200
+  },
+  {
+    "step": "Réponse authentification",
+    "path": "/api/service-diagnostics/17/invoice",
+    "status": 201
+  },
+  {
+    "step": "Réponse authentification",
+    "path": "/api/service-diagnostics/17/accept",
+    "status": 201
+  },
+  {
+    "step": "Réponse authentification",
+    "path": "/api/auth/me",
+    "status": 200
+  },
+  {
+    "step": "Facture autonome et OR après acceptation",
+    "diagnostic": "17",
+    "status": "ACCEPTED",
+    "quotation_number": "DEV-SAV-17-1796093764896",
+    "total": "29500.00",
+    "balance_due": "29500.00",
+    "repair_order_id": null,
+    "workflow_step": "OR01",
+    "diagnostic_deduction_ht": "0.00",
+    "diagnostic_deduction_source_id": null,
+    "estimated_total": "118000.00"
+  },
+  {
+    "step": "Demande interne créée par l’acceptation du devis",
+    "repairOrderId": "5",
+    "requestId": "5",
+    "quantity": 4
+  },
+  {
+    "step": "Réponse authentification",
+    "path": "/api/auth/me",
+    "status": 200
+  },
+  {
+    "step": "Approvisionnement et réception de la référence demandée",
+    "purchaseId": "11",
+    "repairOrderId": "5",
+    "quantity": 4
+  },
+  {
+    "step": "Échec réseau",
+    "path": "/api/parts",
+    "error": "net::ERR_ABORTED"
+  },
+  {
+    "step": "Échec réseau",
+    "path": "/api/parts",
+    "error": "net::ERR_ABORTED"
+  },
+  {
+    "step": "Échec réseau",
+    "path": "/api/purchase-orders",
+    "error": "net::ERR_ABORTED"
+  },
+  {
+    "step": "Échec réseau",
+    "path": "/api/parts",
+    "error": "net::ERR_ABORTED"
+  },
+  {
+    "step": "Échec réseau",
+    "path": "/api/purchase-orders",
+    "error": "net::ERR_ABORTED"
+  },
+  {
+    "step": "Réponse authentification",
+    "path": "/api/auth/me",
+    "status": 200
+  },
+  {
+    "step": "Préparation, remise au SAV et réception interne vérifiées",
+    "requestId": "5",
+    "quantity_prepared": "4.00",
+    "quantity_delivered": "4.00",
+    "quantity_received": "4.00"
+  },
+  {
+    "step": "Réponse authentification",
+    "path": "/api/auth/me",
+    "status": 200
+  },
+  {
+    "step": "OR02",
+    "repairOrderId": "5"
+  }
+]

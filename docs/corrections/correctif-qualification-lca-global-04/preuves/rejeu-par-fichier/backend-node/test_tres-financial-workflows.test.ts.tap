@@ -1,0 +1,40 @@
+TAP version 13
+# Subtest: TRES-01..08 budgets, correction et rallonges pilotés par permissions
+ok 1 - TRES-01..08 budgets, correction et rallonges pilotés par permissions
+  ---
+  duration_ms: 155.784418
+  type: 'test'
+  ...
+# Subtest: TRES-09..14 workflow et concurrence des réservations
+ok 2 - TRES-09..14 workflow et concurrence des réservations
+  ---
+  duration_ms: 54.117481
+  type: 'test'
+  ...
+# Subtest: TRES-15..20 décaissement protégé et cycle du reliquat
+ok 3 - TRES-15..20 décaissement protégé et cycle du reliquat
+  ---
+  duration_ms: 27.349214
+  type: 'test'
+  ...
+# Subtest: TRES-21..23 annulation, expiration et clôture
+ok 4 - TRES-21..23 annulation, expiration et clôture
+  ---
+  duration_ms: 23.271622
+  type: 'test'
+  ...
+# Subtest: TRES-24..30 RBAC, scopes, idempotence, rollback, soldes et source unique
+ok 5 - TRES-24..30 RBAC, scopes, idempotence, rollback, soldes et source unique
+  ---
+  duration_ms: 40.050357
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 747.214989

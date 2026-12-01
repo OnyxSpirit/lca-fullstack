@@ -1,0 +1,383 @@
+TAP version 13
+# Subtest: RBAC-PERMISSION-RECETTE-03 — matrice runtime Stock véhicules
+    # Subtest: agences de création OWN
+    ok 1 - agences de création OWN
+      ---
+      duration_ms: 323.099293
+      type: 'test'
+      ...
+    # Subtest: agences de création AGENCY
+    ok 2 - agences de création AGENCY
+      ---
+      duration_ms: 213.610273
+      type: 'test'
+      ...
+    # Subtest: vehicles.view OWN: liste, total, KPI, filtres et recherche
+    ok 3 - vehicles.view OWN: liste, total, KPI, filtres et recherche
+      ---
+      duration_ms: 38.182443
+      type: 'test'
+      ...
+    # Subtest: vehicles.view AGENCY: liste, total, KPI, filtres et recherche
+    ok 4 - vehicles.view AGENCY: liste, total, KPI, filtres et recherche
+      ---
+      duration_ms: 191.872774
+      type: 'test'
+      ...
+    # Subtest: vehicles.view AGENCY: détail 11
+    ok 5 - vehicles.view AGENCY: détail 11
+      ---
+      duration_ms: 93.295897
+      type: 'test'
+      ...
+    # Subtest: vehicles.view AGENCY: détail 12
+    ok 6 - vehicles.view AGENCY: détail 12
+      ---
+      duration_ms: 41.366006
+      type: 'test'
+      ...
+    # Subtest: vehicles.view AGENCY: détail 21
+    ok 7 - vehicles.view AGENCY: détail 21
+      ---
+      duration_ms: 17.80395
+      type: 'test'
+      ...
+    # Subtest: vehicles.create OWN: agence 11
+    ok 8 - vehicles.create OWN: agence 11
+      ---
+      duration_ms: 82.50659
+      type: 'test'
+      ...
+    # Subtest: vehicles.create OWN: agence 12
+    ok 9 - vehicles.create OWN: agence 12
+      ---
+      duration_ms: 13.358587
+      type: 'test'
+      ...
+    # Subtest: vehicles.create OWN: agence 21
+    ok 10 - vehicles.create OWN: agence 21
+      ---
+      duration_ms: 21.647189
+      type: 'test'
+      ...
+[GED] document généré {
+  sourceKey: 'vehicle-movement:5000:posted:v1',
+  documentId: '9902',
+  entityType: 'vehicle_movement',
+  entityId: '5000'
+}
+    # Subtest: vehicles.create AGENCY: agence 11
+    ok 11 - vehicles.create AGENCY: agence 11
+      ---
+      duration_ms: 305.995321
+      type: 'test'
+      ...
+    # Subtest: vehicles.create AGENCY: agence 12
+    ok 12 - vehicles.create AGENCY: agence 12
+      ---
+      duration_ms: 30.70824
+      type: 'test'
+      ...
+    # Subtest: vehicles.create AGENCY: agence 21
+    ok 13 - vehicles.create AGENCY: agence 21
+      ---
+      duration_ms: 70.214397
+      type: 'test'
+      ...
+    # Subtest: vehicles.create OWN ne doit rien persister avant son refus NON APPLICABLE
+    ok 14 - vehicles.create OWN ne doit rien persister avant son refus NON APPLICABLE
+      ---
+      duration_ms: 37.67801
+      type: 'test'
+      ...
+    # Subtest: vehicles.create ne doit pas accepter un prix d’achat sans vehicles.financials.view
+    ok 15 - vehicles.create ne doit pas accepter un prix d’achat sans vehicles.financials.view
+      ---
+      duration_ms: 40.578105
+      type: 'test'
+      ...
+    # Subtest: vehicles.create refuse les anciennes natures demo et courtesy
+    ok 16 - vehicles.create refuse les anciennes natures demo et courtesy
+      ---
+      duration_ms: 114.693133
+      type: 'test'
+      ...
+    # Subtest: vehicles.update OWN: 11
+    ok 17 - vehicles.update OWN: 11
+      ---
+      duration_ms: 49.444867
+      type: 'test'
+      ...
+    # Subtest: vehicles.update OWN: 12
+    ok 18 - vehicles.update OWN: 12
+      ---
+      duration_ms: 28.045682
+      type: 'test'
+      ...
+    # Subtest: vehicles.update OWN: 21
+    ok 19 - vehicles.update OWN: 21
+      ---
+      duration_ms: 29.899498
+      type: 'test'
+      ...
+    # Subtest: vehicles.update AGENCY: 11
+    ok 20 - vehicles.update AGENCY: 11
+      ---
+      duration_ms: 68.006523
+      type: 'test'
+      ...
+    # Subtest: vehicles.update AGENCY: 12
+    ok 21 - vehicles.update AGENCY: 12
+      ---
+      duration_ms: 43.981855
+      type: 'test'
+      ...
+    # Subtest: vehicles.update AGENCY: 21
+    ok 22 - vehicles.update AGENCY: 21
+      ---
+      duration_ms: 12.036978
+      type: 'test'
+      ...
+    # Subtest: vehicles.status.update OWN: 11
+    ok 23 - vehicles.status.update OWN: 11
+      ---
+      duration_ms: 21.194525
+      type: 'test'
+      ...
+    # Subtest: vehicles.status.update OWN: 12
+    ok 24 - vehicles.status.update OWN: 12
+      ---
+      duration_ms: 9.321682
+      type: 'test'
+      ...
+    # Subtest: vehicles.status.update OWN: 21
+    ok 25 - vehicles.status.update OWN: 21
+      ---
+      duration_ms: 7.893475
+      type: 'test'
+      ...
+    # Subtest: vehicles.status.update AGENCY: 11
+    ok 26 - vehicles.status.update AGENCY: 11
+      ---
+      duration_ms: 17.547977
+      type: 'test'
+      ...
+    # Subtest: vehicles.status.update AGENCY: 12
+    ok 27 - vehicles.status.update AGENCY: 12
+      ---
+      duration_ms: 30.395964
+      type: 'test'
+      ...
+    # Subtest: vehicles.status.update AGENCY: 21
+    ok 28 - vehicles.status.update AGENCY: 21
+      ---
+      duration_ms: 43.838
+      type: 'test'
+      ...
+    # Subtest: vehicles.images.manage OWN: 11
+    ok 29 - vehicles.images.manage OWN: 11
+      ---
+      duration_ms: 17.075371
+      type: 'test'
+      ...
+    # Subtest: vehicles.images.manage OWN: 12
+    ok 30 - vehicles.images.manage OWN: 12
+      ---
+      duration_ms: 15.235175
+      type: 'test'
+      ...
+    # Subtest: vehicles.images.manage OWN: 21
+    ok 31 - vehicles.images.manage OWN: 21
+      ---
+      duration_ms: 17.693454
+      type: 'test'
+      ...
+    # Subtest: vehicles.images.manage AGENCY: 11
+    ok 32 - vehicles.images.manage AGENCY: 11
+      ---
+      duration_ms: 21.048845
+      type: 'test'
+      ...
+    # Subtest: vehicles.images.manage AGENCY: 12
+    ok 33 - vehicles.images.manage AGENCY: 12
+      ---
+      duration_ms: 33.662041
+      type: 'test'
+      ...
+    # Subtest: vehicles.images.manage AGENCY: 21
+    ok 34 - vehicles.images.manage AGENCY: 21
+      ---
+      duration_ms: 20.775512
+      type: 'test'
+      ...
+    # Subtest: DELETE /api/vehicles/:id ne permet aucun archivage
+    ok 35 - DELETE /api/vehicles/:id ne permet aucun archivage
+      ---
+      duration_ms: 166.243918
+      type: 'test'
+      ...
+    # Subtest: DELETE /api/vehicles/:id ne permet aucun archivage
+    ok 36 - DELETE /api/vehicles/:id ne permet aucun archivage
+      ---
+      duration_ms: 158.363791
+      type: 'test'
+      ...
+    # Subtest: PATCH /api/vehicles/:id/images/order n’est plus exposée
+    ok 37 - PATCH /api/vehicles/:id/images/order n’est plus exposée
+      ---
+      duration_ms: 52.072196
+      type: 'test'
+      ...
+    # Subtest: vehicles.images.manage delete AGENCY: parent 11
+    ok 38 - vehicles.images.manage delete AGENCY: parent 11
+      ---
+      duration_ms: 82.542887
+      type: 'test'
+      ...
+    # Subtest: vehicles.images.manage delete AGENCY: parent 12
+    ok 39 - vehicles.images.manage delete AGENCY: parent 12
+      ---
+      duration_ms: 10.294115
+      type: 'test'
+      ...
+    # Subtest: vehicles.images.manage delete AGENCY: parent 21
+    ok 40 - vehicles.images.manage delete AGENCY: parent 21
+      ---
+      duration_ms: 31.048702
+      type: 'test'
+      ...
+    # Subtest: données financières: absence de vehicles.financials.view masque la lecture et ignore la modification
+    ok 41 - données financières: absence de vehicles.financials.view masque la lecture et ignore la modification
+      ---
+      duration_ms: 22.474645
+      type: 'test'
+      ...
+    # Subtest: données financières: permission présente expose et permet la modification dans l’intersection AGENCY
+    ok 42 - données financières: permission présente expose et permet la modification dans l’intersection AGENCY
+      ---
+      duration_ms: 24.253654
+      type: 'test'
+      ...
+    # Subtest: données financières: le scope financier AGENCY ne doit pas autoriser une écriture A2 via update CONCESSION
+    ok 43 - données financières: le scope financier AGENCY ne doit pas autoriser une écriture A2 via update CONCESSION
+      ---
+      duration_ms: 6.765617
+      type: 'test'
+      ...
+    # Subtest: intersection update=CONCESSION finance=AGENCY cible=11
+    ok 44 - intersection update=CONCESSION finance=AGENCY cible=11
+      ---
+      duration_ms: 10.109408
+      type: 'test'
+      ...
+    # Subtest: intersection update=CONCESSION finance=CONCESSION cible=12
+    ok 45 - intersection update=CONCESSION finance=CONCESSION cible=12
+      ---
+      duration_ms: 6.224995
+      type: 'test'
+      ...
+    # Subtest: intersection update=GLOBAL finance=CONCESSION cible=21
+    ok 46 - intersection update=GLOBAL finance=CONCESSION cible=21
+      ---
+      duration_ms: 27.512113
+      type: 'test'
+      ...
+    # Subtest: intersection update=GLOBAL finance=GLOBAL cible=21
+    ok 47 - intersection update=GLOBAL finance=GLOBAL cible=21
+      ---
+      duration_ms: 17.142759
+      type: 'test'
+      ...
+[GED] document généré {
+  sourceKey: 'vehicle-movement:5000:posted:v1',
+  documentId: '9902',
+  entityType: 'vehicle_movement',
+  entityId: '5000'
+}
+    # Subtest: intersection create=AGENCY finance=AGENCY cible=11
+    ok 48 - intersection create=AGENCY finance=AGENCY cible=11
+      ---
+      duration_ms: 204.545026
+      type: 'test'
+      ...
+    # Subtest: intersection create=CONCESSION finance=AGENCY cible=12
+    ok 49 - intersection create=CONCESSION finance=AGENCY cible=12
+      ---
+      duration_ms: 68.12593
+      type: 'test'
+      ...
+    # Subtest: intersection create=CONCESSION finance=CONCESSION cible=12
+    ok 50 - intersection create=CONCESSION finance=CONCESSION cible=12
+      ---
+      duration_ms: 17.868522
+      type: 'test'
+      ...
+    # Subtest: intersection create=GLOBAL finance=CONCESSION cible=21
+    ok 51 - intersection create=GLOBAL finance=CONCESSION cible=21
+      ---
+      duration_ms: 20.942012
+      type: 'test'
+      ...
+    # Subtest: intersection create=GLOBAL finance=GLOBAL cible=21
+    ok 52 - intersection create=GLOBAL finance=GLOBAL cible=21
+      ---
+      duration_ms: 31.151601
+      type: 'test'
+      ...
+    # Subtest: vehicles.assign_agency AGENCY: 11 -> 12
+    ok 53 - vehicles.assign_agency AGENCY: 11 -> 12
+      ---
+      duration_ms: 11.895481
+      type: 'test'
+      ...
+    # Subtest: vehicles.assign_agency AGENCY: 11 -> 21
+    ok 54 - vehicles.assign_agency AGENCY: 11 -> 21
+      ---
+      duration_ms: 7.304193
+      type: 'test'
+      ...
+    # Subtest: vehicles.assign_agency AGENCY: 12 -> 11
+    ok 55 - vehicles.assign_agency AGENCY: 12 -> 11
+      ---
+      duration_ms: 11.5066
+      type: 'test'
+      ...
+    # Subtest: vehicles.assign_agency AGENCY: 21 -> 11
+    ok 56 - vehicles.assign_agency AGENCY: 21 -> 11
+      ---
+      duration_ms: 5.647776
+      type: 'test'
+      ...
+    # Subtest: vehicles.assign_agency rollback si le mouvement échoue après UPDATE
+    ok 57 - vehicles.assign_agency rollback si le mouvement échoue après UPDATE
+      ---
+      duration_ms: 10.936051
+      type: 'test'
+      ...
+    # Subtest: ancien scope CONCESSION est refusé avant accès véhicule
+    ok 58 - ancien scope CONCESSION est refusé avant accès véhicule
+      ---
+      duration_ms: 10.46665
+      type: 'test'
+      ...
+    # Subtest: ancien scope GLOBAL est refusé avant accès véhicule
+    ok 59 - ancien scope GLOBAL est refusé avant accès véhicule
+      ---
+      duration_ms: 29.535445
+      type: 'test'
+      ...
+    1..59
+ok 1 - RBAC-PERMISSION-RECETTE-03 — matrice runtime Stock véhicules
+  ---
+  duration_ms: 3200.676673
+  type: 'suite'
+  ...
+1..1
+# tests 59
+# suites 1
+# pass 59
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3367.341436

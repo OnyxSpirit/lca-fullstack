@@ -1,0 +1,40 @@
+TAP version 13
+# [GED] document généré {
+#   sourceKey: 'part-quotation:12:issued:v1',
+#   documentId: '85',
+#   entityType: 'customer',
+#   entityId: '69'
+# }
+# [GED] document généré {
+#   sourceKey: 'parts-purchase-receipt:12:finalized:v1',
+#   documentId: '86',
+#   entityType: 'purchase_order_receipt',
+#   entityId: '12'
+# }
+# {"id":"APPRO-006","status":409,"stock":[2,0]}
+# {"id":"APPRO-008","statuses":[201,409],"reservations":1,"stock":[2,2]}
+# {"id":"APPRO-007","status":200,"stock":[2,2],"sameReservation":true}
+# {"id":"LIV-009","status":409,"created":0,"stock":[2,2]}
+# {"id":"LIV-010","status":200,"sameDelivery":true,"movements":1,"stock":[1,1]}
+# {"id":"LIV-011","statuses":[201,409],"deliveries":2,"movements":2,"stock":[0,0]}
+# [GED] document généré {
+#   sourceKey: 'invoice:20:issued:v2',
+#   documentId: '87',
+#   entityType: 'invoice',
+#   entityId: '20'
+# }
+# Subtest: SAV-MAGASIN-03 — devis Magasin HTTP/MySQL, rupture, concurrence, PDF GED et cloisonnement
+ok 1 - SAV-MAGASIN-03 — devis Magasin HTTP/MySQL, rupture, concurrence, PDF GED et cloisonnement
+  ---
+  duration_ms: 3110.506778
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5312.901583

@@ -1,0 +1,94 @@
+TAP version 13
+# Subtest: action masquée sans service.order.receive
+ok 1 - action masquée sans service.order.receive
+  ---
+  duration_ms: 4.53653
+  type: 'test'
+  ...
+# Subtest: action masquée sans service.order.diagnose
+ok 2 - action masquée sans service.order.diagnose
+  ---
+  duration_ms: 1.032698
+  type: 'test'
+  ...
+# Subtest: action masquée sans service.order.approve
+ok 3 - action masquée sans service.order.approve
+  ---
+  duration_ms: 0.23413
+  type: 'test'
+  ...
+# Subtest: action masquée sans service.order.quality_control
+ok 4 - action masquée sans service.order.quality_control
+  ---
+  duration_ms: 0.197226
+  type: 'test'
+  ...
+# Subtest: action masquée sans service.order.handover
+ok 5 - action masquée sans service.order.handover
+  ---
+  duration_ms: 0.952526
+  type: 'test'
+  ...
+# Subtest: action masquée sans service.order.cancel
+ok 6 - action masquée sans service.order.cancel
+  ---
+  duration_ms: 0.230477
+  type: 'test'
+  ...
+# Subtest: action masquée sans service.order.assign_technician
+ok 7 - action masquée sans service.order.assign_technician
+  ---
+  duration_ms: 0.306775
+  type: 'test'
+  ...
+# Subtest: action masquée sans service.documents.view
+ok 8 - action masquée sans service.documents.view
+  ---
+  duration_ms: 0.195963
+  type: 'test'
+  ...
+# Subtest: facturation automatique ne dépend pas d’une action manuelle dans l OR
+ok 9 - facturation automatique ne dépend pas d’une action manuelle dans l OR
+  ---
+  duration_ms: 2.224335
+  type: 'test'
+  ...
+# Subtest: pièces exigent les permissions Parts spécialisées
+ok 10 - pièces exigent les permissions Parts spécialisées
+  ---
+  duration_ms: 1.404235
+  type: 'test'
+  ...
+# Subtest: restitution utilise le booléen financier minimal
+ok 11 - restitution utilise le booléen financier minimal
+  ---
+  duration_ms: 2.141038
+  type: 'test'
+  ...
+# Subtest: Quick Action OR exacte
+ok 12 - Quick Action OR exacte
+  ---
+  duration_ms: 1.408527
+  type: 'test'
+  ...
+# Subtest: module SAV exact
+ok 13 - module SAV exact
+  ---
+  duration_ms: 0.243196
+  type: 'test'
+  ...
+# Subtest: aucun rôle ne pilote le détail SAV
+ok 14 - aucun rôle ne pilote le détail SAV
+  ---
+  duration_ms: 0.385853
+  type: 'test'
+  ...
+1..14
+# tests 14
+# suites 0
+# pass 14
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 107.170448

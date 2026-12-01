@@ -1,0 +1,58 @@
+TAP version 13
+# Subtest: CRM OWN repose exclusivement sur leads.assigned_user_id
+ok 1 - CRM OWN repose exclusivement sur leads.assigned_user_id
+  ---
+  duration_ms: 12.375695
+  type: 'test'
+  ...
+# Subtest: CRM-01/06/07/08/16 une permission absente est refusée
+ok 2 - CRM-01/06/07/08/16 une permission absente est refusée
+  ---
+  duration_ms: 1.317538
+  type: 'test'
+  ...
+# Subtest: CRM AGENCY borne le périmètre et refuse les anciens scopes
+ok 3 - CRM AGENCY borne le périmètre et refuse les anciens scopes
+  ---
+  duration_ms: 0.512837
+  type: 'test'
+  ...
+# Subtest: CRM-02/03/04/05/10/17 les scopes sont évalués permission par permission pour un rôle arbitraire
+ok 4 - CRM-02/03/04/05/10/17 les scopes sont évalués permission par permission pour un rôle arbitraire
+  ---
+  duration_ms: 0.352574
+  type: 'test'
+  ...
+# Subtest: CRM-11/12 ni DIRECTOR ni SUPER_ADMIN système ne contournent une permission absente
+ok 5 - CRM-11/12 ni DIRECTOR ni SUPER_ADMIN système ne contournent une permission absente
+  ---
+  duration_ms: 0.829184
+  type: 'test'
+  ...
+# Subtest: les routes CRM utilisent uniquement les permissions dynamiques
+ok 6 - les routes CRM utilisent uniquement les permissions dynamiques
+  ---
+  duration_ms: 1.337071
+  type: 'test'
+  ...
+# Subtest: l’éligibilité à l’affectation CRM repose sur des permissions actives
+ok 7 - l’éligibilité à l’affectation CRM repose sur des permissions actives
+  ---
+  duration_ms: 0.607117
+  type: 'test'
+  ...
+# Subtest: l’essai lancé depuis le CRM exige aussi crm.test_drive.create
+ok 8 - l’essai lancé depuis le CRM exige aussi crm.test_drive.create
+  ---
+  duration_ms: 2.874224
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 69.107339

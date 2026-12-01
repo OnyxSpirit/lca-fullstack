@@ -1,0 +1,22 @@
+TAP version 13
+# Subtest: RECU-01 les paiements partiels et finaux restent des reçus distincts
+ok 1 - RECU-01 les paiements partiels et finaux restent des reçus distincts
+  ---
+  duration_ms: 1386.611152
+  type: 'test'
+  ...
+# Subtest: RECU-02 logo invalide puis configuré, et génération sans logo
+ok 2 - RECU-02 logo invalide puis configuré, et génération sans logo
+  ---
+  duration_ms: 364.251808
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1770.660258

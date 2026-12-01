@@ -1,0 +1,58 @@
+TAP version 13
+# Subtest: restaure uniquement OWN et AGENCY
+ok 1 - restaure uniquement OWN et AGENCY
+  ---
+  duration_ms: 3.114492
+  type: 'test'
+  ...
+# Subtest: ajout conserve les anciennes permissions
+ok 2 - ajout conserve les anciennes permissions
+  ---
+  duration_ms: 0.514614
+  type: 'test'
+  ...
+# Subtest: retrait ne supprime que la permission visée
+ok 3 - retrait ne supprime que la permission visée
+  ---
+  duration_ms: 0.519753
+  type: 'test'
+  ...
+# Subtest: changement de scope préserve les autres
+ok 4 - changement de scope préserve les autres
+  ---
+  duration_ms: 0.335603
+  type: 'test'
+  ...
+# Subtest: nom seul ne touche pas les permissions
+ok 5 - nom seul ne touche pas les permissions
+  ---
+  duration_ms: 0.59493
+  type: 'test'
+  ...
+# Subtest: annulation et changement A/B réhydratent depuis le rôle
+ok 6 - annulation et changement A/B réhydratent depuis le rôle
+  ---
+  duration_ms: 0.364943
+  type: 'test'
+  ...
+# Subtest: enregistrement protégé durant le chargement
+ok 7 - enregistrement protégé durant le chargement
+  ---
+  duration_ms: 0.787231
+  type: 'test'
+  ...
+# Subtest: catalogue dynamique sans liste figée
+ok 8 - catalogue dynamique sans liste figée
+  ---
+  duration_ms: 0.552867
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 34.794439

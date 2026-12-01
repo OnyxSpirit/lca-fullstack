@@ -1,0 +1,52 @@
+TAP version 13
+# Subtest: VENTE-ANNULATION-02 neutralise chaque facture active dans la transaction Vente
+ok 1 - VENTE-ANNULATION-02 neutralise chaque facture active dans la transaction Vente
+  ---
+  duration_ms: 8.242738
+  type: 'test'
+  ...
+# Subtest: VENTE-ANNULATION-02 refuse de facturer une vente annulée sous verrou
+ok 2 - VENTE-ANNULATION-02 refuse de facturer une vente annulée sous verrou
+  ---
+  duration_ms: 13.87721
+  type: 'test'
+  ...
+# Subtest: VENTE-ANNULATION-02 aligne paiement et annulation sur verrou Vente puis Facture
+ok 3 - VENTE-ANNULATION-02 aligne paiement et annulation sur verrou Vente puis Facture
+  ---
+  duration_ms: 2.961022
+  type: 'test'
+  ...
+# Subtest: VENTE-ANNULATION-02 conserve une seule primitive de neutralisation Billing
+ok 4 - VENTE-ANNULATION-02 conserve une seule primitive de neutralisation Billing
+  ---
+  duration_ms: 1.624322
+  type: 'test'
+  ...
+# Subtest: VENTE-ANNULATION-02 recharge Vente, véhicule et facture après succès
+ok 5 - VENTE-ANNULATION-02 recharge Vente, véhicule et facture après succès
+  ---
+  duration_ms: 0.638423
+  type: 'test'
+  ...
+# Subtest: VENTE-ANNULATION-02 refuse une autorisation financière de livraison après annulation
+ok 6 - VENTE-ANNULATION-02 refuse une autorisation financière de livraison après annulation
+  ---
+  duration_ms: 15.699696
+  type: 'test'
+  ...
+# Subtest: VENTE-ANNULATION-02 refuse une facture avec paiement confirmé sans mutation
+ok 7 - VENTE-ANNULATION-02 refuse une facture avec paiement confirmé sans mutation
+  ---
+  duration_ms: 6.362071
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 415.131657

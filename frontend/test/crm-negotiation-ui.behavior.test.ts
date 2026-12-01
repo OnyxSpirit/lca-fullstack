@@ -58,8 +58,12 @@ test('CRM-NEG-UI-01/07 utilisateur autorisé et devis convertible : bouton visib
 
 for(const missing of ['quotations.convert','sales.create'] as const)test(`CRM-NEG-UI permission absente ${missing} : bouton absent`,async()=>{
   const{screen,cleanup,client}=await openNegotiation('AGENCY',missing);
-  assert.equal(screen.queryByRole('button',{name:'Créer une vente'}),null);
-  cleanup();client.clear();
+  try {
+    assert.equal(screen.queryByRole('button',{name:/^Créer une vente$/}),null);
+    assert.equal(Boolean(screen.queryByRole('button',{name:'Créer une vente directe'})),missing==='quotations.convert');
+  } finally {
+    cleanup();client.clear();
+  }
 });
 
 test('CRM-NEG-UI-08 clic ouvre le parcours de conversion avec les identifiants liés',async()=>{

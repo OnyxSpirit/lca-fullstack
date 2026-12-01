@@ -1,0 +1,88 @@
+TAP version 13
+# Subtest: F1–F6/F15/F16 et rafales 10/50 utilisent un unique refresh et un replay
+ok 1 - F1–F6/F15/F16 et rafales 10/50 utilisent un unique refresh et un replay
+  ---
+  duration_ms: 148.242344
+  type: 'test'
+  ...
+# Subtest: F7–F9 refresh invalide termine et notifie une seule fois sans replay
+ok 2 - F7–F9 refresh invalide termine et notifie une seule fois sans replay
+  ---
+  duration_ms: 14.365783
+  type: 'test'
+  ...
+# Subtest: un refresh refusé 403 reste une interdiction métier et ne détruit pas la session
+ok 3 - un refresh refusé 403 reste une interdiction métier et ne détruit pas la session
+  ---
+  duration_ms: 3.935319
+  type: 'test'
+  ...
+# Subtest: un 403 n’est jamais classé comme expiration de session, contrairement au 401
+ok 4 - un 403 n’est jamais classé comme expiration de session, contrairement au 401
+  ---
+  duration_ms: 19.670176
+  type: 'test'
+  ...
+# Subtest: 2FA setup: les JWT et le profil sont persistés atomiquement avant ouverture de l’ERP
+ok 5 - 2FA setup: les JWT et le profil sont persistés atomiquement avant ouverture de l’ERP
+  ---
+  duration_ms: 6.871255
+  type: 'test'
+  ...
+# Subtest: F10/F11 un replay 401 et /auth/refresh ne bouclent jamais
+ok 6 - F10/F11 un replay 401 et /auth/refresh ne bouclent jamais
+  ---
+  duration_ms: 10.677285
+  type: 'test'
+  ...
+# Subtest: F12/F16 une erreur réseau ne révoque pas et libère le single-flight
+ok 7 - F12/F16 une erreur réseau ne révoque pas et libère le single-flight
+  ---
+  duration_ms: 21.365547
+  type: 'test'
+  ...
+# Subtest: F13 une requête annulée pendant le refresh n’est pas rejouée
+ok 8 - F13 une requête annulée pendant le refresh n’est pas rejouée
+  ---
+  duration_ms: 5.398188
+  type: 'test'
+  ...
+# Subtest: F14 download partage le single-flight et rejette les réponses anciennes
+ok 9 - F14 download partage le single-flight et rejette les réponses anciennes
+  ---
+  duration_ms: 22.911796
+  type: 'test'
+  ...
+# Subtest: F15 méthode, headers et body sont préservés, Authorization est remplacé
+ok 10 - F15 méthode, headers et body sont préservés, Authorization est remplacé
+  ---
+  duration_ms: 6.101901
+  type: 'test'
+  ...
+# Subtest: F15 FormData réellement utilisé par les uploads reste rejouable et inchangé
+ok 11 - F15 FormData réellement utilisé par les uploads reste rejouable et inchangé
+  ---
+  duration_ms: 5.983632
+  type: 'test'
+  ...
+# Subtest: S1–S10 logout/login B pendant refresh A protège intégralement B
+ok 12 - S1–S10 logout/login B pendant refresh A protège intégralement B
+  ---
+  duration_ms: 14.201324
+  type: 'test'
+  ...
+# Subtest: G1–G5 changement agence pendant refresh invalide le contexte précédent
+ok 13 - G1–G5 changement agence pendant refresh invalide le contexte précédent
+  ---
+  duration_ms: 7.733545
+  type: 'test'
+  ...
+1..13
+# tests 13
+# suites 0
+# pass 13
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 445.707157

@@ -1,0 +1,40 @@
+TAP version 13
+# Subtest: LOT9-DB migration 063 et baseline courante convergent
+ok 1 - LOT9-DB migration 063 et baseline courante convergent
+  ---
+  duration_ms: 6.571789
+  type: 'test'
+  ...
+# Subtest: LOT9-RBAC seed canonique et SUPER_ADMIN générique
+ok 2 - LOT9-RBAC seed canonique et SUPER_ADMIN générique
+  ---
+  duration_ms: 0.548295
+  type: 'test'
+  ...
+# Subtest: LOT9-FIN avoir distinct, remboursement plafonné et Treasury OUT
+ok 3 - LOT9-FIN avoir distinct, remboursement plafonné et Treasury OUT
+  ---
+  duration_ms: 0.339702
+  type: 'test'
+  ...
+# Subtest: LOT9-STOCK réception et décision sont séparées, VN devient VO explicitement
+ok 4 - LOT9-STOCK réception et décision sont séparées, VN devient VO explicitement
+  ---
+  duration_ms: 0.434852
+  type: 'test'
+  ...
+# Subtest: LOT9-DOC archives officielles et interface dédiée
+ok 5 - LOT9-DOC archives officielles et interface dédiée
+  ---
+  duration_ms: 7.55184
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 321.115799

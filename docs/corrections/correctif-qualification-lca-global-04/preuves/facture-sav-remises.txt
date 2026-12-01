@@ -1,0 +1,81 @@
+LCA Concession
+Remises SAV de recette
+
+
+
+
+FACTURE                                                                                          Émission : 2026-11-30
+
+FAC-RSVMX3GWJRF-2026-000001
+
+
+   CLIENT                                                          RÉFÉRENCES
+
+   Recette Diagnostic
+
+   RSVmx3gwjrf
+
+
+
+
+ Désignation                         Qté                            PU HT       Remise    TVA               Total TTC
+
+
+ Prestation SAV de recette                 1.00                250.000 XAF   67.750 XAF   20 %           218.700 XAF
+
+
+ Prestation SAV de recette                 1.00                100.000 XAF   31.150 XAF   20 %            82.620 XAF
+
+
+ Déduction des frais de diagnostic         1.00                     0 XAF    25.000 XAF   20 %                 0 XAF
+
+
+
+
+                                             LCA Concession
+
+
+
+                                                  Page 1 / 2
+LCA Concession
+Remises SAV de recette
+
+
+
+
+FACTURE                                                                                 Émission : 2026-11-30
+
+FAC-RSVMX3GWJRF-2026-000001
+
+
+   CLIENT                                          RÉFÉRENCES
+
+   Recette Diagnostic
+
+   RSVmx3gwjrf
+
+
+
+
+                                                     Sous-total HT                            350.000 XAF
+
+                                                     Remise                                   123.900 XAF
+
+                                                     TVA 20 %                                  45.220 XAF
+
+
+                                                     TOTAL TTC                           271.320 XAF
+
+
+
+               Signature client                                 Pour l’entreprise · Signature / Cachet
+
+
+
+
+                                  LCA Concession
+
+
+
+                                     Page 2 / 2
+

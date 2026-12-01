@@ -1,0 +1,64 @@
+TAP version 13
+# Subtest: T1/T2/T9/T10 logout purge toutes les données A avant une session B moins privilégiée
+ok 1 - T1/T2/T9/T10 logout purge toutes les données A avant une session B moins privilégiée
+  ---
+  duration_ms: 16.286362
+  type: 'test'
+  ...
+# Subtest: T3 une requête B en échec ne restaure jamais les données A
+ok 2 - T3 une requête B en échec ne restaure jamais les données A
+  ---
+  duration_ms: 7.155955
+  type: 'test'
+  ...
+# Subtest: T4/T6 un refresh impossible termine la session et purge avant la notification
+ok 3 - T4/T6 un refresh impossible termine la session et purge avant la notification
+  ---
+  duration_ms: 4.919021
+  type: 'test'
+  ...
+# Subtest: T5 un refresh normal de la même identité conserve le cache
+ok 4 - T5 un refresh normal de la même identité conserve le cache
+  ---
+  duration_ms: 2.546565
+  type: 'test'
+  ...
+# Subtest: T7 current-user refusé conduit à la terminaison et à la purge
+ok 5 - T7 current-user refusé conduit à la terminaison et à la purge
+  ---
+  duration_ms: 4.610121
+  type: 'test'
+  ...
+# Subtest: T8 une reconnexion du même utilisateur repart avec un cache vide
+ok 6 - T8 une reconnexion du même utilisateur repart avec un cache vide
+  ---
+  duration_ms: 2.760149
+  type: 'test'
+  ...
+# Subtest: un changement d’agence du même utilisateur purge le contexte de scope
+ok 7 - un changement d’agence du même utilisateur purge le contexte de scope
+  ---
+  duration_ms: 7.778301
+  type: 'test'
+  ...
+# Subtest: plusieurs terminaisons simultanées restent idempotentes
+ok 8 - plusieurs terminaisons simultanées restent idempotentes
+  ---
+  duration_ms: 1.584231
+  type: 'test'
+  ...
+# Subtest: une réponse A encore en vol est rejetée après ouverture de la session B
+ok 9 - une réponse A encore en vol est rejetée après ouverture de la session B
+  ---
+  duration_ms: 3.10669
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 181.737564

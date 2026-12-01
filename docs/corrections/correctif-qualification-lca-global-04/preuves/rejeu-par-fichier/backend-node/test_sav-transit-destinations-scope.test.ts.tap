@@ -1,0 +1,22 @@
+TAP version 13
+# Subtest: SAV-TRANSIT-DEST-01 utilise la clé réelle de la table agencies pour le scope
+ok 1 - SAV-TRANSIT-DEST-01 utilise la clé réelle de la table agencies pour le scope
+  ---
+  duration_ms: 7.770495
+  type: 'test'
+  ...
+# Subtest: SAV-TRANSIT-DEST-02 conserve tous les filtres comptables
+ok 2 - SAV-TRANSIT-DEST-02 conserve tous les filtres comptables
+  ---
+  duration_ms: 0.463943
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 308.664922

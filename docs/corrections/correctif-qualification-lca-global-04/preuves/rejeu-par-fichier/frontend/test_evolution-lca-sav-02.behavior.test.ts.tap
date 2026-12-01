@@ -1,0 +1,40 @@
+TAP version 13
+# Subtest: EVOLUTION-LCA-SAV-02 : la réception expose les libellés et validations demandés
+ok 1 - EVOLUTION-LCA-SAV-02 : la réception expose les libellés et validations demandés
+  ---
+  duration_ms: 93.623564
+  type: 'test'
+  ...
+# Subtest: EVOLUTION-LCA-SAV-02 : Diagnostics SAV et Devis SAV sont des vues séparées
+ok 2 - EVOLUTION-LCA-SAV-02 : Diagnostics SAV et Devis SAV sont des vues séparées
+  ---
+  duration_ms: 20.489385
+  type: 'test'
+  ...
+# Subtest: EVOLUTION-LCA-SAV-02 : un OR séquentiel n’affiche qu’une carte opérationnelle dédiée
+ok 3 - EVOLUTION-LCA-SAV-02 : un OR séquentiel n’affiche qu’une carte opérationnelle dédiée
+  ---
+  duration_ms: 33.857571
+  type: 'test'
+  ...
+# Subtest: EVOLUTION-LCA-SAV-02 : la permission spécialisée affiche la préparation des pièces
+ok 4 - EVOLUTION-LCA-SAV-02 : la permission spécialisée affiche la préparation des pièces
+  ---
+  duration_ms: 24.223178
+  type: 'test'
+  ...
+# Subtest: EVOLUTION-LCA-SAV-02 : le temps réel actualise diagnostics, pièces et techniciens
+ok 5 - EVOLUTION-LCA-SAV-02 : le temps réel actualise diagnostics, pièces et techniciens
+  ---
+  duration_ms: 14.689248
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 255.017803

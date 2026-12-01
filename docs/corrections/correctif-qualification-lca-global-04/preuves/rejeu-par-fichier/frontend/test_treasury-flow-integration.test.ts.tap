@@ -1,0 +1,34 @@
+TAP version 13
+# Subtest: UI-FLOW-01..04 configuration protégée et comptes filtrés
+ok 1 - UI-FLOW-01..04 configuration protégée et comptes filtrés
+  ---
+  duration_ms: 2.812469
+  type: 'test'
+  ...
+# Subtest: UI-FLOW-05..07 readiness explicite et contrat d’audit exposé
+ok 2 - UI-FLOW-05..07 readiness explicite et contrat d’audit exposé
+  ---
+  duration_ms: 0.729606
+  type: 'test'
+  ...
+# Subtest: UI-FLOW-08..10 journal expose les sources métier
+ok 3 - UI-FLOW-08..10 journal expose les sources métier
+  ---
+  duration_ms: 0.358182
+  type: 'test'
+  ...
+# Subtest: UI-FLOW-11/12 aucune saisie générale et RBAC Lot 2 préservé
+ok 4 - UI-FLOW-11/12 aucune saisie générale et RBAC Lot 2 préservé
+  ---
+  duration_ms: 0.474848
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 31.191602

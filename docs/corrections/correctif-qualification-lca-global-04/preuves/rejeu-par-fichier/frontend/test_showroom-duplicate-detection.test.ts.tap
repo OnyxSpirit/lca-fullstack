@@ -1,0 +1,52 @@
+TAP version 13
+# Subtest: DUP-UI-01 la détection transmet nom, téléphone et agence dans une clé isolée
+ok 1 - DUP-UI-01 la détection transmet nom, téléphone et agence dans une clé isolée
+  ---
+  duration_ms: 1.990163
+  type: 'test'
+  ...
+# Subtest: DUP-UI-02 distingue avertissement téléphone fort et nom potentiel
+ok 2 - DUP-UI-02 distingue avertissement téléphone fort et nom potentiel
+  ---
+  duration_ms: 0.342521
+  type: 'test'
+  ...
+# Subtest: DUP-UI-03 expose heure, statut, conseiller et ouverture directe par identifiant
+ok 3 - DUP-UI-03 expose heure, statut, conseiller et ouverture directe par identifiant
+  ---
+  duration_ms: 0.533186
+  type: 'test'
+  ...
+# Subtest: DUP-UI-04 rend le choix explicite et transmet uniquement le jeton canonique
+ok 4 - DUP-UI-04 rend le choix explicite et transmet uniquement le jeton canonique
+  ---
+  duration_ms: 0.58554
+  type: 'test'
+  ...
+# Subtest: DUP-UI-05 une réponse concurrente 409 relance la détection avant confirmation
+ok 5 - DUP-UI-05 une réponse concurrente 409 relance la détection avant confirmation
+  ---
+  duration_ms: 3.05168
+  type: 'test'
+  ...
+# Subtest: DUP-UI-06 pagination six et affectation par agence restent intactes
+ok 6 - DUP-UI-06 pagination six et affectation par agence restent intactes
+  ---
+  duration_ms: 0.365149
+  type: 'test'
+  ...
+# Subtest: DUP-UI-07 aucune contrainte SQL ni migration ne porte la détection
+ok 7 - DUP-UI-07 aucune contrainte SQL ni migration ne porte la détection
+  ---
+  duration_ms: 0.692673
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 80.709287

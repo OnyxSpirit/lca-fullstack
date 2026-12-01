@@ -1,0 +1,40 @@
+TAP version 13
+# Subtest: B349-FE-01 les deux onglets existent dans le bon ordre avec leurs libellés français
+ok 1 - B349-FE-01 les deux onglets existent dans le bon ordre avec leurs libellés français
+  ---
+  duration_ms: 5.060215
+  type: 'test'
+  ...
+# Subtest: B349-FE-02 chaque composant est monté une seule fois dans son onglet
+ok 2 - B349-FE-02 chaque composant est monté une seule fois dans son onglet
+  ---
+  duration_ms: 0.684545
+  type: 'test'
+  ...
+# Subtest: B349-FE-03 le nouvel onglet exige une permission de consultation existante
+ok 3 - B349-FE-03 le nouvel onglet exige une permission de consultation existante
+  ---
+  duration_ms: 0.313413
+  type: 'test'
+  ...
+# Subtest: B349-FE-04 les actions restent gouvernées dans le composant existant
+ok 4 - B349-FE-04 les actions restent gouvernées dans le composant existant
+  ---
+  duration_ms: 0.3993
+  type: 'test'
+  ...
+# Subtest: B349-FE-05 le guard Paramètres accepte les permissions de section
+ok 5 - B349-FE-05 le guard Paramètres accepte les permissions de section
+  ---
+  duration_ms: 0.386694
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 93.62635

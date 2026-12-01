@@ -1,0 +1,40 @@
+TAP version 13
+# Subtest: heure métier conservée 2026-11-14T08:00
+ok 1 - heure métier conservée 2026-11-14T08:00
+  ---
+  duration_ms: 2.260109
+  type: 'test'
+  ...
+# Subtest: heure métier conservée 2026-11-14T15:00
+ok 2 - heure métier conservée 2026-11-14T15:00
+  ---
+  duration_ms: 0.408876
+  type: 'test'
+  ...
+# Subtest: heure métier conservée 2026-11-14T23:30
+ok 3 - heure métier conservée 2026-11-14T23:30
+  ---
+  duration_ms: 0.240924
+  type: 'test'
+  ...
+# Subtest: heure métier conservée 2026-12-01 00:15:59
+ok 4 - heure métier conservée 2026-12-01 00:15:59
+  ---
+  duration_ms: 0.222342
+  type: 'test'
+  ...
+# Subtest: refuse les instants UTC et les dates civiles impossibles
+ok 5 - refuse les instants UTC et les dates civiles impossibles
+  ---
+  duration_ms: 0.798476
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 40.646376

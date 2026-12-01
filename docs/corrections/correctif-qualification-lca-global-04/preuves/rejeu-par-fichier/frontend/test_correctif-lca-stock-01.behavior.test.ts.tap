@@ -1,0 +1,40 @@
+TAP version 13
+# Subtest: section simplifiée et bouton Nouvelle commande
+ok 1 - section simplifiée et bouton Nouvelle commande
+  ---
+  duration_ms: 4.99901
+  type: 'test'
+  ...
+# Subtest: formulaire limité aux cinq informations autorisées
+ok 2 - formulaire limité aux cinq informations autorisées
+  ---
+  duration_ms: 0.458925
+  type: 'test'
+  ...
+# Subtest: tableau, filtres, détail, historique et navigation présents
+ok 3 - tableau, filtres, détail, historique et navigation présents
+  ---
+  duration_ms: 0.410983
+  type: 'test'
+  ...
+# Subtest: six KPI sont présents avec les libellés validés sans KPI Démonstration
+ok 4 - six KPI sont présents avec les libellés validés sans KPI Démonstration
+  ---
+  duration_ms: 0.348673
+  type: 'test'
+  ...
+# Subtest: marque et modèle acceptent recherche, sélection et ajout explicite
+ok 5 - marque et modèle acceptent recherche, sélection et ajout explicite
+  ---
+  duration_ms: 0.284956
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 192.998118

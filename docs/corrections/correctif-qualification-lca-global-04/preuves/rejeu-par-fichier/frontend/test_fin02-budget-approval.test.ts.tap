@@ -1,0 +1,16 @@
+TAP version 13
+# Subtest: FIN-02 expose les statuts français et les mutations de workflow
+ok 1 - FIN-02 expose les statuts français et les mutations de workflow
+  ---
+  duration_ms: 22.932301
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 120.603187

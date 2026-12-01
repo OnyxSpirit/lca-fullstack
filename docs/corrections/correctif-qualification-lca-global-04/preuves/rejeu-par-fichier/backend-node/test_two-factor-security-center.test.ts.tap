@@ -1,0 +1,28 @@
+TAP version 13
+# Subtest: CENTER-01 le centre possède des lectures dédiées et protégées
+ok 1 - CENTER-01 le centre possède des lectures dédiées et protégées
+  ---
+  duration_ms: 2.16848
+  type: 'test'
+  ...
+# Subtest: CENTER-02 les agrégats et utilisateurs sont bornés avant requête
+ok 2 - CENTER-02 les agrégats et utilisateurs sont bornés avant requête
+  ---
+  duration_ms: 0.481597
+  type: 'test'
+  ...
+# Subtest: CENTER-03 les permissions restent indépendantes
+ok 3 - CENTER-03 les permissions restent indépendantes
+  ---
+  duration_ms: 0.577927
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 316.083299

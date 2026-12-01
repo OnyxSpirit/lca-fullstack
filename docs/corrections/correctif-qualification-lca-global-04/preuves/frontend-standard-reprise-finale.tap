@@ -1,0 +1,24 @@
+
+> lca@0.0.0 test
+> tsx --test --test-concurrency=1 test/**/*.test.ts
+
+node:net:1919
+      const error = new UVExceptionWithHostPort(rval, 'listen', address, port);
+                    ^
+
+Error: listen EPERM: operation not permitted /tmp/tsx-1000/16.pipe
+    at Server.setupListenHandle [as _listen2] (node:net:1919:21)
+    at listenInCluster (node:net:1998:12)
+    at Server.listen (node:net:2120:5)
+    at file:///home/silva/Documents/Codex/2026-08-31/ch/outputs/lca-fullstack/frontend/node_modules/tsx/dist/cli.mjs:53:31472
+    at new Promise (<anonymous>)
+    at createIpcServer (file:///home/silva/Documents/Codex/2026-08-31/ch/outputs/lca-fullstack/frontend/node_modules/tsx/dist/cli.mjs:53:31450)
+    at async file:///home/silva/Documents/Codex/2026-08-31/ch/outputs/lca-fullstack/frontend/node_modules/tsx/dist/cli.mjs:55:542 {
+  code: 'EPERM',
+  errno: -1,
+  syscall: 'listen',
+  address: '/tmp/tsx-1000/16.pipe',
+  port: -1
+}
+
+Node.js v22.23.5

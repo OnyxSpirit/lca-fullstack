@@ -1,0 +1,40 @@
+TAP version 13
+# Subtest: WL03-01 ancienne sélection manuelle absente
+ok 1 - WL03-01 ancienne sélection manuelle absente
+  ---
+  duration_ms: 2.245399
+  type: 'test'
+  ...
+# Subtest: WL03-FE-02 tous les états ont un libellé français
+ok 2 - WL03-FE-02 tous les états ont un libellé français
+  ---
+  duration_ms: 0.436832
+  type: 'test'
+  ...
+# Subtest: WL03-FE-03 snapshot et kilométrage sont affichés
+ok 3 - WL03-FE-03 snapshot et kilométrage sont affichés
+  ---
+  duration_ms: 0.544464
+  type: 'test'
+  ...
+# Subtest: WL03-FE-04 contrat et prise en charge sont distincts
+ok 4 - WL03-FE-04 contrat et prise en charge sont distincts
+  ---
+  duration_ms: 6.743065
+  type: 'test'
+  ...
+# Subtest: WL03-FE-05 refresh repose sur le détail serveur
+ok 5 - WL03-FE-05 refresh repose sur le détail serveur
+  ---
+  duration_ms: 11.681167
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 154.773782

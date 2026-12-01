@@ -1,0 +1,34 @@
+TAP version 13
+# Subtest: CLIENT-14 créer dépend de customers.create
+ok 1 - CLIENT-14 créer dépend de customers.create
+  ---
+  duration_ms: 71.716783
+  type: 'test'
+  ...
+# Subtest: CLIENT-15 modifier et contacts dépendent de customers.update
+ok 2 - CLIENT-15 modifier et contacts dépendent de customers.update
+  ---
+  duration_ms: 46.915506
+  type: 'test'
+  ...
+# Subtest: CLIENT-16 la route Clients dépend de customers.view
+ok 3 - CLIENT-16 la route Clients dépend de customers.view
+  ---
+  duration_ms: 41.526404
+  type: 'test'
+  ...
+# Subtest: CLIENT-17 à 20 les onglets agrégés utilisent les permissions dynamiques sources
+ok 4 - CLIENT-17 à 20 les onglets agrégés utilisent les permissions dynamiques sources
+  ---
+  duration_ms: 38.637784
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 265.186229

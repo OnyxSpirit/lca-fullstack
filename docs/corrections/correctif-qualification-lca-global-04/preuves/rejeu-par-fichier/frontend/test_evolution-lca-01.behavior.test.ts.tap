@@ -1,0 +1,40 @@
+TAP version 13
+# Subtest: EVO-01/02 CRM crée directement une pro forma
+ok 1 - EVO-01/02 CRM crée directement une pro forma
+  ---
+  duration_ms: 39.907693
+  type: 'test'
+  ...
+# Subtest: EVO-03 retire prix min, prix max et date entrée de l’interface Stock
+ok 2 - EVO-03 retire prix min, prix max et date entrée de l’interface Stock
+  ---
+  duration_ms: 0.377122
+  type: 'test'
+  ...
+# Subtest: EVO-04..09 tableau paginé et actions de commande ciblées
+ok 3 - EVO-04..09 tableau paginé et actions de commande ciblées
+  ---
+  duration_ms: 0.460352
+  type: 'test'
+  ...
+# Subtest: EVO-10 Démonstration apparaît dans les sélecteurs existants
+ok 4 - EVO-10 Démonstration apparaît dans les sélecteurs existants
+  ---
+  duration_ms: 0.260351
+  type: 'test'
+  ...
+# Subtest: EVO-11 Tous les statuts utilise une valeur vide et réinitialise la page
+ok 5 - EVO-11 Tous les statuts utilise une valeur vide et réinitialise la page
+  ---
+  duration_ms: 0.367169
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 333.668116

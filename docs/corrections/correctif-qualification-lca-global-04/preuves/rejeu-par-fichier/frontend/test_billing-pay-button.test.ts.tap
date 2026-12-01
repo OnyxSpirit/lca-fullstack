@@ -1,0 +1,64 @@
+TAP version 13
+# Subtest: BILL-PAY-BUTTON-01 brouillon : Encaisser absent
+ok 1 - BILL-PAY-BUTTON-01 brouillon : Encaisser absent
+  ---
+  duration_ms: 12.871372
+  type: 'test'
+  ...
+# Subtest: BILL-PAY-BUTTON-02 issued devient VALIDEE et permet l’encaissement
+ok 2 - BILL-PAY-BUTTON-02 issued devient VALIDEE et permet l’encaissement
+  ---
+  duration_ms: 0.321664
+  type: 'test'
+  ...
+# Subtest: BILL-PAY-BUTTON-03 paiement partiel : Encaisser reste visible
+ok 3 - BILL-PAY-BUTTON-03 paiement partiel : Encaisser reste visible
+  ---
+  duration_ms: 0.268738
+  type: 'test'
+  ...
+# Subtest: BILL-PAY-BUTTON-04 facture en retard : Encaisser visible
+ok 4 - BILL-PAY-BUTTON-04 facture en retard : Encaisser visible
+  ---
+  duration_ms: 0.940829
+  type: 'test'
+  ...
+# Subtest: BILL-PAY-BUTTON-05 facture payée : Encaisser absent
+ok 5 - BILL-PAY-BUTTON-05 facture payée : Encaisser absent
+  ---
+  duration_ms: 0.239867
+  type: 'test'
+  ...
+# Subtest: BILL-PAY-BUTTON-06 facture annulée : Encaisser absent
+ok 6 - BILL-PAY-BUTTON-06 facture annulée : Encaisser absent
+  ---
+  duration_ms: 2.589607
+  type: 'test'
+  ...
+# Subtest: BILL-PAY-BUTTON-07 permission de collecte obligatoire
+ok 7 - BILL-PAY-BUTTON-07 permission de collecte obligatoire
+  ---
+  duration_ms: 0.341779
+  type: 'test'
+  ...
+# Subtest: BILL-PAY-BUTTON-08 après encaissement partiel, le solde baisse et Encaisser reste disponible
+ok 8 - BILL-PAY-BUTTON-08 après encaissement partiel, le solde baisse et Encaisser reste disponible
+  ---
+  duration_ms: 0.213017
+  type: 'test'
+  ...
+# Subtest: BILL-PAY-BUTTON-09 après le dernier paiement, le solde est nul et Encaisser disparaît
+ok 9 - BILL-PAY-BUTTON-09 après le dernier paiement, le solde est nul et Encaisser disparaît
+  ---
+  duration_ms: 3.229423
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 103.752311

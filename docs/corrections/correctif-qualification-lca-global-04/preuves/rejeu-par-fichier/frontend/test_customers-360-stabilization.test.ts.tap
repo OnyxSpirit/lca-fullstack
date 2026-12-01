@@ -1,0 +1,40 @@
+TAP version 13
+# Subtest: Nouveau Client possède un état initial et ne reset qu’après succès ou fermeture
+ok 1 - Nouveau Client possède un état initial et ne reset qu’après succès ou fermeture
+  ---
+  duration_ms: 5.318446
+  type: 'test'
+  ...
+# Subtest: la validation client est contrôlée en français et conserve les valeurs
+ok 2 - la validation client est contrôlée en français et conserve les valeurs
+  ---
+  duration_ms: 0.612113
+  type: 'test'
+  ...
+# Subtest: le téléphone principal n’est jamais copié dans secondaryPhone
+ok 3 - le téléphone principal n’est jamais copié dans secondaryPhone
+  ---
+  duration_ms: 1.467294
+  type: 'test'
+  ...
+# Subtest: la recherche clients reste contrôlée, temporisée et combinée au type
+ok 4 - la recherche clients reste contrôlée, temporisée et combinée au type
+  ---
+  duration_ms: 3.009985
+  type: 'test'
+  ...
+# Subtest: la fiche professionnelle utilise la société et protège les liens facultatifs
+ok 5 - la fiche professionnelle utilise la société et protège les liens facultatifs
+  ---
+  duration_ms: 6.646922
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 102.088096

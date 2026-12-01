@@ -1,0 +1,22 @@
+TAP version 13
+# Subtest: ERP-08 facture atelier persiste le régime et le taux de TVA
+ok 1 - ERP-08 facture atelier persiste le régime et le taux de TVA
+  ---
+  duration_ms: 20.324592
+  type: 'test'
+  ...
+# Subtest: ERP-08 pied de page reste dans la zone imprimable A4
+ok 2 - ERP-08 pied de page reste dans la zone imprimable A4
+  ---
+  duration_ms: 10.427908
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 340.569155

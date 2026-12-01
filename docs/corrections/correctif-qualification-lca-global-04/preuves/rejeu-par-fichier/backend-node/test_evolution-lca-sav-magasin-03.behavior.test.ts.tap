@@ -1,0 +1,64 @@
+TAP version 13
+# Subtest: SAV-MAG-03 tarification historique conservatrice et facture diagnostic unique
+ok 1 - SAV-MAG-03 tarification historique conservatrice et facture diagnostic unique
+  ---
+  duration_ms: 8.578269
+  type: 'test'
+  ...
+# Subtest: SAV-MAG-03 gratuit explicite, payant positif et paiement non préalable
+ok 2 - SAV-MAG-03 gratuit explicite, payant positif et paiement non préalable
+  ---
+  duration_ms: 1.747081
+  type: 'test'
+  ...
+# Subtest: SAV-MAG-03 déduction bornée, unique et distincte du paiement
+ok 3 - SAV-MAG-03 déduction bornée, unique et distincte du paiement
+  ---
+  duration_ms: 3.499316
+  type: 'test'
+  ...
+# Subtest: SAV-MAG-03 devis Magasin sans contrôle bloquant de stock
+ok 4 - SAV-MAG-03 devis Magasin sans contrôle bloquant de stock
+  ---
+  duration_ms: 0.457103
+  type: 'test'
+  ...
+# Subtest: SAV-MAG-03 acceptation Magasin idempotente sans commande fournisseur automatique
+ok 5 - SAV-MAG-03 acceptation Magasin idempotente sans commande fournisseur automatique
+  ---
+  duration_ms: 4.721281
+  type: 'test'
+  ...
+# Subtest: SAV-MAG-03 réutilise achats et stock pour réception et livraison partielle
+ok 6 - SAV-MAG-03 réutilise achats et stock pour réception et livraison partielle
+  ---
+  duration_ms: 0.307744
+  type: 'test'
+  ...
+# Subtest: SAV-MAG-03 scopes exclusivement OWN ou AGENCY
+ok 7 - SAV-MAG-03 scopes exclusivement OWN ou AGENCY
+  ---
+  duration_ms: 0.313787
+  type: 'test'
+  ...
+# Subtest: SAV-MAG-03 rend la nouvelle intégration MySQL obligatoire
+ok 8 - SAV-MAG-03 rend la nouvelle intégration MySQL obligatoire
+  ---
+  duration_ms: 0.239912
+  type: 'test'
+  ...
+# Subtest: SAV-MAG-03 interface catalogue, disponibilité, recherche et refus motivé
+ok 9 - SAV-MAG-03 interface catalogue, disponibilité, recherche et refus motivé
+  ---
+  duration_ms: 6.798954
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 257.178769

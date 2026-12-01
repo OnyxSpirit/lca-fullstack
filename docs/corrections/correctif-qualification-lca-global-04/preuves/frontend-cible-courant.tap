@@ -1,0 +1,52 @@
+TAP version 13
+# Subtest: test/commercial-tax.test.ts
+ok 1 - test/commercial-tax.test.ts
+  ---
+  duration_ms: 1676.706279
+  type: 'test'
+  ...
+# Subtest: test/commercial-workflow.test.ts
+ok 2 - test/commercial-workflow.test.ts
+  ---
+  duration_ms: 1779.287556
+  type: 'test'
+  ...
+# Subtest: test/crm-stabilization.test.ts
+ok 3 - test/crm-stabilization.test.ts
+  ---
+  duration_ms: 3361.333395
+  type: 'test'
+  ...
+# Subtest: test/crm02-test-drive-availability.test.ts
+ok 4 - test/crm02-test-drive-availability.test.ts
+  ---
+  duration_ms: 2358.924307
+  type: 'test'
+  ...
+# Subtest: test/showroom-test-drive-timing.test.ts
+ok 5 - test/showroom-test-drive-timing.test.ts
+  ---
+  duration_ms: 910.711676
+  type: 'test'
+  ...
+# Subtest: test/stock-crm-proforma-restructure.test.ts
+ok 6 - test/stock-crm-proforma-restructure.test.ts
+  ---
+  duration_ms: 3057.394939
+  type: 'test'
+  ...
+# Subtest: test/test-drive-return-gate.test.ts
+ok 7 - test/test-drive-return-gate.test.ts
+  ---
+  duration_ms: 2564.411154
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 6164.822165

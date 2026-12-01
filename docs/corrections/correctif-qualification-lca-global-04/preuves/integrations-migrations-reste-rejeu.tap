@@ -1,0 +1,62 @@
+TAP version 13
+# Subtest: C/CC identité customer — invariants réels MySQL 8.4
+ok 1 - C/CC identité customer — invariants réels MySQL 8.4
+  ---
+  duration_ms: 158824.548888
+  type: 'test'
+  ...
+# Migration 085_treasury_account_attachment.sql étape 1: RUNNING DDL
+# Migration 085_treasury_account_attachment.sql étape 1: APPLIED
+# Migration 085_treasury_account_attachment.sql étape 2: RUNNING DML
+# Migration 085_treasury_account_attachment.sql étape 2: APPLIED
+# Migration 085_treasury_account_attachment.sql étape 3: RUNNING DDL
+# Migration 085_treasury_account_attachment.sql étape 3: APPLIED
+# Migration 085_treasury_account_attachment.sql: APPLIED
+# Subtest: MIG085 — exécution réelle MySQL 8.4 et invariants historiques
+ok 2 - MIG085 — exécution réelle MySQL 8.4 et invariants historiques
+  ---
+  duration_ms: 12544.504832
+  type: 'test'
+  ...
+# Migration 096_hr_employee_photos.sql étape 1: RUNNING DDL
+# Migration 096_hr_employee_photos.sql étape 1: APPLIED
+# Migration 096_hr_employee_photos.sql: APPLIED
+# Migration 097_personnel_provider_foundation.sql étape 1: RUNNING DDL
+# Migration 097_personnel_provider_foundation.sql étape 1: APPLIED
+# Migration 097_personnel_provider_foundation.sql étape 2: RUNNING DDL
+# Migration 097_personnel_provider_foundation.sql étape 2: APPLIED
+# Migration 097_personnel_provider_foundation.sql étape 3: RUNNING DDL
+# Migration 097_personnel_provider_foundation.sql étape 3: APPLIED
+# Migration 097_personnel_provider_foundation.sql étape 4: RUNNING DDL
+# Migration 097_personnel_provider_foundation.sql étape 4: APPLIED
+# Migration 097_personnel_provider_foundation.sql étape 5: RUNNING DML
+# Migration 097_personnel_provider_foundation.sql étape 5: APPLIED
+# Migration 097_personnel_provider_foundation.sql étape 6: RUNNING DML
+# Migration 097_personnel_provider_foundation.sql étape 6: APPLIED
+# Migration 097_personnel_provider_foundation.sql étape 7: RUNNING DML
+# Migration 097_personnel_provider_foundation.sql étape 7: APPLIED
+# Migration 097_personnel_provider_foundation.sql étape 8: RUNNING DML
+# Migration 097_personnel_provider_foundation.sql étape 8: APPLIED
+# Migration 097_personnel_provider_foundation.sql étape 9: RUNNING DML
+# Migration 097_personnel_provider_foundation.sql étape 9: APPLIED
+# Migration 097_personnel_provider_foundation.sql: APPLIED
+# Migration 098_hr_provider_permissions.sql étape 1: RUNNING DML
+# Migration 098_hr_provider_permissions.sql étape 1: APPLIED
+# Migration 098_hr_provider_permissions.sql étape 2: RUNNING DML
+# Migration 098_hr_provider_permissions.sql étape 2: APPLIED
+# Migration 098_hr_provider_permissions.sql: APPLIED
+# Subtest: B3423 LOT2 MySQL 8.4: 096→098, identités, unicité, rattachement et historique salarié
+ok 3 - B3423 LOT2 MySQL 8.4: 096→098, identités, unicité, rattachement et historique salarié
+  ---
+  duration_ms: 74900.832721
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 247804.655172

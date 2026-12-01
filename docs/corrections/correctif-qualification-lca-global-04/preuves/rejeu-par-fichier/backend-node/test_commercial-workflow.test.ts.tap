@@ -1,0 +1,40 @@
+TAP version 13
+# Subtest: la vente accepte et valide les identifiants opportunity et quotation
+ok 1 - la vente accepte et valide les identifiants opportunity et quotation
+  ---
+  duration_ms: 14.968413
+  type: 'test'
+  ...
+# Subtest: le module devis réutilise les tables existantes et protège agence, rôle, essai et doublon
+ok 2 - le module devis réutilise les tables existantes et protège agence, rôle, essai et doublon
+  ---
+  duration_ms: 8.043784
+  type: 'test'
+  ...
+# Subtest: la transformation commerciale est transactionnelle et lie devis, opportunité, vente et véhicule
+ok 3 - la transformation commerciale est transactionnelle et lie devis, opportunité, vente et véhicule
+  ---
+  duration_ms: 3.166627
+  type: 'test'
+  ...
+# Subtest: le pipeline reste libre sans vente, exige le motif perdu et verrouille une vente liée
+ok 4 - le pipeline reste libre sans vente, exige le motif perdu et verrouille une vente liée
+  ---
+  duration_ms: 0.848103
+  type: 'test'
+  ...
+# Subtest: l’affectation commerciale repose sur les permissions dynamiques et le scope OWN
+ok 5 - l’affectation commerciale repose sur les permissions dynamiques et le scope OWN
+  ---
+  duration_ms: 9.824492
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 162.729955

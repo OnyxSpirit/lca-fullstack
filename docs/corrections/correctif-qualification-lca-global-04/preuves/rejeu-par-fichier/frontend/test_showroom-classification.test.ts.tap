@@ -1,0 +1,58 @@
+TAP version 13
+# Subtest: REC-12 classe uniquement le visiteur non affecté dans En attente
+ok 1 - REC-12 classe uniquement le visiteur non affecté dans En attente
+  ---
+  duration_ms: 13.755727
+  type: 'test'
+  ...
+# Subtest: REC-12 classe un visiteur affecté uniquement dans Affectés
+ok 2 - REC-12 classe un visiteur affecté uniquement dans Affectés
+  ---
+  duration_ms: 0.340732
+  type: 'test'
+  ...
+# Subtest: REC-12 reflète immédiatement la transition waiting vers assigned sans doublon
+ok 3 - REC-12 reflète immédiatement la transition waiting vers assigned sans doublon
+  ---
+  duration_ms: 0.355208
+  type: 'test'
+  ...
+# Subtest: REC-12 conserve le classement après rechargement et exclut une annulation
+ok 4 - REC-12 conserve le classement après rechargement et exclut une annulation
+  ---
+  duration_ms: 0.449477
+  type: 'test'
+  ...
+# Subtest: SHOWROOM-FE-01 un rôle inconnu est sélectionnable uniquement par permission
+ok 5 - SHOWROOM-FE-01 un rôle inconnu est sélectionnable uniquement par permission
+  ---
+  duration_ms: 4.318044
+  type: 'test'
+  ...
+# Subtest: SHOWROOM-FE-02 utilisateur inactif et autre agence sont exclus
+ok 6 - SHOWROOM-FE-02 utilisateur inactif et autre agence sont exclus
+  ---
+  duration_ms: 0.3177
+  type: 'test'
+  ...
+# Subtest: SHOWROOM-FE-03 les requêtes et actions utilisent les permissions exactes
+ok 7 - SHOWROOM-FE-03 les requêtes et actions utilisent les permissions exactes
+  ---
+  duration_ms: 1.935453
+  type: 'test'
+  ...
+# Subtest: SHOWROOM-FE-04 l’affectation transporte la valeur attendue contre la concurrence
+ok 8 - SHOWROOM-FE-04 l’affectation transporte la valeur attendue contre la concurrence
+  ---
+  duration_ms: 8.137262
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 114.623963

@@ -1,0 +1,22 @@
+TAP version 13
+# Subtest: SAV-OR-22 distingue absence, complétude persistée et isolation par OR
+ok 1 - SAV-OR-22 distingue absence, complétude persistée et isolation par OR
+  ---
+  duration_ms: 1.487231
+  type: 'test'
+  ...
+# Subtest: SAV-OR-22 protège la transition API directe sous verrou transactionnel
+ok 2 - SAV-OR-22 protège la transition API directe sous verrou transactionnel
+  ---
+  duration_ms: 59.583602
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 391.085845

@@ -1,0 +1,22 @@
+TAP version 13
+# Subtest: DELIVERY-01/02/03 le handoff expose au commercial autorisé de l’agence le bon dossier complet
+ok 1 - DELIVERY-01/02/03 le handoff expose au commercial autorisé de l’agence le bon dossier complet
+  ---
+  duration_ms: 306.372885
+  type: 'test'
+  ...
+# Subtest: la liste financière accepte le filtre saleId et conserve le scope agence
+ok 2 - la liste financière accepte le filtre saleId et conserve le scope agence
+  ---
+  duration_ms: 105.613052
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 431.203072

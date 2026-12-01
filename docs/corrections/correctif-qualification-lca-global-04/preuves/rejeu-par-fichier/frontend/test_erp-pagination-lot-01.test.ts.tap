@@ -1,0 +1,28 @@
+TAP version 13
+# Subtest: NOTIF-PAGE-01..07 utilise dix éléments par défaut, taille serveur réglable et resets préservés
+ok 1 - NOTIF-PAGE-01..07 utilise dix éléments par défaut, taille serveur réglable et resets préservés
+  ---
+  duration_ms: 5.994381
+  type: 'test'
+  ...
+# Subtest: GED-PAGE-01..11 utilise dix documents et conserve pagination et resets
+ok 2 - GED-PAGE-01..11 utilise dix documents et conserve pagination et resets
+  ---
+  duration_ms: 3.91438
+  type: 'test'
+  ...
+# Subtest: HR-PAGE-01..08 conserve la taille réglable et remet à un pour les trois filtres Personnel
+ok 3 - HR-PAGE-01..08 conserve la taille réglable et remet à un pour les trois filtres Personnel
+  ---
+  duration_ms: 1.999088
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 91.310238

@@ -1,0 +1,52 @@
+TAP version 13
+# Subtest: CAT-UX-01 création et modification utilisent des modales intégrées
+ok 1 - CAT-UX-01 création et modification utilisent des modales intégrées
+  ---
+  duration_ms: 9.249327
+  type: 'test'
+  ...
+# Subtest: CAT-UX-02 formulaire couvre le contrat et les trois sens
+ok 2 - CAT-UX-02 formulaire couvre le contrat et les trois sens
+  ---
+  duration_ms: 0.719896
+  type: 'test'
+  ...
+# Subtest: CAT-UX-03 modification conserve le code et utilise PATCH
+ok 3 - CAT-UX-03 modification conserve le code et utilise PATCH
+  ---
+  duration_ms: 1.368601
+  type: 'test'
+  ...
+# Subtest: CAT-UX-04 erreurs, chargements, succès et rafraîchissement sont gérés
+ok 4 - CAT-UX-04 erreurs, chargements, succès et rafraîchissement sont gérés
+  ---
+  duration_ms: 8.678355
+  type: 'test'
+  ...
+# Subtest: CAT-UX-05 actions exigent permission et scope collectif
+ok 5 - CAT-UX-05 actions exigent permission et scope collectif
+  ---
+  duration_ms: 0.509511
+  type: 'test'
+  ...
+# Subtest: CAT-UX-06 statut est confirmé sans suppression et préserve l’historique
+ok 6 - CAT-UX-06 statut est confirmé sans suppression et préserve l’historique
+  ---
+  duration_ms: 0.773428
+  type: 'test'
+  ...
+# Subtest: CAT-UX-07 liste vide et changement de sens utilisé sont explicites
+ok 7 - CAT-UX-07 liste vide et changement de sens utilisé sont explicites
+  ---
+  duration_ms: 9.994809
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 141.874455

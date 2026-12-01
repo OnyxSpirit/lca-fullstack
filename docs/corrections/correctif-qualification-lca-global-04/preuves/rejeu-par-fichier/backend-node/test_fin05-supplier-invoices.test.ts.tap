@@ -1,0 +1,76 @@
+TAP version 13
+# Subtest: FIN05-01..05 crée une facture distincte et relie commande et réception
+ok 1 - FIN05-01..05 crée une facture distincte et relie commande et réception
+  ---
+  duration_ms: 2.966979
+  type: 'test'
+  ...
+# Subtest: FIN05-02/17/18/21/28 protège doublons, concurrence, idempotence et surpaiement
+ok 2 - FIN05-02/17/18/21/28 protège doublons, concurrence, idempotence et surpaiement
+  ---
+  duration_ms: 1.836635
+  type: 'test'
+  ...
+# Subtest: FIN05-06/07/37/38 rapproche sans modifier les stocks
+ok 3 - FIN05-06/07/37/38 rapproche sans modifier les stocks
+  ---
+  duration_ms: 1.708711
+  type: 'test'
+  ...
+# Subtest: FIN05-08..12 workflow piloté par permissions et immutabilité
+ok 4 - FIN05-08..12 workflow piloté par permissions et immutabilité
+  ---
+  duration_ms: 0.788133
+  type: 'test'
+  ...
+# Subtest: PAG-082 expose un contrat paginé borné pour les factures fournisseur
+ok 5 - PAG-082 expose un contrat paginé borné pour les factures fournisseur
+  ---
+  duration_ms: 0.488303
+  type: 'test'
+  ...
+# Subtest: FIN05-13..16/22/23/24 dette issue des avoirs et mouvements nets
+ok 6 - FIN05-13..16/22/23/24 dette issue des avoirs et mouvements nets
+  ---
+  duration_ms: 0.364996
+  type: 'test'
+  ...
+# Subtest: FIN05-19/20/21 avoir validé borné sans mouvement Treasury
+ok 7 - FIN05-19/20/21 avoir validé borné sans mouvement Treasury
+  ---
+  duration_ms: 0.659638
+  type: 'test'
+  ...
+# Subtest: FIN05-25/26/27 réutilise FIN02 et FIN03 avec une dépense unique
+ok 8 - FIN05-25/26/27 réutilise FIN02 et FIN03 avec une dépense unique
+  ---
+  duration_ms: 0.439702
+  type: 'test'
+  ...
+# Subtest: FIN05-29..33 périmètres, devises et permissions granulaires
+ok 9 - FIN05-29..33 périmètres, devises et permissions granulaires
+  ---
+  duration_ms: 1.074291
+  type: 'test'
+  ...
+# Subtest: FIN05-34 GED couvre facture, commande, livraison, avoir et paiement
+ok 10 - FIN05-34 GED couvre facture, commande, livraison, avoir et paiement
+  ---
+  duration_ms: 7.456237
+  type: 'test'
+  ...
+# Subtest: FIN05-35..40 historique, annulations, services et indicateurs cohérents
+ok 11 - FIN05-35..40 historique, annulations, services et indicateurs cohérents
+  ---
+  duration_ms: 0.345712
+  type: 'test'
+  ...
+1..11
+# tests 11
+# suites 0
+# pass 11
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 401.505854

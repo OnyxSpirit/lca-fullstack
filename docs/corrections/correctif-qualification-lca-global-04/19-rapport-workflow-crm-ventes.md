@@ -1,0 +1,15 @@
+# Du CRM vers la pro forma
+
+Le CRM ouvre le formulaire pro forma avec le paramètre d’opportunité qu’utilise déjà ce formulaire. L’action est visible aux utilisateurs autorisés pour les prospects actifs et pour un prospect gagné dont l’association à une vente est vide. La création d’une pro forma à partir d’une opportunité demeure soumise aux contrôles du client, de l’agence et des lignes commerciales. La possibilité de consulter et d’utiliser les anciens devis éligibles dans leurs parcours existants est conservée.
+
+Les tests de source CRM vérifient conjointement la permission de création, l’exclusion des prospects perdus et la condition d’association pour les prospects gagnés. Le scénario de vente complet reste ouvert. Il attend l’enregistrement d’une pro forma réelle avec un véhicule éligible, puis la vérification du parcours aval et des autorisations.
+
+La revue du service a identifié un refus explicite à la création de vente si l’opportunité n’avait aucun devis. Le service accepte désormais l’opportunité seule et vérifie sous verrou l’agence du prospect, le lien au client, l’affectation, l’absence de vente existante et les états éligibles. Les contrôles de conversion et de rendu officiel restent appliqués lorsqu’un devis historique est fourni.
+
+L’API de vente d’un acteur OWN a renvoyé 201 sans devis, puis 201 au rejeu avec le même identifiant. La lecture MySQL a confirmé l’opportunité gagnée, le prospect converti, le véhicule réservé et la référence de devis absente. Ce test de vente utilise une agence et un véhicule fictifs dédiés. Il ne couvre pas la reproduction COR-14.
+
+La recette de composant distingue « Créer une vente directe » de la conversion du devis historique. L’autorisation de vente peut rendre disponible la vente directe quand la permission de conversion de devis fait défaut. Un devis dont l’archive est absente conserve son état de conversion bloqué et son action de reprise d’archivage. Les neuf scénarios de l’interface CRM passent. [Tests CRM](preuves/crm-vente-directe-contrat.tap)
+
+La chaîne commerciale a été rejouée de la pro forma issue de l’opportunité jusqu’à la livraison planifiée. Le contrôle a reproduit un HTTP 404 après insertion de la livraison d’un véhicule sans version catalogue. La liste des ventes éligibles et le détail réutilisent désormais l’identité du véhicule lorsque la version catalogue est absente. Le rejeu couvre la facture, les deux encaissements et le retour HTTP 201 de la planification. La checklist, la remise finale du véhicule et la relecture du procès-verbal restent ouvertes. [Journal de recette](preuves/http-vente-chaine.log)
+
+Le rejeu avec remise finale a bloqué la préparation tant que le point obligatoire de checklist restait ouvert. Une fois ce point validé, il a enregistré la remise à 12 km et les trois états livrés, puis relu le PV archivé. Le rendu utilise l’identité du véhicule lorsque la version catalogue est absente. Les deux pages du PV ont été vérifiées visuellement. [Journal du rejeu](preuves/http-vente-remise.log) · [Procès-verbal](preuves/pv-remise-vente-directe.pdf)

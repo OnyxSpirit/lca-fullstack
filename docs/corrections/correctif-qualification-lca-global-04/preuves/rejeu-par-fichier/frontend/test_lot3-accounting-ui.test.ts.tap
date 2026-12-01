@@ -1,0 +1,22 @@
+TAP version 13
+# Subtest: LOT3 expose le cycle de vie comptable en français
+ok 1 - LOT3 expose le cycle de vie comptable en français
+  ---
+  duration_ms: 1.674866
+  type: 'test'
+  ...
+# Subtest: LOT3 utilise les API réelles et des exports CSV et XLSX
+ok 2 - LOT3 utilise les API réelles et des exports CSV et XLSX
+  ---
+  duration_ms: 0.319669
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 20.320063

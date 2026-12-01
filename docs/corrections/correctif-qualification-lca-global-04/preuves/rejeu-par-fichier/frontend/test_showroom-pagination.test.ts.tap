@@ -1,0 +1,64 @@
+TAP version 13
+# Subtest: FRONT-PAG-01/02 le Board classe items et affiche les counts globaux
+ok 1 - FRONT-PAG-01/02 le Board classe items et affiche les counts globaux
+  ---
+  duration_ms: 2.114887
+  type: 'test'
+  ...
+# Subtest: FRONT-PAG-03 la page et pageSize distinguent le cache et la requête
+ok 2 - FRONT-PAG-03 la page et pageSize distinguent le cache et la requête
+  ---
+  duration_ms: 0.377497
+  type: 'test'
+  ...
+# Subtest: PAG6-01/07/08 utilise six visites globales par défaut et affiche la plage 1–6
+ok 3 - PAG6-01/07/08 utilise six visites globales par défaut et affiche la plage 1–6
+  ---
+  duration_ms: 0.974282
+  type: 'test'
+  ...
+# Subtest: FRONT-PAG-04 le changement de période, recherche ou tri remet la page à 1
+ok 4 - FRONT-PAG-04 le changement de période, recherche ou tri remet la page à 1
+  ---
+  duration_ms: 0.355375
+  type: 'test'
+  ...
+# Subtest: FRONT-PAG-05/06/07 expose une pagination globale bornée
+ok 5 - FRONT-PAG-05/06/07 expose une pagination globale bornée
+  ---
+  duration_ms: 0.324559
+  type: 'test'
+  ...
+# Subtest: FRONT-PAG-08 les événements temps réel invalident toujours le préfixe Showroom
+ok 6 - FRONT-PAG-08 les événements temps réel invalident toujours le préfixe Showroom
+  ---
+  duration_ms: 0.276473
+  type: 'test'
+  ...
+# Subtest: FRONT-PAG-09 une page hors plage est resynchronisée avec la page clampée du serveur
+ok 7 - FRONT-PAG-09 une page hors plage est resynchronisée avec la page clampée du serveur
+  ---
+  duration_ms: 3.330972
+  type: 'test'
+  ...
+# Subtest: FRONT-PAG-10 les actions et permissions Showroom restent présentes
+ok 8 - FRONT-PAG-10 les actions et permissions Showroom restent présentes
+  ---
+  duration_ms: 0.351533
+  type: 'test'
+  ...
+# Subtest: ASSIGN-09/10 conserve agencyId dans chaque visite et déduplique les candidats par agence
+ok 9 - ASSIGN-09/10 conserve agencyId dans chaque visite et déduplique les candidats par agence
+  ---
+  duration_ms: 1.068718
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 70.024512

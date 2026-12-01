@@ -1,0 +1,46 @@
+TAP version 13
+# Subtest: migration 127 est additive et conserve les références historiques
+ok 1 - migration 127 est additive et conserve les références historiques
+  ---
+  duration_ms: 5.869628
+  type: 'test'
+  ...
+# Subtest: contacts utilisent désactivation, réactivation et historique sans suppression physique
+ok 2 - contacts utilisent désactivation, réactivation et historique sans suppression physique
+  ---
+  duration_ms: 0.374782
+  type: 'test'
+  ...
+# Subtest: prospects archivés sont exclus par défaut et gardent les doublons
+ok 3 - prospects archivés sont exclus par défaut et gardent les doublons
+  ---
+  duration_ms: 4.710407
+  type: 'test'
+  ...
+# Subtest: plage de prix valide les bornes XAF
+ok 4 - plage de prix valide les bornes XAF
+  ---
+  duration_ms: 1.851577
+  type: 'test'
+  ...
+# Subtest: tri véhicule est une liste blanche stable
+ok 5 - tri véhicule est une liste blanche stable
+  ---
+  duration_ms: 7.801117
+  type: 'test'
+  ...
+# Subtest: transfert inter-agences sépare initiation, expédition, réception et annulation
+ok 6 - transfert inter-agences sépare initiation, expédition, réception et annulation
+  ---
+  duration_ms: 0.642392
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 78.581378

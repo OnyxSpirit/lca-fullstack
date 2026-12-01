@@ -1,0 +1,40 @@
+TAP version 13
+# Subtest: LOT1-ACT-01 filtres, scopes et exports partagent le même prédicat
+ok 1 - LOT1-ACT-01 filtres, scopes et exports partagent le même prédicat
+  ---
+  duration_ms: 103.448336
+  type: 'test'
+  ...
+# Subtest: LOT1-ACT-02 le PDF exhaustif A4 pagine un volume supérieur à la page écran
+ok 2 - LOT1-ACT-02 le PDF exhaustif A4 pagine un volume supérieur à la page écran
+  ---
+  duration_ms: 1443.038688
+  type: 'test'
+  ...
+# Subtest: LOT1-RH-01 dissociation conserve compte, rôles, fiche et statut
+ok 3 - LOT1-RH-01 dissociation conserve compte, rôles, fiche et statut
+  ---
+  duration_ms: 2.705011
+  type: 'test'
+  ...
+# Subtest: LOT1-RH-02 fiches standard et complète sont séparées côté serveur
+ok 4 - LOT1-RH-02 fiches standard et complète sont séparées côté serveur
+  ---
+  duration_ms: 0.493383
+  type: 'test'
+  ...
+# Subtest: LOT1-RH-03 les deux fiches A4 sont générables et le standard omet le salaire
+ok 5 - LOT1-RH-03 les deux fiches A4 sont générables et le standard omet le salaire
+  ---
+  duration_ms: 342.197791
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2168.67397

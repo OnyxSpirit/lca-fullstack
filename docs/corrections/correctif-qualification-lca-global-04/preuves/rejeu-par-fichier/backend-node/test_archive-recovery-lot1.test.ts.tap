@@ -1,0 +1,32 @@
+[GED] archive officielle requise échouée { label: 'quotation:41:issued', reason: 'rendu PDF simulé' }
+[GED] archive officielle requise échouée { label: 'quotation:41:issued', reason: 'insertion GED simulée' }
+[GED] document généré {
+  sourceKey: 'quotation:41:issued:v2',
+  documentId: '1',
+  entityType: 'customer',
+  entityId: '7'
+}
+[GED] document généré {
+  sourceKey: 'sale:51:confirmed:v2',
+  documentId: '2',
+  entityType: 'sale',
+  entityId: '51'
+}
+(node:133394) ExperimentalWarning: Module mocking is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+TAP version 13
+# Subtest: LOT1 reprise devis/vente : panne, idempotence, concurrence, immutabilité et PDF historique
+ok 1 - LOT1 reprise devis/vente : panne, idempotence, concurrence, immutabilité et PDF historique
+  ---
+  duration_ms: 2590.553806
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2655.262034

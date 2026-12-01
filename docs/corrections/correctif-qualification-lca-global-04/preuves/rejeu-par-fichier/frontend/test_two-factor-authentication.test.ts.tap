@@ -1,0 +1,64 @@
+TAP version 13
+# Subtest: UI-2FA-01: la session frontend reste fermée pendant les challenges TOTP et enrollment
+ok 1 - UI-2FA-01: la session frontend reste fermée pendant les challenges TOTP et enrollment
+  ---
+  duration_ms: 2.020656
+  type: 'test'
+  ...
+# Subtest: UI-2FA-02: enrollment présente QR, clé manuelle et codes une seule fois avant validation
+ok 2 - UI-2FA-02: enrollment présente QR, clé manuelle et codes une seule fois avant validation
+  ---
+  duration_ms: 6.638416
+  type: 'test'
+  ...
+# Subtest: UI-2FA-03: les écrans personnels et administratifs respectent les permissions dynamiques
+ok 3 - UI-2FA-03: les écrans personnels et administratifs respectent les permissions dynamiques
+  ---
+  duration_ms: 0.30554
+  type: 'test'
+  ...
+# Subtest: UI-2FA-04: un refus métier 403 ne provoque pas la destruction de la session 2FA
+ok 4 - UI-2FA-04: un refus métier 403 ne provoque pas la destruction de la session 2FA
+  ---
+  duration_ms: 0.321216
+  type: 'test'
+  ...
+# Subtest: UI-2FA-05: la politique par rôle expose explicitement ses deux états et conserve la bascule booléenne
+ok 5 - UI-2FA-05: la politique par rôle expose explicitement ses deux états et conserve la bascule booléenne
+  ---
+  duration_ms: 0.3149
+  type: 'test'
+  ...
+# Subtest: UI-2FA-06: le SUPER_ADMIN affiche sa protection système et ne permet pas son retrait
+ok 6 - UI-2FA-06: le SUPER_ADMIN affiche sa protection système et ne permet pas son retrait
+  ---
+  duration_ms: 0.266953
+  type: 'test'
+  ...
+# Subtest: UI-2FA-07: la liste des politiques présente chargement, erreur et absence de rôle
+ok 7 - UI-2FA-07: la liste des politiques présente chargement, erreur et absence de rôle
+  ---
+  duration_ms: 0.307798
+  type: 'test'
+  ...
+# Subtest: UI-2FA-08: le step-up demande le mot de passe, le TOTP éventuel et permet l’annulation
+ok 8 - UI-2FA-08: le step-up demande le mot de passe, le TOTP éventuel et permet l’annulation
+  ---
+  duration_ms: 0.282012
+  type: 'test'
+  ...
+# Subtest: UI-2FA-09: une mutation sensible n’est jamais rejouée automatiquement après le step-up
+ok 9 - UI-2FA-09: une mutation sensible n’est jamais rejouée automatiquement après le step-up
+  ---
+  duration_ms: 0.772043
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 92.663672

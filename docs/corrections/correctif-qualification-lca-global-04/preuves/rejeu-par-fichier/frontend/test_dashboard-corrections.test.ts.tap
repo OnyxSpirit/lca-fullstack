@@ -1,0 +1,46 @@
+TAP version 13
+# Subtest: CORR-FE-01 widgets demandent les éléments actifs au serveur
+ok 1 - CORR-FE-01 widgets demandent les éléments actifs au serveur
+  ---
+  duration_ms: 7.979581
+  type: 'test'
+  ...
+# Subtest: CORR-FE-02 variation CA positive négative et inconnue a une couleur distincte
+ok 2 - CORR-FE-02 variation CA positive négative et inconnue a une couleur distincte
+  ---
+  duration_ms: 0.306023
+  type: 'test'
+  ...
+# Subtest: CORR-FE-03 erreur Dashboard et relance sont explicites
+ok 3 - CORR-FE-03 erreur Dashboard et relance sont explicites
+  ---
+  duration_ms: 15.2352
+  type: 'test'
+  ...
+# Subtest: CORR-FE-04 cartes KPI sont des liens clavier natifs
+ok 4 - CORR-FE-04 cartes KPI sont des liens clavier natifs
+  ---
+  duration_ms: 0.633582
+  type: 'test'
+  ...
+# Subtest: CORR-FE-05 libellé et responsive reflètent le contrat
+ok 5 - CORR-FE-05 libellé et responsive reflètent le contrat
+  ---
+  duration_ms: 0.283801
+  type: 'test'
+  ...
+# Subtest: CORR-FE-06 graphiques suivent billing.view sans étendre le backend
+ok 6 - CORR-FE-06 graphiques suivent billing.view sans étendre le backend
+  ---
+  duration_ms: 0.246723
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 150.570763

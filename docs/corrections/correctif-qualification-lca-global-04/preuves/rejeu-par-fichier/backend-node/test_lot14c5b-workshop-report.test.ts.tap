@@ -1,0 +1,46 @@
+TAP version 13
+# Subtest: 14C5B origine validée sans fallback ni reclassement
+ok 1 - 14C5B origine validée sans fallback ni reclassement
+  ---
+  duration_ms: 12.065077
+  type: 'test'
+  ...
+# Subtest: 14C5B dates semi-ouvertes et sources métier distinctes
+ok 2 - 14C5B dates semi-ouvertes et sources métier distinctes
+  ---
+  duration_ms: 10.622532
+  type: 'test'
+  ...
+# Subtest: 14C5B montants préagrégés sans SUM DISTINCT ni actual_total
+ok 3 - 14C5B montants préagrégés sans SUM DISTINCT ni actual_total
+  ---
+  duration_ms: 0.382961
+  type: 'test'
+  ...
+# Subtest: 14C5B finance filtre statuts et déduplique le remboursement legacy
+ok 4 - 14C5B finance filtre statuts et déduplique le remboursement legacy
+  ---
+  duration_ms: 0.519385
+  type: 'test'
+  ...
+# Subtest: 14C5B rapport et export réutilisent le même agrégateur et le RBAC financier
+ok 5 - 14C5B rapport et export réutilisent le même agrégateur et le RBAC financier
+  ---
+  duration_ms: 5.444298
+  type: 'test'
+  ...
+# Subtest: 14C5B CSV conserve BOM, protège les cellules et expose les trois groupes
+ok 6 - 14C5B CSV conserve BOM, protège les cellules et expose les trois groupes
+  ---
+  duration_ms: 331.275271
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 779.782095

@@ -1,0 +1,52 @@
+TAP version 13
+# Subtest: DOC-01/02/03 preview inline et téléchargement attachment restent protégés
+ok 1 - DOC-01/02/03 preview inline et téléchargement attachment restent protégés
+  ---
+  duration_ms: 1.782001
+  type: 'test'
+  ...
+# Subtest: DOC-04/05/06 les contrôles centralisés permission, scope et absence sont conservés
+ok 2 - DOC-04/05/06 les contrôles centralisés permission, scope et absence sont conservés
+  ---
+  duration_ms: 0.531455
+  type: 'test'
+  ...
+# Subtest: DOC-07/08 vérification de contenu PDF et images, refus des formats non supportés
+ok 3 - DOC-07/08 vérification de contenu PDF et images, refus des formats non supportés
+  ---
+  duration_ms: 0.941435
+  type: 'test'
+  ...
+# Subtest: DOC-09 path traversal reste impossible
+ok 4 - DOC-09 path traversal reste impossible
+  ---
+  duration_ms: 0.543779
+  type: 'test'
+  ...
+# Subtest: DOC-10..14 les pièces finalisées exigent archive officielle, hash et retry idempotent
+ok 5 - DOC-10..14 les pièces finalisées exigent archive officielle, hash et retry idempotent
+  ---
+  duration_ms: 1.048838
+  type: 'test'
+  ...
+# Subtest: DOC-16 seules les indisponibilités rejouables sont converties en 503
+ok 6 - DOC-16 seules les indisponibilités rejouables sont converties en 503
+  ---
+  duration_ms: 0.874915
+  type: 'test'
+  ...
+# Subtest: DOC-15 téléchargement historique demeure disponible
+ok 7 - DOC-15 téléchargement historique demeure disponible
+  ---
+  duration_ms: 0.191861
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 25.819962

@@ -1,0 +1,52 @@
+TAP version 13
+# Subtest: SCF-01/02/03/16/17 conserve l’annulation transactionnelle sans paiement
+ok 1 - SCF-01/02/03/16/17 conserve l’annulation transactionnelle sans paiement
+  ---
+  duration_ms: 10.911937
+  type: 'test'
+  ...
+# Subtest: SCF-04/05/06/07/22/23/24 bloque tout encaissement net avant mutation
+ok 2 - SCF-04/05/06/07/22/23/24 bloque tout encaissement net avant mutation
+  ---
+  duration_ms: 0.629738
+  type: 'test'
+  ...
+# Subtest: SCF-10/11/12 exige zéro encaissé net même après avoir ou remboursement partiel
+ok 3 - SCF-10/11/12 exige zéro encaissé net même après avoir ou remboursement partiel
+  ---
+  duration_ms: 12.496373
+  type: 'test'
+  ...
+# Subtest: SCF-13/14/15/18/19/20 recalcule sans suppression ni annulation automatique
+ok 4 - SCF-13/14/15/18/19/20 recalcule sans suppression ni annulation automatique
+  ---
+  duration_ms: 0.603839
+  type: 'test'
+  ...
+# Subtest: SCF-25/26/27 protège double remboursement et sur-remboursement
+ok 5 - SCF-25/26/27 protège double remboursement et sur-remboursement
+  ---
+  duration_ms: 0.447039
+  type: 'test'
+  ...
+# Subtest: SCF-28 refuse un paiement après annulation Vente
+ok 6 - SCF-28 refuse un paiement après annulation Vente
+  ---
+  duration_ms: 0.391053
+  type: 'test'
+  ...
+# Subtest: SCF-29/30 conserve livraison et atomicité
+ok 7 - SCF-29/30 conserve livraison et atomicité
+  ---
+  duration_ms: 0.577747
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 343.331544

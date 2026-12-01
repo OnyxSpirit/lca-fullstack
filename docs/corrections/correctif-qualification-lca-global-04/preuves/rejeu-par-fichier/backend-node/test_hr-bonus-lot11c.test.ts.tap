@@ -1,0 +1,58 @@
+TAP version 13
+# Subtest: HR11C-01 schéma monétaire, snapshots et workflow
+ok 1 - HR11C-01 schéma monétaire, snapshots et workflow
+  ---
+  duration_ms: 22.299419
+  type: 'test'
+  ...
+# Subtest: HR11C-02 permissions seedées et SUPER_ADMIN
+ok 2 - HR11C-02 permissions seedées et SUPER_ADMIN
+  ---
+  duration_ms: 0.414309
+  type: 'test'
+  ...
+# Subtest: HR11C-03 baseline courante contient exactement le lot
+ok 3 - HR11C-03 baseline courante contient exactement le lot
+  ---
+  duration_ms: 0.322472
+  type: 'test'
+  ...
+# Subtest: HR11C-04 API protège scopes et OWN, décision pilotée par permission
+ok 4 - HR11C-04 API protège scopes et OWN, décision pilotée par permission
+  ---
+  duration_ms: 19.36737
+  type: 'test'
+  ...
+# Subtest: HR11C-05 état et immutabilité
+ok 5 - HR11C-05 état et immutabilité
+  ---
+  duration_ms: 0.428137
+  type: 'test'
+  ...
+# Subtest: HR11C-06 aucun effet financier ou paie
+ok 6 - HR11C-06 aucun effet financier ou paie
+  ---
+  duration_ms: 0.379923
+  type: 'test'
+  ...
+# Subtest: HR11C-07 GED et confidentialité
+ok 7 - HR11C-07 GED et confidentialité
+  ---
+  duration_ms: 0.248395
+  type: 'test'
+  ...
+# Subtest: HR11C-08 notifications post-décision
+ok 8 - HR11C-08 notifications post-décision
+  ---
+  duration_ms: 0.266961
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 598.927059

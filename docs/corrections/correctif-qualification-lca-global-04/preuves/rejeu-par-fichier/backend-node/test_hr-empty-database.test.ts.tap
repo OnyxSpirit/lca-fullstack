@@ -1,0 +1,46 @@
+TAP version 13
+# Subtest: HR-EMPTY-01 la baseline fraîche contient tout le schéma RH 042-044
+ok 1 - HR-EMPTY-01 la baseline fraîche contient tout le schéma RH 042-044
+  ---
+  duration_ms: 46.949246
+  type: 'test'
+  ...
+# Subtest: HR-EMPTY-02/03 les agrégats numériques et collections vides gardent leur contrat
+ok 2 - HR-EMPTY-02/03 les agrégats numériques et collections vides gardent leur contrat
+  ---
+  duration_ms: 5.327207
+  type: 'test'
+  ...
+# Subtest: HR-EMPTY-04..08 reporting couvre employés, salaires, stock, budgets et dépenses vides
+ok 3 - HR-EMPTY-04..08 reporting couvre employés, salaires, stock, budgets et dépenses vides
+  ---
+  duration_ms: 0.822958
+  type: 'test'
+  ...
+# Subtest: HR-EMPTY-09..12 RBAC et scopes précèdent toujours les agrégats
+ok 4 - HR-EMPTY-09..12 RBAC et scopes précèdent toujours les agrégats
+  ---
+  duration_ms: 0.81184
+  type: 'test'
+  ...
+# Subtest: HR-EMPTY-13 les erreurs SQL ne sont pas converties en zéros
+ok 5 - HR-EMPTY-13 les erreurs SQL ne sont pas converties en zéros
+  ---
+  duration_ms: 0.671796
+  type: 'test'
+  ...
+# Subtest: HR-EMPTY-14/15 le chemin normal conserve fonds et catégories sans modifier les CRUD RH
+ok 6 - HR-EMPTY-14/15 le chemin normal conserve fonds et catégories sans modifier les CRUD RH
+  ---
+  duration_ms: 9.944258
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 729.760316

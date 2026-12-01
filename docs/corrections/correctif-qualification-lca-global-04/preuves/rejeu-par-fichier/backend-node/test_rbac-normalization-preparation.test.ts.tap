@@ -1,0 +1,28 @@
+TAP version 13
+# Subtest: MULTI-AGENCY-BE-01 création transactionnelle accepte plusieurs agences et rôles
+ok 1 - MULTI-AGENCY-BE-01 création transactionnelle accepte plusieurs agences et rôles
+  ---
+  duration_ms: 12.109438
+  type: 'test'
+  ...
+# Subtest: RBAC-NORM-01 la décision respecte le catalogue actuel
+ok 2 - RBAC-NORM-01 la décision respecte le catalogue actuel
+  ---
+  duration_ms: 0.520738
+  type: 'test'
+  ...
+# Subtest: RBAC-NORM-02 opération manuelle idempotente, journalisée et restaurable
+ok 3 - RBAC-NORM-02 opération manuelle idempotente, journalisée et restaurable
+  ---
+  duration_ms: 0.342004
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 388.602698

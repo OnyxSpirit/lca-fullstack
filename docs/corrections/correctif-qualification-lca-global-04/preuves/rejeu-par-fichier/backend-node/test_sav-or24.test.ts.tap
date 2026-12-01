@@ -1,0 +1,82 @@
+TAP version 13
+# Subtest: OR24-01 acceptation conserve le workflow normal
+ok 1 - OR24-01 acceptation conserve le workflow normal
+  ---
+  duration_ms: 13.6891
+  type: 'test'
+  ...
+# Subtest: OR24-02 refus client est persisté puis terminalisé distinctement
+ok 2 - OR24-02 refus client est persisté puis terminalisé distinctement
+  ---
+  duration_ms: 0.299085
+  type: 'test'
+  ...
+# Subtest: OR24-03 refus est sérialisé avant toute activité réelle
+ok 3 - OR24-03 refus est sérialisé avant toute activité réelle
+  ---
+  duration_ms: 0.240395
+  type: 'test'
+  ...
+# Subtest: OR24-04 démarrage OR et session relisent la décision persistée sous verrou
+ok 4 - OR24-04 démarrage OR et session relisent la décision persistée sous verrou
+  ---
+  duration_ms: 0.476003
+  type: 'test'
+  ...
+# Subtest: OR24-05 permissions élevées ne contournent pas la règle métier
+ok 5 - OR24-05 permissions élevées ne contournent pas la règle métier
+  ---
+  duration_ms: 0.610701
+  type: 'test'
+  ...
+# Subtest: OR24-06 affectation et planification seules ne constituent pas un commencement
+ok 6 - OR24-06 affectation et planification seules ne constituent pas un commencement
+  ---
+  duration_ms: 0.375524
+  type: 'test'
+  ...
+# Subtest: OR24-07 commencement effectif interdit le refus rétroactif
+ok 7 - OR24-07 commencement effectif interdit le refus rétroactif
+  ---
+  duration_ms: 0.341207
+  type: 'test'
+  ...
+# Subtest: OR24-08 refus ne fabrique ni facture ni consommation
+ok 8 - OR24-08 refus ne fabrique ni facture ni consommation
+  ---
+  duration_ms: 0.350356
+  type: 'test'
+  ...
+# Subtest: OR24-09 réservations et planning préparatoire sont nettoyés sans perdre la décision
+ok 9 - OR24-09 réservations et planning préparatoire sont nettoyés sans perdre la décision
+  ---
+  duration_ms: 0.638
+  type: 'test'
+  ...
+# Subtest: OR24-10 garantie partielle ne peut contourner le refus client
+ok 10 - OR24-10 garantie partielle ne peut contourner le refus client
+  ---
+  duration_ms: 7.887108
+  type: 'test'
+  ...
+# Subtest: OR24-11 refus et démarrage verrouillent le même OR
+ok 11 - OR24-11 refus et démarrage verrouillent le même OR
+  ---
+  duration_ms: 2.554528
+  type: 'test'
+  ...
+# Subtest: OR24-12 deux OR restent isolés par repairOrderId
+ok 12 - OR24-12 deux OR restent isolés par repairOrderId
+  ---
+  duration_ms: 0.200089
+  type: 'test'
+  ...
+1..12
+# tests 12
+# suites 0
+# pass 12
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 290.837003

@@ -80,7 +80,8 @@ async function domainQuery(sql:string,params:unknown[]=[]):Promise<any>{
       sql.includes('td.agency_id=? AND td.advisor_id=?')?drive.agency_id===String(params[1])&&drive.advisor_id===String(params[2]):
       !sql.includes('td.agency_id=?')||drive.agency_id===String(params[1])
     );
-    return allowed?[{...drive,opportunity_id:null}]:[];
+    const visit=visits.find(item=>item.id===drive?.visit_id);
+    return allowed?[{...drive,opportunity_id:null,visit_status:visit?.status,origin:visit?.origin,returned_timestamp:1794528000}]:[];
   }
   if(sql.includes('eligible FROM users u')&&sql.includes('JOIN user_agencies ua')){
     const requestedAgency=String(params[0]),id=String(params[1]),agency=id===U1?A1:id===CA1?A1:id===CA2?A2:id===CB1?B1:'';
@@ -111,7 +112,8 @@ async function connectionExecute(sql:string,params:unknown[]=[]):Promise<any>{
   if((sql.startsWith('SELECT agency_id,assigned_user_id,greeted_by,status FROM showroom_visits')||sql.startsWith('SELECT sv.* FROM showroom_visits sv')||sql.startsWith('SELECT * FROM showroom_visits WHERE'))&&sql.includes('FOR UPDATE')){
     const visit=visits.find(item=>item.id===String(params[0]));return visit?[visit]:[];
   }
-  if(sql==='SELECT id FROM showroom_visits WHERE id=? FOR UPDATE'){const visit=visits.find(item=>item.id===String(params[0]));return visit?[{id:visit.id}]:[]}
+  if(sql==='SELECT id,status FROM showroom_visits WHERE id=? FOR UPDATE'){const visit=visits.find(item=>item.id===String(params[0]));return visit?[{id:visit.id,status:visit.status}]:[]}
+  if(sql.startsWith('SELECT UNIX_TIMESTAMP(returned_at)'))return [{returned_timestamp:1794528000}];
   if(sql==='SELECT id FROM users WHERE id=? FOR UPDATE')return [{id:String(params[0])}];
   if(sql.includes('SELECT id FROM showroom_test_drives WHERE vehicle_id=?')||sql.includes('SELECT id FROM showroom_test_drives WHERE advisor_id=?')||sql.includes('SELECT id FROM showroom_test_drives WHERE visit_id=?')||sql.includes('SELECT f.id FROM follow_ups f WHERE'))return [];
   if(sql==='SELECT status FROM showroom_test_drives WHERE id=? FOR UPDATE'){const drive=drives.find(item=>item.id===String(params[0]));return drive?[{status:drive.status}]:[]}

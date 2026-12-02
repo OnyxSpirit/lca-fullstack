@@ -20,7 +20,7 @@ export function renderWarrantyDocumentSections(doc:PDFKit.PDFDocument,context:Wa
  if(policy!=='WORKSHOP_INVOICE'&&context.contractDecision==='APPLICABLE'){
   const rows:Array<[string,string]>=[['Statut',contractStatus(context,policy)],['Constructeur',context.providerName??'—']];
   if(policy==='CONTRACT_COMPACT'){rows.push(['Durée',`${context.durationMonths??'—'} mois`],['Plafond kilométrique',limit(context.mileageLimit)])}
-  else{if(context.startDate)rows.push(['Début',date(context.startDate)]);if(context.expiryDate)rows.push(['Échéance',date(context.expiryDate)]);if(context.initialMileage!=null)rows.push(['Kilométrage initial',`${context.initialMileage.toLocaleString('fr-FR')} km`]);rows.push(['Plafond kilométrique',limit(context.mileageLimit)])}
+  else{if(context.startDate)rows.push(['Début',date(context.startDate)]);if(context.expiryDate)rows.push(['Échéance',date(context.expiryDate)]);if(context.initialMileage!=null)rows.push(['Kilométrage initial',`${context.initialMileage.toLocaleString('fr-FR').replace(/[\u00a0\u202f]/g,' ')} km`]);rows.push(['Plafond kilométrique',limit(context.mileageLimit)])}
   y=ensure(y,25+Math.max(38,rows.length*20+12)+12);y=block(doc,policy==='REPAIR_ORDER'?'GARANTIE DU VÉHICULE':'GARANTIE CONSTRUCTEUR',rows,y);
  }
  const claim=context.claim;if((policy==='REPAIR_ORDER'||policy==='WORKSHOP_INVOICE')&&claim){

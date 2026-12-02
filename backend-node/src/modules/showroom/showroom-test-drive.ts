@@ -53,8 +53,9 @@ export function assertTestDriveReturnAllowed(drive:Record<string,unknown>,mileag
 
 export async function assertTestDriveStartAvailable(connection:PoolConnection,input:{vehicleId:string;advisorId:string;agencyId:string;visitId?:string;scheduledAt?:Date;durationMinutes?:number;excludeDriveId?:string;leadId?:string|null;customerId?:string|null}){
   if(input.visitId){
-    const[visits]=await connection.execute<RowDataPacket[]>('SELECT id FROM showroom_visits WHERE id=? FOR UPDATE',[input.visitId]);
+    const[visits]=await connection.execute<RowDataPacket[]>('SELECT id,status FROM showroom_visits WHERE id=? FOR UPDATE',[input.visitId]);
     if(!visits[0])throw new HttpError(404,'Visite showroom introuvable');
+    if(['completed','cancelled'].includes(visits[0].status))throw new HttpError(409,'Visite déjà terminée');
   }
   if(input.leadId||input.customerId){
     const [leads]=input.leadId?await connection.execute<RowDataPacket[]>(

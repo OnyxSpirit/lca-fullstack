@@ -357,7 +357,9 @@ Le showroom gère l’accueil physique et l’affectation commerciale en temps r
 
 ## 6.2 Essai routier
 
-Lorsqu’un prospect ou un client a déjà un essai en cours, le CRM et le Showroom le signalent. Un véhicule engagé dans un essai reste indisponible pour un autre départ. Dans le Showroom, choisissez « Démarrer l’essai maintenant » pour un départ immédiat ou programmez-le pour plus tard. Un utilisateur habilité peut choisir « Clôturer l’essai » dès le retour du véhicule, y compris pour un essai lancé depuis le CRM. Saisissez un kilométrage égal ou supérieur à celui du départ et enregistrez les observations utiles.
+Lorsqu’un prospect ou un client a déjà un essai en cours, le CRM et le Showroom le signalent. Un véhicule engagé dans un essai reste indisponible pour un autre départ. Depuis le CRM, ouvrez « Essai véhicule », renseignez les informations de départ et démarrez l’essai. Depuis le Showroom, attribuez un véhicule et prenez en charge la visite. Choisissez ensuite « Lancer un essai » pour un départ immédiat ou « Planifier un essai », puis « Lancer l’essai » pour démarrer un créneau réservé.
+
+Au retour du véhicule, choisissez « Clôturer » depuis la visite dans le Showroom. Renseignez un kilométrage au moins égal à celui du départ et ajoutez les observations utiles. La confirmation clôture l’essai et passe la visite à « Terminé ». Un autre essai nécessite une nouvelle visite ou un nouveau parcours CRM.
 
 **Présentation.** Ce sous-module sert à planifier, départ, retour, kilométrage. Il est destiné aux utilisateurs disposant des permissions correspondantes dans l’agence active. Préparez l’identité de la ressource, les dates, références, quantités, montants et justificatifs utiles avant d’ouvrir une création.
 

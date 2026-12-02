@@ -13,7 +13,7 @@ test('DOC-STYLE-01 centralise le format, les marges et la palette documentaire',
 test('DOC-STYLE-02 la fiche véhicule utilise le renderer PDFKit commun sans perte de contenu',async()=>{
  const pdf=await renderVehicleDocumentData({agencyId:'1',stockNumber:'STK-001',vehicleType:'new',brand:'Marque',model:'Modèle',version:'Premium',vin:'VIN12345678901234',registrationNumber:'AB-123-CD',year:2026,mileage:25,fuelType:'Essence',transmission:'Automatique',salePrice:35_000_000,agencyName:'Brazzaville',locationName:'Showroom',primaryImage:'/vehicles/photo.jpg'},await identity());
  const latin=pdf.toString('latin1'),pageCount=Number(latin.match(/\/Count\s+(\d+)\b/)?.[1]??0);
- assert.equal(pdf.subarray(0,4).toString(),'%PDF');assert.match(latin,/\/MediaBox\s*\[0\s+0\s+595\.28\s+841\.89\]/);assert.ok(pageCount>=2);assert.ok(pdf.length>8_000);
+ assert.equal(pdf.subarray(0,4).toString(),'%PDF');assert.match(latin,/\/MediaBox\s*\[0\s+0\s+595\.28\s+841\.89\]/);assert.equal(pageCount,1);assert.ok(pdf.length>8_000);
 });
 
 test('DOC-STYLE-03 le planning est paginé et conserve header et footer communs',async()=>{

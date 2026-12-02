@@ -21,7 +21,7 @@ test('PROFORMA-AGENCY-03 toutes les mutations revalident et verrouillent',()=>{
   assert.match(source,/FROM proformas WHERE id=\? FOR UPDATE/);
   assert.match(source,/FROM customers WHERE id=\? FOR UPDATE/);
   assert.match(source,/assertAgencyBusinessPermissionInContext\(context,'sales\.tax\.override'\)/);
-  assert.match(source,/expireDueProformas\(\).*transaction/s);
+  assert.match(source,/expireDueProformas\(agencyId:string\).*transactionWithDeadlockRetry/s);
 });
 
 test('PROFORMA-AGENCY-04 les opportunités utilisent la provenance CRM directe',()=>{

@@ -1,0 +1,68 @@
+TAP version 13
+# Subtest: REC02 pro formas de quatre statuts, recherche, pages et agences
+ok 1 - REC02 pro formas de quatre statuts, recherche, pages et agences
+  ---
+  duration_ms: 4282.00996
+  type: 'test'
+  ...
+# [GED] document généré {
+#   sourceKey: 'showroom-test-drive:23:completed:v1',
+#   documentId: '42',
+#   entityType: 'showroom_test_drive',
+#   entityId: '23'
+# }
+# [GED] document généré {
+#   sourceKey: 'showroom-test-drive:24:completed:v1',
+#   documentId: '44',
+#   entityType: 'showroom_test_drive',
+#   entityId: '24'
+# }
+# {
+#   method: 'PATCH',
+#   route: '/api/showroom/test-drives/25/complete',
+#   code: undefined,
+#   errno: undefined,
+#   sqlState: undefined,
+#   message: 'Panne fictive avant la clôture de la visite',
+#   stack: 'Error: Panne fictive avant la clôture de la visite\\n' +
+#     '    at PromisePoolConnection.connection.execute (/home/silva/Documents/Codex/2026-08-31/ch/outputs/lca-fullstack/backend-node/test/recette-utilisateur-02-mysql.integration.test.ts:163:77)\\n' +
+#     '    at completeTestDriveVisit (/home/silva/Documents/Codex/2026-08-31/ch/outputs/lca-fullstack/backend-node/src/modules/showroom/showroom.routes.ts:59:33)\\n' +
+#     '    at <anonymous> (/home/silva/Documents/Codex/2026-08-31/ch/outputs/lca-fullstack/backend-node/src/modules/showroom/showroom.routes.ts:218:9)\\n' +
+#     '    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\\n' +
+#     '    at async transaction (/home/silva/Documents/Codex/2026-08-31/ch/outputs/lca-fullstack/backend-node/src/config/database.ts:32:19)\\n' +
+#     '    at async transactionWithDeadlockRetry (/home/silva/Documents/Codex/2026-08-31/ch/outputs/lca-fullstack/backend-node/src/config/database.ts:42:16)\\n' +
+#     '    at async <anonymous> (/home/silva/Documents/Codex/2026-08-31/ch/outputs/lca-fullstack/backend-node/src/modules/showroom/showroom.routes.ts:201:15)'
+# }
+# [GED] document généré {
+#   sourceKey: 'showroom-test-drive:25:completed:v1',
+#   documentId: '46',
+#   entityType: 'showroom_test_drive',
+#   entityId: '25'
+# }
+# Subtest: REC02 trois départs, double retour idempotent et visite terminée
+ok 2 - REC02 trois départs, double retour idempotent et visite terminée
+  ---
+  duration_ms: 2496.947823
+  type: 'test'
+  ...
+# [GED] document généré {
+#   sourceKey: 'proforma:100:issued:v1',
+#   documentId: '48',
+#   entityType: 'customer',
+#   entityId: '38'
+# }
+# Subtest: REC02 caractéristiques et marques réelles sur une pro forma archivée
+ok 3 - REC02 caractéristiques et marques réelles sur une pro forma archivée
+  ---
+  duration_ms: 598.415705
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 9887.961251

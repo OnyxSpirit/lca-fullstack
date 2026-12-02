@@ -11,10 +11,12 @@ import{prepareVehicleDocumentImage}from'./vehicle-document-image.js';
 import type{ResolvedDocumentMarks}from'../document-marks/document-mark-policy.service.js';
 import{loadWarrantyDocumentContext,warrantyContextForDocument,type WarrantyDocumentContext}from'./warranty-document-context.js';
 import{renderWarrantyDocumentSections,type WarrantyRenderPolicy}from'./warranty-document-renderer.js';
-import{documentFieldLabel,documentPercent,documentPresentationValue,vehicleDocumentStatusLabel}from'../../shared/business-labels.js';
+import{documentPercent,vehicleDocumentStatusLabel}from'../../shared/business-labels.js';
+
+import {documentDate,documentNumber,vehicleDocumentSpecs} from './vehicle-document-specs.js';
 
 type Kind='DEVIS'|'FACTURE'|'FACTURE PRO FORMA'|'BON DE COMMANDE';
-const safe=(value:unknown)=>String(value??'').replace(/[\u0000-\u001f]/g,' ').trim();
+const safe=(value:unknown)=>String(value??'').replace(/[\u0000-\u001f\u00a0\u202f]/g,' ').trim();
 const deliveryDate=(value:unknown)=>{if(value instanceof Date)return new Intl.DateTimeFormat('fr-CG',{dateStyle:'short',timeStyle:'short',timeZone:'Africa/Brazzaville'}).format(value);const raw=safe(value),match=/^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2}))?/.exec(raw);return match?`${match[3]}/${match[2]}/${match[1]}${match[4]?` ${match[4]}:${match[5]}`:''}`:raw};
 const money=formatDocumentAmount;
 export const documentLogoCandidates=(snapshotLogo:unknown,configuredLogo:unknown)=>[snapshotLogo,configuredLogo].filter(value=>typeof value==='string'&&value.length>0) as string[];
@@ -35,7 +37,7 @@ async function prepareProformaAppendices(items:RowDataPacket[]){
  const representative=uniqueItems.size>1;
  const appendices=[];
  for(const item of uniqueItems.values()){
-  const photos:Array<{buffer:Buffer;illustration:boolean}>=[];
+  const photos:Array<{buffer:Buffer;illustration:boolean;primary:boolean}>=[];
   const specs=parsedJson(item.technical_specs_snapshot,null);
   const references:unknown=parsedJson(item.selected_images_snapshot,[]);
   if(Array.isArray(references)){
@@ -43,6 +45,7 @@ async function prepareProformaAppendices(items:RowDataPacket[]){
     if(typeof reference!=='string'||!/^\/uploads\/vehicles\/[0-9a-f-]{36}\.(?:jpe?g|png|webp)$/i.test(reference))continue;
     try{
      photos.push({buffer:await prepareVehicleDocumentImage(await readDocumentFile(reference),1200,720),
+      primary:reference===(specs?._primaryImagePath??(item.vehicle_id?references[0]:null)),
       illustration:Boolean(item.commercial_model_id)||Array.isArray(specs?._referenceImagePaths)&&specs._referenceImagePaths.includes(reference)});
      if(representative)break;
     }catch(error){
@@ -55,37 +58,80 @@ async function prepareProformaAppendices(items:RowDataPacket[]){
  return{representative,appendices};
 }
 
-function drawProformaAppendices(doc:PDFKit.PDFDocument,prepared:Awaited<ReturnType<typeof prepareProformaAppendices>>,identity:any){
- const excluded=new Set(['id','version_id','created_by','created_at','updated_at','catalog_price','currency_code','is_commercially_available','_referenceImagePaths']);
- for(const [index,{description,specs,photos}] of prepared.appendices.entries()){
-  doc.addPage();
-  drawIdentityHeader(doc,identity);
-  doc.fillColor('#8f1722').font('Helvetica-Bold').fontSize(16).text(`FICHE VÉHICULE ${index+1}`,42,125);
-  doc.fillColor('#111827').fontSize(11).text(safe(description),42,154,{width:511});
-  let y=188;
-  if(specs){
-   const entries=Object.entries(specs).filter(([field,value])=>!excluded.has(field)&&value!=null&&value!=='').slice(0,28);
-   doc.rect(42,y,511,22).fill('#8f1722');
-   doc.fillColor('#fff').fontSize(8).text('CARACTÉRISTIQUES TECHNIQUES',52,y+7);
-   y+=30;
-   for(const [field,value] of entries){
-    if(y>700){doc.addPage();drawIdentityHeader(doc,identity);y=135}
-    const label=documentFieldLabel(field);
-    doc.fillColor('#64748b').font('Helvetica-Bold').fontSize(7).text(label,52,y,{width:205});
-    doc.fillColor('#111827').font('Helvetica').text(typeof value==='object'?JSON.stringify(value):safe(documentPresentationValue(label,value)),265,y,{width:278});
-    y+=18;
+type GalleryImage = {buffer?:Buffer|null; caption:string; error?:string};
+
+function drawVehicleGallery(doc:PDFKit.PDFDocument,title:string,photos:GalleryImage[],y:number,newPage:()=>number){
+ const left=42,width=documentStyle.page.contentWidth,bottom=724;
+ const headingHeight=31,captionHeight=14,photoGap=8,maxHeight=365;
+ const start=(heading:string)=>{y=drawSection(doc,heading,y)+8};
+ if(!photos.length){
+  if(y+headingHeight+22>bottom)y=newPage();
+  start(title);
+  doc.fillColor(documentStyle.colors.muted).font('Helvetica').fontSize(8).text('Aucune photographie disponible.',left,y);
+  return;
+ }
+ const imageDocument=doc as PDFKit.PDFDocument&{openImage(buffer:Buffer):{width:number;height:number;orientation?:number}};
+ for(const [index,photo] of photos.entries()){
+  let displayWidth=width,displayHeight=36,buffer=photo.buffer;
+  if(buffer){
+   try{
+    const image=imageDocument.openImage(buffer);
+    const rotated=(image.orientation??1)>4;
+    const sourceWidth=rotated?image.height:image.width,sourceHeight=rotated?image.width:image.height;
+    const scale=Math.min(width/sourceWidth,maxHeight/sourceHeight);
+    displayWidth=sourceWidth*scale;
+    displayHeight=sourceHeight*scale;
+   }catch{buffer=null}
+  }
+  const available=bottom-y-(index===0?headingHeight:0)-captionHeight;
+  let pageBreak=false;
+  if(displayHeight>available){
+   if(buffer&&available>=displayHeight*.82){
+    displayWidth*=available/displayHeight;
+    displayHeight=available;
+   }else{
+    pageBreak=true;
+    y=newPage();
+    start(index===0?title:`${title} — SUITE`);
    }
   }
-  if(y>520){doc.addPage();drawIdentityHeader(doc,identity);y=135}
-  doc.fillColor('#8f1722').font('Helvetica-Bold').fontSize(9).text(prepared.representative?'PHOTOGRAPHIE REPRÉSENTATIVE':'PHOTOGRAPHIES DU VÉHICULE',42,y);
-  y+=22;
-  if(!photos.length)doc.fillColor('#64748b').font('Helvetica').fontSize(8).text('Photographie indisponible lors de la génération.',42,y);
-  for(const {buffer,illustration} of photos){
-   if(y+300>700){doc.addPage();drawIdentityHeader(doc,identity);y=135}
-   doc.image(buffer,42,y,{fit:[511,280],align:'center',valign:'center'});
-   if(illustration)doc.fillColor('#64748b').font('Helvetica').fontSize(8).text('Photographie de référence du modèle',42,y+284);
-   y+=312;
+  if(index===0&&!pageBreak)start(title);
+  doc.fillColor(documentStyle.colors.muted).font('Helvetica-Bold').fontSize(7).text(photo.caption,left,y,{width,align:'center'});
+  const imageY=y+captionHeight;
+  if(buffer){
+   doc.image(buffer,left+(width-displayWidth)/2,imageY,{width:displayWidth,height:displayHeight});
+  }else{
+   doc.roundedRect(left,imageY,width,displayHeight,3).fillAndStroke('#fff7ed','#fdba74');
+   doc.fillColor('#9a3412').font('Helvetica').fontSize(8).text(safe(photo.error)||'Photographie indisponible.',left+8,imageY+11,{width:width-16,align:'center'});
   }
+  y=imageY+displayHeight+photoGap;
+ }
+}
+
+function drawProformaAppendices(doc:PDFKit.PDFDocument,prepared:Awaited<ReturnType<typeof prepareProformaAppendices>>,identity:any){
+ const newPage=()=>{doc.addPage();drawIdentityHeader(doc,identity);return 135};
+ for(const [index,{description,specs,photos}] of prepared.appendices.entries()){
+  let y=newPage();
+  doc.fillColor(documentStyle.colors.primary).font('Helvetica-Bold').fontSize(16).text(`FICHE VÉHICULE ${index+1}`,42,y);
+  doc.fillColor(documentStyle.colors.text).font('Helvetica').fontSize(11).text(safe(description),42,y+28,{width:511});
+  y=doc.y+14;
+  const entries=vehicleDocumentSpecs(specs);
+  if(entries.length)y=drawSection(doc,'CARACTÉRISTIQUES TECHNIQUES',y)+8;
+  for(const [label,value] of entries){
+   doc.font('Helvetica-Bold').fontSize(8);
+   const labelHeight=doc.heightOfString(label,{width:195});
+   doc.font('Helvetica');
+   const height=Math.max(labelHeight,doc.heightOfString(value,{width:278}))+8;
+   if(y+height>710)y=drawSection(doc,'CARACTÉRISTIQUES TECHNIQUES — SUITE',newPage())+8;
+   doc.fillColor(documentStyle.colors.muted).font('Helvetica-Bold').text(label,52,y,{width:195});
+   doc.fillColor(documentStyle.colors.text).font('Helvetica').text(value,265,y,{width:278});
+   y+=height;
+  }
+  const title=prepared.representative?'PHOTOGRAPHIE REPRÉSENTATIVE':'PHOTOGRAPHIES DU VÉHICULE';
+  drawVehicleGallery(doc,title,photos.map((photo,index)=>({
+   buffer:photo.buffer,
+   caption:(photo.illustration?'ILLUSTRATION DU MODÈLE':`PHOTOGRAPHIE ${index+1}`)+(photo.primary?' — PRINCIPALE':''),
+  })),y+6,newPage);
  }
 }
 async function render(kind:Kind,header:RowDataPacket,items:RowDataPacket[],warranty:WarrantyDocumentContext|null=null,policy:WarrantyRenderPolicy='CONTRACT_COMPACT',marks:any=null){
@@ -96,11 +142,11 @@ export async function renderCommercialDocument(kind:Kind,header:RowDataPacket,it
  const proformaAppendices=kind==='FACTURE PRO FORMA'?await prepareProformaAppendices(items):null;
  const currency=String(header.currency_code??identity.currencyCode??'XAF'),chunks:Buffer[]=[];
  return new Promise<Buffer>((resolve,reject)=>{const doc=new PDFDocument({size:'A4',margin:42,bufferPages:true,info:{Title:`${kind} ${header.number}`}});doc.on('data',(x:Buffer)=>chunks.push(x));doc.on('error',reject);doc.on('end',()=>resolve(Buffer.concat(chunks)));
-const headerBlock=()=>{drawIdentityHeader(doc,identity);doc.moveTo(42,110).lineTo(553,110).strokeColor('#8f1722').lineWidth(1.2).stroke();doc.fillColor('#8f1722').font('Helvetica-Bold').fontSize(kind==='BON DE COMMANDE'?17:22).text(kind,42,126,{width:280}).fillColor('#111827').fontSize(12).text(safe(header.number),42,153);doc.font('Helvetica').fontSize(8).text(`${kind==='DEVIS'?'Date':'Émission'} : ${safe(header.document_date)}${header.due_date?`   ·   Échéance : ${safe(header.due_date)}`:''}`,330,135,{width:223,align:'right'});doc.roundedRect(42,180,511,100,4).fillAndStroke('#f8fafc','#cbd5e1');doc.fillColor('#64748b').font('Helvetica-Bold').fontSize(8).text('CLIENT',55,192).fillColor('#111827').fontSize(11).text(safe(header.customer_name),55,207,{width:235,height:28}).font('Helvetica').fontSize(8).text([header.customer_code,header.customer_phone,header.customer_email,header.customer_address].filter(Boolean).map(safe).join('\n'),55,238,{width:235,height:34});doc.fillColor('#64748b').font('Helvetica-Bold').text('RÉFÉRENCES',330,192).fillColor('#111827').font('Helvetica').text([header.related_number&&`Vente / devis : ${header.related_number}`,header.salesperson_name&&`Commercial : ${header.salesperson_name}`,header.valid_until&&`Valable jusqu’au : ${header.valid_until}`].filter(Boolean).join('\n'),330,207,{width:205});};
+const headerBlock=()=>{drawIdentityHeader(doc,identity);doc.moveTo(42,110).lineTo(553,110).strokeColor('#8f1722').lineWidth(1.2).stroke();doc.fillColor('#8f1722').font('Helvetica-Bold').fontSize(kind==='BON DE COMMANDE'?17:22).text(kind,42,126,{width:280}).fillColor('#111827').fontSize(12).text(safe(header.number),42,153);doc.font('Helvetica').fontSize(8).text(`${kind==='DEVIS'?'Date':'Émission'} : ${documentDate(header.document_date)}${header.due_date?`   ·   Échéance : ${documentDate(header.due_date)}`:''}`,330,135,{width:223,align:'right'});doc.roundedRect(42,180,511,100,4).fillAndStroke('#f8fafc','#cbd5e1');doc.fillColor('#64748b').font('Helvetica-Bold').fontSize(8).text('CLIENT',55,192).fillColor('#111827').fontSize(11).text(safe(header.customer_name),55,207,{width:235,height:28}).font('Helvetica').fontSize(8).text([header.customer_code,header.customer_phone,header.customer_email,header.customer_address].filter(Boolean).map(safe).join('\n'),55,238,{width:235,height:34});doc.fillColor('#64748b').font('Helvetica-Bold').text('RÉFÉRENCES',330,192).fillColor('#111827').font('Helvetica').text([header.related_number&&`Vente / devis : ${header.related_number}`,header.salesperson_name&&`Commercial : ${header.salesperson_name}`,header.valid_until&&`Valable jusqu’au : ${documentDate(header.valid_until)}`].filter(Boolean).join('\n'),330,207,{width:205});};
  const tableHeader=(y:number)=>{doc.rect(42,y,511,24).fill('#8f1722');doc.fillColor('#fff').font('Helvetica-Bold').fontSize(7);[['Désignation',48,195],['Qté',246,32],['PU HT',281,75],['Remise',359,65],['TVA',427,42],['Total TTC',472,76]].forEach(([t,x,w])=>doc.text(String(t),Number(x),y+8,{width:Number(w),align:Number(x)>280?'right':'left'}));return y+24};
-headerBlock();let y=tableHeader(295);for(const item of items){const description=safe(item.description),height=Math.max(28,doc.heightOfString(description,{width:192})+12);if(y+height>690){doc.addPage();headerBlock();y=tableHeader(295)}doc.rect(42,y,511,height).strokeColor('#e2e8f0').stroke();doc.fillColor('#111827').font('Helvetica').fontSize(7.5).text(description,48,y+7,{width:232,height:height-10});doc.text(safe(item.quantity),246,y+7,{width:32,align:'right'}).text(money(item.unit_price,currency),281,y+7,{width:75,align:'right'}).text(money(item.discount,currency),359,y+7,{width:65,align:'right'}).text(header.tax_mode==='TAX_EXEMPT'?'—':documentPercent(item.tax_rate),427,y+7,{width:42,align:'right'}).font('Helvetica-Bold').text(money(item.line_total,currency),472,y+7,{width:76,align:'right'});y+=height}if(warranty){y+=12;y=renderWarrantyDocumentSections(doc,warranty,warrantyPolicy,y,(currentY,needed)=>{if(currentY+needed>710){doc.addPage();headerBlock();return 295}return currentY})}
+headerBlock();let y=tableHeader(295);for(const item of items){const description=safe(item.description),height=Math.max(28,doc.heightOfString(description,{width:192})+12);if(y+height>690){doc.addPage();headerBlock();y=tableHeader(295)}doc.rect(42,y,511,height).strokeColor('#e2e8f0').stroke();doc.fillColor('#111827').font('Helvetica').fontSize(7.5).text(description,48,y+7,{width:232,height:height-10});doc.text(documentNumber(Number(item.quantity)),246,y+7,{width:32,align:'right'}).text(money(item.unit_price,currency),281,y+7,{width:75,align:'right'}).text(money(item.discount,currency),359,y+7,{width:65,align:'right'}).text(header.tax_mode==='TAX_EXEMPT'?'—':documentPercent(item.tax_rate),427,y+7,{width:42,align:'right'}).font('Helvetica-Bold').text(money(item.line_total,currency),472,y+7,{width:76,align:'right'});y+=height}if(warranty){y+=12;y=renderWarrantyDocumentSections(doc,warranty,warrantyPolicy,y,(currentY,needed)=>{if(currentY+needed>710){doc.addPage();headerBlock();return 295}return currentY})}
  if(y>390){doc.addPage();headerBlock();y=295}doc.roundedRect(330,y+18,223,118,4).fillAndStroke('#f8fafc','#cbd5e1');const rows=header.tax_mode==='TAX_EXEMPT'?[['Sous-total',header.subtotal],['Remise',header.discount_total],['TVA','Sans TVA'],['TOTAL',header.total]]:[['Sous-total HT',header.subtotal],['Remise',header.discount_total],[`TVA ${documentPercent(header.tax_rate_snapshot)}`,header.tax_total],['TOTAL TTC',header.total]];rows.forEach(([label,value],i)=>{doc.fillColor(i===rows.length-1?'#8f1722':'#334155').font(i===rows.length-1?'Helvetica-Bold':'Helvetica').fontSize(i===rows.length-1?11:8).text(String(label),342,y+31+i*22,{width:95}).text(value==='Sans TVA'?value:money(value,currency),435,y+31+i*22,{width:105,align:'right'})});doc.fillColor('#111827').font('Helvetica').fontSize(8).text(header.notes?safe(header.notes):'',42,y+25,{width:260,height:75});doc.font('Helvetica-Bold').text('Signature client',42,y+154,{width:180,align:'center'}).text('Pour l’entreprise · Signature / Cachet',350,y+154,{width:203,align:'center'});doc.moveTo(42,y+310).lineTo(222,y+310).moveTo(350,y+310).lineTo(553,y+310).strokeColor('#94a3b8').stroke();
- drawOfficialMarksInZone(doc,marks,{x:350,y:y+169,width:203,height:140});if(proformaAppendices){drawProformaAppendices(doc,proformaAppendices,identity);const pages=doc.bufferedPageRange();for(let page=pages.start;page<pages.start+pages.count;page++){doc.switchToPage(page);drawDocumentFooter(doc,identity)}}else drawDocumentFooter(doc,identity);doc.end()})
+ drawOfficialMarksInZone(doc,marks,{x:350,y:y+169,width:203,height:140});if(proformaAppendices)drawProformaAppendices(doc,proformaAppendices,identity);drawDocumentFooter(doc,identity);doc.end()})
 }
 
 const repairStatusLabel:Record<string,string>={planned:'Planifié',received:'Réceptionné',diagnosis:'Diagnostic',waiting_approval:'Attente validation client',in_progress:'En cours',quality_control:'Contrôle qualité',ready:'Prêt',invoiced:'Facturé',delivered:'Livré',closed:'Clôturé',cancelled:'Annulé'};
@@ -192,18 +238,27 @@ export async function renderVehicleDocumentData(vehicle:any,identityOverride?:an
  return new Promise<Buffer>((resolve,reject)=>{const doc=createDocument(`FICHE VÉHICULE ${safe(vehicle.stockNumber)}`);doc.on('data',(x:Buffer)=>chunks.push(x));doc.on('error',reject);doc.on('end',()=>resolve(Buffer.concat(chunks)));
   const date=`Éditée le : ${new Intl.DateTimeFormat('fr-CG',{dateStyle:'short',timeZone:'Africa/Brazzaville'}).format(new Date())}`,header=()=>drawDocumentHeader(doc,identity,'FICHE VÉHICULE',safe(vehicle.stockNumber),date),newPage=()=>{doc.addPage();header();return 180};header();
   let y=180;const ensure=(height:number)=>{if(y+height>680)y=newPage()};
-  const section=(title:string)=>{ensure(35);y=drawSection(doc,title,y)};
-  const row=(label:string,value:unknown)=>{const shown=value==null||value===''?'Non renseigné':safe(value);doc.font('Helvetica-Bold').fontSize(6.8);const labelHeight=doc.heightOfString(label.toUpperCase(),{width:132});doc.font('Helvetica').fontSize(8.2);const valueHeight=doc.heightOfString(shown,{width:351}),height=Math.max(28,labelHeight+13,valueHeight+13);ensure(height);doc.rect(42,y,511,height).strokeColor(documentStyle.colors.line).stroke();doc.fillColor(documentStyle.colors.muted).font('Helvetica-Bold').fontSize(6.8).text(label.toUpperCase(),52,y+7,{width:132,height:height-12});doc.fillColor(documentStyle.colors.text).font('Helvetica').fontSize(8.2).text(shown,190,y+7,{width:351,height:height-12});y+=height};
-  doc.roundedRect(42,y,511,102,4).fillAndStroke(documentStyle.colors.surface,documentStyle.colors.border);doc.fillColor(documentStyle.colors.primary).font('Helvetica-Bold').fontSize(8).text('IDENTIFICATION',52,y+12);doc.fillColor(documentStyle.colors.text).fontSize(12).text(`${safe(vehicle.brand)} ${safe(vehicle.model)} — ${safe(vehicle.version)}`,52,y+30,{width:489});doc.font('Helvetica').fontSize(8.5).text(`VIN : ${safe(vehicle.vin)||'Non renseigné'}\nImmatriculation : ${safe(vehicle.registrationNumber)||'Non immatriculé'}\nStock : ${safe(vehicle.stockNumber)||'—'} · Catégorie : ${String(vehicle.vehicleType)==='new'?'Véhicule neuf':String(vehicle.vehicleType)==='used'?'Véhicule d’occasion':safe(vehicle.vehicleType)||'Non renseignée'}`,52,y+51,{width:489});y+=116;
-  section('INFORMATIONS DU VÉHICULE');for(const item of [['Année',vehicle.year],['Carrosserie',vehicle.bodyType],['Couleur extérieure',vehicle.color],['Couleur intérieure',vehicle.interiorColor],['Motorisation',vehicle.engine],['Énergie',vehicle.fuelType],['Transmission',vehicle.transmission],['Puissance fiscale',vehicle.fiscalPower],['Puissance réelle',vehicle.realPower],['Émissions de CO2',vehicle.co2Emissions],['Kilométrage',`${Number(vehicle.mileage??0).toLocaleString('fr-FR')} km`],['Première immatriculation',vehicle.firstRegistrationDate]] as Array<[string,unknown]>)row(...item);
-  section('STOCK ET INFORMATIONS COMMERCIALES');for(const item of [['Statut',vehicleDocumentStatusLabel(vehicle.status)],['Agence',vehicle.agencyName],['Emplacement',vehicle.locationName],['Type d’emplacement',vehicle.locationType],['Date d’entrée',vehicle.entryDate],['Prix de vente',money(vehicle.salePrice??0,vehicle.currencyCode??'XAF')],['Fournisseur',vehicle.supplierName],['Observations',vehicle.notes]] as Array<[string,unknown]>)row(...item);
-  const technical=vehicle.technicalValues&&typeof vehicle.technicalValues==='object'?Object.entries(vehicle.technicalValues).filter(([field,value])=>value!=null&&value!==''&&!['id','revision','images','brand','model','version'].includes(field)):[];
-  if(technical.length){section('CARACTÉRISTIQUES TECHNIQUES ENREGISTRÉES');for(const[field,value]of technical){if(field==='additional_specs'&&Array.isArray(value)){for(const extra of value as any[])row(safe(extra?.label)||'Caractéristique complémentaire',[extra?.value,extra?.unit].filter(Boolean).join(' '));continue}const shown=field==='vehicle_type'?documentPresentationValue('Type',value):field==='is_commercially_available'?(value?'Oui':'Non'):value;row(documentFieldLabel(field),typeof shown==='object'?JSON.stringify(shown):shown)}}
+  const section=(title:string)=>{ensure(52);y=drawSection(doc,title,y)};
+  const row=(label:string,value:unknown)=>{const shown=value==null||value===''?'Non renseigné':safe(value);doc.font('Helvetica-Bold').fontSize(6.8);const labelHeight=doc.heightOfString(label.toUpperCase(),{width:132});doc.font('Helvetica').fontSize(8.2);const valueHeight=doc.heightOfString(shown,{width:351}),height=Math.max(23,labelHeight+13,valueHeight+13);ensure(height);doc.rect(42,y,511,height).strokeColor(documentStyle.colors.line).stroke();doc.fillColor(documentStyle.colors.muted).font('Helvetica-Bold').fontSize(6.8).text(label.toUpperCase(),52,y+7,{width:132,height:height-12});doc.fillColor(documentStyle.colors.text).font('Helvetica').fontSize(8.2).text(shown,190,y+7,{width:351,height:height-12});y+=height};
+  doc.roundedRect(42,y,511,102,4).fillAndStroke(documentStyle.colors.surface,documentStyle.colors.border);doc.fillColor(documentStyle.colors.primary).font('Helvetica-Bold').fontSize(8).text('IDENTIFICATION',52,y+12);doc.fillColor(documentStyle.colors.text).fontSize(12).text([ [vehicle.brand,vehicle.model].map(safe).filter(Boolean).join(' '),safe(vehicle.version)].filter(Boolean).join(' — '),52,y+30,{width:489});doc.font('Helvetica').fontSize(8.5).text(`VIN : ${safe(vehicle.vin)||'Non renseigné'}\nImmatriculation : ${safe(vehicle.registrationNumber)||'Non immatriculé'}\nStock : ${safe(vehicle.stockNumber)||'—'} · Catégorie : ${String(vehicle.vehicleType)==='new'?'Véhicule neuf':String(vehicle.vehicleType)==='used'?'Véhicule d’occasion':safe(vehicle.vehicleType)||'Non renseignée'}`,52,y+51,{width:489});y+=116;
+  const standard=vehicleDocumentSpecs({
+   year:vehicle.year,bodyType:vehicle.bodyType,color:vehicle.color,interiorColor:vehicle.interiorColor,
+   engine:vehicle.engine,fuelType:vehicle.fuelType,transmission:vehicle.transmission,fiscalPower:vehicle.fiscalPower,
+   realPower:vehicle.realPower,co2Emissions:vehicle.co2Emissions,mileage:vehicle.mileage,
+   firstRegistrationDate:vehicle.firstRegistrationDate,
+  });
+  if(standard.length){section('INFORMATIONS DU VÉHICULE');for(const item of standard)row(...item)}
+  section('STOCK ET INFORMATIONS COMMERCIALES');for(const item of [['Statut',vehicleDocumentStatusLabel(vehicle.status)],['Agence',vehicle.agencyName],['Emplacement',vehicle.locationName],['Type d’emplacement',String(vehicle.locationType??'').toUpperCase()==='SHOWROOM'?'Showroom':vehicle.locationType],['Date d’entrée',documentDate(vehicle.entryDate)],['Prix de vente',money(vehicle.salePrice??0,vehicle.currencyCode??'XAF')],['Fournisseur',vehicle.supplierName],['Observations',vehicle.notes]] as Array<[string,unknown]>)row(...item);
+  const standardLabels=new Set(standard.map(([label])=>label));
+  const technical=vehicleDocumentSpecs(vehicle.technicalValues).filter(([label])=>!standardLabels.has(label));
+  if(technical.length){section('CARACTÉRISTIQUES TECHNIQUES ENREGISTRÉES');for(const item of technical)row(...item)}
   if(Array.isArray(vehicle.features)&&vehicle.features.length){section('ÉQUIPEMENTS ET OPTIONS');row('Équipements enregistrés',vehicle.features.join(' • '))}
   if(warranty){y+=12;y=renderWarrantyDocumentSections(doc,warranty,'VEHICLE_CURRENT',y,(currentY,needed)=>{if(currentY+needed>710)return newPage();return currentY})}
-  const images=Array.isArray(vehicle.images)?vehicle.images:[];
-  ensure(images[0]?.buffer?310:95);
-  section('PHOTOGRAPHIES');if(!images.length)row('Photographies','Aucune photographie enregistrée');else for(const[index,image]of images.entries()){ensure(image.buffer?285:80);doc.fillColor(documentStyle.colors.muted).font('Helvetica-Bold').fontSize(7).text(image.isIllustration?'ILLUSTRATION DU MODÈLE':`PHOTOGRAPHIE ${index+1}${image.isPrimary?' — PRINCIPALE':''}`,42,y+4,{width:511});y+=18;if(!image.buffer){doc.roundedRect(42,y,511,48,3).fillAndStroke('#fff7ed','#fdba74');doc.fillColor('#9a3412').font('Helvetica').fontSize(8).text(`Photographie enregistrée mais inaccessible : ${safe(image.error)||'fichier indisponible'}`,52,y+16,{width:491});y+=60;continue}try{doc.image(image.buffer,42,y,{fit:[511,245],align:'center',valign:'center'});y+=257}catch{doc.roundedRect(42,y,511,48,3).fillAndStroke('#fff7ed','#fdba74');doc.fillColor('#9a3412').font('Helvetica').fontSize(8).text('Photographie corrompue ou format non pris en charge.',52,y+16,{width:491});y+=60}}
+  const images:Array<{buffer?:Buffer;error?:string;isIllustration?:boolean;isPrimary?:boolean}>=Array.isArray(vehicle.images)?vehicle.images:[];
+  drawVehicleGallery(doc,'PHOTOGRAPHIES',images.map((image,index)=>({
+   buffer:image.buffer,error:image.error,
+   caption:image.isIllustration?'ILLUSTRATION DU MODÈLE':`PHOTOGRAPHIE ${index+1}${image.isPrimary?' — PRINCIPALE':''}`,
+  })),y,newPage);
   drawDocumentFooter(doc,identity);doc.end();
  })
 }

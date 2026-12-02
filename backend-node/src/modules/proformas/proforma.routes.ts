@@ -20,6 +20,12 @@ const id=(value:unknown,label='Identifiant')=>{const result=String(value??'');if
 const scope=(request:Request,permission:string,alias='p')=>{const grant=request.agencyRbac?.permissions.get(permission),agency=request.agencyRbac?.activeAgencyId;if(!agency)throw new HttpError(403,'Agence active requise');if(grant==='AGENCY')return{sql:`${alias}.agency_id=?`,params:[agency]};if(grant==='OWN')return{sql:`${alias}.agency_id=? AND ${alias}.responsible_user_id=?`,params:[agency,request.user!.sub]};throw new HttpError(403,`Scope métier OWN/AGENCY manquant pour ${permission}`)};
 const base=`SELECT p.*,COALESCE(c.company_name,CONCAT_WS(' ',c.first_name,c.last_name)) customer_name,c.customer_code,c.customer_type,c.phone customer_phone,c.email customer_email,c.address customer_address,CONCAT_WS(' ',u.first_name,u.last_name) responsible_name FROM proformas p JOIN customers c ON c.id=p.customer_id LEFT JOIN users u ON u.id=p.responsible_user_id`;
 
+// Keep the sortable list projection bounded. Financial/identity snapshots are loaded by the detail and PDF paths.
+const listProjection=`SELECT p.id,p.proforma_number,p.customer_id,p.source_quotation_id,p.agency_id,p.responsible_user_id,
+ p.status,p.valid_until,p.subtotal,p.discount_total,p.tax_total,p.total,p.currency_code,p.created_at,p.cancellation_reason,
+ COALESCE(c.company_name,CONCAT_WS(' ',c.first_name,c.last_name)) customer_name
+ FROM proformas p JOIN customers c ON c.id=p.customer_id`;
+
 async function expireDueProformas(agencyId:string){
  const expired=await transactionWithDeadlockRetry(async connection=>{
   const predicate="agency_id=? AND status='issued' AND valid_until<CURRENT_DATE";
@@ -98,7 +104,7 @@ proformaRouter.get('/proformas',requireAgencyBusinessPermission('proformas.view'
  const predicate=where.join(' AND ');
  const[count]=await query<RowDataPacket[]>(`SELECT COUNT(*) total FROM proformas p JOIN customers c ON c.id=p.customer_id WHERE ${predicate}`,params);
  const meta=pageMeta(count?.total,pageRequest(request.query,20));
- const rows=await query<RowDataPacket[]>(`${base} WHERE ${predicate} ORDER BY ${sortColumn} ${sortOrder},p.id ${sortOrder} LIMIT ? OFFSET ?`,[...params,meta.pageSize,meta.offset]);
+ const rows=await query<RowDataPacket[]>(`${listProjection} WHERE ${predicate} ORDER BY ${sortColumn} ${sortOrder},p.id ${sortOrder} LIMIT ? OFFSET ?`,[...params,meta.pageSize,meta.offset]);
  response.json(paged(rows.map(row=>({...row,id:String(row.id)})),count?.total,meta));
 }));
 proformaRouter.get('/proformas/:id',requireAgencyBusinessPermission('proformas.view'),asyncHandler(async(request,response)=>response.json(await one(request.params.id,request))));

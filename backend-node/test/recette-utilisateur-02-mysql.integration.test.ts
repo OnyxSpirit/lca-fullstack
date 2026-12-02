@@ -14,7 +14,7 @@ import request from 'supertest';
 import type {RowDataPacket} from 'mysql2/promise';
 import {createApp} from '../src/app.js';
 import {execute,pool,query} from '../src/config/database.js';
-import {createMysqlActor} from './helpers/mysql-auth-session-fixture.js';
+import {assignMysqlAgencyRole,createMysqlActor} from './helpers/mysql-auth-session-fixture.js';
 
 const enabled=process.env.LCA_REC02_MYSQL_TEST==='1';
 const suffix=randomUUID().slice(0,8);
@@ -89,17 +89,37 @@ async function expectAgencyEvent(event:string){
  for(const client of sockets)client.events.length=0;
 }
 
-test('REC02 pro formas de quatre statuts, recherche, pages et agences',{skip:!enabled},async()=>{
+test('Pro formas avec snapshot volumineux, quatre statuts, pagination et agences',{skip:!enabled},async()=>{
  const client=await insert('INSERT INTO customers(agency_id,customer_code,first_name,last_name,assigned_user_id) VALUES(?,?,?,?,?)',[agency,`C${suffix}`,'Émilie','Fixture REC02',advisor.userId]);
  const otherClient=await insert('INSERT INTO customers(agency_id,customer_code,first_name,last_name,assigned_user_id) VALUES(?,?,?,?,?)',[otherAgency,`D${suffix}`,'Autre','Fixture REC02',otherAdvisor.userId]);
  const make=(owner:typeof advisor,site:string,customer:string,status:string)=>insert(
   'INSERT INTO proformas(customer_id,agency_id,responsible_user_id,created_by,status,valid_until) VALUES(?,?,?,?,?,DATE_ADD(CURRENT_DATE,INTERVAL 1 DAY))',[customer,site,owner.userId,owner.userId,status]);
- const drafts=[];
- for(let i=0;i<9;i++)drafts.push(await make(advisor,agency,client,'draft'));
- for(const status of ['issued','expired','cancelled'])await make(advisor,agency,client,status);
+ const empty=await auth(http.get('/api/proformas'));
+ expectStatus(empty,200);assert.equal(empty.body.total,0);assert.deepEqual(empty.body.items,[]);
+ const drafts=[await make(advisor,agency,client,'draft')];
+ const single=await auth(http.get('/api/proformas'));
+ expectStatus(single,200);assert.equal(single.body.total,1);assert.equal(single.body.items[0].id,drafts[0]);
+ for(let i=1;i<9;i++)drafts.push(await make(advisor,agency,client,'draft'));
+ const issued=await make(advisor,agency,client,'issued');
+ await execute("UPDATE proformas SET document_identity_snapshot=JSON_OBJECT('logoBase64',REPEAT('A',275000)) WHERE id=?",[issued]);
+ for(const status of ['expired','cancelled'])await make(advisor,agency,client,status);
  await make(ownAdvisor,agency,client,'draft');
  await make(otherAdvisor,otherAgency,otherClient,'draft');
- for(const [path,expected] of [['',13],['&status=all',13],['&status=',13],['&status=draft',10],['&status=issued',1],['&status=expired',1],['&status=cancelled',1],['&search=Fixture',13],['&search=introuvable',0]] as const){
+ const reproduction=await pool.getConnection();
+ try{
+  const [settings]=await reproduction.query<RowDataPacket[]>('SELECT @@SESSION.sort_buffer_size size');
+  try{
+   await reproduction.query('SET SESSION sort_buffer_size=262144');
+  await assert.rejects(reproduction.execute(`SELECT p.*,COALESCE(c.company_name,CONCAT_WS(' ',c.first_name,c.last_name)) customer_name,
+   c.customer_code,c.customer_type,c.phone customer_phone,c.email customer_email,c.address customer_address,
+   CONCAT_WS(' ',u.first_name,u.last_name) responsible_name
+   FROM proformas p JOIN customers c ON c.id=p.customer_id LEFT JOIN users u ON u.id=p.responsible_user_id
+   WHERE p.agency_id=? ORDER BY p.created_at DESC,p.id DESC LIMIT ? OFFSET ?`,[agency,10,0]),{code:'ER_OUT_OF_SORTMEMORY'});
+  }finally{
+   await reproduction.query('SET SESSION sort_buffer_size=?',[Number(settings[0].size)]);
+  }
+ }finally{reproduction.release()}
+ for(const [path,expected] of [['',13],['&status=all',13],['&status=ALL',13],['&status=',13],['&status=draft',10],['&status=issued',1],['&status=expired',1],['&status=cancelled',1],['&search=Fixture',13],['&search=introuvable',0]] as const){
   const res=await auth(http.get('/api/proformas?pageSize=100'+path));
   expectStatus(res,200);assert.equal(res.body.total,expected);assert.equal(res.body.items.length,expected);
  }
@@ -107,12 +127,28 @@ test('REC02 pro formas de quatre statuts, recherche, pages et agences',{skip:!en
   const res=await auth(http.get('/api/proformas').query({pageSize:size}));
   expectStatus(res,200);assert.equal(res.body.pageSize,size);assert.equal(res.body.items.length,Math.min(size,13));
  }
+ const historical=await auth(http.get('/api/proformas').query({sortOrder:'desc',page:1,pageSize:10}));
+ expectStatus(historical,200);
+ const row=historical.body.items.find((item:{id:string})=>item.id===issued);
+ assert.equal(row?.status,'issued');
+ assert.ok(!Object.hasOwn(row,'document_identity_snapshot'));
+ const detail=await auth(http.get(`/api/proformas/${issued}`));
+ expectStatus(detail,200);
+ assert.equal(detail.body.document_identity_snapshot.logoBase64.length,275000);
+ const nullStatus=await auth(http.get('/api/proformas?status=null'));
+ expectStatus(nullStatus,400);
  const last=await auth(http.get('/api/proformas?pageSize=10&page=2'));
  expectStatus(last,200);assert.equal(last.body.items.length,3);
  const own=await auth(http.get('/api/proformas'),ownAdvisor);
  expectStatus(own,200);assert.equal(own.body.total,1);
  const neighbour=await auth(http.get('/api/proformas'),otherAdvisor);
  expectStatus(neighbour,200);assert.equal(neighbour.body.total,1);
+ await assignMysqlAgencyRole({userId:advisor.userId,agencyId:otherAgency,roleId:advisor.roleId,primary:false});
+ expectStatus(await auth(http.put('/api/rbac/agency-context').send({agencyId:otherAgency})),200);
+ const switched=await auth(http.get('/api/proformas'));
+ expectStatus(switched,200);assert.equal(switched.body.total,1);
+ assert.ok(switched.body.items.every((item:{agency_id:string})=>String(item.agency_id)===otherAgency));
+ expectStatus(await auth(http.put('/api/rbac/agency-context').send({agencyId:agency})),200);
  const cancelled=await auth(http.post(`/api/proformas/${drafts[0]}/cancel`).send({reason:'Annulation fictive REC02'}));
  expectStatus(cancelled,200);
  await expectAgencyEvent('proformas:changed');

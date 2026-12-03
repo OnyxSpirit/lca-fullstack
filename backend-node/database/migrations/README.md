@@ -110,3 +110,5 @@ non numériques retirés, sans conversion national/international) disposent de
 colonnes générées et d’index uniques distincts avec `agency_id`. Chaque valeur
 reste nullable. Le préflight signale uniquement le type et le nombre de groupes
 incompatibles, sans afficher les coordonnées et sans fusion automatique.
+
+La migration `147_document_policy_signer.sql` ajoute un signataire facultatif aux politiques documentaires. Les politiques existantes gardent leur valeur nulle et leur comportement de signature actuel. Le signataire désigné reste soumis aux habilitations de l’agence à chaque génération. Les archives et les versions de marques déjà enregistrées sont conservées.

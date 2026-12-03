@@ -104,3 +104,22 @@ test("RBAC-11 et 18..20 : protections historiques conservées", () => {
   assert.doesNotMatch(service, /if\s*\([^)]*isSuperAdmin[^)]*\)\s*return/);
   for (const code of [...atelier, ...finance]) assert.ok(migration.includes(code));
 });
+
+test('Les permissions collectives du Magasin sont attribuables uniquement en AGENCY', () => {
+  for (const code of [
+    'parts.catalog.view', 'parts.catalog.manage',
+    'parts.stock.view', 'parts.stock.adjust', 'parts.stock.move',
+    'parts.inventory.view', 'parts.inventory.manage', 'parts.reporting.view',
+    'parts.purchase_order.view', 'parts.purchase_order.receive',
+    'parts.suppliers.view', 'parts.suppliers.manage',
+    'parts.quotation.view', 'parts.quotation.create', 'parts.quotation.decide',
+    'parts.direct_purchase.view', 'parts.direct_purchase.create', 'parts.direct_purchase.receive', 'parts.direct_purchase.settle',
+    'parts.sale.view', 'parts.sale.create', 'parts.sale.release', 'parts.sale.release_unpaid',
+    'parts.sale.return', 'parts.sale.return_decide', 'parts.customer_order.fulfill',
+    'parts.internal_request.view', 'parts.internal_delivery.dispatch', 'parts.return.receive',
+    'parts.reservation.view', 'parts.reservation.create', 'parts.reservation.consume', 'parts.reservation.release',
+    'service.parts.receive', 'service.parts.return',
+  ]) {
+    assert.deepEqual(allowedScopesForPermission(code), ['AGENCY'], code);
+  }
+});

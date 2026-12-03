@@ -9,7 +9,6 @@ import { Badge } from '../../components/ui/Badge';
 import { TableEmptyState } from '../../components/common/TableEmptyState';
 import { ServerPagination } from '../../components/common/ServerPagination';
 import { promptAction } from '../../components/ui/BusinessDialog';
-import { usePartsQuery } from '../../api/erpHooks';
 import { CommercialDiscountField, noCommercialDiscount } from '../../components/common/CommercialDiscountField';
 import { formatCurrency } from '../../lib/utils';
 import { useAuthStore } from '../../stores/authStore';
@@ -86,7 +85,13 @@ export function DiagnosticsPanel({ mode = 'diagnostics' }: { mode?: 'diagnostics
   useEffect(() => setQuoteDiscount(noCommercialDiscount), [selected]);
   const [partDiscount, setPartDiscount] = useState('0');
   const [partDiscountMode, setPartDiscountMode] = useState<'amount' | 'percent'>('amount');
-  const parts = usePartsQuery(agencyId, { search: partSearch }, partPickerOpen);
+  const parts = useQuery({
+    queryKey: ['service-diagnostic-quotation-parts', agencyId, selected, partSearch],
+    queryFn: () => apiRequest<{id:string;reference:string;name:string;sellingPriceHT:number;availableStock:number}[]>(
+      `/service-diagnostics/${selected}/quotation-parts?search=${encodeURIComponent(partSearch)}`,
+    ),
+    enabled: Boolean(agencyId && selected) && partPickerOpen,
+  });
 
   const list = useQuery({
     queryKey: ['service-diagnostics', mode, page, pageSize, search],
@@ -424,10 +429,11 @@ export function DiagnosticsPanel({ mode = 'diagnostics' }: { mode?: 'diagnostics
           </label>
           <label className="block text-xs font-semibold">Pièce
             <select className="mt-1 w-full rounded border p-2" value={partId} onChange={(event) => { const value = event.target.value; setPartId(value); const part = parts.data?.find((candidate) => candidate.id === value); if (part) setPartUnitPrice(String(part.sellingPriceHT)); }}>
-              <option value="">Sélectionner une pièce</option>
+              <option value="">{parts.isPending ? 'Recherche en cours…' : 'Sélectionner une pièce'}</option>
               {parts.data?.map((part) => <option key={part.id} value={part.id}>{part.reference} — {part.name} — disponible : {part.availableStock}</option>)}
             </select>
           </label>
+          {parts.isError && <p role="alert" className="text-xs text-red-700">Impossible de consulter le catalogue des pièces.</p>}
           <div className="grid grid-cols-3 gap-2">
             <label className="text-xs font-semibold">Quantité<input className="mt-1 w-full rounded border p-2" type="number" min="1" step="1" value={partQuantity} onChange={(event) => setPartQuantity(event.target.value)} /></label>
             <label className="text-xs font-semibold">Prix unitaire HT<input className="mt-1 w-full rounded border p-2" type="number" min="0" step="0.01" value={partUnitPrice} onChange={(event) => setPartUnitPrice(event.target.value)} /></label>

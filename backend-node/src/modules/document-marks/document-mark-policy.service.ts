@@ -13,13 +13,18 @@ export async function resolveDocumentMarks(input:{documentType:string;agencyId:s
  if(!policy)return null;
 
  const {roles,permissions}=await resolveAgencyActorAuthority(input.actorId,input.agencyId,connection);
- const signatureScope=permissions.get('document.signature.apply'),stampScope=permissions.get('stamp.use');
+ const signatoryId=policy.designated_signer_user_id?String(policy.designated_signer_user_id):input.actorId;
+ const signatoryPermissions=signatoryId===input.actorId?permissions:
+   await resolveAgencyActorAuthority(signatoryId,input.agencyId,connection)
+     .then(authority=>authority.permissions)
+     .catch(error=>{if(error instanceof HttpError&&error.status===403)return null;throw error});
+ const signatureScope=signatoryPermissions?.get('document.signature.apply'),stampScope=permissions.get('stamp.use');
  let signature:RowDataPacket|undefined;
  if(policy.signature_required&&signatureScope)signature=(await rows(connection,`SELECT s.*,CONCAT_WS(' ',u.first_name,u.last_name) identity,
    COALESCE(NULLIF(u.job_title,''),NULLIF(ep.position_title,'')) signer_function
    FROM user_signature_versions s JOIN users u ON u.id=s.user_id AND u.is_active=TRUE
    LEFT JOIN employee_profiles ep ON ep.user_id=u.id AND ep.agency_id=?
-   WHERE s.user_id=? AND s.is_active=TRUE ORDER BY s.version DESC LIMIT 1`,[input.agencyId,input.actorId]))[0];
+   WHERE s.user_id=? AND s.is_active=TRUE ORDER BY s.version DESC LIMIT 1`,[input.agencyId,signatoryId]))[0];
  const roleIds=roles.map(role=>role.id);
  const candidates=policy.stamp_required&&stampScope==='AGENCY'&&roleIds.length?await rows(connection,`
    SELECT st.id,st.name,v.id version_id,v.file_url,v.file_hash
@@ -37,11 +42,11 @@ export async function resolveDocumentMarks(input:{documentType:string;agencyId:s
  let stamp:RowDataPacket|undefined;
  if(input.selectedStampId)stamp=candidates.find(x=>String(x.id)===input.selectedStampId);else if(policy.default_stamp_id)stamp=candidates.find(x=>String(x.id)===String(policy.default_stamp_id));else if(candidates.length===1)stamp=candidates[0];else if(candidates.length>1)throw new HttpError(409,'Plusieurs cachets sont autorisés : une sélection explicite est requise',{code:'STAMP_SELECTION_REQUIRED',stamps:candidates.map(x=>({id:String(x.id),name:x.name}))});
  if(input.selectedStampId&&!stamp)throw new HttpError(403,'Le cachet sélectionné n’est pas autorisé dans ce contexte');
- if(policy.missing_mark_behavior==='BLOCK'&&policy.signature_required&&!signature)throw new HttpError(409,signatureScope?'Émission bloquée : signature personnelle active absente':'Émission bloquée : utilisation de la signature non autorisée');
+ if(policy.missing_mark_behavior==='BLOCK'&&policy.signature_required&&!signature)throw new HttpError(409,signatureScope?'Émission bloquée : signature active du signataire absente':'Émission bloquée : utilisation de la signature non autorisée');
  if(policy.missing_mark_behavior==='BLOCK'&&policy.stamp_required&&!stamp)throw new HttpError(409,stampScope!=='AGENCY'?'Émission bloquée : utilisation du cachet non autorisée':policy.default_stamp_id?'Émission bloquée : cachet par défaut inactif, non applicable ou non autorisé pour l’agence et les rôles actifs':'Émission bloquée : cachet autorisé absent pour ce document et cette agence');
  const signatureBuffer=signature?await readDocumentFile(String(signature.file_url),signature.file_hash):null,stampBuffer=stamp?await readDocumentFile(String(stamp.file_url),stamp.file_hash):null;
  if(signatureBuffer&&!visibleImageBounds(signatureBuffer))throw new HttpError(409,'Image de signature configurée illisible');
  if(stampBuffer&&!visibleImageBounds(stampBuffer))throw new HttpError(409,'Image de cachet configurée illisible');
- return{policyId:String(policy.id),documentType:input.documentType,signerUserId:signature?input.actorId:null,signatureVersionId:signature?String(signature.id):null,signatureIdentity:signature?.identity??null,signatureFunction:signature?.signer_function??null,signatureHash:signature?.file_hash??null,signatureBuffer,stampId:stamp?String(stamp.id):null,stampVersionId:stamp?String(stamp.version_id):null,stampIdentity:stamp?.name??null,stampHash:stamp?.file_hash??null,stampBuffer};
+ return{policyId:String(policy.id),documentType:input.documentType,signerUserId:signature?signatoryId:null,signatureVersionId:signature?String(signature.id):null,signatureIdentity:signature?.identity??null,signatureFunction:signature?.signer_function??null,signatureHash:signature?.file_hash??null,signatureBuffer,stampId:stamp?String(stamp.id):null,stampVersionId:stamp?String(stamp.version_id):null,stampIdentity:stamp?.name??null,stampHash:stamp?.file_hash??null,stampBuffer};
 }
 export async function snapshotResolvedMarks(c:PoolConnection,documentId:string,marks:ResolvedDocumentMarks,appliedBy:string){if(!marks.signatureVersionId&&!marks.stampVersionId)return;await c.execute('INSERT INTO document_mark_snapshots(document_id,document_context,policy_id,signer_user_id,signature_version_id,signature_identity_snapshot,signature_hash,stamp_id,stamp_version_id,stamp_identity_snapshot,stamp_hash,applied_by) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)',[documentId,marks.documentType,marks.policyId,marks.signerUserId,marks.signatureVersionId,marks.signatureIdentity,marks.signatureHash,marks.stampId,marks.stampVersionId,marks.stampIdentity,marks.stampHash,appliedBy])}

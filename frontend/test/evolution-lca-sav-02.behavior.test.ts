@@ -47,8 +47,9 @@ test('EVOLUTION-LCA-SAV-02 : un OR séquentiel n’affiche qu’une carte opéra
 
 test('EVOLUTION-LCA-SAV-02 : la permission spécialisée affiche la préparation des pièces',async()=>{
   const queue=await source('src/modules/parts/PartsWorkQueuePage.tsx');
-  assert.match(queue,/\(can\('parts\.internal_request\.prepare'\)\|\|can\('parts\.reservation\.create'\)\)&&!item\.reservation_id/);
-  assert.match(queue,/\(can\('service\.parts\.return'\)\|\|can\('parts\.reservation\.release'\)\)&&/);
+  assert.match(queue,/can\('parts\.reservation\.create'\)&&!item\.reservation_id/);
+  assert.match(queue,/can\('service\.parts\.return'\)&&/);
+  assert.doesNotMatch(queue,/parts\.internal_request\.prepare|parts\.reservation\.release/);
   assert.match(queue,/reserveEstimatePart\.isSuccess\)void detail\.refetch/);
 });
 

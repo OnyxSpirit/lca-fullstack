@@ -16,7 +16,13 @@ test('GED-03 OWN est uploaded_by et reste intersecté avec le scope métier',()=
 test('GED-04 OWN métier sans ownership fiable est refusé',()=>{const result=documentAccessPredicate(request({'ged.view':'AGENCY','customers.view':'OWN'}),'ged.view');assert.match(result.clause,/1=0/)});
 test('GED-05/06 les anciens scopes ne créent aucun bypass',()=>{for(const scope of['CONCESSION','GLOBAL'])assert.match(documentAccessPredicate(request({'ged.view':scope as 'AGENCY','customers.view':'AGENCY'}),'ged.view').clause,/1=0/)});
 test('GED-07 un faux SUPER_ADMIN ne reçoit aucun droit',()=>{const result=documentAccessPredicate(request({}),'ged.view');assert.doesNotMatch(result.clause,/1=1|d\.agency_id=\?|d\.concession_id=|d\.uploaded_by=\?/);assert.match(result.clause,/1=0/);assert.deepEqual(result.params,[])});
-test('GED-08 chaque accès direct recharge document puis ressource',()=>{const access=source('src/modules/documents/document-access.ts');assert.match(access,/WHERE d\.id=\?/);assert.equal((access.match(/await resolveDocumentEntity\(r,entityType\(d\.entity_type\),String\(d\.entity_id\),p,owner\)/g)??[]).length,2)});
+test('GED-08 chaque accès direct recharge le document et vérifie sa ressource métier',()=>{
+ const access=source('src/modules/documents/document-access.ts');
+ assert.match(access,/FROM documents d LEFT JOIN users u ON u\.id=d\.uploaded_by WHERE d\.id=\?/);
+ assert.match(access,/WHERE d\.id=\? AND \$\{access\}/);
+ assert.match(access,/await resolveDocumentEntity\(r,entityType\(doc\.entity_type\),String\(doc\.entity_id\),p,owner\)/);
+ assert.match(access,/getMutableAccessibleDocument[\s\S]*await getAccessibleDocument\(r,value,p,archived\)/);
+});
 test('GED-09 upload dérive auteur et ressource côté serveur',()=>{const routes=source('src/modules/documents/document.routes.ts');assert.match(routes,/INSERT INTO documents\(uploaded_by/);assert.match(routes,/\[r\.user!\.sub,title,categoryId/);assert.match(routes,/resolveMutableDocumentEntity\(r,entityType\(r\.body\.entityType\),id\(r\.body\.entityId\),'ged\.upload'\)/);assert.doesNotMatch(routes,/r\.body\.(agencyId|uploadedBy|fileUrl|archivedBy)/)});
 test('GED-10 archive et version utilisent leur propre scope',()=>{const routes=source('src/modules/documents/document.routes.ts');assert.match(routes,/getMutableAccessibleDocument\(r,documentId,'ged\.archive',true\)/);assert.match(routes,/getMutableAccessibleDocument\(r,parentId,'ged\.upload',true\)/)});
 test('GED-11 les formats exécutables et incohérents sont refusés',()=>{assert.throws(()=>validateDocumentFile({originalName:'virus.exe',mimeType:'application/octet-stream',buffer:Buffer.from('MZ')}));assert.throws(()=>validateDocumentFile({originalName:'facture.pdf',mimeType:'application/pdf',buffer:Buffer.from('MZ executable')}))});

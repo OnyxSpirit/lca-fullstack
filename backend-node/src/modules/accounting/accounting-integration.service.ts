@@ -10,7 +10,7 @@ const scope=(r:Request,alias='e')=>{const p=r.rbac?.permissions.get('accounting.
 const message=(e:unknown)=>e instanceof Error?e.message.slice(0,1000):'Erreur comptable non reconnue';
 const amount=(value:unknown)=>{const n=cents(value);return`${n/100n}.${String(n%100n).padStart(2,'0')}`};
 
-export async function discover(){
+export async function discover(runner:Pick<PoolConnection,'execute'>=pool){
  const statements=[
   `INSERT IGNORE INTO accounting_integration_events(source_type,source_id,event_type,source_key,agency_id,event_date,currency_code,reference,label,payload,created_by)
    SELECT 'INVOICE',i.id,'INVOICE_ISSUED',CONCAT('INVOICE_ISSUED:',i.id),i.agency_id,i.issue_date,i.currency_code,i.invoice_number,CONCAT('Facture client ',i.invoice_number),JSON_OBJECT('total',i.total,'subtotal',i.subtotal,'tax',i.tax_total),i.created_by FROM invoices i WHERE i.status IN('issued','partially_paid','paid','overdue') AND i.created_at>=(SELECT started_at FROM accounting_automation_control WHERE id=1 AND enabled=TRUE)`,
@@ -31,7 +31,7 @@ export async function discover(){
   `INSERT IGNORE INTO accounting_integration_events(source_type,source_id,event_type,source_key,agency_id,event_date,currency_code,reference,label,payload,created_by)
    SELECT 'TREASURY_MOVEMENT',m.id,'TREASURY_MANUAL_POSTED',CONCAT('TREASURY_MANUAL_POSTED:',m.id),a.agency_id,m.value_date,m.currency_code,COALESCE(m.reference,CONCAT('MVT-',m.id)),m.description,JSON_OBJECT('amount',m.amount,'treasuryAccountId',m.account_id,'direction',m.direction),m.created_by FROM treasury_movements m JOIN treasury_accounts a ON a.id=m.account_id WHERE m.status='POSTED' AND m.transfer_id IS NULL AND m.reversal_of_id IS NULL AND a.agency_id IS NOT NULL AND m.created_at>=(SELECT started_at FROM accounting_automation_control WHERE id=1 AND enabled=TRUE) AND m.source_type NOT IN('PAYMENT','PAYMENT_REFUND','BUDGET_EXPENSE_DISBURSEMENT')`
  ];
- let discovered=0;for(const sql of statements){const[result]=await pool.execute<any>(sql);discovered+=Number(result.affectedRows??0)}return discovered;
+ let discovered=0;for(const sql of statements){const[result]=await runner.execute<any>(sql);discovered+=Number(result.affectedRows??0)}return discovered;
 }
 
 async function accountFor(c:PoolConnection,line:RowDataPacket,payload:any,date:string){if(line.account_source==='FIXED')return String(line.account_id);const treasury=String(payload.treasuryAccountId??'');const[rows]=await c.execute<RowDataPacket[]>(`SELECT accounting_account_id FROM accounting_treasury_mappings WHERE treasury_account_id=? AND is_active=TRUE AND effective_from<=? AND(effective_to IS NULL OR effective_to>=?) ORDER BY (agency_id IS NOT NULL) DESC,effective_from DESC LIMIT 1 FOR UPDATE`,[treasury,date,date]);if(!rows[0])throw new HttpError(409,'Aucune liaison comptable active pour le compte de trésorerie');return String(rows[0].accounting_account_id)}

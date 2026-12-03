@@ -8,6 +8,7 @@ import{HttpError}from'../../shared/http-error.js';
 import{writeAudit}from'../activity/audit-writer.js';
 import{documentMultipart,type MultipartRequest}from'../documents/document-multipart.js';
 import{documentHash,readDocumentFile,storeDocument,type UploadedDocument}from'../documents/document-storage.js';
+import{resolveAgencyActorAuthority}from'../rbac/agency-rbac.service.js';
 import{assertPermission,type PermissionScope}from'../rbac/rbac.service.js';
 
 export const documentMarkRouter=Router();const markTransaction=<T>(request:Request,work:(connection:PoolConnection)=>Promise<T>)=>withCurrentAgencyAuthorization(request,(connection)=>work(connection));
@@ -15,7 +16,18 @@ const num=(v:unknown)=>{const x=String(v??'');
 if(!/^[1-9]\d*$/.test(x))throw new HttpError(400,'Identifiant invalide');
 return x},txt=(v:unknown,n=150)=>String(v??'').trim().slice(0,n);
 
-export const documentMarkTypes=[{code:'QUOTATION',label:'Devis commercial',triggerStatus:'issued',policyManaged:true,stampSupported:true,legacy:true},{code:'PROFORMA',label:'Facture pro forma',triggerStatus:'issued',policyManaged:true,stampSupported:true},{code:'SALE_ORDER',label:'Bon de commande automobile',triggerStatus:'confirmed',policyManaged:true,stampSupported:true},{code:'INVOICE',label:'Facture',triggerStatus:'issued',policyManaged:true,stampSupported:true},{code:'PAYMENT_RECEIPT',label:'Reçu de paiement',triggerStatus:'confirmed',policyManaged:true,stampSupported:true},{code:'DELIVERY_REPORT',label:'Procès-verbal de livraison',triggerStatus:'delivered',policyManaged:false,stampSupported:true},{code:'VEHICLE_RETURN_REPORT',label:'Procès-verbal de retour véhicule',triggerStatus:'closed',policyManaged:false,stampSupported:false},{code:'REPAIR_ORDER',label:'Ordre de réparation',triggerStatus:'closed',policyManaged:false,stampSupported:false},{code:'EMPLOYEE_RECORD',label:'Fiche employé',triggerStatus:'generated',policyManaged:false,stampSupported:false}]as const;
+export const documentMarkTypes=[{code:'QUOTATION',label:'Devis commercial',triggerStatus:'issued',policyManaged:true,stampSupported:true,legacy:true},{code:'PROFORMA',label:'Facture pro forma',triggerStatus:'issued',policyManaged:true,stampSupported:true},{code:'SALE_ORDER',label:'Bon de commande automobile',triggerStatus:'confirmed',policyManaged:true,stampSupported:true},{code:'INVOICE',label:'Facture',triggerStatus:'issued',policyManaged:true,stampSupported:true},{code:'PAYMENT_RECEIPT',label:'Reçu de paiement',triggerStatus:'confirmed',policyManaged:true,stampSupported:true},{code:'DELIVERY_REPORT',label:'Procès-verbal de livraison',triggerStatus:'delivered',policyManaged:false,stampSupported:true},{code:'VEHICLE_RETURN_REPORT',label:'Procès-verbal de retour véhicule',triggerStatus:'closed',policyManaged:false,stampSupported:false},{code:'REPAIR_ORDER',label:'Ordre de réparation',triggerStatus:'generated',policyManaged:true,stampSupported:true},{code:'PARTS_INTERNAL_REQUEST',label:'Bon de demande interne de pièces',triggerStatus:'generated',policyManaged:true,stampSupported:true},
+{code:'PARTS_INTERNAL_DELIVERY',label:'Bon de livraison interne de pièces',triggerStatus:'generated',policyManaged:true,stampSupported:true},
+{code:'PARTS_INTERNAL_RETURN',label:'Bon de retour de pièces atelier',triggerStatus:'generated',policyManaged:true,stampSupported:true},
+{code:'PARTS_QUOTATION',label:'Devis Magasin',triggerStatus:'issued',policyManaged:true,stampSupported:true},
+{code:'PARTS_PURCHASE_RECEIPT',label:'Bon de réception de pièces',triggerStatus:'confirmed',policyManaged:true,stampSupported:true},
+{code:'PARTS_PURCHASE_ORDER',label:'Bon de commande de pièces',triggerStatus:'generated',policyManaged:true,stampSupported:true},
+{code:'PARTS_MOVEMENT',label:'Bon de mouvement de pièces',triggerStatus:'generated',policyManaged:true,stampSupported:true},
+{code:'WORKSHOP_HANDOVER',label:'Bon de restitution du véhicule',triggerStatus:'closed',policyManaged:true,stampSupported:true},
+{code:'WORKSHOP_QUALITY_CONTROL',label:'Contrôle qualité atelier',triggerStatus:'confirmed',policyManaged:true,stampSupported:true},
+{code:'WORKSHOP_ESTIMATE',label:'Devis SAV',triggerStatus:'issued',policyManaged:true,stampSupported:true},
+{code:'WORKSHOP_DIAGNOSTIC_RECORD',label:'Fiche de diagnostic atelier',triggerStatus:'generated',policyManaged:true,stampSupported:true},
+{code:'PARTS_INVENTORY',label:'Rapport d’inventaire des pièces',triggerStatus:'generated',policyManaged:true,stampSupported:true},{code:'EMPLOYEE_RECORD',label:'Fiche employé',triggerStatus:'generated',policyManaged:false,stampSupported:false}]as const;
 
 const documentType=(v:unknown)=>{const value=txt(v,50).toUpperCase();
 if(!documentMarkTypes.some(x=>x.code===value))throw new HttpError(400,'Type de document officiel invalide');
@@ -190,21 +202,45 @@ res.json({success:true})}catch(e:any){if(e?.code==='ER_DUP_ENTRY')throw new Http
 throw e}}));
 
 
+documentMarkRouter.get('/document-marks/policy-signers',requirePermission('stamp.manage'),asyncHandler(async(r,res)=>{
+  const permission=await assertPermission(r,'stamp.manage'),agencyId=String(r.user!.agencyId);
+  await target(r,permission,agencyId,null);
+  const candidates=await query<RowDataPacket[]>(`
+    SELECT DISTINCT u.id,CONCAT_WS(' ',u.first_name,u.last_name) name
+    FROM users u JOIN user_agencies membership ON membership.user_id=u.id
+    JOIN user_agency_roles assignment ON assignment.user_agency_id=membership.id
+    JOIN roles role ON role.id=assignment.role_id AND role.is_active=TRUE
+    JOIN role_permissions grant_row ON grant_row.role_id=role.id AND grant_row.scope IN('OWN','AGENCY')
+    JOIN permissions permission ON permission.id=grant_row.permission_id AND permission.is_active=TRUE
+    WHERE u.is_active=TRUE AND membership.status='ACTIVE' AND membership.agency_id=?
+      AND permission.code='document.signature.apply'
+    ORDER BY name,u.id`,[agencyId]);
+  res.json(candidates.map(row=>({id:String(row.id),name:row.name})));
+}));
+
 documentMarkRouter.get('/document-marks/policies',requirePermission('stamp.view'),asyncHandler(async(r,res)=>{const permissionScope=await assertPermission(r,'stamp.view');if(permissionScope!=='AGENCY')throw new HttpError(403,'Scope insuffisant');const agencyId=String(r.user!.agencyId),concessionId=await actorConcession(r),rows=await query<RowDataPacket[]>(`SELECT p.*,st.name default_stamp_name FROM document_mark_policies p LEFT JOIN service_stamps st ON st.id=p.default_stamp_id WHERE p.concession_id=? AND (p.agency_id=? OR p.agency_id IS NULL) ORDER BY p.document_type,p.agency_id IS NULL,p.agency_id`,[concessionId,agencyId]);
-res.json(rows.map(x=>({...x,id:String(x.id),concession_id:String(x.concession_id),agency_id:x.agency_id?String(x.agency_id):null,default_stamp_id:x.default_stamp_id?String(x.default_stamp_id):null,signature_required:Boolean(x.signature_required),stamp_required:Boolean(x.stamp_required),is_active:Boolean(x.is_active)})))}));
+res.json(rows.map(x=>({...x,id:String(x.id),concession_id:String(x.concession_id),agency_id:x.agency_id?String(x.agency_id):null,default_stamp_id:x.default_stamp_id?String(x.default_stamp_id):null,designated_signer_user_id:x.designated_signer_user_id?String(x.designated_signer_user_id):null,signature_required:Boolean(x.signature_required),stamp_required:Boolean(x.stamp_required),is_active:Boolean(x.is_active)})))}));
 
 documentMarkRouter.put('/document-marks/policies/:documentType',requirePermission('stamp.manage'),asyncHandler(async(r,res)=>{const s=await assertPermission(r,'stamp.manage'),type=documentType(r.params.documentType),agencyId=String(r.user!.agencyId),definition=documentMarkTypes.find(x=>x.code===type)!;
 if(!definition.policyManaged)throw new HttpError(409,'Ce document utilise un workflow de marques explicite et ne peut pas recevoir de politique automatique');
 const concession=await target(r,s,agencyId,null);
 const signature=Boolean(r.body.signatureRequired),stamp=Boolean(r.body.stampRequired),behavior=r.body.missingMarkBehavior==='ALLOW_WITHOUT_MARK'?'ALLOW_WITHOUT_MARK':'BLOCK',defaultStamp=txt(r.body.defaultStampId)?num(r.body.defaultStampId):null;
+const requestedSigner=txt(r.body.designatedSignerId)?num(r.body.designatedSignerId):null;
+if(requestedSigner&&(!signature||definition.triggerStatus!=='generated'))throw new HttpError(400,'Le signataire désigné est réservé aux signatures requises des documents imprimés à la demande');
 if(defaultStamp){const[allowed]=await query<RowDataPacket[]>('SELECT st.id FROM service_stamps st JOIN service_stamp_agencies sa ON sa.stamp_id=st.id AND sa.agency_id=? JOIN service_stamp_document_types dt ON dt.stamp_id=st.id AND dt.document_type=? WHERE st.id=? AND st.concession_id=? AND st.is_active=TRUE AND st.revoked_at IS NULL',[agencyId,type,defaultStamp,concession]);
 if(!allowed)throw new HttpError(400,'Cachet par défaut incompatible, inactif ou révoqué')}const saved=await markTransaction(r,async c=>{const[before]=await c.execute<RowDataPacket[]>('SELECT * FROM document_mark_policies WHERE concession_id=? AND agency_scope_key=COALESCE(?,0) AND document_type=? FOR UPDATE',[concession,agencyId,type]);
-await c.execute('INSERT INTO document_mark_policies(concession_id,agency_id,document_type,trigger_status,signature_required,stamp_required,missing_mark_behavior,default_stamp_id,is_active,created_by,updated_by) VALUES(?,?,?,?,?,?,?,?,?,?,?) ON DUPLICATE KEY UPDATE trigger_status=VALUES(trigger_status),signature_required=VALUES(signature_required),stamp_required=VALUES(stamp_required),missing_mark_behavior=VALUES(missing_mark_behavior),default_stamp_id=VALUES(default_stamp_id),is_active=VALUES(is_active),updated_by=VALUES(updated_by)',[concession,agencyId,type,definition.triggerStatus,signature,stamp,behavior,defaultStamp,r.body.isActive!==false,r.user!.sub,r.user!.sub]);
+const designatedSigner=!signature?null:r.body.designatedSignerId===undefined
+  ?before[0]?.designated_signer_user_id??null:requestedSigner;
+if(designatedSigner){
+ const authority=await resolveAgencyActorAuthority(String(designatedSigner),agencyId,c);
+ if(!authority.permissions.get('document.signature.apply'))throw new HttpError(400,'Ce signataire ne peut pas appliquer de signature dans cette agence');
+}
+await c.execute('INSERT INTO document_mark_policies(concession_id,agency_id,document_type,trigger_status,signature_required,stamp_required,missing_mark_behavior,default_stamp_id,designated_signer_user_id,is_active,created_by,updated_by) VALUES(?,?,?,?,?,?,?,?,?,?,?,?) ON DUPLICATE KEY UPDATE trigger_status=VALUES(trigger_status),signature_required=VALUES(signature_required),stamp_required=VALUES(stamp_required),missing_mark_behavior=VALUES(missing_mark_behavior),default_stamp_id=VALUES(default_stamp_id),designated_signer_user_id=VALUES(designated_signer_user_id),is_active=VALUES(is_active),updated_by=VALUES(updated_by)',[concession,agencyId,type,definition.triggerStatus,signature,stamp,behavior,defaultStamp,designatedSigner,r.body.isActive!==false,r.user!.sub,r.user!.sub]);
 const[rows]=await c.execute<RowDataPacket[]>('SELECT * FROM document_mark_policies WHERE concession_id=? AND agency_scope_key=COALESCE(?,0) AND document_type=?',[concession,agencyId,type]);
 const row=rows[0]!;
-await writeAudit(c,r,{module:'documents',entityType:'document_mark_policy',entityId:String(row.id),action:before[0]?'document.mark_policy.updated':'document.mark_policy.created',oldValues:before[0]??null,newValues:{documentType:type,agencyId,signatureRequired:signature,stampRequired:stamp,missingMarkBehavior:behavior,defaultStampId:defaultStamp,isActive:r.body.isActive!==false}});
+await writeAudit(c,r,{module:'documents',entityType:'document_mark_policy',entityId:String(row.id),action:before[0]?'document.mark_policy.updated':'document.mark_policy.created',oldValues:before[0]??null,newValues:{documentType:type,agencyId,signatureRequired:signature,stampRequired:stamp,missingMarkBehavior:behavior,defaultStampId:defaultStamp,designatedSignerId:designatedSigner,isActive:r.body.isActive!==false}});
 return row});
-res.json({...saved,id:String(saved.id),concession_id:String(saved.concession_id),agency_id:saved.agency_id?String(saved.agency_id):null,default_stamp_id:saved.default_stamp_id?String(saved.default_stamp_id):null,signature_required:Boolean(saved.signature_required),stamp_required:Boolean(saved.stamp_required),is_active:Boolean(saved.is_active)})}));
+res.json({...saved,id:String(saved.id),concession_id:String(saved.concession_id),agency_id:saved.agency_id?String(saved.agency_id):null,default_stamp_id:saved.default_stamp_id?String(saved.default_stamp_id):null,designated_signer_user_id:saved.designated_signer_user_id?String(saved.designated_signer_user_id):null,signature_required:Boolean(saved.signature_required),stamp_required:Boolean(saved.stamp_required),is_active:Boolean(saved.is_active)})}));
 
 
 documentMarkRouter.get('/roles/:roleId/stamps',requirePermission('stamp.view'),asyncHandler(async(r,res)=>{const roleId=num(r.params.roleId),w=scope(r,await assertPermission(r,'stamp.view')),rows=await query<RowDataPacket[]>(`SELECT st.id,st.name,st.document_context,st.is_active,c.name category_name,(SELECT JSON_ARRAYAGG(dt.document_type) FROM service_stamp_document_types dt WHERE dt.stamp_id=st.id) document_contexts,EXISTS(SELECT 1 FROM service_stamp_role_authorizations a WHERE a.stamp_id=st.id AND a.role_id=?) authorized FROM service_stamps st LEFT JOIN service_stamp_categories c ON c.id=st.category_id WHERE ${w.sql} ORDER BY st.name`,[roleId,...w.p]);

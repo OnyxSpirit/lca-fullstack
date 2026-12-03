@@ -8,8 +8,13 @@ const identity={legalName:'LCA CONGO',tradeName:'LCA',legalForm:'SARL',rccm:'CG-
 test('ABS-001..018 exposent les routes explicites, permissions et scopes documentaires',async()=>{
  const source=await readFile(new URL('../src/modules/documents/official-document.routes.ts',import.meta.url),'utf8');
  const paths=['/leads/:id/official-pdf','/customers/:id/official-pdf','/showroom/:id/visit-pdf','/showroom/test-drives/:id/pdf','/vehicles/inventory/pdf','/vehicle-movements/:id/pdf','/payment-refunds/:id/pdf','/invoices/:id/cancellation-pdf','/repair-orders/:id/diagnostic-pdf','/repair-orders/:id/quality-control-pdf','/repair-orders/:id/handover-pdf','/parts-internal-requests/:id/pdf','/parts/purchase-orders/:id/pdf','/parts/purchase-receipts/:id/pdf','/parts/movements/:id/pdf','/parts/inventory/pdf','/accounting/journals/:id/pdf','/accounting/entries/:id/pdf','/treasury/bank-statements/:id/pdf'];
- for(const path of paths)assert.ok(source.includes(path),`route absente: ${path}`);
- assert.ok((source.match(/permit\('/g)??[]).length>=paths.length);
+ for(const path of paths){
+   const start=source.indexOf(`officialDocumentRouter.get('${path}',`);
+   assert.ok(start>=0,`route absente: ${path}`);
+   const next=source.indexOf('officialDocumentRouter.get(',start+1);
+   const route=source.slice(start,next<0?undefined:next);
+   assert.match(route,/permit\('|await (?:internalLogisticsPdfAccess|assertAgencyBusinessPermission)\(request/,path);
+ }
  assert.match(source,/agency_id=\?/);
  assert.doesNotMatch(source,/\.(post|put|patch|delete)\(/i);
 });

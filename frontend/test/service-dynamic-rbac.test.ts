@@ -13,3 +13,8 @@ test('restitution utilise le booléen financier minimal',()=>assert.match(detail
 test('Quick Action OR exacte',()=>{assert.match(quick,/service\.order\.create/);assert.doesNotMatch(quick,/service\.create/)});
 test('module SAV exact',()=>assert.match(app,/service:'service\.order\.view'/));
 test('aucun rôle ne pilote le détail SAV',()=>assert.doesNotMatch(detail,/SERVICE_ADVISOR|SERVICE_MANAGER|WORKSHOP_MANAGER|TECHNICIAN|DIRECTOR|roles\.includes/));
+
+test('Les boutons PDF de l’OR suivent le droit de leur route',()=>{
+  assert.match(detail,/can\("service\.documents\.view"\)&&<Button[^\n]+?openBusinessPdf\('repair_order',ro\.id\)/);
+  assert.match(detail,/can\("service\.order\.view"\)&&<>[^\n]+?diagnostic-pdf[^\n]+?quality-control-pdf[^\n]+?handover-pdf/);
+});

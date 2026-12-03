@@ -7,12 +7,12 @@ import{resolveAgencyRbacContext,type AgencyRbacContext}from'../modules/rbac/agen
 import{assertSessionCurrent}from'../modules/auth/two-factor.service.js';
 
 let realtimeNamespace:ReturnType<Server['of']>|null=null;
-const managedRoom=(room:string)=>room==='global'||room.startsWith('agency:')||room.startsWith('treasury:')||room.startsWith('hr:');
+const managedRoom=(room:string)=>room==='global'||room.startsWith('agency:')||room.startsWith('treasury:')||room.startsWith('parts-transit:')||room.startsWith('repair-orders:')||room.startsWith('diagnostics:')||room.startsWith('hr:');
 type RoomSocket={rooms:Set<string>;data:any;join:(room:string)=>Promise<void>|void;leave:(room:string)=>Promise<void>|void;disconnect:(close?:boolean)=>unknown};
 
 export async function authorizeRealtimeToken(token:unknown){if(typeof token!=='string'||!token)throw new Error('Jeton invalide');const claims=jwt.verify(token,env.jwt.accessSecret,{algorithms:['HS256']})as AuthUser;if(!claims.sid)throw new Error('Jeton invalide');await assertSessionCurrent(claims.sub,claims.sid);const context=await resolveAgencyRbacContext(claims.sub,claims.sid);if(!context.activeAgencyId)throw new Error('Aucune agence active');return{claims,context}}
 
-export function agencyRealtimeRooms(context:AgencyRbacContext){const rooms=new Set<string>([`user:${context.userId}`,`session:${context.sessionId}`]);if(!context.activeAgencyId)return rooms;rooms.add(`agency:${context.activeAgencyId}`);for(const[domain,permission]of[['treasury','treasury.view'],['hr','hr.view']]as const)if(context.permissions.has(permission))rooms.add(`${domain}:agency:${context.activeAgencyId}`);return rooms}
+export function agencyRealtimeRooms(context:AgencyRbacContext){const rooms=new Set<string>([`user:${context.userId}`,`session:${context.sessionId}`]);if(!context.activeAgencyId)return rooms;rooms.add(`agency:${context.activeAgencyId}`);for(const[domain,permission]of[['treasury','treasury.view'],['hr','hr.view']]as const)if(context.permissions.has(permission))rooms.add(`${domain}:agency:${context.activeAgencyId}`);if(context.permissions.get('parts.transit.view')==='AGENCY')rooms.add(`parts-transit:agency:${context.activeAgencyId}`);const orders=context.permissions.get('service.order.view');if(orders==='AGENCY')rooms.add(`repair-orders:agency:${context.activeAgencyId}`);if(orders==='OWN')rooms.add(`repair-orders:owner:${context.activeAgencyId}:${context.userId}`);const diagnostics=context.permissions.get('service.diagnostic.view');if(diagnostics==='AGENCY')rooms.add(`diagnostics:agency:${context.activeAgencyId}`);if(diagnostics==='OWN')rooms.add(`diagnostics:owner:${context.activeAgencyId}:${context.userId}`);return rooms}
 
 async function synchronizeSocket(socket:RoomSocket,context:AgencyRbacContext){for(const room of socket.rooms)if(managedRoom(room))await socket.leave(room);for(const room of agencyRealtimeRooms(context))await socket.join(room);socket.data.agencyContext=context;socket.data.userId=context.userId;socket.data.sessionId=context.sessionId}
 async function revalidateSocket(socket:RoomSocket){const userId=String(socket.data.userId??''),sessionId=String(socket.data.sessionId??'');if(!userId||!sessionId)throw new Error('Session temps réel invalide');const context=await resolveAgencyRbacContext(userId,sessionId);if(!context.activeAgencyId)throw new Error('Aucune agence active');await synchronizeSocket(socket,context);return context}
@@ -24,6 +24,18 @@ export function disconnectSession(sessionId:string){realtimeNamespace?.in(`sessi
 export async function refreshRealtimeSession(sessionId:string){if(!realtimeNamespace)return;const sockets=await realtimeNamespace.in(`session:${sessionId}`).fetchSockets();for(const socket of sockets)try{await revalidateSocket(socket)}catch{socket.disconnect(true)}}
 
 export function emitToAgency(agencyId:string,event:string,payload:unknown){realtimeNamespace?.to(`agency:${agencyId}`).emit(event,payload)}
+export function emitRepairOrderChanged(agencyId:string,advisorId:string|null,event:string,payload:unknown){
+  let targets=realtimeNamespace?.to(`repair-orders:agency:${agencyId}`);
+  if(advisorId)targets=targets?.to(`repair-orders:owner:${agencyId}:${advisorId}`);
+  targets?.emit(event,payload);
+}
+export function emitDiagnosticChanged(agencyId:string,advisorId:string,event:string,payload:unknown){
+  realtimeNamespace?.to(`diagnostics:agency:${agencyId}`)
+    .to(`diagnostics:owner:${agencyId}:${advisorId}`).emit(event,payload);
+}
+export function emitPartsTransitChanged(agencyId:string){
+  realtimeNamespace?.to(`parts-transit:agency:${agencyId}`).emit('parts:transit-changed',{});
+}
 // Compatibilité des émetteurs historiques : aucune socket multi-agences ne rejoint
 // désormais la room globale, les événements métier restent donc isolés par agence.
 export function emitToAgencyAndGlobals(agencyId:string,event:string,payload:unknown){realtimeNamespace?.to(`agency:${agencyId}`).to('global').emit(event,payload)}

@@ -404,11 +404,11 @@ const mapInvoice = (r: any): Invoice => ({
         : r.invoice_type === "parts" ? "FACTURE_PIECES" : "FACTURE_MANUELLE",
   customerId: s(r.customer_id),
   customerName: r.customer_name ?? "",
-  relatedDocNumber: r.sale_id
+  relatedDocNumber: r.part_sale_number ?? (r.sale_id
     ? `Vente ${r.sale_id}`
     : r.repair_order_id
       ? r.repair_order_number ?? `OR ${r.repair_order_id}`
-      : "",
+      : ""),
   repairOrderId: r.repair_order_id ? s(r.repair_order_id) : undefined,
   issueDate: r.issue_date,
   dueDate: r.due_date ?? "",

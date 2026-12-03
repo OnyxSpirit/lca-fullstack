@@ -6,7 +6,7 @@ export type ServiceStamp={id:string;name:string;concessionId:string;agencyId:str
 export type StampAgency={id:string;name:string;code:string;isOwner:boolean};
 export type StampCategory={id:string;name:string;description:string|null;is_active:boolean;is_used:boolean};
 export type DocumentMarkType={code:string;label:string;triggerStatus:string;policyManaged:boolean;stampSupported:boolean;legacy?:boolean};
-export type DocumentMarkPolicy={id:string;document_type:string;agency_id:string|null;signature_required:boolean;stamp_required:boolean;missing_mark_behavior:'BLOCK'|'ALLOW_WITHOUT_MARK';default_stamp_id:string|null;default_stamp_name:string|null;is_active:boolean};
+export type DocumentMarkPolicy={id:string;document_type:string;agency_id:string|null;signature_required:boolean;stamp_required:boolean;missing_mark_behavior:'BLOCK'|'ALLOW_WITHOUT_MARK';default_stamp_id:string|null;designated_signer_user_id?:string|null;default_stamp_name:string|null;is_active:boolean};
 export type RoleStamp={id:string;name:string;document_context:string;document_contexts:string[];category_name:string|null;is_active:boolean;authorized:boolean};
 const form=(file:File,values:Record<string,string>={})=>{const body=new FormData();body.append('file',file);for(const[key,value]of Object.entries(values))if(value)body.append(key,value);return body};
 

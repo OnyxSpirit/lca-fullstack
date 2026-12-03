@@ -96,6 +96,6 @@ export async function apiRequest<T>(path:string,init:RequestInit={}):Promise<T>{
 export async function apiDownload(path:string,init:RequestInit={}):Promise<Blob>{
   const{response,responseToken,snapshot}=await sendWithRefresh(path,init);
   if(snapshot.generation!==sessionGeneration||(responseToken&&localStorage.getItem(ACCESS_TOKEN_KEY)!==responseToken))throw new ApiError(401,'La session a changé pendant le téléchargement');
-  if(!response.ok){const payload=await response.json().catch(()=>null)as{message?:string}|null;throw new ApiError(response.status,payload?.message??'Téléchargement impossible');}
+  if(!response.ok){const payload=await response.json().catch(()=>null)as{message?:string;details?:unknown}|null;throw new ApiError(response.status,payload?.message??'Téléchargement impossible',payload?.details);}
   return response.blob();
 }

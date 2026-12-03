@@ -1,10 +1,10 @@
-import{createDocument,drawDocumentFooter,drawDocumentHeader,drawSection,documentText}from'./document-layout.js';
+import{createDocument,drawDocumentFooter,drawDocumentHeader,drawSection,documentText,drawOfficialMarksInZone,type OfficialMarks}from'./document-layout.js';
 import {documentDate} from './vehicle-document-specs.js';
 import{documentPresentationValue}from'../../shared/business-labels.js';
 
 export type OfficialField={label:string;value:unknown;formatted?:boolean};
 export type OfficialColumn={label:string;key:string;width:number;align?:'left'|'right';formatted?:boolean};
-export type OfficialRecordInput={identity:any;title:string;reference:string;dateLabel?:string;fields?:OfficialField[];sections?:Array<{title:string;fields:OfficialField[]}>;columns?:OfficialColumn[];rows?:Array<Record<string,unknown>>;signatureLabels?:string[];notice?:string;longText?:{title:string;text:string}};
+export type OfficialRecordInput={identity:any;title:string;reference:string;dateLabel?:string;fields?:OfficialField[];sections?:Array<{title:string;fields:OfficialField[]}>;columns?:OfficialColumn[];rows?:Array<Record<string,unknown>>;signatureLabels?:string[];marks?:OfficialMarks|null;notice?:string;longText?:{title:string;text:string}};
 const value=(raw:unknown)=>documentText(raw)||'—';
 
 export async function renderOfficialRecord(input:OfficialRecordInput){
@@ -27,8 +27,15 @@ export async function renderOfficialRecord(input:OfficialRecordInput){
    doc.on('pageAdded',decorateContinuation);
    doc.fillColor('#111827').font('Helvetica').fontSize(8).text(input.longText.text,42,y,{width:511,lineGap:3});
    doc.off('pageAdded',decorateContinuation);
+   const nextSectionY=doc.y+14;
    const pages=doc.bufferedPageRange();
    for(let index=0;index<pages.count;index++){doc.switchToPage(index);doc.page.margins.top=top;doc.page.margins.bottom=bottom;}
+   y=nextSectionY;
+  }
+  if(input.marks?.signatureBuffer||input.marks?.stampBuffer){
+   ensure(137);
+   y=drawSection(doc,'VALIDATION OFFICIELLE',y);
+   drawOfficialMarksInZone(doc,input.marks,{x:303,y:y+6,width:250,height:102});
   }
   drawDocumentFooter(doc,input.identity);doc.end()})
 }

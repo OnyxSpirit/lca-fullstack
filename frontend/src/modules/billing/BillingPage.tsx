@@ -1,3 +1,4 @@
+import {invoiceTypeLabel} from '../../lib/userFacingLabels';
 import React, { useEffect, useState } from 'react';
 import { Download, Plus, Search } from 'lucide-react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -15,7 +16,6 @@ import { useUiStore } from '../../stores/uiStore';
 import { NewInvoiceModal } from './NewInvoiceModal';
 import { ServerPagination } from '../../components/common/ServerPagination';
 
-const invoiceTypeLabel=(value:string)=>({FACTURE_ATELIER_SAV:'Facture Atelier / SAV',FACTURE_MANUELLE:'Facture manuelle',vehicle:'Véhicule',workshop:'Atelier',parts:'Pièces',manual:'Facture manuelle'}[value]??'Type non reconnu');
 
 export const BillingPage: React.FC = () => {
   const navigate = useNavigate(),[searchParams,setSearchParams]=useSearchParams(),initialSaleId=searchParams.get('saleId')??undefined, toast = useUiStore((state) => state.addToast), agency = useAuthStore((state) => state.currentAgency);

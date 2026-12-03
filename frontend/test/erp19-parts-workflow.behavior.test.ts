@@ -21,9 +21,9 @@ test('ERP19-FE-03 aucune autorisation ne dépend d’un nom de rôle',()=>{
 });
 
 test('ERP19-FE-04 un profil Pièces dispose d’une file dédiée sans service.order.update',()=>{
-  assert.match(queue,/parts\.reservation\.view/);
+  assert.match(queue,/useInternalPartRequestQuery\(id,Boolean\(id\)&&can\('parts\.internal_request\.view'\)\)/);
   assert.match(queue,/parts\.reservation\.create/);
   assert.match(queue,/parts\.reservation\.consume/);
-  assert.match(queue,/parts\.reservation\.release/);
+  assert.match(queue,/service\.parts\.return/);
   assert.doesNotMatch(queue,/service\.order\.update/);
 });

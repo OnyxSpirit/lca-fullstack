@@ -325,6 +325,7 @@ export async function updateAccount(r: Request, value: unknown, b: any) {
       description = txt(b?.description, "Description", false, 1000),
       type = String(b?.accountType ?? a.account_type),
       requestedAttachment = b?.attachmentType == null ? String(a.attachment_type ?? '') : String(b.attachmentType);
+    await assertOrdinaryTreasuryAccount(c,String(a.id));
     if (!["CASH", "BANK", "OTHER"].includes(type))
       throw new HttpError(400, "Type de compte invalide");
     let nextAgency = a.agency_id == null ? null : String(a.agency_id), nextConcession = String(a.concession_id);
@@ -371,6 +372,7 @@ export async function accountStatus(
     throw new HttpError(400, "Statut invalide");
   const result = await treasuryTransaction(r,async (c) => {
     const a = await accountFor(c, r, value, "treasury.account.manage", true);
+    await assertOrdinaryTreasuryAccount(c,String(a.id));
     await c.execute("UPDATE treasury_accounts SET is_active=? WHERE id=?", [
       isActive,
       a.id,
@@ -524,6 +526,7 @@ export type MovementInput = {
   reservationId?: string | null;
   createdBy: string;
   allowInactiveAccount?: boolean;
+  partsTransit?: boolean;
   allowInactiveCategory?: boolean;
   allowCategoryDirectionMismatch?: boolean;
 };
@@ -533,6 +536,11 @@ export type TreasuryFaultPoint =
 export type TreasuryFaultHook = (
   point: TreasuryFaultPoint,
 ) => void | Promise<void>;
+async function assertOrdinaryTreasuryAccount(c:PoolConnection,accountId:string){
+  const [transit]=await c.execute<RowDataPacket[]>('SELECT agency_id FROM parts_transit_accounts WHERE treasury_account_id=? FOR SHARE',[accountId]);
+  if(transit[0])throw new HttpError(409,'Ce compte est réservé aux opérations de la caisse de transit Magasin');
+}
+
 export async function postMovement(c: PoolConnection, x: MovementInput) {
   const [rows] = await c.execute<RowDataPacket[]>(
       "SELECT ta.is_active,ta.currency_code,ta.attachment_type,tc.id category_id,tc.is_active category_active,tc.allowed_direction FROM treasury_accounts ta LEFT JOIN treasury_categories tc ON tc.id=? AND tc.concession_id=ta.concession_id WHERE ta.id=? FOR UPDATE",
@@ -540,6 +548,7 @@ export async function postMovement(c: PoolConnection, x: MovementInput) {
     ),
     context = rows[0];
   if (!context) throw new HttpError(404, "Compte de trésorerie introuvable");
+  if(!x.partsTransit)await assertOrdinaryTreasuryAccount(c,x.accountId);
   if (!context.attachment_type)
     throw new HttpError(409, "Rattachement historique du compte à qualifier avant toute opération financière");
   if (!context.is_active && !x.allowInactiveAccount)
@@ -1259,6 +1268,74 @@ export async function manualOptions() {
     ),
   };
 }
+/** Poste les deux mouvements dans la transaction appelante, après verrouillage des comptes. */
+export async function postTreasuryTransfer(
+  c: PoolConnection,
+  input: {
+    source: RowDataPacket;
+    destination: RowDataPacket;
+    value: number;
+    valueDate: string;
+    description: string;
+    reference?: string | null;
+    actorId: string;
+    partsTransit?: boolean;
+  },
+  fault?: TreasuryFaultHook,
+) {
+  const {source, destination, value, valueDate, description, reference, actorId} = input;
+  if (String(source.id) === String(destination.id))
+    throw new HttpError(400, "Les comptes source et destination doivent être distincts");
+  if (!source.is_active || !destination.is_active)
+    throw new HttpError(409, "Les deux comptes doivent être actifs");
+  if (!source.attachment_type || !destination.attachment_type)
+    throw new HttpError(409, "Rattachement historique d’un compte à qualifier avant transfert");
+  if (source.currency_code !== destination.currency_code)
+    throw new HttpError(409, "Transfert inter-devise refusé sans moteur de change");
+  if (String(source.concession_id) !== String(destination.concession_id))
+    throw new HttpError(409, "Transfert inter-concessions interdit");
+
+  const [balanceRows] = await c.execute<RowDataPacket[]>(
+    "SELECT COALESCE((SELECT SUM(CASE WHEN status='POSTED' AND direction='IN' THEN amount WHEN status='POSTED' THEN -amount ELSE 0 END) FROM treasury_movements WHERE account_id=? FOR SHARE),0)-COALESCE((SELECT SUM(active_amount) FROM treasury_reservations WHERE account_id=? AND status='ACTIVE' FOR SHARE),0) available",
+    [source.id, source.id],
+  );
+  const available = Number(balanceRows[0]?.available ?? 0);
+  if (value > available)
+    throw new HttpError(409, `Montant supérieur aux liquidités librement disponibles (${available.toFixed(2)} ${source.currency_code})`);
+
+  const [created] = await c.execute<ResultSetHeader>(
+    "INSERT INTO treasury_transfers(source_account_id,destination_account_id,amount,currency_code,value_date,reference,description,created_by) VALUES(?,?,?,?,?,?,?,?)",
+    [source.id, destination.id, value, source.currency_code, valueDate, reference ?? null, description, actorId],
+  );
+  const transferId = String(created.insertId);
+  const movement = {
+    amount: value,
+    currencyCode: source.currency_code,
+    valueDate,
+    description,
+    reference,
+    sourceType: "TRANSFER",
+    sourceId: transferId,
+    transferId,
+    createdBy: actorId,
+    partsTransit: input.partsTransit,
+  };
+  await postMovement(c, {
+    ...movement,
+    accountId: String(source.id),
+    direction: "OUT",
+    eventType: "DEBIT",
+  });
+  await fault?.("TRANSFER_AFTER_OUT");
+  await postMovement(c, {
+    ...movement,
+    accountId: String(destination.id),
+    direction: "IN",
+    eventType: "CREDIT",
+  });
+  return transferId;
+}
+
 export async function transfer(r: Request, b: any, fault?: TreasuryFaultHook) {
   const value = amount(b?.amount),
     valueDate = date(b?.valueDate),
@@ -1284,72 +1361,15 @@ export async function transfer(r: Request, b: any, fault?: TreasuryFaultHook) {
           b.destinationAccountId,
           "treasury.transfer.create",
         );
-      if (String(source.id) === String(destination.id))
-        throw new HttpError(
-          400,
-          "Les comptes source et destination doivent être distincts",
-        );
-      if (!source.is_active || !destination.is_active)
-        throw new HttpError(409, "Les deux comptes doivent être actifs");
-      if (!source.attachment_type || !destination.attachment_type)
-        throw new HttpError(409, "Rattachement historique d’un compte à qualifier avant transfert");
-      if (source.currency_code !== destination.currency_code)
-        throw new HttpError(
-          409,
-          "Transfert inter-devise refusé sans moteur de change",
-        );
-      if (String(source.concession_id) !== String(destination.concession_id))
-        throw new HttpError(409, "Transfert inter-concessions interdit");
-      const [balanceRows] = await c.execute<RowDataPacket[]>(
-        "SELECT COALESCE((SELECT SUM(CASE WHEN status='POSTED' AND direction='IN' THEN amount WHEN status='POSTED' THEN -amount ELSE 0 END) FROM treasury_movements WHERE account_id=?),0)-COALESCE((SELECT SUM(active_amount) FROM treasury_reservations WHERE account_id=? AND status='ACTIVE'),0) available",
-        [source.id, source.id],
-      );
-      const available = Number(balanceRows[0]?.available ?? 0);
-      if (value > available)
-        throw new HttpError(409, `Montant supérieur aux liquidités librement disponibles (${available.toFixed(2)} ${source.currency_code})`);
-      const [x] = await c.execute<ResultSetHeader>(
-          "INSERT INTO treasury_transfers(source_account_id,destination_account_id,amount,currency_code,value_date,reference,description,created_by) VALUES(?,?,?,?,?,?,?,?)",
-          [
-            source.id,
-            destination.id,
-            value,
-            source.currency_code,
-            valueDate,
-            txt(b?.reference, "Référence", false, 150),
-            description,
-            r.user!.sub,
-          ],
-        ),
-        transferId = String(x.insertId);
-      await postMovement(c, {
-        accountId: String(source.id),
-        direction: "OUT",
-        amount: value,
-        currencyCode: String(source.currency_code),
+      const transferId = await postTreasuryTransfer(c, {
+        source,
+        destination,
+        value,
         valueDate,
         description,
         reference: txt(b?.reference, "Référence", false, 150),
-        sourceType: "TRANSFER",
-        sourceId: transferId,
-        eventType: "DEBIT",
-        transferId,
-        createdBy: r.user!.sub,
-      });
-      await fault?.("TRANSFER_AFTER_OUT");
-      await postMovement(c, {
-        accountId: String(destination.id),
-        direction: "IN",
-        amount: value,
-        currencyCode: String(source.currency_code),
-        valueDate,
-        description,
-        reference: txt(b?.reference, "Référence", false, 150),
-        sourceType: "TRANSFER",
-        sourceId: transferId,
-        eventType: "CREDIT",
-        transferId,
-        createdBy: r.user!.sub,
-      });
+        actorId: r.user!.sub,
+      }, fault);
       await audit(
         c,
         r,

@@ -35,6 +35,94 @@ export async function resolveMutableDocumentEntity(r:Request,t:DocumentEntityTyp
 export async function searchEntities(r:Request,t:DocumentEntityType,q:string,p:GedPermission='ged.upload'){assertEntityRole(r,t);const out=[];for(let offset=0;out.length<15;offset+=50){const rows=await query<RowDataPacket[]>(`SELECT * FROM (${configs[t].search}) e ORDER BY e.label,e.id LIMIT 50 OFFSET ?`,[`%${q}%`,offset]);for(const x of rows){x.entity_type=t;try{await scoped(r,x,p,p==='ged.upload'?r.user?.sub:null);out.push(mapped(t,x))}catch(e){if(!(e instanceof HttpError)||e.status!==403)throw e}if(out.length===15)break}if(rows.length<50)break}return out}
 export async function standaloneContext(r:Request,p:GedPermission){const a=String(r.user?.agencyId??''),[x]=await query<RowDataPacket[]>('SELECT id,concession_id,name FROM agencies WHERE id=?',[a]);if(!x)throw new HttpError(400,'Agence utilisateur introuvable');if(!await allows(r,permissionScope(r,p),a,String(x.concession_id),r.user?.sub))throw new HttpError(403,'Périmètre GED insuffisant');return{agencyId:a,concessionId:String(x.concession_id),agencyName:x.name}}
 function sqlScope(s:Scope|undefined,r:Request,params:unknown[],own:boolean){if(s==='AGENCY'){params.push(r.user?.agencyId);return'd.agency_id=?'}if(s==='OWN'&&own){params.push(r.user?.sub);return'd.uploaded_by=?'}return'1=0'}
-export function documentAccessPredicate(r:Request,p:GedPermission){const params:unknown[]=[],ged=permissionScope(r,p),parts:string[]=[];for(const t of ENTITY_TYPES){const business=businessScope(r,t);if(!business)continue;params.push(t);parts.push(`(d.entity_type=? AND ${sqlScope(ged,r,params,true)} AND ${sqlScope(business,r,params,false)})`)}parts.push(`(d.entity_type IS NULL AND d.entity_id IS NULL AND ${sqlScope(ged,r,params,true)})`);return{clause:`(${parts.join(' OR ')})`,params}}
-export async function getAccessibleDocument(r:Request,value:string,p:GedPermission='ged.view',archived=false){if(!/^\d+$/.test(value))throw new HttpError(400,'Identifiant documentaire invalide');const[d]=await query<RowDataPacket[]>(`SELECT d.*,CONCAT_WS(' ',u.first_name,u.last_name) uploaded_by_name FROM documents d LEFT JOIN users u ON u.id=d.uploaded_by WHERE d.id=?`,[value]);if(!d)throw new HttpError(404,'Document introuvable');const owner=d.uploaded_by==null?null:String(d.uploaded_by),a=d.agency_id==null?null:String(d.agency_id),c=d.concession_id==null?null:String(d.concession_id);if(d.entity_type&&d.entity_id)await resolveDocumentEntity(r,entityType(d.entity_type),String(d.entity_id),p,owner);else if(!await allows(r,permissionScope(r,p),a,c,owner))throw new HttpError(403,'Ressource documentaire hors périmètre');if(d.is_archived&&!archived)throw new HttpError(404,'Document introuvable');if(d.is_archived&&p==='ged.view'&&!await allows(r,permissionScope(r,'ged.archive'),a,c,owner))throw new HttpError(403,'Accès aux archives interdit');return{doc:d,entity:d.entity_type&&d.entity_id?await resolveDocumentEntity(r,entityType(d.entity_type),String(d.entity_id),p,owner):null}}
+const businessArchives = [
+  { prefix: 'proforma:', suffix: ':issued:v1', table: 'proformas',
+    permission: 'proformas.view', ownerColumn: 'responsible_user_id' },
+  { prefix: 'service-diagnostic:', suffix: ':quote-issued:v1', table: 'service_diagnostics',
+    permission: 'service.diagnostic.view', ownerColumn: 'advisor_id' },
+  { prefix: 'part-quotation:', suffix: ':issued:v1', table: 'part_quotations',
+    permission: 'parts.quotation.view', ownerColumn: null },
+  { prefix: 'repair-order:', suffix: ':estimate-issued:v1', table: 'repair_orders',
+    permission: 'service.documents.view', ownerColumn: 'advisor_id', kind: 'estimate-issued' },
+  { prefix: 'repair-order:', suffix: ':quality-control:', table: 'repair_orders',
+    permission: 'service.order.view', ownerColumn: 'advisor_id', kind: 'quality-control',
+    recordTable: 'repair_quality_controls' },
+  { prefix: 'repair-order:', suffix: ':handover:', table: 'repair_orders',
+    permission: 'service.order.view', ownerColumn: 'advisor_id', kind: 'handover',
+    recordTable: 'repair_order_handovers' },
+] as const;
+
+function businessArchiveMatch(archive: typeof businessArchives[number]) {
+  const kind = 'kind' in archive
+    ? ` AND SUBSTRING_INDEX(SUBSTRING_INDEX(d.source_key,':',3),':',-1)='${archive.kind}'`
+    : '';
+  return `(d.origin='generated' AND LEFT(COALESCE(d.source_key,''),${archive.prefix.length})='${archive.prefix}'${kind})`;
+}
+
+function businessArchiveScope(r:Request,ged:GedPermission,params:unknown[],archive:typeof businessArchives[number]){
+  const scope=permissionScope(r,archive.permission);
+  if(scope!=='AGENCY'&&(scope!=='OWN'||!archive.ownerColumn))return '1=0';
+  const access=sqlScope(permissionScope(r,ged),r,params,true);
+  params.push(r.user?.agencyId);
+  if(scope==='OWN')params.push(r.user?.sub);
+  const canonicalKey = 'recordTable' in archive
+    ? `EXISTS(SELECT 1 FROM ${archive.recordTable} revision
+       WHERE revision.repair_order_id=source.id
+         AND d.source_key=CONCAT('${archive.prefix}',source.id,'${archive.suffix}',revision.id,':v1'))`
+    : `d.source_key=CONCAT('${archive.prefix}',source.id,'${archive.suffix}')`;
+  return `(${access} AND EXISTS(
+    SELECT 1 FROM ${archive.table} source
+    WHERE source.id=CAST(SUBSTRING_INDEX(SUBSTRING_INDEX(d.source_key,':',2),':',-1) AS UNSIGNED)
+      AND ${canonicalKey}
+      AND source.agency_id=d.agency_id AND source.agency_id=?
+      ${scope==='OWN'?`AND source.${archive.ownerColumn}=?`:''}
+  ))`;
+}
+
+export function documentAccessPredicate(r:Request,p:GedPermission){
+  const params:unknown[]=[],ged=permissionScope(r,p),parts:string[]=[];
+  for(const t of ENTITY_TYPES){
+    const business=businessScope(r,t);
+    if(!business)continue;
+    params.push(t);
+    parts.push(`(d.entity_type=? AND ${sqlScope(ged,r,params,true)} AND ${sqlScope(business,r,params,false)})`);
+  }
+  parts.push(`(d.entity_type IS NULL AND d.entity_id IS NULL AND ${sqlScope(ged,r,params,true)})`);
+  const archiveMatches=businessArchives.map(businessArchiveMatch).join(' OR ');
+  const archives=businessArchives.map(archive=>
+    `(${businessArchiveMatch(archive)} AND ${businessArchiveScope(r,p,params,archive)})`);
+  return {clause:`((NOT (${archiveMatches}) AND (${parts.join(' OR ')})) OR ${archives.join(' OR ')})`,params};
+}
+
+export async function getAccessibleDocument(r:Request,value:string,p:GedPermission='ged.view',archived=false){
+  if(!/^\d+$/.test(value))throw new HttpError(400,'Identifiant documentaire invalide');
+  const [doc]=await query<RowDataPacket[]>(`SELECT d.*,CONCAT_WS(' ',u.first_name,u.last_name) uploaded_by_name
+    FROM documents d LEFT JOIN users u ON u.id=d.uploaded_by WHERE d.id=?`,[value]);
+  if(!doc)throw new HttpError(404,'Document introuvable');
+  const owner=doc.uploaded_by==null?null:String(doc.uploaded_by);
+  const agency=doc.agency_id==null?null:String(doc.agency_id);
+  const concession=doc.concession_id==null?null:String(doc.concession_id);
+  let entity:Entity|null=null;
+  const archive=doc.origin==='generated'
+    ? businessArchives.find(candidate=>{
+      const key=String(doc.source_key??'');
+      return key.startsWith(candidate.prefix)&&(!('kind' in candidate)||key.split(':')[2]===candidate.kind);
+    })
+    : undefined;
+  if(archive){
+    const params:unknown[]=[value];
+    const access=businessArchiveScope(r,p,params,archive);
+    const [allowed]=await query<RowDataPacket[]>(`SELECT d.id FROM documents d WHERE d.id=? AND ${access}`,params);
+    if(!allowed)throw new HttpError(403,'Ressource documentaire hors périmètre');
+  }else if(doc.entity_type&&doc.entity_id){
+    entity=await resolveDocumentEntity(r,entityType(doc.entity_type),String(doc.entity_id),p,owner);
+  }else if(!await allows(r,permissionScope(r,p),agency,concession,owner)){
+    throw new HttpError(403,'Ressource documentaire hors périmètre');
+  }
+  if(doc.is_archived&&!archived)throw new HttpError(404,'Document introuvable');
+  if(doc.is_archived&&p==='ged.view'&&!await allows(r,permissionScope(r,'ged.archive'),agency,concession,owner)){
+    throw new HttpError(403,'Accès aux archives interdit');
+  }
+  return {doc,entity};
+}
 export async function getMutableAccessibleDocument(r:Request,value:string,p:GedPermission,archived=true){const result=await getAccessibleDocument(r,value,p,archived);await assertStockDocumentMutationAllowed(result.doc.entity_type?entityType(result.doc.entity_type):null,result.doc.entity_id);return result}

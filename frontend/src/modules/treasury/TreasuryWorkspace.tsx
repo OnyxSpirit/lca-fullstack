@@ -7,6 +7,7 @@ import{canAccessAccounting}from'../../navigation/permissions';
 const links=[
  {to:'/treasury',label:"Vue d'ensemble",icon:BarChart3,end:true,permission:'treasury.view'},
  {to:'/treasury/operations',label:'Opérations',icon:WalletCards,permission:'treasury.view'},
+ {to:'/treasury/parts-transit',label:'Transit Magasin',icon:WalletCards,permission:'parts.transit.view'},
  {to:'/treasury/commitments',label:'Engagements',icon:BookOpenCheck,permission:'treasury.coverage.view'},
  {to:'/treasury/reconciliation',label:'Rapprochement bancaire',icon:Landmark,permission:'treasury.reconciliation.view'},
  {to:'/treasury/accounting',label:'Comptabilité',icon:BookOpenCheck,permission:'accounting.any'},

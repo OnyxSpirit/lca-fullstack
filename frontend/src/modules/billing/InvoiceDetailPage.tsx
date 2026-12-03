@@ -1,3 +1,4 @@
+import {invoiceTypeLabel} from '../../lib/userFacingLabels';
 import { promptMutationAction } from "../../components/ui/BusinessDialog";
 import React, { useState } from "react";
 import { ArrowLeft, Download, Printer } from "lucide-react";
@@ -386,7 +387,7 @@ export const InvoiceDetailPage: React.FC = () => {
             <StatusBadge status={invoice.status} type="invoice" />
           </div>
           <Info l="Client" v={invoice.customerName} />
-          <Info l="Type" v={invoice.type} />
+          <Info l="Type" v={invoiceTypeLabel(invoice.type)} />
           <Info l="Source" v={invoice.relatedDocNumber || "Manuelle"} />
           <Info l="Émission" v={invoice.issueDate} />
           <Info l="Échéance" v={invoice.dueDate || "—"} />

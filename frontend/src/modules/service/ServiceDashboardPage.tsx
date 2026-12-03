@@ -39,6 +39,7 @@ export const ServiceDashboardPage: React.FC = () => {
   const navigate = useNavigate();
   const [searchParams]=useSearchParams();
   const can=useAuthStore(state=>state.can),canCreate=can('service.order.create');
+  const permissions=useAuthStore(state=>state.currentUser?.permissions);
   const canViewExternalCustomers=can('service.order.view')&&can('customers.view');
 
   const [isNewOrOpen, setIsNewOrOpen] = useState(false);
@@ -74,8 +75,8 @@ export const ServiceDashboardPage: React.FC = () => {
         ['orders','Ordres de réparation',can('service.order.view')],
         ['billing','Facturation SAV',can('service.billing.view')],
         ['transit','Caisse de transit',can('service.transit.view')],
-        ['journal','Journal des opérations',can('service.journal.view')],
-        ['reporting','Reporting SAV',can('service.reporting.view')],
+        ['journal','Journal des opérations',permissions?.['service.journal.view']==='AGENCY'],
+        ['reporting','Reporting SAV',permissions?.['service.reporting.view']==='AGENCY'],
         ['external-customers','Clients extérieurs',canViewExternalCustomers],
       ].filter(([, ,visible])=>visible).map(([key,label])=><button key={String(key)} type="button" onClick={()=>setActiveView(key as typeof activeView)} className={`shrink-0 border-b-2 px-4 py-2.5 text-xs font-bold ${activeView===key?'border-blue-600 text-blue-700':'border-transparent text-slate-500'}`}>{label}</button>)}</div>
 

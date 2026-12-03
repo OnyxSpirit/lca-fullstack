@@ -32,6 +32,7 @@ const SparePartDetailPage=lazy(()=>import('./modules/parts/SparePartDetailPage')
 const PartsWorkQueuePage=lazy(()=>import('./modules/parts/PartsWorkQueuePage').then(module=>({default:module.PartsWorkQueuePage})));
 const BillingPage=lazy(()=>import('./modules/billing/BillingPage').then(module=>({default:module.BillingPage})));
 const InvoiceDetailPage=lazy(()=>import('./modules/billing/InvoiceDetailPage').then(module=>({default:module.InvoiceDetailPage})));
+const TreasuryPartsTransitPage=lazy(()=>import('./modules/treasury/TreasuryPartsTransitPage').then(module=>({default:module.TreasuryPartsTransitPage})));
 const TreasuryPage=lazy(()=>import('./modules/treasury/TreasuryPage').then(module=>({default:module.TreasuryPage})));
 const FinancialDashboardPage=lazy(()=>import('./modules/treasury/FinancialDashboardPage').then(module=>({default:module.FinancialDashboardPage})));
 const TreasurySectionPage=lazy(()=>import('./modules/treasury/TreasurySectionPage').then(module=>({default:module.TreasurySectionPage})));
@@ -113,6 +114,7 @@ export default function App() {
           <Route path="billing" element={<ModuleGuard module="billing">{lazyPage(<BillingPage />)}</ModuleGuard>} />
           <Route path="billing/:id" element={<ModuleGuard module="billing">{lazyPage(<InvoiceDetailPage />)}</ModuleGuard>} />
           <Route path="treasury" element={<ModuleGuard module="treasury"><PermissionGuard permission="reporting.view">{lazyPage(<FinancialDashboardPage />)}</PermissionGuard></ModuleGuard>} />
+          <Route path="treasury/parts-transit" element={<PermissionGuard permission="parts.transit.view">{lazyPage(<TreasuryPartsTransitPage />)}</PermissionGuard>} />
           <Route path="treasury/operations" element={<ModuleGuard module="treasury">{lazyPage(<TreasurySectionPage section="operations" />)}</ModuleGuard>} />
           <Route path="treasury/commitments" element={<PermissionGuard permission="treasury.coverage.view">{lazyPage(<TreasurySectionPage section="commitments" />)}</PermissionGuard>} />
           <Route path="treasury/reconciliation" element={<PermissionGuard permission="treasury.reconciliation.view">{lazyPage(<TreasuryReconciliationPage />)}</PermissionGuard>} />

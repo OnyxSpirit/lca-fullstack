@@ -29,7 +29,7 @@ test('EVOLUTION-LCA-SAV-02 : les transitions sont serveur, verrouillées et sép
 
 test('EVOLUTION-LCA-SAV-02 : les techniciens proviennent exclusivement des employés RH éligibles',async()=>{
   const routes=await source('src/modules/workshop/workshop.routes.ts');
-  assert.match(routes,/employee_profiles ep WHERE ep\.agency_id=\? AND ep\.employment_status='active' AND ep\.is_workshop_technician=TRUE/);
+  assert.match(routes,/employee_profiles ep JOIN employee_agency_assignments eaa ON eaa\.employee_profile_id=ep\.id AND eaa\.assignment_status='ACTIVE' WHERE ep\.employment_status='active' AND ep\.is_workshop_technician=TRUE AND eaa\.agency_id=\?/);
   assert.match(routes,/service_diagnostic_technicians/);
   assert.match(routes,/repair_order_technicians/);
 });

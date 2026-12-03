@@ -112,3 +112,45 @@ reste nullable. Le préflight signale uniquement le type et le nombre de groupes
 incompatibles, sans afficher les coordonnées et sans fusion automatique.
 
 La migration `147_document_policy_signer.sql` ajoute un signataire facultatif aux politiques documentaires. Les politiques existantes gardent leur valeur nulle et leur comportement de signature actuel. Le signataire désigné reste soumis aux habilitations de l’agence à chaque génération. Les archives et les versions de marques déjà enregistrées sont conservées.
+
+La migration `148_hr_reference_sequences.sql` ajoute deux compteurs transactionnels
+pour les références RH (`EMPLOYEE` et `PROVIDER`). Les références déjà attribuées
+restent intactes. La première attribution de chaque type prend en compte le plus
+grand numéro historique conforme au préfixe correspondant ; chaque attribution
+ultérieure verrouille la ligne du compteur avec InnoDB. Les contraintes `UNIQUE`
+existantes sur `employee_profiles.employee_number` et
+`provider_profiles.provider_code` restent la dernière protection contre une
+collision. L'application de cette migration sur MySQL 8.4 et sa reprise doivent
+être qualifiées sur une instance isolée avant mise en service.
+
+La migration `149_employee_agency_assignments.sql` ajoute les rattachements
+explicites des employés aux agences, avec une seule ligne par couple employé et
+agence et un état actif ou inactif. Elle reprend chaque agence principale
+historique sans retirer les relations RH existantes. Son étape DDL avait été
+appliquée sur la seule instance MySQL isolée de qualification avant qu'une
+ambiguïté SQL de l'étape DML soit constatée ; aucune ligne de rattachement ni
+trace de cette étape DML n'avait été créée. Avec l'autorisation explicite du
+responsable du projet, cette étape non exécutée a été corrigée en qualifiant
+`employee_agency_assignments.id` dans la clause de duplication, puis reprise par
+le runner officiel. Cette récupération exceptionnelle ne concerne aucun
+environnement persistant exploité par le projet.
+
+La migration `150_workshop_employee_technician_projection.sql` relie le registre
+atelier existant à l'identité RH. Le compte ERP devient facultatif pour un
+technicien ; les anciennes lignes conservent leur identifiant et leurs liens
+historiques. Les contraintes vérifient l'unicité de la projection RH par agence.
+Les nouvelles sélections restent déterminées par la qualification RH et le
+rattachement actif à l'agence, non par la présence d'une projection atelier.
+
+La migration `151_sav_diagnostic_technical_report.sql` complète, sans reprise des
+lignes historiques, le dossier technique du diagnostic SAV (état et détail de
+la cause, observations complémentaires) et les lignes de main-d’œuvre avec
+leur barème et ses libellés figés. Les valeurs historiques restent NULL ; leur
+absence est affichée explicitement. L'exécution sur une base persistante rend
+ce fichier immuable ; toute adaptation future utilisera un numéro supérieur.
+
+La migration `152_sav_diagnostic_recommendations.sql` ajoute les préconisations
+structurées liées aux pièces et aux barèmes en conservant les descriptions
+libres et toutes les données historiques. Une ligne de devis peut référencer
+une préconisation au plus une fois par diagnostic. Aucune réservation ni
+mutation de stock n'est déclenchée par cette table.

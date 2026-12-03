@@ -28,6 +28,7 @@ import { notifyPermissions } from "../notifications/notification.service.js";
 import { documentMultipart, type MultipartRequest } from "../documents/document-multipart.js";
 import { readEmployeePhoto, removeEmployeePhoto, saveEmployeePhoto } from "./hr-employee-photo.js";
 import { syncEmployeePersonnelIdentity } from "./personnel-identity.service.js";
+import { nextHrReference } from "./hr-reference-sequence.js";
 
 import {withCurrentAgencyAuthorization} from '../rbac/agency-authorization.js';
 export const hrRouter = Router();
@@ -303,7 +304,7 @@ async function employee(
     if (!locked[0])
       throw new HttpError(404, "Employé introuvable dans votre périmètre.");
   }
-  const sql = `SELECT ep.*,a.name agency_name,c.name concession_name,u.email account_email,u.is_active account_active,u.agency_id account_agency_id,CASE WHEN ep.user_id IS NOT NULL THEN u.avatar_path ELSE ep.photo_path END avatar_path,aa.name account_agency_name,(SELECT GROUP_CONCAT(DISTINCT role.code ORDER BY role.code) FROM user_roles ur JOIN roles role ON role.id=ur.role_id WHERE ur.user_id=u.id) account_roles FROM employee_profiles ep JOIN concessions c ON c.id=ep.concession_id LEFT JOIN agencies a ON a.id=ep.agency_id LEFT JOIN users u ON u.id=ep.user_id LEFT JOIN agencies aa ON aa.id=u.agency_id WHERE ep.id=? AND ${p.sql}`;
+  const sql = `SELECT ep.*,a.name agency_name,c.name concession_name,u.email account_email,u.is_active account_active,u.agency_id account_agency_id,CASE WHEN ep.user_id IS NOT NULL THEN u.avatar_path ELSE ep.photo_path END avatar_path,aa.name account_agency_name,(SELECT GROUP_CONCAT(DISTINCT role.code ORDER BY role.code) FROM user_roles ur JOIN roles role ON role.id=ur.role_id WHERE ur.user_id=u.id) account_roles,(SELECT GROUP_CONCAT(eaa.agency_id ORDER BY eaa.agency_id) FROM employee_agency_assignments eaa WHERE eaa.employee_profile_id=ep.id AND eaa.assignment_status='ACTIVE') assignment_agency_ids FROM employee_profiles ep JOIN concessions c ON c.id=ep.concession_id LEFT JOIN agencies a ON a.id=ep.agency_id LEFT JOIN users u ON u.id=ep.user_id LEFT JOIN agencies aa ON aa.id=u.agency_id WHERE ep.id=? AND ${p.sql}`;
   const rows = lock
     ? (await lock.execute<RowDataPacket[]>(sql, [employeeId, ...p.params]))[0]
     : await query<RowDataPacket[]>(sql, [employeeId, ...p.params]);
@@ -317,6 +318,9 @@ const employeeJson = (x: RowDataPacket) => ({
   user_id: x.user_id == null ? null : String(x.user_id),
   concession_id: String(x.concession_id),
   agency_id: x.agency_id == null ? null : String(x.agency_id),
+  agency_ids: x.assignment_agency_ids
+    ? String(x.assignment_agency_ids).split(",")
+    : x.agency_id == null ? [] : [String(x.agency_id)],
   account_agency_id:
     x.account_agency_id == null ? null : String(x.account_agency_id),
   account_active: x.user_id == null ? null : Boolean(x.account_active),
@@ -447,7 +451,6 @@ hrRouter.post(
     const body = r.body as Input,
       firstName = text(body.firstName, "Prénom", true, 100)!,
       lastName = text(body.lastName, "Nom", true, 100)!,
-      employeeNumber = text(body.employeeNumber, "Matricule", true, 50)!,
       agencyId = optionalId(body.agencyId),
       scope = await scopeFor(r, "hr.employees.manage");
     let concessionId: string;
@@ -467,28 +470,34 @@ hrRouter.post(
         403,
         "Un employé doit être rattaché à une agence.",
       );
+    if (Object.hasOwn(body, 'isWorkshopTechnician')) {
+      await assertPermission(r, 'hr.employee.technician.manage');
+      if (typeof body.isWorkshopTechnician !== 'boolean') throw new HttpError(400, 'Qualification de technicien invalide.');
+    }
     const employeeId = await hrTransaction(r,async (c) => {
-      const [duplicate] = await c.execute<RowDataPacket[]>(
-        "SELECT id FROM employee_profiles WHERE employee_number=? FOR UPDATE",
-        [employeeNumber],
-      );
-      if (duplicate[0]) throw new HttpError(409, "Ce matricule existe déjà.");
+      const employeeNumber = await nextHrReference(c, 'EMPLOYEE');
+      if (Object.hasOwn(body, 'employeeNumber')) throw new HttpError(400, 'Le matricule est attribué automatiquement.');
       const [result] = await c.execute<ResultSetHeader>(
-        "INSERT INTO employee_profiles(user_id,concession_id,agency_id,first_name,last_name,email,phone,employee_number,position_title,hire_date,employment_status,created_by,updated_by) VALUES(NULL,?,?,?,?,?,?,?,?,?,?,?,?)",
+        "INSERT INTO employee_profiles(user_id,concession_id,agency_id,first_name,last_name,email,phone,employee_number,position_title,hire_date,employment_status,is_workshop_technician,created_by,updated_by) VALUES(NULL,?,?,?,?,?,?,?,?,?,?,?,?,?)",
         [
           concessionId,
           agencyId,
           firstName,
           lastName,
-          text(body.email, "Email RH", false, 190),
+          text(body.email, "E-mail", false, 190),
           text(body.phone, "Téléphone", false, 50),
           employeeNumber,
           text(body.positionTitle, "Fonction", false, 120),
           date(body.hireDate, "Date d’embauche"),
           "active",
+          Boolean(body.isWorkshopTechnician),
           r.user!.sub,
           r.user!.sub,
         ],
+      );
+      await c.execute(
+        "INSERT INTO employee_agency_assignments(employee_profile_id,agency_id,created_by,updated_by) VALUES(?,?,?,?)",
+        [result.insertId, agencyId, r.user!.sub, r.user!.sub],
       );
       await syncEmployeePersonnelIdentity(c, String(result.insertId));
       await audit(
@@ -744,7 +753,7 @@ hrRouter.patch(
       status = body.status == null ? null : String(body.status);
     if (status && !["active", "inactive", "departed"].includes(status))
       throw new HttpError(400, "Statut RH invalide.");
-    const agency = await hrTransaction(r,async (c) => {
+    const agencies = await hrTransaction(r,async (c) => {
       const current = await employee(r, "hr.employees.manage", employeeId, c),
         sets: string[] = [],
         values: any[] = [];
@@ -758,16 +767,13 @@ hrRouter.patch(
       }
       if (Object.hasOwn(body, "email")) {
         sets.push("email=?");
-        values.push(text(body.email, "Email RH", false, 190));
+        values.push(text(body.email, "E-mail", false, 190));
       }
       if (Object.hasOwn(body, "phone")) {
         sets.push("phone=?");
         values.push(text(body.phone, "Téléphone", false, 50));
       }
-      if (Object.hasOwn(body, "employeeNumber")) {
-        sets.push("employee_number=?");
-        values.push(text(body.employeeNumber, "Matricule", true, 50));
-      }
+      if (Object.hasOwn(body, "employeeNumber")) throw new HttpError(400, "Le matricule est immuable.");
       if (Object.hasOwn(body, "positionTitle")) {
         sets.push("position_title=?");
         values.push(text(body.positionTitle, "Fonction", false, 120));
@@ -782,6 +788,7 @@ hrRouter.patch(
       }
       if (Object.hasOwn(body, "isWorkshopTechnician")) {
         await assertPermission(r, "hr.employee.technician.manage");
+        if (typeof body.isWorkshopTechnician !== "boolean") throw new HttpError(400, "Qualification de technicien invalide.");
         sets.push("is_workshop_technician=?");
         values.push(Boolean(body.isWorkshopTechnician));
       }
@@ -797,10 +804,80 @@ hrRouter.patch(
         before: { status: current.employment_status },
         status,
       });
-      return current.agency_id == null ? null : String(current.agency_id);
+      const [assignments] = await c.execute<RowDataPacket[]>(
+        "SELECT agency_id FROM employee_agency_assignments WHERE employee_profile_id=? AND assignment_status='ACTIVE'",
+        [employeeId],
+      );
+      return assignments.map((row) => String(row.agency_id));
     });
-    emitEmployeeChange(employeeId, agency, "updated");
+    for (const agencyId of agencies) emitEmployeeChange(employeeId, agencyId, "updated");
     res.json({ success: true });
+  }),
+);
+
+hrRouter.put(
+  "/hr/employees/:id/agency-assignments",
+  requirePermission("hr.employees.manage"),
+  asyncHandler(async (r, res) => {
+    const employeeId = id(r.params.id);
+    if (!Array.isArray(r.body.agencyIds) || !r.body.agencyIds.length)
+      throw new HttpError(400, "Sélectionnez au moins l'agence principale.");
+    const agencyIds = [...new Set<string>(r.body.agencyIds.map(id))];
+    if (await scopeFor(r, "hr.employees.manage") !== "AGENCY")
+      throw new HttpError(403, "La gestion des rattachements exige le périmètre agence.");
+    const actor = await rbac(r);
+    const before = await hrTransaction(r, async (c) => {
+      const current = await employee(r, "hr.employees.manage", employeeId, c);
+      const primary = String(current.agency_id ?? "");
+      if (!primary || !agencyIds.includes(primary))
+        throw new HttpError(409, "L'agence principale doit rester rattachée.");
+      const [agencies] = await c.execute<RowDataPacket[]>(
+        `SELECT id,concession_id FROM agencies WHERE id IN (${agencyIds.map(() => "?").join(",")}) AND is_active=TRUE FOR UPDATE`,
+        agencyIds,
+      );
+      if (agencies.length !== agencyIds.length || agencies.some((a) => String(a.concession_id) !== String(current.concession_id)))
+        throw new HttpError(403, "Agence inactive ou hors de la concession.");
+      if (!actor.isSuperAdmin) for (const target of agencyIds) {
+        const [grants] = await c.execute<RowDataPacket[]>(
+          `SELECT ua.id FROM user_agencies ua JOIN user_agency_roles uar ON uar.user_agency_id=ua.id JOIN roles role ON role.id=uar.role_id AND role.is_active=TRUE AND role.is_system=FALSE JOIN role_permissions rp ON rp.role_id=role.id AND rp.scope='AGENCY' JOIN permissions p ON p.id=rp.permission_id AND p.code='hr.employees.manage' AND p.is_active=TRUE WHERE ua.user_id=? AND ua.agency_id=? AND ua.status='ACTIVE' LIMIT 1 FOR SHARE`,
+          [r.user!.sub, target],
+        );
+        if (!grants[0]) throw new HttpError(403, "Permission RH insuffisante dans une agence sélectionnée.");
+      }
+      const [existing] = await c.execute<RowDataPacket[]>(
+        "SELECT agency_id FROM employee_agency_assignments WHERE employee_profile_id=? AND assignment_status='ACTIVE' FOR UPDATE",
+        [employeeId],
+      );
+      await c.execute(
+        `UPDATE employee_agency_assignments SET assignment_status='INACTIVE',updated_by=? WHERE employee_profile_id=? AND agency_id NOT IN (${agencyIds.map(() => "?").join(",")}) AND assignment_status='ACTIVE'`,
+        [r.user!.sub, employeeId, ...agencyIds],
+      );
+      for (const agencyId of agencyIds) await c.execute(
+        "INSERT INTO employee_agency_assignments(employee_profile_id,agency_id,assignment_status,created_by,updated_by) VALUES(?,?,'ACTIVE',?,?) ON DUPLICATE KEY UPDATE assignment_status='ACTIVE',updated_by=VALUES(updated_by)",
+        [employeeId, agencyId, r.user!.sub, r.user!.sub],
+      );
+      await audit(c, r, "employee", employeeId, "employee.agency_assignments.updated", { agencyIds });
+      return existing.map((row) => String(row.agency_id));
+    });
+    for (const agencyId of new Set([...before, ...agencyIds])) emitEmployeeChange(employeeId, agencyId, "agency-assignments-updated");
+    res.json({ employeeId, agencyIds });
+  }),
+);
+
+hrRouter.get(
+  "/hr/employees/:id/agency-candidates",
+  requirePermission("hr.employees.manage"),
+  asyncHandler(async (r, res) => {
+    if (await scopeFor(r, "hr.employees.manage") !== "AGENCY")
+      throw new HttpError(403, "La gestion des rattachements exige le périmètre agence.");
+    const current = await employee(r, "hr.employees.manage", id(r.params.id));
+    const actor = await rbac(r);
+    const grant = actor.isSuperAdmin ? "TRUE" : `EXISTS(SELECT 1 FROM user_agencies ua JOIN user_agency_roles uar ON uar.user_agency_id=ua.id JOIN roles role ON role.id=uar.role_id AND role.is_active=TRUE AND role.is_system=FALSE JOIN role_permissions rp ON rp.role_id=role.id AND rp.scope='AGENCY' JOIN permissions p ON p.id=rp.permission_id AND p.code='hr.employees.manage' AND p.is_active=TRUE WHERE ua.user_id=? AND ua.agency_id=a.id AND ua.status='ACTIVE')`;
+    const rows = await query<RowDataPacket[]>(
+      `SELECT a.id,a.name,EXISTS(SELECT 1 FROM employee_agency_assignments eaa WHERE eaa.employee_profile_id=? AND eaa.agency_id=a.id AND eaa.assignment_status='ACTIVE') assigned FROM agencies a WHERE a.concession_id=? AND a.is_active=TRUE AND (a.id=? OR ${grant}) ORDER BY a.name`,
+      [current.id, current.concession_id, current.agency_id, ...(actor.isSuperAdmin ? [] : [r.user!.sub])],
+    );
+    res.json(rows.map((row) => ({ id: String(row.id), name: row.name, assigned: Boolean(row.assigned) })));
   }),
 );
 

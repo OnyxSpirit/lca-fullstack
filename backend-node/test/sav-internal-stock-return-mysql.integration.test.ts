@@ -28,7 +28,7 @@ for(const scenario of cases)test(`SAV de la réception à la restitution — ${s
   const agency=await insert('INSERT INTO agencies(concession_id,code,name) VALUES(?,?,?)',[concession,`RS${suffix}`,'Agence fictive']);
   const actor=await createMysqlActor({label:'Logistique SAV fictive',agencyId:agency,permissions:[
     'document.signature.apply','stamp.use','parts.reservation.consume','parts.internal_request.view',
-    'service.diagnostic.create','service.diagnostic.prepare','service.diagnostic.view','service.diagnostic.decide','service.order.receive','service.order.advance','service.order.ready','service.order.assign_technician','workshop.plan','workshop.assign_technician','workshop.assign_bay','workshop.bay.manage','workshop.session.track','service.order.view','service.order.quality_control','service.order.handover','service.parts.receive','service.parts.return','service.order.invoice','billing.invoice.create','billing.invoice.issue',
+    'service.diagnostic.create','service.diagnostic.prepare','service.diagnostic.view','service.diagnostic.decide','service.tax.override','service.order.receive','service.order.advance','service.order.ready','service.order.assign_technician','workshop.plan','workshop.assign_technician','workshop.assign_bay','workshop.bay.manage','workshop.session.track','service.order.view','service.order.quality_control','service.order.handover','service.parts.receive','service.parts.return','service.order.invoice','billing.invoice.create','billing.invoice.issue',
     'billing.invoice.view','billing.payment.view','billing.payment.collect','billing.payment.cancel','service.transit.view','service.transit.initiate','parts.transit.view','parts.transit.configure','parts.sale.create','service.journal.view','service.reporting.view',
   ].map(code=>({code,scope:'AGENCY' as const}))});
   const warehouseActor=await createMysqlActor({label:'Magasin fictif',agencyId:agency,permissions:[
@@ -48,7 +48,9 @@ for(const scenario of cases)test(`SAV de la réception à la restitution — ${s
     position_title,hire_date,employment_status,is_workshop_technician,created_by,user_id)
     VALUES(?,?,?, ?,?,'Technicien Atelier',CURDATE(),'active',TRUE,?,?)`,
     [concession,agency,'Technicien','Fictif',`TECH-${suffix}`,actor.userId,actor.userId]);
+  await insert('INSERT INTO employee_agency_assignments(employee_profile_id,agency_id,created_by) VALUES(?,?,?)',[technician,agency,actor.userId]);
   const part=await insert('INSERT INTO parts(reference,name,sale_price) VALUES(?,?,100)',[`RSP${suffix}`,'Pièce atelier fictive']);
+  const laborRate=await insert('INSERT INTO workshop_labor_rates(concession_id,code,label,hourly_rate,created_by) VALUES(?,?,?,?,?)',[concession,`RSL${suffix}`,'Main-d’œuvre fictive',100,actor.userId]);
   const warehouse=await insert("INSERT INTO locations(agency_id,name,type) VALUES(?,?,'warehouse')",[agency,'Magasin fictif']);
   const stock=await insert('INSERT INTO part_stocks(part_id,agency_id,location_id,current_stock) VALUES(?,?,?,10)',[part,agency,warehouse]);
   const api=request(createApp());
@@ -74,9 +76,9 @@ for(const scenario of cases)test(`SAV de la réception à la restitution — ${s
   await put(`${diagnosticPath}/technicians`,{employeeIds:[technician]});
   await put(`${diagnosticPath}/pricing`,{mode:'FREE'});
   await post(`${diagnosticPath}/open`,{},200);
-  await post(`${diagnosticPath}/complete`,{diagnosisSummary:'Contrôle fictif du filtre atelier',recommendations:'Remplacer le filtre'},200);
+  await post(`${diagnosticPath}/complete`,{diagnosisSummary:'Contrôle fictif du filtre atelier',controlsPerformed:'Contrôle du filtre',diagnosticResults:'Filtre à remplacer',recommendations:'Remplacer le filtre'},200);
   await post(`${diagnosticPath}/items`,{itemType:'part',partId:part,description:'Pièce atelier fictive',quantity:4,unitPrice:100},201);
-  await post(`${diagnosticPath}/items`,{itemType:'labor',description:scenario.taxable?'Remplacement de la courroie':'Remplacement du filtre',quantity:2,unitPrice:100},201);
+  await post(`${diagnosticPath}/items`,{itemType:'labor',laborRateId:laborRate,description:scenario.taxable?'Remplacement de la courroie':'Remplacement du filtre',quantity:2,unitPrice:100},201);
   await post(`${diagnosticPath}/pricing/validate`,{},200);
   const estimateIssued=await post(`${diagnosticPath}/issue`,scenario.taxable?{taxMode:'TAXABLE'}:{taxMode:'TAX_EXEMPT',taxJustification:'Exonération fictive de recette'},200);
   const accepted=await post(`${diagnosticPath}/accept`,{},201);

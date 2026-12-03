@@ -193,6 +193,7 @@ export function EmployeeRecordModal({
                   </div>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
+                  {current.is_workshop_technician && <Badge variant="success">Technicien</Badge>}
                   <Badge
                     variant={
                       current.employment_status === "active"

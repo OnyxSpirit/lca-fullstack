@@ -8,6 +8,7 @@ export interface Employee {
   concession_id: string;
   concession_name: string;
   agency_id: string | null;
+  agency_ids?: string[];
   agency_name: string | null;
   first_name: string;
   last_name: string;

@@ -63,6 +63,8 @@ export async function archiveDiagnosticQuote(id: string, actorId: string, prepar
   const items = await query<RowDataPacket[]>(`
     SELECT item_type,description,quantity,unit_price,discount,tax_rate,line_total
     FROM service_diagnostic_items WHERE diagnostic_id=? ORDER BY id`, [id]);
+  const recommendations = await query<RowDataPacket[]>(
+    'SELECT kind,description,quantity FROM service_diagnostic_recommendations WHERE diagnostic_id=? ORDER BY id', [id]);
   const identity = await getBusinessIdentity(agencyId);
   const amount = (value: unknown) => formatDocumentAmount(value, identity.currencyCode);
   await businessArchiveTestHooks.beforeBusinessPdfRender?.('Devis SAV');
@@ -76,6 +78,10 @@ export async function archiveDiagnosticQuote(id: string, actorId: string, prepar
       { label: 'Client', value: diagnostic.customer_name },
       { label: 'VIN', value: diagnostic.vin },
       { label: 'Immatriculation', value: diagnostic.registration_number },
+      { label: 'Problème signalé', value: diagnostic.complaint },
+      { label: 'Conclusion technique', value: diagnostic.diagnosis_summary },
+      { label: 'Réparations préconisées', value: diagnostic.recommendations },
+      ...recommendations.map(item => ({label:item.kind==='PART'?'Pièce préconisée':item.kind==='LABOR'?'Réparation préconisée':'Observation préconisée',value:`${item.description}${item.quantity==null?'':` · ${item.quantity}`}`})),
       { label: 'Régime fiscal', value: diagnostic.tax_mode === 'TAXABLE' ? 'Avec TVA' : 'Sans TVA' },
       ...(diagnostic.tax_justification ? [{ label: 'Justification fiscale', value: diagnostic.tax_justification }] : []),
       { label: 'Sous-total HT', value: amount(diagnostic.subtotal) },

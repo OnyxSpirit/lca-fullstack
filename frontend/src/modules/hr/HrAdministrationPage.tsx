@@ -1,4 +1,5 @@
 import React, { lazy, Suspense, useEffect, useMemo, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Plus, Search } from "lucide-react";
 import { useAgenciesQuery } from "../../api/erpHooks";
 import {
@@ -229,6 +230,12 @@ export const HrAdministrationPage: React.FC = () => {
       | "fund-history"
       | null
     >(null);
+  const [assignmentAgencyIds, setAssignmentAgencyIds] = useState<string[]>([]);
+  const assignmentCandidates = useQuery({
+    queryKey: ["hr", "employee", selectedEmployee?.id, "agency-candidates"],
+    queryFn: () => apiRequest<Array<{ id: string; name: string; assigned: boolean }>>(`/hr/employees/${selectedEmployee!.id}/agency-candidates`),
+    enabled: modal === "employee" && Boolean(selectedEmployee) && can("hr.employees.manage"),
+  });
   const reportFilters = useMemo(
       () => ({ from: reportFrom, to: reportTo }),
       [reportFrom, reportTo],
@@ -308,9 +315,10 @@ export const HrAdministrationPage: React.FC = () => {
       );
   const form = (e: React.FormEvent<HTMLFormElement>) =>
     Object.fromEntries(new FormData(e.currentTarget).entries());
-  const createEmployee=async(e:React.FormEvent<HTMLFormElement>)=>{e.preventDefault();try{const created=await actions.createEmployee.mutateAsync(form(e));if(employeePhoto)await actions.uploadEmployeePhoto.mutateAsync({id:created.id,file:employeePhoto});toast({type:'success',title:'Employé créé',description:employeePhoto?'Le dossier et sa photographie ont été enregistrés.':'Le dossier a été enregistré sans photographie.'});setEmployeePhoto(null);setModal(null)}catch(error){toast({type:'error',title:'Création incomplète',description:error instanceof Error?error.message:'Erreur API'})}};
-  const openEmployee=async(employeeId:string,edit=false)=>{try{const employee=await apiRequest<Employee>(`/hr/employees/${employeeId}`);setSelectedEmployee(employee);if(edit){setEmployeePhoto(null);setRemoveEmployeePhoto(false);setModal('employee')}else setModal('employee-record')}catch(error){toast({type:'error',title:'Dossier indisponible',description:error instanceof Error?error.message:'Erreur API'})}};
-  const updateEmployee=async(e:React.FormEvent<HTMLFormElement>)=>{e.preventDefault();const b=form(e),data=new FormData(e.currentTarget);try{await actions.updateEmployee.mutateAsync({id:selectedEmployee!.id,body:{firstName:b.firstName,lastName:b.lastName,email:b.email,phone:b.phone,employeeNumber:b.employeeNumber,positionTitle:b.positionTitle,hireDate:b.hireDate,status:b.status,isWorkshopTechnician:data.get('isWorkshopTechnician')==='on'}});if(employeePhoto)await actions.uploadEmployeePhoto.mutateAsync({id:selectedEmployee!.id,file:employeePhoto});else if(removeEmployeePhoto)await actions.removeEmployeePhoto.mutateAsync(selectedEmployee!.id);toast({type:'success',title:'Dossier employé modifié',description:'Les données ont été actualisées.'});setEmployeePhoto(null);setRemoveEmployeePhoto(false);setModal(null)}catch(error){toast({type:'error',title:'Action impossible',description:error instanceof Error?error.message:'Erreur API'})}};
+  const createEmployee=async(e:React.FormEvent<HTMLFormElement>)=>{e.preventDefault();try{const created=await actions.createEmployee.mutateAsync({...form(e),...(can("hr.employee.technician.manage")?{isWorkshopTechnician:new FormData(e.currentTarget).get("isWorkshopTechnician")==="on"}:{})});if(employeePhoto)await actions.uploadEmployeePhoto.mutateAsync({id:created.id,file:employeePhoto});toast({type:'success',title:'Employé créé',description:employeePhoto?'Le dossier et sa photographie ont été enregistrés.':'Le dossier a été enregistré sans photographie.'});setEmployeePhoto(null);setModal(null)}catch(error){toast({type:'error',title:'Création incomplète',description:error instanceof Error?error.message:'Erreur API'})}};
+  const openEmployee=async(employeeId:string,edit=false)=>{try{const employee=await apiRequest<Employee>(`/hr/employees/${employeeId}`);setSelectedEmployee(employee);setAssignmentAgencyIds(employee.agency_ids??(employee.agency_id?[employee.agency_id]:[]));if(edit){setEmployeePhoto(null);setRemoveEmployeePhoto(false);setModal('employee')}else setModal('employee-record')}catch(error){toast({type:'error',title:'Dossier indisponible',description:error instanceof Error?error.message:'Erreur API'})}};
+  const saveEmployeeAgencies=async()=>{if(!selectedEmployee)return;try{const response=await apiRequest<{agencyIds:string[]}>(`/hr/employees/${selectedEmployee.id}/agency-assignments`,{method:'PUT',body:JSON.stringify({agencyIds:assignmentAgencyIds})});setSelectedEmployee({...selectedEmployee,agency_ids:response.agencyIds});toast({type:'success',title:'Agences enregistrées',description:'Les listes SAV et Atelier seront actualisées.'})}catch(error){toast({type:'error',title:'Rattachement impossible',description:error instanceof Error?error.message:'Erreur API'})}};
+  const updateEmployee=async(e:React.FormEvent<HTMLFormElement>)=>{e.preventDefault();const b=form(e),data=new FormData(e.currentTarget);try{await actions.updateEmployee.mutateAsync({id:selectedEmployee!.id,body:{firstName:b.firstName,lastName:b.lastName,email:b.email,phone:b.phone,positionTitle:b.positionTitle,hireDate:b.hireDate,status:b.status,...(can('hr.employee.technician.manage')?{isWorkshopTechnician:data.get('isWorkshopTechnician')==='on'}:{})}});if(employeePhoto)await actions.uploadEmployeePhoto.mutateAsync({id:selectedEmployee!.id,file:employeePhoto});else if(removeEmployeePhoto)await actions.removeEmployeePhoto.mutateAsync(selectedEmployee!.id);toast({type:'success',title:'Dossier employé modifié',description:'Les données ont été actualisées.'});setEmployeePhoto(null);setRemoveEmployeePhoto(false);setModal(null)}catch(error){toast({type:'error',title:'Action impossible',description:error instanceof Error?error.message:'Erreur API'})}};
   const employeeRows = employees.data?.items ?? [],
     activeStockCategories =
       stockCategories.data?.filter((category) => category.is_active) ?? [],
@@ -895,16 +903,12 @@ export const HrAdministrationPage: React.FC = () => {
             Nom *<input name="lastName" required className={input} />
           </label>
           <label className="text-xs">
-            E-mail RH
+            E-mail
             <input name="email" type="email" className={input} />
           </label>
           <label className="text-xs">
             Téléphone
             <input name="phone" className={input} />
-          </label>
-          <label className="text-xs">
-            Matricule *
-            <input name="employeeNumber" required className={input} />
           </label>
           <label className="text-xs">
             Fonction
@@ -927,6 +931,7 @@ export const HrAdministrationPage: React.FC = () => {
                 ))}
             </select>
           </label>
+          {can("hr.employee.technician.manage")&&<label className="flex items-center gap-2 rounded-md border border-slate-200 p-3 text-xs sm:col-span-2"><input name="isWorkshopTechnician" type="checkbox"/><span>Cet employé est un technicien</span></label>}
           <EmployeePhotoField file={employeePhoto} onChange={file=>{setEmployeePhoto(file);if(file)setRemoveEmployeePhoto(false)}}/>
           <div className="sm:col-span-2">
             <p className="mb-3 text-xs text-slate-500">
@@ -965,7 +970,7 @@ export const HrAdministrationPage: React.FC = () => {
             />
           </label>
           <label className="text-xs">
-            E-mail RH
+            E-mail
             <input
               name="email"
               type="email"
@@ -981,15 +986,7 @@ export const HrAdministrationPage: React.FC = () => {
               defaultValue={selectedEmployee?.phone ?? ""}
             />
           </label>
-          <label className="text-xs">
-            Matricule *
-            <input
-              name="employeeNumber"
-              required
-              className={input}
-              defaultValue={selectedEmployee?.employee_number}
-            />
-          </label>
+          <p className="text-xs">Matricule : {selectedEmployee?.employee_number}</p>
           <label className="text-xs">
             Fonction
             <input
@@ -1021,6 +1018,7 @@ export const HrAdministrationPage: React.FC = () => {
             </select>
           </label>
           {can("hr.employee.technician.manage")&&<label className="flex items-center gap-2 rounded-md border border-slate-200 p-3 text-xs sm:col-span-2"><input name="isWorkshopTechnician" type="checkbox" defaultChecked={Boolean(selectedEmployee?.is_workshop_technician)}/><span><b>Cet employé est un technicien</b><br/><span className="text-slate-500">Le rend éligible aux nouvelles affectations Atelier dans son agence, sans créer de compte ERP.</span></span></label>}
+          {can("hr.employees.manage")&&<fieldset className="rounded-md border border-slate-200 p-3 text-xs sm:col-span-2"><legend className="px-1 font-semibold">Agences d’intervention</legend><p className="mb-2 text-slate-500">Les rattachements SAV et Atelier sont enregistrés séparément du dossier personnel. L’agence principale reste obligatoire.</p><div className="grid gap-2 sm:grid-cols-2">{assignmentCandidates.data?.map(agency=><label key={agency.id} className="flex items-center gap-2"><input type="checkbox" checked={assignmentAgencyIds.includes(agency.id)} disabled={agency.id===selectedEmployee?.agency_id} onChange={event=>setAssignmentAgencyIds(current=>event.target.checked?[...new Set([...current,agency.id])]:current.filter(id=>id!==agency.id))}/>{agency.name}{agency.id===selectedEmployee?.agency_id?' (principale)':''}</label>)}</div>{assignmentCandidates.isError&&<p className="mt-2 text-red-700">Chargement des agences autorisées impossible.</p>}<Button type="button" size="xs" className="mt-3" disabled={!assignmentCandidates.data?.length} onClick={()=>void saveEmployeeAgencies()}>Enregistrer les agences</Button></fieldset>}
           {selectedEmployee?.user_id?<p className="rounded-md bg-slate-50 p-3 text-xs text-slate-500 sm:col-span-2">La photographie de cet employé est gérée depuis son profil utilisateur.</p>:<EmployeePhotoField file={employeePhoto} onChange={file=>{setEmployeePhoto(file);if(file)setRemoveEmployeePhoto(false)}} hasCurrent={Boolean(selectedEmployee?.avatar_path)&&!removeEmployeePhoto} onRemoveCurrent={()=>setRemoveEmployeePhoto(true)}/>}
           <div className="sm:col-span-2">
             <Submit />

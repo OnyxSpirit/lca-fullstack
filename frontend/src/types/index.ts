@@ -371,6 +371,7 @@ export interface RepairOrder {
   status: RepairOrderStatus;
   workflowStep?: 'OR01'|'OR02'|'OR03'|'OR04'|'OR05'|'COMPLETED'|null;
   workflowTechnicians?: Array<{id:string;name:string;assignedAt:string}>;
+  priorDiagnostic?: {id:string;diagnosticNumber:string;complaint:string;receptionObservations?:string;controlsPerformed?:string;anomaliesFound?:string;diagnosticResults?:string;causeStatus?:string;causeDetails?:string;diagnosisSummary?:string;recommendations?:string;technicalObservations?:string;structuredRecommendations?:Array<{kind:string;description:string;quantity:number|null}>} | null;
   workflowHistory?: Array<{id:string;fromStep:string|null;toStep:string;actionCode:string;note:string|null;changedByName:string;changedAt:string}>;
   appointmentDate: string;
   promisedCompletionDate: string;
@@ -430,7 +431,7 @@ export interface WorkshopBay {
 
 export interface Technician {
   id: string;
-  userId: string;
+  userId: string | null;
   agencyId: string;
   name: string;
   specialty: string;

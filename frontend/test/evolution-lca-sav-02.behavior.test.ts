@@ -23,8 +23,8 @@ test('EVOLUTION-LCA-SAV-02 : Diagnostics SAV et Devis SAV sont des vues séparé
   const hooks=await source('src/api/erpHooks.ts');
   assert.match(dashboard,/\['diagnostics','Diagnostics SAV'/);
   assert.match(dashboard,/\['quotes','Devis SAV'/);
-  assert.match(panel,/mode === 'quotes'.*status=QUOTED/);
-  assert.match(panel,/mode === 'quotes'.*service\.diagnostic\.decide/s);
+  assert.match(panel,/mode === 'quotes'.*quotes=1/);
+  assert.match(panel,/detail\.data\.status === 'QUOTED'.*service\.diagnostic\.decide/s);
   assert.match(panel,/service-diagnostics\/\$\{selected\}\/refuse/);
   assert.match(panel,/active_step === 'D02'/);
   assert.match(panel,/active_step === 'D03'/);

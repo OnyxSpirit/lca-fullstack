@@ -37,7 +37,7 @@ test('LOT3B archive facture/reçu : reprise idempotente et concurrente sans reje
   inspectDocumentFile:async()=> 'AVAILABLE',readDocumentFile:async()=>Buffer.alloc(0),
   storeDocument:async(file:{buffer:Buffer})=>{const storageKey=`lot3b-${++sequence}.pdf`;files.set(storageKey,file.buffer);return{absolute:storageKey,storageKey};},
  }});
- mock.module('../src/modules/document-marks/document-mark-policy.service.js',{namedExports:{resolveDocumentMarks:async()=>null,snapshotResolvedMarks:async()=>undefined}});
+ mock.module('../src/modules/document-marks/document-mark-policy.service.js',{namedExports:{resolveDocumentMarks:async()=>null,resolveMandatoryDocumentMarks:async()=>null,snapshotResolvedMarks:async()=>undefined}});
  try{
   const{archiveInvoice,archivePayment}=await import(`../src/modules/documents/business-document.service.js?lot3b=${Date.now()}`);
   failInvoiceRender=true;await assert.rejects(()=>archiveInvoice('17',null),/rendu facture simulé/);failInvoiceRender=false;

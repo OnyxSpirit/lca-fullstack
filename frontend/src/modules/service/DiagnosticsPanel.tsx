@@ -103,8 +103,9 @@ export function DiagnosticsPanel({ mode = 'diagnostics', selectedId }: { mode?: 
   const [partQuantity, setPartQuantity] = useState('1');
   const [partUnitPrice, setPartUnitPrice] = useState('');
   const [quoteDiscount, setQuoteDiscount] = useState(noCommercialDiscount);
-  const [report, setReport] = useState({ controlsPerformed: '', anomaliesFound: '', diagnosticResults: '', causeStatus: 'UNDETERMINED', causeDetails: '', diagnosisSummary: '', recommendations: '', technicalObservations: '' });
+  const [report, setReport] = useState({ controlsPerformed: '', anomaliesFound: '', diagnosticResults: '', causeStatus: '', causeDetails: '', diagnosisSummary: '', recommendations: '', technicalObservations: '' });
   const [reportDirty, setReportDirty] = useState(false);
+  const reportValid = Boolean(report.controlsPerformed.trim() && report.diagnosticResults.trim() && report.diagnosisSummary.trim() && ['CONFIRMED', 'SUSPECTED', 'UNDETERMINED'].includes(report.causeStatus) && (report.causeStatus === 'UNDETERMINED' || report.causeDetails.trim()));
   const reportLoadedId = useRef('');
   useEffect(() => setQuoteDiscount(noCommercialDiscount), [selected]);
   const [partDiscount, setPartDiscount] = useState('0');
@@ -143,7 +144,7 @@ export function DiagnosticsPanel({ mode = 'diagnostics', selectedId }: { mode?: 
     if (reportDirty && reportLoadedId.current === detail.data.id) return;
     const d = detail.data;
     reportLoadedId.current = d.id;
-    setReport({ controlsPerformed: d.controls_performed ?? '', anomaliesFound: d.anomalies_found ?? '', diagnosticResults: d.diagnostic_results ?? '', causeStatus: d.cause_status ?? 'UNDETERMINED', causeDetails: d.cause_details ?? '', diagnosisSummary: d.diagnosis_summary ?? '', recommendations: d.recommendations ?? '', technicalObservations: d.technical_observations ?? '' });
+    setReport({ controlsPerformed: d.controls_performed ?? '', anomaliesFound: d.anomalies_found ?? '', diagnosticResults: d.diagnostic_results ?? '', causeStatus: d.cause_status ?? '', causeDetails: d.cause_details ?? '', diagnosisSummary: d.diagnosis_summary ?? '', recommendations: d.recommendations ?? '', technicalObservations: d.technical_observations ?? '' });
   }, [detail.data, reportDirty]);
   const technicianCandidates = useQuery({
     queryKey: ['service-diagnostic-technician-employees', selected],
@@ -184,8 +185,8 @@ export function DiagnosticsPanel({ mode = 'diagnostics', selectedId }: { mode?: 
     }
   };
   const finalize = async () => {
-    if (!report.diagnosisSummary.trim() || !report.controlsPerformed.trim() || !report.diagnosticResults.trim()) {
-      toast({ type: 'error', title: 'Compte rendu incomplet', description: 'Renseignez les contrôles, les résultats et la conclusion avant de finaliser.' });
+    if (!reportValid) {
+      toast({ type: 'error', title: 'Compte rendu incomplet', description: 'Renseignez les champs obligatoires, dont la cause si elle est confirmée ou suspectée.' });
       return;
     }
     await action(
@@ -198,6 +199,7 @@ export function DiagnosticsPanel({ mode = 'diagnostics', selectedId }: { mode?: 
     );
   };
   const saveReport = async () => {
+    if (!reportValid) return;
     try {
       await run.mutateAsync({ path: `/service-diagnostics/${selected}`, method: 'PATCH', body: { ...report, workflowVersion: detail.data?.workflow_version } });
       setReportDirty(false);
@@ -207,6 +209,10 @@ export function DiagnosticsPanel({ mode = 'diagnostics', selectedId }: { mode?: 
   const addRecommendation = async () => {
     if (!recommendation.description.trim() && recommendation.kind !== 'PART') {
       toast({ type: 'error', title: 'Préconisation incomplète' }); return;
+    }
+    const quantity = Number(recommendation.quantity);
+    if (recommendation.kind !== 'NOTE' && (!Number.isFinite(quantity) || quantity <= 0 || recommendation.kind === 'PART' && !Number.isInteger(quantity))) {
+      toast({ type: 'error', title: 'Quantité invalide', description: recommendation.kind === 'PART' ? 'La quantité de pièces doit être un entier strictement positif.' : 'La durée estimée doit être positive.' }); return;
     }
     await action(() => run.mutateAsync({ path: `/service-diagnostics/${selected}/recommendations`, body: { ...recommendation, quantity: recommendation.kind === 'NOTE' ? null : Number(recommendation.quantity) } }), 'Préconisation enregistrée');
   };
@@ -301,23 +307,18 @@ export function DiagnosticsPanel({ mode = 'diagnostics', selectedId }: { mode?: 
       })) as { id?: string };
       if (result.id) navigate(`/service/repair-orders/${result.id}`);
     }, 'Acceptation enregistrée et OR créé');
-  const showDocument = async (mode: 'view' | 'download' | 'print') => action(async () => {
+  const showDocument = async (mode: 'view' | 'download') => action(async () => {
     const blob = await apiDownload(`/service-diagnostics/${selected}/document`);
     const url = URL.createObjectURL(blob);
     if (mode === 'download') {
       const link = document.createElement('a');
       link.href = url; link.download = `devis-sav-${detail.data?.quotation_number ?? selected}.pdf`; link.click();
       window.setTimeout(() => URL.revokeObjectURL(url), 60000);
-    } else if (mode === 'view') {
+    } else {
       window.open(url, '_blank', 'noopener');
       window.setTimeout(() => URL.revokeObjectURL(url), 60000);
-    } else {
-      const frame = document.createElement('iframe');
-      frame.style.display = 'none'; frame.src = url;
-      frame.onload = () => { frame.contentWindow?.focus(); frame.contentWindow?.print(); window.setTimeout(() => { frame.remove(); URL.revokeObjectURL(url); }, 60000); };
-      document.body.appendChild(frame);
     }
-  }, mode === 'download' ? 'Téléchargement du devis' : mode === 'print' ? 'Impression du devis ouverte' : 'Devis ouvert');
+  }, mode === 'download' ? 'Téléchargement du devis' : 'Devis ouvert');
 
   return (
     <div className="space-y-4">
@@ -398,24 +399,24 @@ export function DiagnosticsPanel({ mode = 'diagnostics', selectedId }: { mode?: 
               <h2 className="font-semibold">D03 — Compte rendu technique</h2>
               <div className="mt-3 grid gap-3">
                 {([
-                  ['controlsPerformed', 'Contrôles effectués'], ['anomaliesFound', 'Anomalies constatées'],
-                  ['diagnosticResults', 'Résultats des contrôles'], ['causeDetails', 'Cause identifiée ou recherchée'],
-                  ['diagnosisSummary', 'Conclusion du diagnostic'], ['recommendations', 'Réparations et pièces préconisées'],
-                  ['technicalObservations', 'Observations complémentaires'],
+                  ['controlsPerformed', 'Contrôles effectués *'], ['diagnosticResults', 'Constats techniques *'],
+                  ['causeDetails', report.causeStatus === 'UNDETERMINED' ? 'Cause du problème' : 'Cause du problème *'],
+                  ['diagnosisSummary', 'Conclusion du diagnostic *'],
                 ] as const).map(([key, label]) => <label key={key} className="text-xs font-semibold">{label}<textarea className="mt-1 w-full rounded border p-2 font-normal" rows={3} value={report[key]} onChange={event => { setReportDirty(true); setReport(current => ({ ...current, [key]: event.target.value })); }} /></label>)}
-                <label className="text-xs font-semibold">État de la cause<select className="mt-1 w-full rounded border p-2" value={report.causeStatus} onChange={event => { setReportDirty(true); setReport(current => ({ ...current, causeStatus: event.target.value })); }}><option value="CONFIRMED">Confirmée</option><option value="SUSPECTED">Suspectée</option><option value="UNDETERMINED">Indéterminée</option></select></label>
+                <label className="text-xs font-semibold">État de la cause *<select className="mt-1 w-full rounded border p-2" value={report.causeStatus} onChange={event => { setReportDirty(true); setReport(current => ({ ...current, causeStatus: event.target.value })); }}><option value="">Sélectionner</option><option value="CONFIRMED">Confirmée</option><option value="SUSPECTED">Suspectée</option><option value="UNDETERMINED">Indéterminée</option></select></label>
+                {(detail.data.anomalies_found || detail.data.recommendations || detail.data.technical_observations) && <p className="text-xs text-slate-600">Informations historiques conservées : {detail.data.anomalies_found && `Anomalies : ${detail.data.anomalies_found}. `}{detail.data.recommendations && `Préconisations : ${detail.data.recommendations}. `}{detail.data.technical_observations && `Observations : ${detail.data.technical_observations}.`}</p>}
               </div>
-              {can('service.diagnostic.prepare') && <div className="mt-3 flex gap-2"><Button variant="outline" disabled={run.isPending} onClick={() => void saveReport()}>Enregistrer le brouillon</Button><Button disabled={run.isPending} onClick={() => void finalize()}>Finaliser le diagnostic</Button></div>}
+              {can('service.diagnostic.prepare') && <div className="mt-3 flex gap-2"><Button variant="outline" disabled={run.isPending || !reportValid} onClick={() => void saveReport()}>Enregistrer le brouillon</Button><Button disabled={run.isPending || !reportValid} onClick={() => void finalize()}>Finaliser le diagnostic</Button></div>}
             </Card>}
-            {detail.data.active_step === 'D03' && <Card>
+            {detail.data.active_step === 'D03' && Boolean(detail.data.controls_performed?.trim() && detail.data.diagnostic_results?.trim() && detail.data.diagnosis_summary?.trim()) && <Card>
               <h2 className="font-semibold">Préconisations structurées</h2>
               {detail.data.structuredRecommendations?.map(rec => <div key={rec.id} className="flex items-center justify-between border-b py-2 text-sm"><span>{rec.kind === 'PART' ? 'Pièce' : rec.kind === 'LABOR' ? 'Prestation' : 'Note'} · {rec.description} {rec.quantity ? `· ${rec.quantity}` : ''}</span>{can('service.diagnostic.prepare') && <Button size="xs" variant="outline" onClick={() => void action(() => run.mutateAsync({ path: `/service-diagnostics/${selected}/recommendations/${rec.id}`, method: 'DELETE' }), 'Préconisation supprimée')}>Supprimer</Button>}</div>)}
               {can('service.diagnostic.prepare') && <div className="mt-3 grid gap-2 sm:grid-cols-3"><label className="text-xs">Nature<select className="w-full rounded border p-2" value={recommendation.kind} onChange={event => setRecommendation(current => ({ ...current, kind: event.target.value, partId: '', laborRateId: '' }))}><option value="NOTE">Observation libre</option><option value="LABOR">Réparation / main-d’œuvre</option><option value="PART">Pièce du catalogue</option></select></label>
                 {recommendation.kind === 'PART' && <label className="text-xs sm:col-span-2">Pièce<select className="w-full rounded border p-2" value={recommendation.partId} onChange={event => setRecommendation(current => ({ ...current, partId: event.target.value }))}><option value="">Sélectionner</option>{parts.data?.map(part => <option key={part.id} value={part.id}>{part.reference} — {part.name}</option>)}</select></label>}
                 {recommendation.kind === 'LABOR' && <label className="text-xs sm:col-span-2">Barème<select className="w-full rounded border p-2" value={recommendation.laborRateId} onChange={event => setRecommendation(current => ({ ...current, laborRateId: event.target.value }))}><option value="">Sélectionner</option>{laborRates.data?.rates.map(rate => <option key={rate.id} value={rate.id}>{rate.code} — {rate.label}</option>)}</select></label>}
                 {recommendation.kind !== 'PART' && <label className="text-xs sm:col-span-2">Description<input className="w-full rounded border p-2" value={recommendation.description} onChange={event => setRecommendation(current => ({ ...current, description: event.target.value }))} /></label>}
-                {recommendation.kind !== 'NOTE' && <label className="text-xs">Quantité estimée<input type="number" min="0.01" step={recommendation.kind === 'PART' ? '1' : '0.01'} className="w-full rounded border p-2" value={recommendation.quantity} onChange={event => setRecommendation(current => ({ ...current, quantity: event.target.value }))} /></label>}
-                <div className="sm:col-span-3"><Button disabled={run.isPending || recommendation.kind === 'PART' && !recommendation.partId || recommendation.kind === 'LABOR' && !recommendation.laborRateId} onClick={() => void addRecommendation()}>Ajouter la préconisation</Button></div>
+                {recommendation.kind !== 'NOTE' && <label className="text-xs">{recommendation.kind === 'LABOR' ? 'Estimation horaire (h)' : 'Quantité estimée'}<input type="number" min={recommendation.kind === 'PART' ? '1' : '0.01'} step={recommendation.kind === 'PART' ? '1' : '0.01'} className="w-full rounded border p-2" value={recommendation.quantity} onChange={event => setRecommendation(current => ({ ...current, quantity: event.target.value }))} /></label>}
+                <div className="sm:col-span-3"><Button disabled={run.isPending || recommendation.kind === 'PART' && !recommendation.partId || recommendation.kind === 'LABOR' && !recommendation.laborRateId || recommendation.kind !== 'NOTE' && (!Number.isFinite(Number(recommendation.quantity)) || Number(recommendation.quantity) <= 0 || recommendation.kind === 'PART' && !Number.isInteger(Number(recommendation.quantity)))} onClick={() => void addRecommendation()}>Ajouter la préconisation</Button></div>
               </div>}
             </Card>}
             {detail.data.active_step !== 'D03' && detail.data.diagnosis_summary && <Card>
@@ -517,7 +518,7 @@ export function DiagnosticsPanel({ mode = 'diagnostics', selectedId }: { mode?: 
                   {can('service.tax.override') && <><label className="block w-full text-xs">Justification de l’exonération<textarea className="mt-1 w-full rounded border p-2" value={quoteTaxJustification} onChange={event => setQuoteTaxJustification(event.target.value)} /></label><Button disabled={run.isPending || !quoteTaxJustification.trim()} onClick={() => void issue('TAX_EXEMPT')}>Émettre sans TVA</Button></>}
                 </>
               )}
-              {detail.data.quotation_number && <><Button variant="outline" onClick={() => void showDocument('view')}>Voir le PDF</Button><Button variant="outline" onClick={() => void showDocument('download')}>Télécharger le PDF</Button><Button variant="outline" onClick={() => void showDocument('print')}>Imprimer le devis</Button></>}
+              {detail.data.quotation_number && <><Button variant="outline" onClick={() => void showDocument('view')}>Voir le PDF</Button><Button variant="outline" onClick={() => void showDocument('download')}>Télécharger le PDF</Button></>}
               {detail.data.status === 'QUOTED' && can('service.diagnostic.decide') && (
                 <>
                   <Button variant="success" disabled={run.isPending} onClick={() => void accept()}>Enregistrer l’acceptation du devis</Button>

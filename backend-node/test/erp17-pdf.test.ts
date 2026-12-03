@@ -18,7 +18,7 @@ test('ERP17 PDF : TTC Atelier, lignes véhicule intactes et plafond lisible',asy
  const text=async(name:string,pdf:Buffer)=>{const pdfPath=path.join(temporaryDirectory,`${name}.pdf`),textPath=path.join(temporaryDirectory,`${name}.txt`);await writeFile(pdfPath,pdf);execFileSync('pdftotext',[pdfPath,textPath],{timeout:10_000});return readFile(textPath,'utf8')};
  try{
   const invoiceText=await text('invoice',invoice),orderText=await text('repair-order',order);
-  assert.match(invoiceText,/23\.780 XAF/);assert.match(invoiceText,/41\.615 XAF/);assert.match(invoiceText,/65\.395 XAF/);
+  assert.match(invoiceText,/23 780 FCFA/);assert.match(invoiceText,/41 615 FCFA/);assert.match(invoiceText,/65 395 FCFA/);
   assert.match(orderText,/100 000 km/);assert.doesNotMatch(orderText,/100 \/000/);
  }finally{await rm(temporaryDirectory,{recursive:true,force:true})}
  if(process.env.ERP17_PDF_DIR){await mkdir(process.env.ERP17_PDF_DIR,{recursive:true});await writeFile(process.env.ERP17_PDF_DIR+'/facture-simulee.pdf',invoice);await writeFile(process.env.ERP17_PDF_DIR+'/or-simule.pdf',order);}
@@ -32,7 +32,7 @@ test('SAV/Magasin 03 PDF : la ligne de diagnostic autonome affiche son TTC',asyn
  assert.equal(source.line_total,25000);
  const pdf=await renderCommercialDocument('FACTURE',{number:'FAC-DIAG-SIM',document_date:'2026-11-30',customer_name:'Client simulé',subtotal:25000,discount_total:0,tax_total:4500,total:29500,tax_rate_snapshot:18,currency_code:'XAF'} as any,[line] as any,identity);
  const contents=execFileSync('pdftotext',['-layout','-','-'],{input:pdf,encoding:'utf8',timeout:10_000});
- assert.match(contents,/Prestation de diagnostic[^\n]*29\.500 XAF/);
- assert.match(contents,/TOTAL TTC[^\n]*29\.500 XAF/);
+ assert.match(contents,/Prestation de diagnostic[^\n]*29 500 FCFA/);
+ assert.match(contents,/TOTAL TTC[^\n]*29 500 FCFA/);
  if(process.env.ERP17_PDF_DIR){await mkdir(process.env.ERP17_PDF_DIR,{recursive:true});await writeFile(path.join(process.env.ERP17_PDF_DIR,'facture-diagnostic-simulee.pdf'),pdf);}
 });

@@ -14,8 +14,8 @@ test('RECU-01 les paiements partiels et finaux restent des reçus distincts',asy
  assert.deepEqual(first,{paid:10_000_000,balance:25_000_000,status:'partially_paid'});
  const final=applyPayment(first.paid,first.balance,25_000_000);
  assert.deepEqual(final,{paid:35_000_000,balance:0,status:'paid'});
- assert.equal(formatDocumentAmount(10_000_000,'XAF'),'10.000.000 XAF');
- assert.equal(formatDocumentAmount(25_000_000,'XAF'),'25.000.000 XAF');
+ assert.equal(formatDocumentAmount(10_000_000,'XAF'),'10 000 000 FCFA');
+ assert.equal(formatDocumentAmount(25_000_000,'XAF'),'25 000 000 FCFA');
  const logo=await testLogo();
  const firstPdf=await renderPaymentReceiptData(payment('REG-001',10_000_000),identity([logo]));
  const finalPdf=await renderPaymentReceiptData(payment('REG-002',25_000_000),identity([logo]));

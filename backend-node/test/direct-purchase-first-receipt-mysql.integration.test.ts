@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {spawnSync} from 'node:child_process';
 import {randomUUID} from 'node:crypto';
 import test from 'node:test';
 import {writeFile} from 'node:fs/promises';
@@ -88,6 +89,7 @@ test('achat direct sur stock neuf, concurrence, reliquat et rollback',{skip:!ena
  const pdf=await download('pdf');
  assert.equal(pdf.status,200,pdf.body.toString());
  assert.equal(pdf.headers['content-type'],'application/pdf');
+ const inventoryText=spawnSync('pdftotext',['-','-'],{input:pdf.body,encoding:'utf8'});assert.equal(inventoryText.status,0);assert.match(inventoryText.stdout,/FCFA/);
  if(process.env.MAG_COR_PROOF_DIR){
    await writeFile(join(process.env.MAG_COR_PROOF_DIR,'inventaire-pieces.pdf'),pdf.body);
    await writeFile(join(process.env.MAG_COR_PROOF_DIR,'inventaire-pieces.xlsx'),xlsx.body);
@@ -275,6 +277,7 @@ test('achat direct sur stock neuf, concurrence, reliquat et rollback',{skip:!ena
    assert.equal(String(archive.stamp_id),String(stamp.id));
    const pdf=await readDocumentFile(archive.file_url,archive.file_hash);
    assert.match(pdf.toString('latin1'),/\/BM \/Multiply/);
+   const text=spawnSync('pdftotext',['-','-'],{input:pdf,encoding:'utf8'});assert.equal(text.status,0);assert.match(text.stdout,/21 600 FCFA/);
    if(process.env.MAG_COR_PROOF_DIR)await writeFile(join(process.env.MAG_COR_PROOF_DIR,'devis-magasin-marques.pdf'),pdf);
  }else{
    await execute("UPDATE part_quotations SET status='ISSUED' WHERE id=?",[quote.body.id]);

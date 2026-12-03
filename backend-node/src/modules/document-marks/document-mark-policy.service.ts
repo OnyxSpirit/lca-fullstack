@@ -49,4 +49,11 @@ export async function resolveDocumentMarks(input:{documentType:string;agencyId:s
  if(stampBuffer&&!visibleImageBounds(stampBuffer))throw new HttpError(409,'Image de cachet configurée illisible');
  return{policyId:String(policy.id),documentType:input.documentType,signerUserId:signature?signatoryId:null,signatureVersionId:signature?String(signature.id):null,signatureIdentity:signature?.identity??null,signatureFunction:signature?.signer_function??null,signatureHash:signature?.file_hash??null,signatureBuffer,stampId:stamp?String(stamp.id):null,stampVersionId:stamp?String(stamp.version_id):null,stampIdentity:stamp?.name??null,stampHash:stamp?.file_hash??null,stampBuffer};
 }
+export async function resolveMandatoryDocumentMarks(input:{documentType:string;agencyId:string;actorId:string;selectedStampId?:string|null},connection?:PoolConnection):Promise<ResolvedDocumentMarks>{
+ const marks=await resolveDocumentMarks(input,connection);
+ if(!marks)throw new HttpError(409,'Émission bloquée : politique de signature et de cachet absente pour ce document dans cette agence');
+ if(!marks.signatureBuffer||!marks.stampBuffer)throw new HttpError(409,'Émission bloquée : signature ou cachet autorisé absent pour ce document dans cette agence');
+ if(marks.signerUserId!==input.actorId)throw new HttpError(409,'Émission bloquée : la signature configurée ne correspond pas au responsable émetteur');
+ return marks;
+}
 export async function snapshotResolvedMarks(c:PoolConnection,documentId:string,marks:ResolvedDocumentMarks,appliedBy:string){if(!marks.signatureVersionId&&!marks.stampVersionId)return;await c.execute('INSERT INTO document_mark_snapshots(document_id,document_context,policy_id,signer_user_id,signature_version_id,signature_identity_snapshot,signature_hash,stamp_id,stamp_version_id,stamp_identity_snapshot,stamp_hash,applied_by) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)',[documentId,marks.documentType,marks.policyId,marks.signerUserId,marks.signatureVersionId,marks.signatureIdentity,marks.signatureHash,marks.stampId,marks.stampVersionId,marks.stampIdentity,marks.stampHash,appliedBy])}

@@ -30,9 +30,9 @@ test('MARGIN-08..09: taxable TTC is compared on net HT, not gross TTC',()=>{
 });
 
 test('PDF-MONEY: use printable French separators, never narrow NBSP',()=>{
-  assert.equal(formatDocumentAmount(35_000_000,'XAF'),'35.000.000 XAF');
-  assert.equal(formatDocumentAmount(1_234.5,'XAF'),'1.234,50 XAF');
-  assert.equal(formatDocumentAmount(0,'XAF'),'0 XAF');
+  assert.equal(formatDocumentAmount(35_000_000,'XAF'),'35 000 000 FCFA');
+  assert.equal(formatDocumentAmount(1_234.5,'XAF'),'1 234,50 FCFA');
+  assert.equal(formatDocumentAmount(0,'XAF'),'0 FCFA');
 });
 
 test('PDF-DOC: quotation/order/invoice share A4 renderer with and without logo',async()=>{

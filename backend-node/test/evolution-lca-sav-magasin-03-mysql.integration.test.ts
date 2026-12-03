@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
+import {PNG} from 'pngjs';
+import {documentHash,storeDocument} from '../src/modules/documents/document-storage.js';
 import type {ResultSetHeader,RowDataPacket} from 'mysql2/promise';
 import supertest from 'supertest';
 import {getEffectiveBusinessSettings} from '../src/modules/settings/setting-resolver.js';
@@ -15,6 +17,14 @@ test.after(async()=>{await pool.end()});
 test('SAV-MAGASIN-03 — devis Magasin HTTP/MySQL, rupture, concurrence, PDF GED et cloisonnement',{skip:!enabled,timeout:120000},async()=>{
  const suffix=randomUUID().replaceAll('-','').slice(0,10),concession=await insert('INSERT INTO concessions(name,code,currency_code)VALUES(?,?,?)',[`Qualification SAV Magasin ${suffix}`,`QSM${suffix}`,'XAF']),agencyA=await insert('INSERT INTO agencies(concession_id,name,code)VALUES(?,?,?)',[concession,'Agence qualification A',`QSMA${suffix}`]),agencyB=await insert('INSERT INTO agencies(concession_id,name,code)VALUES(?,?,?)',[concession,'Agence qualification B',`QSMB${suffix}`]);
  const[system]=await query<RowDataPacket[]>("SELECT id FROM roles WHERE code='SUPER_ADMIN' AND is_system=TRUE AND is_active=TRUE"),email=`sav-magasin-${suffix}@test.invalid`,user=await insert("INSERT INTO users(agency_id,first_name,last_name,email,password_hash,is_active)VALUES(?,'Qualification','Polyvalent',?,'inutilisé',TRUE)",[agencyA,email]);assert.ok(system);await execute('INSERT INTO user_roles(user_id,role_id)VALUES(?,?)',[user,system.id]);
+ const stamp=await insert('INSERT INTO service_stamps(concession_id,agency_id,name,document_context,created_by) VALUES(?,?,?,?,?)',[concession,agencyA,`Cachet Magasin ${suffix}`,'PARTS_QUOTATION',user]);
+ await execute('INSERT INTO service_stamp_agencies(stamp_id,agency_id,created_by) VALUES(?,?,?)',[stamp,agencyA,user]);
+ await execute('INSERT INTO service_stamp_role_authorizations(stamp_id,role_id,created_by) VALUES(?,?,?)',[stamp,system.id,user]);
+ for(const [type,trigger] of [['PARTS_QUOTATION','issued'],['PARTS_PURCHASE_RECEIPT','received'],['PARTS_MOVEMENT','posted'],['INVOICE','issued']] as const){await execute('INSERT INTO service_stamp_document_types(stamp_id,document_type,created_by) VALUES(?,?,?)',[stamp,type,user]);await execute('INSERT INTO document_mark_policies(concession_id,agency_id,document_type,trigger_status,signature_required,stamp_required,default_stamp_id,created_by) VALUES(?,?,?,?,TRUE,TRUE,?,?)',[concession,agencyA,type,trigger,stamp,user]);}
+ const image=async(name:string,color:number)=>{const png=new PNG({width:72,height:36});for(let y=7;y<29;y++)for(let x=8;x<64;x++){const offset=(y*png.width+x)*4;png.data[offset+color]=170;png.data[offset+3]=255;}const buffer=PNG.sync.write(png),stored=await storeDocument({originalName:name,mimeType:'image/png',buffer},agencyA);return[`ged:${stored.storageKey}`,buffer.length,documentHash(buffer)] as const};
+ const signature=await image('signature-magasin-fictive.png',2),stampImage=await image('cachet-magasin-fictif.png',0);
+ await execute("INSERT INTO user_signature_versions(user_id,version,file_url,mime_type,file_size,file_hash,created_by) VALUES(?,1,?,'image/png',?,?,?)",[user,...signature,user]);
+ await execute("INSERT INTO service_stamp_versions(stamp_id,version,file_url,mime_type,file_size,file_hash,created_by) VALUES(?,1,?,'image/png',?,?,?)",[stamp,...stampImage,user]);
  const customerA=await insert('INSERT INTO customers(customer_code,agency_id,first_name,last_name,created_by)VALUES(?,?,?,?,?)',[`CLIA${suffix}`,agencyA,'Client','Magasin',user]),customerB=await insert('INSERT INTO customers(customer_code,agency_id,first_name,last_name,created_by)VALUES(?,?,?,?,?)',[`CLIB${suffix}`,agencyB,'Client','Hors agence',user]),part=await insert('INSERT INTO parts(reference,name,sale_price,is_active)VALUES(?,?,?,TRUE)',[`RUP-${suffix}`,'Pièce volontairement sans stock',25000]);
  const{accessToken}=await issueMysqlAccessToken({userId:user,email,agencyId:agencyA,twoFactorVerified:true}),api=supertest(createApp()),auth=(request:supertest.Test)=>request.set('Authorization',`Bearer ${accessToken}`),payload={agencyId:agencyA,customerId:customerA,idempotencyKey:randomUUID(),taxMode:'TAXABLE',items:[{partId:part,quantity:4}]};
  const inactivePart=await insert('INSERT INTO parts(reference,name,sale_price,is_active) VALUES(?,?,?,FALSE)',[`INACT-${suffix}`,'Pièce inactive',25000]);

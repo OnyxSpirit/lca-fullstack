@@ -43,8 +43,10 @@ test('SAV-MAG-03 déduction bornée, unique et distincte du paiement',()=>{
 
 test('SAV-MAG-03 devis Magasin sans contrôle bloquant de stock',()=>{
  const create=parts.slice(parts.indexOf("partSalesRouter.post('/part-quotations'"),parts.indexOf("partSalesRouter.post('/part-quotations/:id/issue'"));
- assert.match(create,/FROM parts WHERE id=\? AND is_active=TRUE/);
- assert.doesNotMatch(create,/Stock disponible insuffisant|reserved_stock=reserved_stock/);
+ const pricing=parts.slice(parts.indexOf("async function priceQuotation"),parts.indexOf("partSalesRouter.post('/part-quotations'"));
+ assert.match(create,/await priceQuotation/);
+ assert.match(pricing,/FROM parts WHERE id=\? AND is_active=TRUE/);
+ assert.doesNotMatch(create+pricing,/Stock disponible insuffisant|reserved_stock=reserved_stock/);
  assert.match(parts,/GREATEST\(qi.quantity-COALESCE\(SUM\(st.current_stock-st.reserved_stock\),0\),0\) missing_quantity/);
  assert.match(parts,/part-quotations\/:id\/document/);
  assert.match(parts,/archivePartQuotation/);

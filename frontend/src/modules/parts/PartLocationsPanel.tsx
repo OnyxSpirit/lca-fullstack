@@ -1,3 +1,4 @@
+import { ClientPagination } from '../../components/common/ClientPagination';
 import React,{useEffect,useState} from 'react';
 import {usePartLocationAgenciesQuery,usePartLocationsQuery,useSavePartLocation,type PartLocation} from '../../api/erpHooks';
 import {Card} from '../../components/ui/Card';
@@ -11,6 +12,7 @@ interface Props {agencyId?:string;agencyName?:string;canManage:boolean}
 export const PartLocationsPanel:React.FC<Props>=({agencyId,agencyName,canManage})=>{
   const actorId=useAuthStore(state=>state.currentUser?.id);
   const toast=useUiStore(state=>state.addToast);
+  const [locationSearch,setLocationSearch]=useState('');
   const [selectedAgency,setSelectedAgency]=useState(agencyId??'');
   const [editing,setEditing]=useState<PartLocation|null>(null);
   const [formOpen,setFormOpen]=useState(false);
@@ -45,7 +47,7 @@ export const PartLocationsPanel:React.FC<Props>=({agencyId,agencyName,canManage}
         </select>
       </label>
       {agenciesQuery.isError&&canManage&&<p className="text-xs text-red-700 mb-3">Chargement des agences impossible : {agenciesQuery.error.message}</p>}
-      {locations.isError?<p className="text-xs text-red-700">Chargement des emplacements impossible : {locations.error.message}</p>:<div className="overflow-x-auto"><table className="w-full min-w-[560px] text-xs"><thead className="text-left bg-slate-50"><tr><th className="p-2">Libellé</th><th>Adresse / repère</th><th>Agence</th><th>Statut</th><th>Action</th></tr></thead><tbody>{locations.data?.map(item=><tr key={item.id} className="border-t"><td className="p-2 font-semibold">{item.name}</td><td>{item.address||'—'}</td><td>{item.agencyName}</td><td>{item.isActive?'Actif':'Inactif'}</td><td>{canManage&&<Button size="xs" variant="outline" onClick={()=>openEdit(item)}>Modifier</Button>}</td></tr>)}</tbody></table>{locations.isSuccess&&!locations.data.length&&<p className="p-5 text-center text-slate-500">Aucun emplacement PR pour cette agence.</p>}</div>}
+      {locations.isError?<p className="text-xs text-red-700">Chargement des emplacements impossible : {locations.error.message}</p>:locations.isLoading?<p role="status">Chargement des emplacements…</p>:<><input aria-label="Rechercher" placeholder="Rechercher" className="mb-3 w-full rounded border p-2 text-sm" value={locationSearch} onChange={e=>setLocationSearch(e.target.value)}/><ClientPagination label="emplacement(s)" items={(locations.data??[]).filter(item=>[item.name,item.address,item.agencyName].some(value=>String(value??'').toLocaleLowerCase('fr').includes(locationSearch.trim().toLocaleLowerCase('fr'))))} render={visible=><div className="overflow-x-auto"><table className="w-full min-w-[560px] text-xs"><thead className="text-left bg-slate-50"><tr><th className="p-2">Libellé</th><th>Adresse / repère</th><th>Agence</th><th>Statut</th><th>Action</th></tr></thead><tbody>{visible.map(item=><tr key={item.id} className="border-t"><td className="p-2 font-semibold">{item.name}</td><td>{item.address||'—'}</td><td>{item.agencyName}</td><td>{item.isActive?'Actif':'Inactif'}</td><td>{canManage&&<Button size="xs" variant="outline" onClick={()=>openEdit(item)}>Modifier</Button>}</td></tr>)}</tbody></table>{locations.isSuccess&&!locations.data.length&&<p className="p-5 text-center text-slate-500">Aucun emplacement PR pour cette agence.</p>}</div>}/></>}
     </Card>
     <Modal isOpen={formOpen} onClose={close} title={editing?'Modifier l’emplacement PR':'Nouvel emplacement PR'} maxWidth="md">
       <form onSubmit={submit} className="space-y-3">

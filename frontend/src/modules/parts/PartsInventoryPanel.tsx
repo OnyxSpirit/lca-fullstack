@@ -1,6 +1,7 @@
+import { openOfficialPdf } from '../../services/businessPdf';
 import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Download } from 'lucide-react';
+import { Download, Printer } from 'lucide-react';
 import { apiDownload, apiRequest } from '../../services/apiClient';
 import { ServerPagination } from '../../components/common/ServerPagination';
 import { Button } from '../../components/ui/Button';
@@ -34,6 +35,7 @@ export function PartsInventoryPanel({agencyId}:{agencyId?:string}){
       <Button variant="outline" onClick={()=>{setPage(1);setFilters(empty)}}>Réinitialiser</Button>
       <Button variant="outline" icon={<Download className="h-4 w-4"/>} onClick={()=>void download('csv')}>Exporter CSV</Button>
       <Button variant="outline" icon={<Download className="h-4 w-4"/>} onClick={()=>void download('xlsx')}>Exporter Excel</Button>
+      <Button variant="outline" icon={<Printer className="h-4 w-4"/>} onClick={()=>void openOfficialPdf(`/parts-inventory/export-filtered/pdf?${exportParams}`,'inventaire-pieces.pdf').catch(error=>toast({type:'error',title:'Impression impossible',description:error instanceof Error?error.message:undefined}))}>Imprimer</Button>
     </div>
     {totals&&<div className="grid gap-2 sm:grid-cols-3 lg:grid-cols-5">{[['Stock actuel',totals.current_stock],['Entrées',totals.quantity_in],['Ventes',totals.quantity_sold],['Livraisons atelier',totals.quantity_delivered],['Consommations',totals.quantity_consumed],['Retours',totals.quantity_returned],['Valeur du stock',formatCurrency(totals.stock_value)],['Valeur mouvements',formatCurrency(totals.valuation_amount)],['Montant commercial',formatCurrency(totals.commercial_amount)]].map(([label,value])=><Card key={String(label)}><p className="text-xs text-slate-500">{label}</p><p className="font-bold">{value}</p></Card>)}</div>}
     {query.isError&&<p role="alert" className="rounded bg-red-50 p-3 text-sm text-red-700">{query.error instanceof Error?query.error.message:'Inventaire indisponible'}</p>}

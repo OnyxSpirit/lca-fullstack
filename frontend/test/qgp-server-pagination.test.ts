@@ -18,11 +18,12 @@ test('QGP-UI-002 fiscalité affiche les agrégats filtrés et la page serveur',(
  assert.doesNotMatch(panel,/useClientPagination/);
 });
 
-test('QGP-UI-003 SAV harmonise facturation, transit et journal',()=>{
+test('QGP-UI-003 SAV harmonise facturation, transit et journaux financiers',()=>{
  const panel=read('src/modules/service/SavBusinessSections.tsx');
  assert.match(panel,/pageSize,setPageSize\]=useState\(10\)/);
  assert.match(panel,/transfers:\{items:any\[\];total:number;page:number;pageSize:number;totalPages:number\}/);
- assert.equal((panel.match(/<ServerPagination/g)??[]).length,3);
+ assert.equal((panel.match(/<ServerPagination/g)??[]).length,5);
+ assert.match(panel,/operational-movements/);assert.match(panel,/operational-expenses/);
  assert.doesNotMatch(panel,/pageSize:'25'/);assert.doesNotMatch(panel,/page:1,pageSize:250/);
 });
 

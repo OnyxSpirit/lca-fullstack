@@ -941,7 +941,7 @@ export const usePaymentMethodsQuery = (requestEnabled=true) =>
   });
 export const usePaymentDestinationsQuery=(invoiceId:string,paymentMethodId:string,agencyId?:string)=>useQuery({
   queryKey:['invoices',invoiceId,'payment-destinations',paymentMethodId,agencyId],
-  queryFn:()=>apiRequest<{invoiceId:string;currencyCode:string;paymentMethod:any;items:Array<{id:string;code:string;name:string;accountType:string;attachmentType:string;agencyId:string|null;currencyCode:string}>}>(`/invoices/${invoiceId}/payment-destinations?paymentMethodId=${encodeURIComponent(paymentMethodId)}`),
+  queryFn:()=>apiRequest<{invoiceId:string;currencyCode:string;paymentMethod:any;items:Array<{id:string;code:string;name:string;accountType:string;attachmentType:string;agencyId:string|null;currencyCode:string;custody?:'SERVICE'|'CENTRAL';fundKind?:string}>}>(`/invoices/${invoiceId}/payment-destinations?paymentMethodId=${encodeURIComponent(paymentMethodId)}`),
   enabled:enabled()&&Boolean(invoiceId&&paymentMethodId),
 });
 export function useInvoicePayment() {
@@ -952,7 +952,7 @@ export function useInvoicePayment() {
         method: "POST",
         body: JSON.stringify(body),
       }),
-    onSettled: (_data,_error,v) => {void qc.invalidateQueries({ queryKey: erpKeys.invoices });void qc.invalidateQueries({queryKey:['invoices',v.invoiceId]});void qc.invalidateQueries({queryKey:erpKeys.repairOrders});},
+    onSettled: (_data,_error,v) => {void qc.invalidateQueries({ queryKey: erpKeys.invoices });void qc.invalidateQueries({queryKey:['invoices',v.invoiceId]});void qc.invalidateQueries({queryKey:erpKeys.repairOrders});void qc.invalidateQueries({queryKey:['part-sales']});void qc.invalidateQueries({queryKey:['sav','transit']});void qc.invalidateQueries({queryKey:['parts','transit']});},
   });
 }
 export function useBillingAction(){const qc=useQueryClient();return useMutation({mutationFn:({path,method='POST',...body}:any)=>apiRequest(path,{method,body:JSON.stringify(body)}),onSettled:()=>{void qc.invalidateQueries({queryKey:erpKeys.invoices});void qc.invalidateQueries({queryKey:['invoices']});void qc.invalidateQueries({queryKey:erpKeys.sales});void qc.invalidateQueries({queryKey:erpKeys.repairOrders})}})}

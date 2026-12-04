@@ -11,11 +11,23 @@ const request=(permissions:Record<string,string>,isSuperAdmin=false)=>({
 }) as any;
 
 test('GED-01 les routes utilisent les trois permissions dynamiques',()=>{const routes=source('src/modules/documents/document.routes.ts');for(const code of ['ged.view','ged.upload','ged.archive'])assert.match(routes,new RegExp(`requirePermission\\('${code}'\\)`));assert.doesNotMatch(routes,/authorizeRoles|DIRECTOR|PARTS_MANAGER|ACCOUNTANT/)});
-test('GED-02 la liste intersecte scope GED et scope métier',()=>{const result=documentAccessPredicate(request({'ged.view':'AGENCY','customers.view':'AGENCY'}),'ged.view');assert.match(result.clause,/d\.entity_type=\?/);assert.equal((result.clause.match(/d\.agency_id=\?/g)??[]).length,3);assert.deepEqual(result.params,['customer','11','11','11'])});
-test('GED-03 OWN est uploaded_by et reste intersecté avec le scope métier',()=>{const result=documentAccessPredicate(request({'ged.view':'OWN','customers.view':'AGENCY'}),'ged.view');assert.equal((result.clause.match(/d\.uploaded_by=\?/g)??[]).length,2);assert.match(result.clause,/d\.agency_id=\?/);assert.deepEqual(result.params,['customer','7','11','7'])});
+test('GED-02 la liste intersecte scope GED et scope métier',()=>{const result=documentAccessPredicate(request({'ged.view':'AGENCY','customers.view':'AGENCY'}),'ged.view');assert.match(result.clause,/d\.entity_type=\?/);assert.equal((result.clause.match(/d\.agency_id=\?/g)??[]).length,3);assert.deepEqual(result.params,['customer','11','11','7','11'])});
+test('GED-03 OWN est uploaded_by et reste intersecté avec le scope métier',()=>{const result=documentAccessPredicate(request({'ged.view':'OWN','customers.view':'AGENCY'}),'ged.view');assert.equal((result.clause.match(/d\.uploaded_by=\?/g)??[]).length,3);assert.match(result.clause,/d\.agency_id=\?/);assert.deepEqual(result.params,['customer','7','11','7','7'])});
 test('GED-04 OWN métier sans ownership fiable est refusé',()=>{const result=documentAccessPredicate(request({'ged.view':'AGENCY','customers.view':'OWN'}),'ged.view');assert.match(result.clause,/1=0/)});
 test('GED-05/06 les anciens scopes ne créent aucun bypass',()=>{for(const scope of['CONCESSION','GLOBAL'])assert.match(documentAccessPredicate(request({'ged.view':scope as 'AGENCY','customers.view':'AGENCY'}),'ged.view').clause,/1=0/)});
-test('GED-07 un faux SUPER_ADMIN ne reçoit aucun droit',()=>{const result=documentAccessPredicate(request({}),'ged.view');assert.doesNotMatch(result.clause,/1=1|d\.agency_id=\?|d\.concession_id=|d\.uploaded_by=\?/);assert.match(result.clause,/1=0/);assert.deepEqual(result.params,[])});
+test('GED-07 un faux SUPER_ADMIN ne reçoit aucun droit',()=>{const result=documentAccessPredicate(request({}),'ged.view');assert.doesNotMatch(result.clause,/1=1|d\.agency_id=\?|d\.concession_id=/);assert.match(result.clause,/1=0/);assert.deepEqual(result.params,['7'])});
+test('GED-07a les justificatifs opérationnels sont listés seulement pour le service autorisé',()=>{
+ const sav=request({'ged.view':'AGENCY','service.transit.view':'AGENCY'});sav.agencyRbac={permissions:new Map([['service.transit.view','AGENCY']])};
+ const parts=request({'ged.view':'AGENCY','parts.transit.view':'AGENCY'});parts.agencyRbac={permissions:new Map([['parts.transit.view','AGENCY']])};
+ const savClause=documentAccessPredicate(sav,'ged.view').clause,partsClause=documentAccessPredicate(parts,'ged.view').clause;
+ assert.match(savClause,/oe\.domain='SAV'/);assert.doesNotMatch(savClause,/oe\.domain='PARTS'/);
+ assert.match(partsClause,/oe\.domain='PARTS'/);assert.doesNotMatch(partsClause,/oe\.domain='SAV'/);
+});
+test('GED-07b un justificatif opérationnel non encore lié reste réservé à son auteur',()=>{
+ const owner=request({'ged.view':'AGENCY'}),predicate=documentAccessPredicate(owner,'ged.view');
+ assert.match(predicate.clause,/COALESCE\(d\.source_key,''\) NOT LIKE 'op-expense-staged:%' OR d\.uploaded_by=\?/);
+ assert.equal(predicate.params.at(-2),'7');
+});
 test('GED-08 chaque accès direct recharge le document et vérifie sa ressource métier',()=>{
  const access=source('src/modules/documents/document-access.ts');
  assert.match(access,/FROM documents d LEFT JOIN users u ON u\.id=d\.uploaded_by WHERE d\.id=\?/);

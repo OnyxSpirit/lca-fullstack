@@ -49,25 +49,33 @@ partsTransitRouter.get('/parts/transit',requireAgencyPermission(view),asyncHandl
     JOIN payment_methods pm ON pm.id=st.payment_method_id
     JOIN users ui ON ui.id=st.initiated_by LEFT JOIN users ud ON ud.id=st.decided_by
     WHERE ${where} ORDER BY st.initiated_at DESC,st.id DESC LIMIT ? OFFSET ?`,[...params,meta.pageSize,meta.offset]);
-  const balances=await query<RowDataPacket[]>(`
-    SELECT pm.id paymentMethodId,pm.name paymentMethodName,
-      SUM(CASE WHEN p.status='confirmed' AND NOT EXISTS(SELECT 1 FROM payment_cancellations pc WHERE pc.payment_id=p.id)
-        THEN p.amount-COALESCE((SELECT SUM(pr.amount) FROM payment_refunds pr WHERE pr.payment_id=p.id),0) ELSE 0 END) total,
-      COALESCE((SELECT SUM(st.amount) FROM parts_transit_transfers st
-        WHERE st.agency_id=? AND st.payment_method_id=pm.id AND st.status='EN_ATTENTE_RECEPTION'),0) engaged,
-      COALESCE((SELECT SUM(st.amount) FROM parts_transit_transfers st
-        WHERE st.agency_id=? AND st.payment_method_id=pm.id AND st.status='CONFIRME'),0)
-      - COALESCE((SELECT SUM(pr.amount) FROM parts_transit_recoveries pr
-        JOIN parts_transit_transfers st ON st.id=pr.transfer_id
-        WHERE st.agency_id=? AND st.payment_method_id=pm.id),0) transferred
-    FROM parts_transit_receipts pt JOIN payments p ON p.id=pt.payment_id JOIN payment_methods pm ON pm.id=p.payment_method_id
-    WHERE pt.agency_id=? GROUP BY pm.id,pm.name ORDER BY pm.name,pm.id`,[agencyId,agencyId,agencyId,agencyId]);
+  const routes=await query<RowDataPacket[]>(`SELECT r.payment_method_id,r.treasury_account_id,pm.name payment_method_name
+    FROM operational_payment_routes r JOIN payment_methods pm ON pm.id=r.payment_method_id
+    WHERE r.agency_id=? AND r.domain='PARTS' AND r.custody='SERVICE' AND r.is_active=TRUE ORDER BY pm.name`,[agencyId]);
+  const balances=await Promise.all(routes.map(async route=>{
+    const [movement]=await query<RowDataPacket[]>(`SELECT
+      COALESCE(SUM(CASE WHEN source_type='PAYMENT' AND direction='IN' THEN amount ELSE 0 END),0) total,
+      COALESCE(SUM(CASE WHEN source_type IN('PAYMENT_REFUND','PAYMENT_CANCELLATION') AND direction='OUT' THEN amount ELSE 0 END),0) refunds,
+      COALESCE(SUM(CASE WHEN source_type='OPERATIONAL_EXPENSE' AND direction='OUT' THEN amount ELSE 0 END),0) expenses,
+      COALESCE(SUM(CASE WHEN direction='IN' THEN amount ELSE -amount END),0) raw_available
+      FROM treasury_movements WHERE account_id=? AND payment_method_id=? AND status='POSTED'`,[route.treasury_account_id,route.payment_method_id]);
+    const [newTransfers]=await query<RowDataPacket[]>(`SELECT COALESCE(SUM(CASE WHEN status='EN_ATTENTE_RECEPTION' THEN amount ELSE 0 END),0) engaged,
+      COALESCE(SUM(CASE WHEN status='CONFIRME' THEN amount ELSE 0 END),0) transferred
+      FROM operational_transfer_postings WHERE agency_id=? AND domain='PARTS' AND payment_method_id=? AND source_account_id=?`,[agencyId,route.payment_method_id,route.treasury_account_id]);
+    const [legacy]=await query<RowDataPacket[]>(`SELECT
+      COALESCE(SUM(CASE WHEN st.status='EN_ATTENTE_RECEPTION' THEN st.amount ELSE 0 END),0) pending,
+      COALESCE(SUM(CASE WHEN st.status='CONFIRME' THEN st.amount ELSE 0 END),0) confirmed
+      FROM parts_transit_transfers st LEFT JOIN operational_transfer_postings otp ON otp.domain='PARTS' AND otp.transfer_id=st.id
+      WHERE st.agency_id=? AND st.payment_method_id=? AND otp.id IS NULL`,[agencyId,route.payment_method_id]);
+    const [recoveries]=await query<RowDataPacket[]>(`SELECT COALESCE(SUM(pr.amount),0) amount,COALESCE(SUM(CASE WHEN otp.id IS NULL THEN pr.amount ELSE 0 END),0) legacy_amount FROM parts_transit_recoveries pr JOIN parts_transit_transfers st ON st.id=pr.transfer_id LEFT JOIN operational_transfer_postings otp ON otp.domain='PARTS' AND otp.transfer_id=st.id WHERE st.agency_id=? AND st.payment_method_id=?`,[agencyId,route.payment_method_id]);
+    return{agencyId,paymentMethodId:String(route.payment_method_id),paymentMethodName:route.payment_method_name,total:Number(movement?.total),refunds:Number(movement?.refunds),expenses:Number(movement?.expenses),engaged:Number(newTransfers?.engaged)+Number(legacy?.pending),transferred:Number(newTransfers?.transferred)+Number(legacy?.confirmed)-Number(recoveries?.amount),available:Number(movement?.raw_available)-Number(legacy?.pending)-Number(legacy?.confirmed)+Number(recoveries?.legacy_amount)};
+  }));
   const [account]=await query<RowDataPacket[]>(`
     SELECT ta.id,ta.name,ta.is_active FROM parts_transit_accounts pt
     JOIN treasury_accounts ta ON ta.id=pt.treasury_account_id WHERE pt.agency_id=?`,[agencyId]);
   res.json({
     account:account?{id:String(account.id),name:account.name,active:Boolean(account.is_active)}:null,
-    balances:balances.map(row=>({...row,agencyId,available:Math.max(0,Number(row.total)-Number(row.engaged)-Number(row.transferred))})),
+    balances,
     transfers:paged(transfers,count?.total,meta),
   });
 }));
@@ -96,13 +104,15 @@ partsTransitRouter.get('/parts/transit/destinations',requireAgencyPermission(vie
   const agencyId=agencyFor(r,view),methodId=id(r.query.paymentMethodId);
   const rows=await query<RowDataPacket[]>(`
     SELECT ta.id,ta.code,ta.name,ta.account_type accountType,ta.currency_code currencyCode
-    FROM parts_transit_accounts pt JOIN treasury_accounts source ON source.id=pt.treasury_account_id AND source.is_active=TRUE
-    JOIN treasury_account_mappings m ON m.agency_id=pt.agency_id AND m.is_active=TRUE
+    FROM operational_payment_routes route JOIN treasury_accounts source ON source.id=route.treasury_account_id AND source.is_active=TRUE
+    JOIN treasury_account_mappings m ON m.agency_id=route.agency_id AND m.is_active=TRUE
     JOIN payment_methods pm ON pm.id=m.payment_method_id AND pm.is_active=TRUE
     JOIN treasury_accounts ta ON ta.id=m.treasury_account_id AND ta.is_active=TRUE
-    WHERE pt.agency_id=? AND pm.id=? AND ta.concession_id=source.concession_id AND ta.currency_code=source.currency_code
-      AND (ta.agency_id IS NULL OR ta.agency_id=pt.agency_id)
-      AND NOT EXISTS(SELECT 1 FROM parts_transit_accounts reserved WHERE reserved.treasury_account_id=ta.id)
+    WHERE route.agency_id=? AND route.domain='PARTS' AND route.custody='SERVICE' AND route.is_active=TRUE
+      AND route.payment_method_id=pm.id AND pm.id=? AND ta.concession_id=source.concession_id AND ta.currency_code=source.currency_code
+      AND (ta.agency_id IS NULL OR ta.agency_id=route.agency_id)
+      AND ta.id<>source.id
+      AND NOT EXISTS(SELECT 1 FROM operational_payment_routes reserved WHERE reserved.treasury_account_id=ta.id AND reserved.custody='SERVICE' AND reserved.is_active=TRUE)
     ORDER BY ta.name,ta.id`,[agencyId,methodId]);
   res.json(rows.map(row=>({...row,id:String(row.id),paymentMethodId:methodId})));
 }));

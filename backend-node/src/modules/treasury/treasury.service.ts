@@ -527,6 +527,7 @@ export type MovementInput = {
   createdBy: string;
   allowInactiveAccount?: boolean;
   partsTransit?: boolean;
+  operationalTransit?: boolean;
   allowInactiveCategory?: boolean;
   allowCategoryDirectionMismatch?: boolean;
 };
@@ -539,6 +540,10 @@ export type TreasuryFaultHook = (
 async function assertOrdinaryTreasuryAccount(c:PoolConnection,accountId:string){
   const [transit]=await c.execute<RowDataPacket[]>('SELECT agency_id FROM parts_transit_accounts WHERE treasury_account_id=? FOR SHARE',[accountId]);
   if(transit[0])throw new HttpError(409,'Ce compte est réservé aux opérations de la caisse de transit Magasin');
+  const [sav]=await c.execute<RowDataPacket[]>('SELECT agency_id FROM sav_transit_accounts WHERE treasury_account_id=? FOR SHARE',[accountId]);
+  if(sav[0])throw new HttpError(409,'Ce compte est réservé aux opérations de la caisse de transit SAV');
+  const [operational]=await c.execute<RowDataPacket[]>("SELECT domain FROM operational_payment_routes WHERE treasury_account_id=? AND custody='SERVICE' AND is_active=TRUE LIMIT 1 FOR SHARE",[accountId]);
+  if(operational[0])throw new HttpError(409,'Ce compte est réservé aux opérations d’une caisse de service');
 }
 
 export async function postMovement(c: PoolConnection, x: MovementInput) {
@@ -548,7 +553,7 @@ export async function postMovement(c: PoolConnection, x: MovementInput) {
     ),
     context = rows[0];
   if (!context) throw new HttpError(404, "Compte de trésorerie introuvable");
-  if(!x.partsTransit)await assertOrdinaryTreasuryAccount(c,x.accountId);
+  if(!x.partsTransit&&!x.operationalTransit)await assertOrdinaryTreasuryAccount(c,x.accountId);
   if (!context.attachment_type)
     throw new HttpError(409, "Rattachement historique du compte à qualifier avant toute opération financière");
   if (!context.is_active && !x.allowInactiveAccount)
@@ -852,7 +857,12 @@ export async function budgetExpenseDisburse(
         : id(b.paymentMethodId),
     supplierInvoiceId =
       b?.supplierInvoiceId == null ? null : id(b.supplierInvoiceId),
+    operationalDomain = b?.operationalDomain==null?null:String(b.operationalDomain),
     budgetScope = await assertPermission(r, "hr.expense.disburse");
+  if(operationalDomain){
+    if(!['SAV','PARTS'].includes(operationalDomain))throw new HttpError(400,'Service financier invalide');
+    await assertPermission(r,operationalDomain==='SAV'?'service.transit.expense':'parts.transit.expense');
+  }
   await assertPermission(r, "treasury.disbursement.create");
   if (description.length < 3)
     throw new HttpError(400, "Le motif doit contenir au moins 3 caractères");
@@ -890,6 +900,13 @@ export async function budgetExpenseDisburse(
     )) throw new HttpError(409, 'Compte incompatible avec l’agence de la dépense');
     if (String(account.currency_code) !== String(expense.concession_currency))
       throw new HttpError(409, "Devise du compte incompatible avec la dépense");
+    if(operationalDomain){
+      if(!paymentMethodId||String(account.agency_id)!==String(r.agencyRbac?.activeAgencyId)||expense.scope_type!=='agency'||String(expense.agency_id)!==String(account.agency_id))throw new HttpError(409,'Dépense opérationnelle hors agence ou sans moyen de paiement');
+      const [routes]=await c.execute<RowDataPacket[]>("SELECT id FROM operational_payment_routes WHERE agency_id=? AND domain=? AND payment_method_id=? AND treasury_account_id=? AND custody='SERVICE' AND is_active=TRUE FOR SHARE",[account.agency_id,operationalDomain,paymentMethodId,account.id]);
+      if(!routes[0])throw new HttpError(409,'Ce compte ne détient pas les fonds du service pour ce moyen');
+      const [available]=await c.execute<RowDataPacket[]>("SELECT COALESCE(SUM(CASE WHEN direction='IN' THEN amount ELSE -amount END),0) balance FROM treasury_movements WHERE account_id=? AND payment_method_id=? AND status='POSTED'",[account.id,paymentMethodId]);
+      if(Math.round(Number(available[0]?.balance??0)*100)<Math.round(sum*100))throw new HttpError(409,'Fonds opérationnels insuffisants pour ce moyen');
+    }
     const [existingRows] = await c.execute<RowDataPacket[]>(
         "SELECT * FROM budget_expense_disbursements WHERE created_by=? AND client_request_id=? FOR UPDATE",
         [r.user!.sub, clientRequestId],
@@ -1017,6 +1034,7 @@ export async function budgetExpenseDisburse(
         eventType: "POSTED",
         reservationId: b?.reservationId ?? null,
         createdBy: r.user!.sub,
+        operationalTransit:Boolean(operationalDomain),
       });
     if(b?.providerPaymentSnapshot){const s=b.providerPaymentSnapshot;await c.execute('INSERT INTO provider_remuneration_payment_snapshots(provider_remuneration_id,budget_expense_disbursement_id,provider_payment_instrument_id,instrument_type,label_snapshot,masked_reference_snapshot,encrypted_payload_snapshot,payload_iv_snapshot,payload_tag_snapshot,key_version_snapshot,payment_reference,created_by)VALUES(?,?,?,?,?,?,?,?,?,?,?,?)',[s.remunerationId,disbursementId,s.instrumentId,s.instrumentType,s.label,s.maskedReference,s.encryptedPayload,s.iv,s.tag,s.keyVersion,reference,r.user!.sub])}
     await consumeReservation(
@@ -1280,6 +1298,8 @@ export async function postTreasuryTransfer(
     reference?: string | null;
     actorId: string;
     partsTransit?: boolean;
+    operationalTransit?: boolean;
+    paymentMethodId?: string;
   },
   fault?: TreasuryFaultHook,
 ) {
@@ -1318,7 +1338,9 @@ export async function postTreasuryTransfer(
     sourceId: transferId,
     transferId,
     createdBy: actorId,
+    paymentMethodId: input.paymentMethodId,
     partsTransit: input.partsTransit,
+    operationalTransit: input.operationalTransit,
   };
   await postMovement(c, {
     ...movement,

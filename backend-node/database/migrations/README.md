@@ -154,3 +154,12 @@ structurées liées aux pièces et aux barèmes en conservant les descriptions
 libres et toutes les données historiques. Une ligne de devis peut référencer
 une préconisation au plus une fois par diagnostic. Aucune réservation ni
 mutation de stock n'est déclenchée par cette table.
+
+La migration `153_operational_finance_foundation.sql` ajoute les liens entre
+comptes opérationnels SAV/Magasin, moyens de paiement et destinations réelles,
+ainsi que les mouvements de départ, réception et restitution des transferts et
+les dépenses justifiées. Les mouvements financiers restent dans
+`treasury_movements`. Aucun paiement ni transfert historique n'est repris ou
+recrédité automatiquement. Les nouvelles permissions ne sont accordées à
+aucun rôle métier. Le schéma comptable des fonds en transit est configuré par
+agence dans les schémas existants, sans numéro de compte imposé.

@@ -13,7 +13,10 @@ import {execute,pool,query,transaction} from '../src/config/database.js';
 import {discover} from '../src/modules/accounting/accounting-integration.service.js';
 import {postMovement} from '../src/modules/treasury/treasury.service.js';
 import {archiveInvoice} from '../src/modules/documents/business-document.service.js';
+import {documentHash,storeDocument} from '../src/modules/documents/document-storage.js';
 import {createMysqlActor} from './helpers/mysql-auth-session-fixture.js';
+import {createSavCashAccount,saveOperationalRoute} from '../src/modules/treasury/operational-finance.service.js';
+import {PNG} from 'pngjs';
 
 const enabled=process.env.PARTS_TRANSIT_MYSQL_TEST==='1';
 test.after(()=>pool.end());
@@ -25,8 +28,16 @@ test('Transit Magasin : réservation concurrente, confirmation comptable unique 
   const concession=await insert('INSERT INTO concessions(code,name) VALUES(?,?)',[`TS${suffix}`,'Transit fictif']);
   const agency=await insert('INSERT INTO agencies(concession_id,code,name) VALUES(?,?,?)',[concession,`TA${suffix}`,'Agence fictive']);
   const otherAgency=await insert('INSERT INTO agencies(concession_id,code,name) VALUES(?,?,?)',[concession,`TB${suffix}`,'Autre agence fictive']);
-  const permissions=['parts.transit.view','parts.transit.initiate','parts.transit.confirm','parts.transit.resolve','parts.transit.configure','billing.payment.collect','billing.payment.cancel','billing.payment.refund','billing.invoice.cancel','service.transit.view'].map(code=>({code,scope:'AGENCY' as const}));
+  const permissions=['parts.transit.view','parts.transit.initiate','parts.transit.confirm','parts.transit.resolve','parts.transit.configure','billing.payment.collect','billing.payment.cancel','billing.payment.refund','billing.invoice.cancel','service.transit.view','service.billing.collect','service.transit.configure','document.signature.apply','stamp.use'].map(code=>({code,scope:'AGENCY' as const}));
   const actor=await createMysqlActor({label:'Qualification transit',agencyId:agency,permissions});
+  const stamp=await insert("INSERT INTO service_stamps(concession_id,agency_id,name,document_context,created_by) VALUES(?,?,'Cachet transit fictif','INVOICE',?)",[concession,agency,actor.userId]);
+  await execute('INSERT INTO service_stamp_agencies(stamp_id,agency_id,created_by) VALUES(?,?,?)',[stamp,agency,actor.userId]);
+  await execute('INSERT INTO service_stamp_role_authorizations(stamp_id,role_id,created_by) VALUES(?,?,?)',[stamp,actor.roleId,actor.userId]);
+  await execute("INSERT INTO service_stamp_document_types(stamp_id,document_type,created_by) VALUES(?,'INVOICE',?)",[stamp,actor.userId]);
+  await execute("INSERT INTO document_mark_policies(concession_id,agency_id,document_type,trigger_status,signature_required,stamp_required,default_stamp_id,created_by) VALUES(?,?,'INVOICE','issued',TRUE,TRUE,?,?)",[concession,agency,stamp,actor.userId]);
+  const mark=async(name:string,color:number)=>{const png=new PNG({width:72,height:36});for(let y=7;y<29;y++)for(let x=8;x<64;x++){const offset=(y*png.width+x)*4;png.data[offset+color]=170;png.data[offset+3]=255}const buffer=PNG.sync.write(png),stored=await storeDocument({originalName:name,mimeType:'image/png',buffer},agency);return[`ged:${stored.storageKey}`,buffer.length,documentHash(buffer)] as const};
+  await execute("INSERT INTO user_signature_versions(user_id,version,file_url,mime_type,file_size,file_hash,created_by) VALUES(?,1,?,'image/png',?,?,?)",[actor.userId,...await mark('signature-transit-fictive.png',2),actor.userId]);
+  await execute("INSERT INTO service_stamp_versions(stamp_id,version,file_url,mime_type,file_size,file_hash,created_by) VALUES(?,1,?,'image/png',?,?,?)",[stamp,...await mark('cachet-transit-fictif.png',0),actor.userId]);
   const other=await createMysqlActor({label:'Transit hors agence',agencyId:otherAgency,permissions});
   const denied=await createMysqlActor({label:'Transit SAV seul',agencyId:agency,permissions:[{code:'service.transit.view',scope:'AGENCY'}]});
 
@@ -87,9 +98,13 @@ test('Transit Magasin : réservation concurrente, confirmation comptable unique 
   assert.equal((await configuration()).status,200);
   const source=String(configured.body.id),destination=await account('DESTINATION'),incompatible=await account('AUTRE');
   await execute('INSERT INTO treasury_flow_configurations(concession_id,is_ready,activated_at,activated_by) VALUES(?,TRUE,NOW(),?)',[concession,actor.userId]);
-  const method=await insert('INSERT INTO payment_methods(code,name) VALUES(?,?)',[`CASH_${suffix}`,`Espèces ${suffix}`]);
+  const [cashMethods]=await query<RowDataPacket[]>("SELECT id FROM payment_methods WHERE code='CASH' AND is_active=TRUE");
+  assert.ok(cashMethods);const method=String(cashMethods.id);
   await execute('INSERT INTO treasury_account_mappings(concession_id,agency_id,payment_method_id,treasury_account_id,created_by,updated_by) VALUES(?,?,?,?,?,?)',
     [concession,agency,method,destination,actor.userId,actor.userId]);
+  const routed=await auth(api.post('/api/operational-finance/PARTS/routes')).send({paymentMethodId:method,treasuryAccountId:source,custody:'SERVICE',fundKind:'CASH'});
+  assert.equal(routed.status,201,routed.text);
+  const savCash=await transaction(async c=>{const cash=await createSavCashAccount(c,agency,actor.userId);await saveOperationalRoute(c,{agencyId:agency,domain:'SAV',methodId:method,accountId:cash.id,custody:'SERVICE',fundKind:'CASH',actorId:actor.userId});return cash.id});
   const customer=await insert('INSERT INTO customers(customer_code,agency_id,first_name,last_name,created_by) VALUES(?,?,?,?,?)',
     [`TC${suffix}`,agency,'Client','Fictif',actor.userId]);
   const invoice=await insert("INSERT INTO invoices(invoice_number,customer_id,agency_id,invoice_type,status,issue_date,total,amount_paid,balance_due) VALUES(?,?,?,'parts','issued',CURRENT_DATE,100,0,100)",
@@ -137,10 +152,15 @@ test('Transit Magasin : réservation concurrente, confirmation comptable unique 
   const listing=await auth(api.get('/api/parts/transit'));
   assert.equal(listing.status,200,listing.text);
   assert.equal(listing.body.balances[0].available,30);
+  const [departure]=await query<RowDataPacket[]>("SELECT COUNT(*) total FROM treasury_movements WHERE source_type='OPERATIONAL_TRANSFER' AND source_id=? AND event_type='DEPARTED' AND account_id=? AND direction='OUT'",[`PARTS:${reserved}`,source]);
+  assert.equal(Number(departure.total),1);
   const [pending]=await query<RowDataPacket[]>('SELECT COUNT(*) total FROM treasury_movements WHERE account_id=?',[destination]);
   assert.equal(Number(pending.total),0);
   assert.equal((await auth(api.post(`/api/parts/transit/${reserved}/confirm`),other.accessToken)).status,409);
   assert.equal((await auth(api.post(`/api/parts/transit/${reserved}/reject`)).send({reason:'Refus fictif'})).status,200);
+  const returnedRejected=await auth(api.post(`/api/parts/transit/${reserved}/cancel`)).send({reason:'Restitution des fonds refusés fictifs'});
+  assert.equal(returnedRejected.status,200,returnedRejected.text);
+  assert.equal((await auth(api.get('/api/parts/transit'))).body.balances[0].available,100);
   const initiationPayload={paymentMethodId:method,destinationAccountId:destination,amount:70,idempotencyKey:randomUUID()};
   const requestReservation=(token:string)=>auth(api.post('/api/parts/transit'),token).send(initiationPayload);
   assert.equal((await requestReservation(resolver.accessToken)).status,403);
@@ -161,7 +181,7 @@ test('Transit Magasin : réservation concurrente, confirmation comptable unique 
   assert.equal(cancelledListing.status,200,cancelledListing.text);
   assert.equal(cancelledListing.body.balances[0].available,100);
   assert.equal(cancelledListing.body.transfers.pageSize,20);
-  assert.deepEqual(cancelledListing.body.transfers.items.map((row:{id:string})=>String(row.id)),[String(toCancel.body.id)]);
+  assert.deepEqual(new Set(cancelledListing.body.transfers.items.map((row:{id:string})=>String(row.id))),new Set([String(toCancel.body.id),String(reserved)]));
   const [afterCancellation]=await query<RowDataPacket[]>('SELECT COUNT(*) total FROM treasury_movements WHERE account_id=?',[destination]);
   assert.equal(Number(afterCancellation.total),0);
   const key=randomUUID();
@@ -176,8 +196,8 @@ test('Transit Magasin : réservation concurrente, confirmation comptable unique 
   assert.deepEqual(confirmed.map(result=>result.status),[200,200],confirmed.map(result=>result.text).join('\n'));
   assert.equal(confirmed[0].body.treasuryTransferId,confirmed[1].body.treasuryTransferId);
   assert.deepEqual(confirmed.map(result=>result.body.duplicate).sort(),[false,true]);
-  const legs=await query<RowDataPacket[]>('SELECT account_id,direction,amount FROM treasury_movements WHERE transfer_id=? ORDER BY id',
-    [confirmed[0].body.treasuryTransferId]);
+  const legs=await query<RowDataPacket[]>("SELECT account_id,direction,amount FROM treasury_movements WHERE source_type='OPERATIONAL_TRANSFER' AND source_id=? ORDER BY id",
+    [`PARTS:${transfer.body.id}`]);
   assert.deepEqual(legs.map(row=>[String(row.account_id),row.direction,Number(row.amount)]),[[source,'OUT',100],[destination,'IN',100]]);
   const [receipt]=await query<RowDataPacket[]>('SELECT COUNT(*) total FROM payments WHERE invoice_id=?',[invoice]);
   assert.equal(Number(receipt.total),2);
@@ -222,7 +242,8 @@ test('Transit Magasin : réservation concurrente, confirmation comptable unique 
   assert.equal(Number(partialRecovery.total),20);
   const afterRefund=await auth(api.get('/api/parts/transit'));
   assert.equal(afterRefund.status,200,afterRefund.text);
-  assert.equal(Number(afterRefund.body.balances[0].total),50);
+  assert.equal(Number(afterRefund.body.balances[0].total),240);
+  assert.equal(Number(afterRefund.body.balances[0].refunds),190);
   assert.equal(Number(afterRefund.body.balances[0].transferred),50);
   assert.equal(afterRefund.body.balances[0].available,0);
   const cancellations=await query<RowDataPacket[]>(
@@ -240,13 +261,16 @@ test('Transit Magasin : réservation concurrente, confirmation comptable unique 
     const [events]=await accounting.execute<RowDataPacket[]>(`SELECT event_type,source_id,
       JSON_UNQUOTE(JSON_EXTRACT(payload,'$.treasuryAccountId')) account_id
       FROM accounting_integration_events WHERE agency_id=? ORDER BY event_type,source_id`,[agency]);
-    assert.deepEqual(events.map(row=>[row.event_type,String(row.source_id),row.account_id]),[
+    assert.deepEqual(events.filter(row=>!String(row.event_type).startsWith('OPERATIONAL_')).map(row=>[row.event_type,String(row.source_id),row.account_id]),[
       ['CREDIT_NOTE_ISSUED',String(credit.body.id),null],
       ['INVOICE_ISSUED',invoice,null],
       ...cancellations.map(row=>['PAYMENT_CANCELLED',String(row.id),source]),
       ['PAYMENT_CONFIRMED',String(paidAgain.body.id),source],
       ['PAYMENT_REFUNDED',String(paymentRefund.id),source],
     ]);
+    assert.ok(events.some(row=>row.event_type==='OPERATIONAL_TRANSFER_DEPARTED'&&String(row.account_id)===source));
+    assert.ok(events.some(row=>row.event_type==='OPERATIONAL_TRANSFER_RECEIVED'&&String(row.account_id)===destination));
+    assert.ok(events.some(row=>row.event_type==='OPERATIONAL_RECOVERY_IN'&&String(row.account_id)===source));
   } finally {
     await accounting.rollback();
     accounting.release();
@@ -260,14 +284,15 @@ test('Transit Magasin : réservation concurrente, confirmation comptable unique 
     [`TSF${suffix}`,customer,agency,order]);
   await archiveInvoice(workshopInvoice,actor.userId);
   const workshopPayment=await auth(api.post(`/api/invoices/${workshopInvoice}/payments`))
-    .send({paymentMethodId:method,treasuryAccountId:destination,amount:60,idempotencyKey:randomUUID()});
+    .send({paymentMethodId:method,treasuryAccountId:savCash,amount:60,idempotencyKey:randomUUID()});
   assert.equal(workshopPayment.status,201,workshopPayment.text);
   const sav=await auth(api.get('/api/sav/transit'));
   assert.equal(sav.status,200,sav.text);
   assert.equal(Number(sav.body.balances[0].total),60);
   const parts=await auth(api.get('/api/parts/transit'));
   assert.equal(parts.status,200,parts.text);
-  assert.equal(Number(parts.body.balances[0].total),50);
+  assert.equal(Number(parts.body.balances[0].total),240);
+  assert.equal(Number(parts.body.balances[0].refunds),190);
   const [workshopReceipt]=await query<RowDataPacket[]>('SELECT COUNT(*) total FROM parts_transit_receipts WHERE payment_id=?',[workshopPayment.body.id]);
   assert.equal(Number(workshopReceipt.total),0);
   // Représente un encaissement conservé après l'introduction du transit Magasin.
@@ -288,7 +313,8 @@ test('Transit Magasin : réservation concurrente, confirmation comptable unique 
   }));
   const legacyBalance=await auth(api.get('/api/parts/transit'));
   assert.equal(legacyBalance.status,200,legacyBalance.text);
-  assert.equal(Number(legacyBalance.body.balances[0].total),50);
+  assert.equal(Number(legacyBalance.body.balances[0].total),240);
+  assert.equal(Number(legacyBalance.body.balances[0].refunds),190);
   const historicalKey=randomUUID();
   const cancelHistorical=()=>auth(api.post(`/api/payments/${historicalPayment}/cancel`))
     .send({reason:'Annulation de contrôle sur le compte historique',idempotencyKey:historicalKey});
@@ -312,8 +338,11 @@ test('Transit Magasin : réservation concurrente, confirmation comptable unique 
     const methodId=await insert('INSERT INTO payment_methods(code,name,requires_reference) VALUES(?,?,TRUE)',[`${code}_${suffix}`,`${name} ${suffix}`]);
     const accountId=await insert(`INSERT INTO treasury_accounts(concession_id,agency_id,attachment_type,code,name,account_type,currency_code,created_by)
       VALUES(?,?,'AGENCY',?,?,?,'XAF',?)`,[concession,agency,code,name,accountType,actor.userId]);
+    const serviceAccount=await insert(`INSERT INTO treasury_accounts(concession_id,agency_id,attachment_type,code,name,account_type,currency_code,created_by)
+      VALUES(?,?,'AGENCY',?,?,?,'XAF',?)`,[concession,agency,`SERVICE-${code}`,`Compte Magasin ${name}`,accountType,actor.userId]);
     await execute(`INSERT INTO treasury_account_mappings(concession_id,agency_id,payment_method_id,treasury_account_id,created_by,updated_by)
       VALUES(?,?,?,?,?,?)`,[concession,agency,methodId,accountId,actor.userId,actor.userId]);
+    await transaction(c=>saveOperationalRoute(c,{agencyId:agency,domain:'PARTS',methodId,accountId:serviceAccount,custody:'SERVICE',fundKind:code==='CHECK'?'CHEQUE':code==='BANK_TRANSFER'?'BANK':'ELECTRONIC',actorId:actor.userId}));
     const invoiceId=await insert(`INSERT INTO invoices(invoice_number,customer_id,agency_id,invoice_type,status,issue_date,total,balance_due)
       VALUES(?,?,?,'parts','issued',CURRENT_DATE,75,75)`,[`F-${code}-${suffix}`,customer,agency]);
     await insert('INSERT INTO part_sales(sale_number,customer_id,agency_id,invoice_id,currency_code,total,idempotency_key,created_by) VALUES(?,?,?,?,?,?,?,?)',
@@ -326,7 +355,7 @@ test('Transit Magasin : réservation concurrente, confirmation comptable unique 
         [String(row.paymentMethodId),Number(row.total)]));
     };
     const before=await readBalances();
-    assert.equal(before.get(methodId),undefined,name);
+    assert.equal(before.get(methodId),0,name);
     const mixed=code==='BANK_TRANSFER';
     if(mixed){
       // Paiements antérieurs à la confirmation, représentés sans mouvement de trésorerie.
@@ -343,11 +372,11 @@ test('Transit Magasin : réservation concurrente, confirmation comptable unique 
       assert.equal(advance.body.balanceDue,50);
       const afterAdvance=await readBalances();
       assert.equal(afterAdvance.get(method),Number(before.get(method))+25);
-      assert.equal(afterAdvance.get(methodId),undefined);
+      assert.equal(afterAdvance.get(methodId),0);
     }
     const amount=mixed?50:75;
     const payment=await auth(api.post(`/api/invoices/${invoiceId}/payments`)).send({
-      paymentMethodId:methodId,treasuryAccountId:source,amount,reference:`RECETTE-${code}`,idempotencyKey:randomUUID(),
+      paymentMethodId:methodId,treasuryAccountId:serviceAccount,amount,reference:`RECETTE-${code}`,idempotencyKey:randomUUID(),
     });
     assert.equal(payment.status,201,`${name}: ${payment.text}`);
     assert.equal(payment.body.balanceDue,0);
@@ -363,8 +392,8 @@ test('Transit Magasin : réservation concurrente, confirmation comptable unique 
     assert.equal(Number(pendingMovement.total),0,name);
     const confirmation=await auth(api.post(`/api/parts/transit/${moved.body.id}/confirm`));
     assert.equal(confirmation.status,200,confirmation.text);
-    const legs=await query<RowDataPacket[]>('SELECT account_id,direction,amount FROM treasury_movements WHERE transfer_id=? ORDER BY id',[confirmation.body.treasuryTransferId]);
-    assert.deepEqual(legs.map(row=>[String(row.account_id),row.direction,Number(row.amount)]),[[source,'OUT',amount],[accountId,'IN',amount]],name);
+    const legs=await query<RowDataPacket[]>("SELECT account_id,direction,amount FROM treasury_movements WHERE source_type='OPERATIONAL_TRANSFER' AND source_id=? ORDER BY id",[`PARTS:${moved.body.id}`]);
+    assert.deepEqual(legs.map(row=>[String(row.account_id),row.direction,Number(row.amount)]),[[serviceAccount,'OUT',amount],[accountId,'IN',amount]],name);
   }
 
   if(observed.size){

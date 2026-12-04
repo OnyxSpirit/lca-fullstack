@@ -60,6 +60,11 @@ export const InvoicePaymentForm: React.FC<{
       canCollect,
     );
   useEffect(() => {
+    const single=destinations.data?.items;
+    if(single?.length===1&&single[0]?.custody==='SERVICE'&&single[0].fundKind==='CASH')
+      setForm(current=>current.treasuryAccountId===single[0]!.id?current:{...current,treasuryAccountId:single[0]!.id});
+  },[destinations.data]);
+  useEffect(() => {
     if (open) setOpen(false);
   }, [agencyId]);
   const submit = async (event: React.FormEvent) => {
@@ -197,7 +202,7 @@ export const InvoicePaymentForm: React.FC<{
           </label>
           {form.paymentMethodId && (
             <label className="text-xs font-semibold">
-              Compte destinataire
+              {accounts[0]?.custody==='SERVICE'&&accounts[0]?.fundKind==='CASH'?'Caisse du service':'Compte destinataire'}
               <select
                 required
                 disabled={destinations.isLoading || !accounts.length}

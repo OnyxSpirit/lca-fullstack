@@ -25,10 +25,10 @@ const rows=async(sql:string,p:unknown[])=>(await query<RowDataPacket[]>(sql,p)).
 
 export async function treasuryReport(f:FinancialFilters){const s=scope('ta',f),c=currency('ta',f);return rows(`SELECT ta.currency_code currencyCode,
  COALESCE(SUM(CASE WHEN tm.status='POSTED' AND tm.value_date<? THEN IF(tm.direction='IN',tm.amount,-tm.amount) ELSE 0 END),0) openingBalance,
- COALESCE(SUM(CASE WHEN tm.status='POSTED' AND tm.value_date>=? AND tm.value_date<DATE_ADD(?,INTERVAL 1 DAY) AND tm.transfer_id IS NULL AND tm.direction='IN' THEN tm.amount ELSE 0 END),0) inflows,
- COALESCE(SUM(CASE WHEN tm.status='POSTED' AND tm.value_date>=? AND tm.value_date<DATE_ADD(?,INTERVAL 1 DAY) AND tm.transfer_id IS NULL AND tm.direction='OUT' THEN tm.amount ELSE 0 END),0) outflows,
- COALESCE(SUM(CASE WHEN tm.status='POSTED' AND tm.value_date>=? AND tm.value_date<DATE_ADD(?,INTERVAL 1 DAY) AND tm.transfer_id IS NOT NULL AND tm.direction='IN' THEN tm.amount ELSE 0 END),0) transferInflows,
- COALESCE(SUM(CASE WHEN tm.status='POSTED' AND tm.value_date>=? AND tm.value_date<DATE_ADD(?,INTERVAL 1 DAY) AND tm.transfer_id IS NOT NULL AND tm.direction='OUT' THEN tm.amount ELSE 0 END),0) transferOutflows,
+ COALESCE(SUM(CASE WHEN tm.status='POSTED' AND tm.value_date>=? AND tm.value_date<DATE_ADD(?,INTERVAL 1 DAY) AND tm.transfer_id IS NULL AND tm.source_type<>'OPERATIONAL_TRANSFER' AND tm.direction='IN' THEN tm.amount ELSE 0 END),0) inflows,
+ COALESCE(SUM(CASE WHEN tm.status='POSTED' AND tm.value_date>=? AND tm.value_date<DATE_ADD(?,INTERVAL 1 DAY) AND tm.transfer_id IS NULL AND tm.source_type<>'OPERATIONAL_TRANSFER' AND tm.direction='OUT' THEN tm.amount ELSE 0 END),0) outflows,
+ COALESCE(SUM(CASE WHEN tm.status='POSTED' AND tm.value_date>=? AND tm.value_date<DATE_ADD(?,INTERVAL 1 DAY) AND (tm.transfer_id IS NOT NULL OR tm.source_type='OPERATIONAL_TRANSFER') AND tm.direction='IN' THEN tm.amount ELSE 0 END),0) transferInflows,
+ COALESCE(SUM(CASE WHEN tm.status='POSTED' AND tm.value_date>=? AND tm.value_date<DATE_ADD(?,INTERVAL 1 DAY) AND (tm.transfer_id IS NOT NULL OR tm.source_type='OPERATIONAL_TRANSFER') AND tm.direction='OUT' THEN tm.amount ELSE 0 END),0) transferOutflows,
  COALESCE(SUM(CASE WHEN tm.status='POSTED' AND tm.value_date>=? AND tm.value_date<DATE_ADD(?,INTERVAL 1 DAY) AND tm.reversal_of_id IS NOT NULL AND tm.direction='IN' THEN tm.amount ELSE 0 END),0) reversalInflows,
  COALESCE(SUM(CASE WHEN tm.status='POSTED' AND tm.value_date>=? AND tm.value_date<DATE_ADD(?,INTERVAL 1 DAY) AND tm.reversal_of_id IS NOT NULL AND tm.direction='OUT' THEN tm.amount ELSE 0 END),0) reversalOutflows,
  COALESCE(SUM(CASE WHEN tm.status='POSTED' AND tm.value_date<=? THEN IF(tm.direction='IN',tm.amount,-tm.amount) ELSE 0 END),0) closingBalance

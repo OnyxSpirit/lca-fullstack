@@ -54,6 +54,7 @@ import { hrContributionRouter } from './modules/hr/hr-contribution.routes.js';
 import { hrLeaveRouter } from './modules/hr/hr-leave.routes.js';
 import { hrBonusRouter } from './modules/hr/hr-bonus.routes.js';
 import { treasuryRouter } from './modules/treasury/treasury.routes.js';
+import { operationalFinanceRouter } from './modules/treasury/operational-finance.routes.js';
 import { bankReconciliationRouter } from './modules/treasury/bank-reconciliation.routes.js';
 import { bankReconciliationAdvancedRouter } from './modules/treasury/bank-reconciliation-advanced.routes.js';
 import { vehicleReturnRouter } from './modules/vehicle-returns/vehicle-return.routes.js';
@@ -77,7 +78,7 @@ export function createApp() {
   for(const folder of ['avatars','vehicles'])app.use(`/uploads/${folder}`,express.static(path.join(publicUploadRoot,folder),{fallthrough:false,index:false}));
   app.get('/api/health',(_request,response)=>{response.json({status:'ok',service:'lca-backend-node'});});
   app.use('/api/auth',createAuthRouter());
-  app.use('/api',authenticate,enforceAgencyScope,agencyRbacRouter,twoFactorAdminRouter,fiscalRouter,stampLifecycleRouter,documentMarkRouter,officialDocumentRouter,activityRouter,userRouter,hrBonusRouter,hrLeaveRouter,hrContractRouter,hrContributionRouter,hrRemunerationRouter,hrProviderRemunerationRouter,hrProviderContractRouter,hrProviderRouter,hrRouter,bankReconciliationRouter,bankReconciliationAdvancedRouter,treasuryRouter,accountingRouter,accountingEntryRouter,accountingIntegrationRouter,accountingAdvancedRouter,settingRouter,documentRouter,customerRouter,crmRouter,notificationRouter,vehicleReturnRouter,commercialCatalogRouter,vehicleRouter,showroomRouter,quotationRouter,proformaRouter,saleRouter,deliveryChecklistRouter,deliveryServiceRouter,deliveryRouter,supplierFinanceRouter,directPartsPurchaseRouter,partSalesRouter,internalPartsLogisticsRouter,partsTransitRouter,partRouter,warrantyRouter,workshopVehicleRouter,savOperationsRouter,workshopRouter,billingRouter,financialDashboardRouter,financialReportRouter,extendedReportRouter,reportRouter,dashboardRouter,coreRouter);
+  app.use('/api',authenticate,enforceAgencyScope,agencyRbacRouter,twoFactorAdminRouter,fiscalRouter,stampLifecycleRouter,documentMarkRouter,officialDocumentRouter,activityRouter,userRouter,hrBonusRouter,hrLeaveRouter,hrContractRouter,hrContributionRouter,hrRemunerationRouter,hrProviderRouter,hrRouter,bankReconciliationRouter,bankReconciliationAdvancedRouter,treasuryRouter,operationalFinanceRouter,accountingRouter,accountingEntryRouter,accountingIntegrationRouter,accountingAdvancedRouter,settingRouter,documentRouter,customerRouter,crmRouter,notificationRouter,vehicleReturnRouter,commercialCatalogRouter,vehicleRouter,showroomRouter,quotationRouter,proformaRouter,saleRouter,deliveryChecklistRouter,deliveryServiceRouter,deliveryRouter,supplierFinanceRouter,directPartsPurchaseRouter,partSalesRouter,internalPartsLogisticsRouter,partsTransitRouter,partRouter,warrantyRouter,workshopVehicleRouter,savOperationsRouter,workshopRouter,billingRouter,financialDashboardRouter,financialReportRouter,extendedReportRouter,reportRouter,dashboardRouter,coreRouter);
   app.use(notFound);
   app.use(errorHandler);
   return app;

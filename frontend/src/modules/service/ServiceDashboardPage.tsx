@@ -43,7 +43,7 @@ export const ServiceDashboardPage: React.FC = () => {
   const canViewExternalCustomers=can('service.order.view')&&can('customers.view');
 
   const [isNewOrOpen, setIsNewOrOpen] = useState(false);
-  const [activeView,setActiveView]=useState<'diagnostics'|'quotes'|'orders'|'billing'|'transit'|'journal'|'reporting'|'external-customers'>('diagnostics');
+  const [activeView,setActiveView]=useState<'diagnostics'|'quotes'|'orders'|'billing'|'transit'|'journal'|'reporting'|'external-customers'>(()=>can('service.order.view')?'diagnostics':'transit');
   const [newOrderCustomerId,setNewOrderCustomerId]=useState<string|undefined>();
   useEffect(()=>{if(repairQuery.data&&repairQuery.data.page!==page)setPage(repairQuery.data.page)},[repairQuery.data,page]);
   useEffect(()=>{const section=searchParams.get('section');if(section&&['diagnostics','quotes','orders','billing','transit','journal','reporting','external-customers'].includes(section))setActiveView(section as typeof activeView)},[searchParams]);

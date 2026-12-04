@@ -87,6 +87,20 @@ export async function retireOperationalCashBox(c:PoolConnection,input:{agencyId:
   }else{
     if(box.is_active)throw new HttpError(409,'Désactivez la caisse avant son retrait');
     await c.execute('UPDATE operational_cash_boxes SET is_deleted=TRUE,deleted_by=?,deleted_at=NOW() WHERE id=?',[input.actorId,box.id]);
+    await c.execute('UPDATE treasury_accounts SET is_active=FALSE WHERE id=?',[accountId]);
   }
   return{id:String(box.id),status:input.action==='delete'?'Supprimée':'Inactive'};
+}
+
+export async function reactivateOperationalCashBox(c:PoolConnection,input:{agencyId:string;domain:OperationalDomain;boxId:string}){
+  await lockOperationalAgency(c,input.agencyId);
+  const box=await lockedBox(c,input.agencyId,input.domain,input.boxId),accountId=String(box.treasury_account_id);
+  if(box.is_active)throw new HttpError(409,'La caisse est déjà active');
+  if(Math.round((await operationalAccountBalance(c,accountId))*100)!==0)throw new HttpError(409,'Le solde de la caisse doit être exactement nul');
+  if(await pendingReturn(c,accountId))throw new HttpError(409,'Un transfert non clôturé peut encore restituer des fonds');
+  const [methods]=await c.execute<RowDataPacket[]>('SELECT payment_method_id FROM operational_cash_box_methods WHERE cash_box_id=? FOR SHARE',[box.id]);
+  if(!methods.length)throw new HttpError(409,'La caisse ne dispose d’aucun moyen de paiement');
+  await validateMethods(c,methods.map(row=>String(row.payment_method_id)));
+  await c.execute('UPDATE treasury_accounts SET is_active=TRUE WHERE id=?',[accountId]);
+  return{id:String(box.id),status:'Active'};
 }

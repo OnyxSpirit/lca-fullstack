@@ -29,7 +29,7 @@ for(const scenario of cases)test(`SAV de la réception à la restitution — ${s
   const actor=await createMysqlActor({label:'Logistique SAV fictive',agencyId:agency,permissions:[
     'document.signature.apply','stamp.use','parts.reservation.consume','parts.internal_request.view',
     'service.diagnostic.create','service.diagnostic.prepare','service.diagnostic.view','service.diagnostic.decide','service.tax.override','service.order.receive','service.order.advance','service.order.ready','service.order.assign_technician','workshop.plan','workshop.assign_technician','workshop.assign_bay','workshop.bay.manage','workshop.session.track','service.order.view','service.order.quality_control','service.order.handover','service.parts.receive','service.parts.return','service.order.invoice','billing.invoice.create','billing.invoice.issue',
-    'billing.invoice.view','billing.payment.view','billing.payment.collect','billing.payment.cancel','service.transit.view','service.transit.initiate','parts.transit.view','parts.transit.configure','parts.sale.create','service.journal.view','service.reporting.view',
+    'billing.invoice.view','billing.payment.view','billing.payment.collect','billing.payment.cancel','service.transit.view','service.transit.configure','service.transit.initiate','service.transit.confirm','parts.transit.view','parts.transit.configure','parts.sale.create','service.journal.view','service.reporting.view',
   ].map(code=>({code,scope:'AGENCY' as const}))});
   const initialStamp=await insert('INSERT INTO service_stamps(concession_id,agency_id,name,document_context,created_by) VALUES(?,?,?,?,?)',[concession,agency,'Cachet SAV de qualification','WORKSHOP_ESTIMATE',actor.userId]);
   await execute('INSERT INTO service_stamp_agencies(stamp_id,agency_id,created_by) VALUES(?,?,?)',[initialStamp,agency,actor.userId]);
@@ -348,52 +348,63 @@ for(const scenario of cases)test(`SAV de la réception à la restitution — ${s
   assert.deepEqual([Number(invoiceLine.quantity),Number(invoiceLine.unit_price)],[2,100]);
   const [sold]=await query<RowDataPacket[]>('SELECT COUNT(*) total FROM part_sales WHERE agency_id=?',[agency]);
   assert.equal(Number(sold.total),0);
-  const account=await insert(`INSERT INTO treasury_accounts(concession_id,agency_id,attachment_type,code,name,account_type,currency_code,created_by)
+  const centralAccount=await insert(`INSERT INTO treasury_accounts(concession_id,agency_id,attachment_type,code,name,account_type,currency_code,created_by)
     VALUES(?,?,'AGENCY',?,?,?, 'XAF',?)`,[concession,agency,`T${suffix}`,`Compte ${scenario.paymentLabel} fictif`,scenario.accountType,actor.userId]);
-  const method=await insert('INSERT INTO payment_methods(code,name) VALUES(?,?)',[`${scenario.accountType}_${suffix}`,`${scenario.paymentLabel} SAV ${suffix}`]);
+  const [activeMethod]=await query<RowDataPacket[]>('SELECT id,name FROM payment_methods WHERE code=? AND is_active=TRUE',
+    [scenario.accountType==='CASH'?'CASH':'BANK_TRANSFER']);
+  assert.ok(activeMethod,'moyen de paiement standard actif requis');
+  const method=String(activeMethod.id);
   await execute('INSERT INTO treasury_flow_configurations(concession_id,is_ready,activated_at,activated_by) VALUES(?,TRUE,NOW(),?)',
     [concession,actor.userId]);
   await execute(`INSERT INTO treasury_account_mappings(concession_id,agency_id,payment_method_id,treasury_account_id,created_by,updated_by)
-    VALUES(?,?,?,?,?,?)`,[concession,agency,method,account,actor.userId,actor.userId]);
+    VALUES(?,?,?,?,?,?)`,[concession,agency,method,centralAccount,actor.userId,actor.userId]);
+  const cashBox=await auth(api.post('/api/operational-finance/SAV/cash-boxes')).send({
+    name:`Caisse SAV ${scenario.paymentLabel} ${suffix}`,description:'Qualification multicaisse',paymentMethodIds:[method],isActive:true,
+  });
+  assert.equal(cashBox.status,201,cashBox.text);
+  const sourceAccount=String(cashBox.body.treasuryAccountId);
   const collect=(amount:number)=>auth(api.post(`/api/invoices/${issued[0].id}/payments`))
-    .send({paymentMethodId:method,treasuryAccountId:account,amount,idempotencyKey:randomUUID()});
+    .send({paymentMethodId:method,treasuryAccountId:sourceAccount,amount,reference:scenario.accountType==='BANK'?`VIR-${randomUUID()}`:undefined,idempotencyKey:randomUUID()});
   const requestTransfer=(amount:number)=>auth(api.post('/api/sav/transit')).send({
-    agencyId:agency,paymentMethodId:method,destinationAccountId:account,amount,idempotencyKey:randomUUID(),
+    agencyId:agency,paymentMethodId:method,sourceAccountId:sourceAccount,destinationAccountId:centralAccount,amount,idempotencyKey:randomUUID(),
   });
   const prepayment=await collect(100);
   assert.equal(prepayment.status,201,prepayment.text);
   const pending=await requestTransfer(100);
   assert.equal(pending.status,201,pending.text);
-  const cancelled=await auth(api.post(`/api/payments/${prepayment.body.id}/cancel`)).send({
+  const cancelPayment=()=>auth(api.post(`/api/payments/${prepayment.body.id}/cancel`)).send({
     reason:'Annulation de recette SAV',idempotencyKey:randomUUID(),
   });
+  const protectedPayment=await cancelPayment();
+  assert.equal(protectedPayment.status,409,protectedPayment.text);
+  const returned=await auth(api.post(`/api/sav/transit/${pending.body.id}/cancel`),accountingActor).send({reason:'Fonds restitués'});
+  assert.equal(returned.status,200,returned.text);
+  const cancelled=await cancelPayment();
   assert.equal(cancelled.status,201,cancelled.text);
   const stale=await auth(api.post(`/api/sav/transit/${pending.body.id}/decision`),accountingActor).send({decision:'CONFIRME'});
   assert.equal(stale.status,409,stale.text);
   assert.equal((await requestTransfer(1)).status,409);
-  assert.equal((await auth(api.post(`/api/sav/transit/${pending.body.id}/cancel`),accountingActor).send({reason:'Fonds annulés'})).status,200);
 
   const payment=await collect(finalTotal);
   assert.equal(payment.status,201,payment.text);
   assert.equal(payment.body.balanceDue,0);
-  const sav=await auth(api.get('/api/sav/transit'));
+  const sav=await auth(api.get('/api/operational-finance/SAV/cash-boxes'));
   assert.equal(sav.status,200,sav.text);
-  assert.equal(Number(sav.body.balances[0].available),finalTotal);
+  assert.equal(Number(sav.body.find((box:{id:string})=>box.id===cashBox.body.id)?.balance),finalTotal);
   const parts=await auth(api.get('/api/parts/transit'));
   assert.equal(parts.status,200,parts.text);
   assert.deepEqual(parts.body.balances,[]);
   const transfer=await requestTransfer(finalTotal);
   assert.equal(transfer.status,201,transfer.text);
-  const selfConfirmation=await auth(api.post(`/api/sav/transit/${transfer.body.id}/decision`)).send({decision:'CONFIRME'});
-  assert.equal(selfConfirmation.status,403,selfConfirmation.text);
-  const confirmed=await auth(api.post(`/api/sav/transit/${transfer.body.id}/decision`),accountingActor).send({decision:'CONFIRME'});
+  const confirmed=await auth(api.post(`/api/sav/transit/${transfer.body.id}/decision`)).send({decision:'CONFIRME'});
   assert.equal(confirmed.status,200,confirmed.text);
-  const reconciled=await auth(api.get('/api/sav/transit'));
+  const reconciled=await auth(api.get('/api/operational-finance/SAV/cash-boxes'));
   assert.equal(reconciled.status,200,reconciled.text);
-  assert.equal(Number(reconciled.body.balances[0].available),0);
-  assert.equal(Number(reconciled.body.balances[0].transferred),finalTotal);
-  const treasury=await query<RowDataPacket[]>('SELECT direction,amount FROM treasury_movements WHERE account_id=? ORDER BY id',[account]);
-  assert.deepEqual(treasury.map(row=>[row.direction,Number(row.amount)]),[['IN',100],['OUT',100],['IN',finalTotal]]);
+  assert.equal(Number(reconciled.body.find((box:{id:string})=>box.id===cashBox.body.id)?.balance),0);
+  const sourceMovements=await query<RowDataPacket[]>('SELECT direction,amount FROM treasury_movements WHERE account_id=? ORDER BY id',[sourceAccount]);
+  assert.deepEqual(sourceMovements.map(row=>[row.direction,Number(row.amount)]),[['IN',100],['OUT',100],['IN',100],['OUT',100],['IN',finalTotal],['OUT',finalTotal]]);
+  const centralMovements=await query<RowDataPacket[]>('SELECT direction,amount FROM treasury_movements WHERE account_id=? ORDER BY id',[centralAccount]);
+  assert.deepEqual(centralMovements.map(row=>[row.direction,Number(row.amount)]),[['IN',finalTotal]]);
   const handover=()=>auth(api.post(`/api/repair-orders/${order}/handover`)).send({customerName:'Client Fictif',mileageOut:1250});
   if(process.env.GED_STORAGE_DIR){
     const [stamp]=await query<RowDataPacket[]>('SELECT id FROM service_stamps WHERE agency_id=?',[agency]);
@@ -432,7 +443,7 @@ for(const scenario of cases)test(`SAV de la réception à la restitution — ${s
     ['billed','collected','receivables'].map(key=>Number(reporting.body.billing[key])),
     [finalTotal,finalTotal,0],
   );
-  assert.deepEqual(reporting.body.paymentMethods,[{method:`${scenario.paymentLabel} SAV ${suffix}`,amount:finalTotal}]);
+  assert.deepEqual(reporting.body.paymentMethods,[{method:String(activeMethod.name),amount:finalTotal}]);
   const confirmedJournal=await auth(api.get('/api/sav/journal')).query({type:'TRANSFERT_CONFIRME'});
   assert.equal(confirmedJournal.status,200,confirmedJournal.text);
   assert.equal(confirmedJournal.body.total,1);
@@ -442,7 +453,10 @@ for(const scenario of cases)test(`SAV de la réception à la restitution — ${s
   assert.equal(documentHash(quoteAfterHandover.body),quoteOnIssue.file_hash);
   if(process.env.GED_STORAGE_DIR){
     const suffixe= scenario.taxable ? '-tva' : '';
-    const configured=await post('/api/parts/transit/configuration',{},201);
+    const partsCashBox=await auth(api.post('/api/operational-finance/PARTS/cash-boxes')).send({
+      name:`Caisse Magasin ${scenario.paymentLabel} ${suffix}`,description:'Qualification multicaisse',paymentMethodIds:[method],isActive:true,
+    });
+    assert.equal(partsCashBox.status,201,partsCashBox.text);
     const saleInput={
       customerId:customer,taxMode:'EXEMPT',idempotencyKey:randomUUID(),
       items:[{partId:part,partStockId:stock,quantity:1}],
@@ -469,14 +483,15 @@ for(const scenario of cases)test(`SAV de la réception à la restitution — ${s
     const [afterReplay]=await query<RowDataPacket[]>('SELECT reserved_stock FROM part_stocks WHERE id=?',[stock]);
     assert.equal(Number(afterReplay.reserved_stock),Number(beforeSale.reserved_stock)+1);
     const partsPayment=await post(`/api/invoices/${sale.invoiceId}/payments`,{
-      paymentMethodId:method,treasuryAccountId:String(configured.id),amount:100,idempotencyKey:randomUUID(),
+      paymentMethodId:method,treasuryAccountId:String(partsCashBox.body.treasuryAccountId),amount:100,
+      reference:scenario.accountType==='BANK'?`VIR-MAG-${randomUUID()}`:undefined,idempotencyKey:randomUUID(),
     },201);
-    const partsAfter=await auth(api.get('/api/parts/transit'));
+    const partsAfter=await auth(api.get('/api/operational-finance/PARTS/cash-boxes'));
     assert.equal(partsAfter.status,200,partsAfter.text);
-    assert.equal(Number(partsAfter.body.balances[0].available),100);
-    const savAfter=await auth(api.get('/api/sav/transit'));
+    assert.equal(Number(partsAfter.body.find((box:{id:string})=>box.id===partsCashBox.body.id)?.balance),100);
+    const savAfter=await auth(api.get('/api/operational-finance/SAV/cash-boxes'));
     assert.equal(savAfter.status,200,savAfter.text);
-    assert.equal(Number(savAfter.body.balances[0].available),0);
+    assert.equal(Number(savAfter.body.find((box:{id:string})=>box.id===cashBox.body.id)?.balance),0);
     const documentReader=await createMysqlActor({
       label:'Lecteur des documents émis',agencyId:agency,
       permissions:['billing.invoice.view','billing.payment.view'].map(code=>({code,scope:'AGENCY' as const})),

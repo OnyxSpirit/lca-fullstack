@@ -434,7 +434,7 @@ export function DiagnosticsPanel({ mode = 'diagnostics', selectedId }: { mode?: 
               <p className="text-sm">Résultats : {detail.data.diagnostic_results || 'Non renseignés'}</p>
               <p className="text-sm">Cause : {({ CONFIRMED: 'Confirmée', SUSPECTED: 'Suspectée', UNDETERMINED: 'Indéterminée' } as Record<string, string>)[detail.data.cause_status ?? 'UNDETERMINED']} — {detail.data.cause_details}</p>
               <p className="text-sm">Conclusion : {detail.data.diagnosis_summary}</p>
-              <p className="text-sm">Préconisations : {detail.data.recommendations || 'Aucune'}</p>
+              <p className="text-sm">Préconisations : {detail.data.recommendations || (detail.data.structuredRecommendations?.length ? `${detail.data.structuredRecommendations.length} préconisation(s) structurée(s)` : 'Aucune')}</p>
               {detail.data.structuredRecommendations?.map(rec => <p key={rec.id} className="text-sm">{rec.kind === 'PART' ? 'Pièce' : rec.kind === 'LABOR' ? 'Prestation' : 'Note'} : {rec.description}{rec.quantity ? ` · ${rec.quantity}` : ''}</p>)}
               <p className="text-sm">Observations : {detail.data.technical_observations || 'Aucune'}</p>
             </Card>}
@@ -465,7 +465,7 @@ export function DiagnosticsPanel({ mode = 'diagnostics', selectedId }: { mode?: 
             </div>}
             {detail.data.active_step === 'D04' && can('service.diagnostic.prepare') && <Card>
               <h2 className="font-semibold">D04 — Préparer le chiffrage de réparation</h2>
-              <p className="text-xs text-slate-600">Préconisations du diagnostic : {detail.data.recommendations || 'Aucune préconisation saisie'}</p>
+              <p className="text-xs text-slate-600">Préconisations du diagnostic : {detail.data.recommendations || (detail.data.structuredRecommendations?.length ? `${detail.data.structuredRecommendations.length} préconisation(s) structurée(s)` : 'Aucune préconisation saisie')}</p>
               {laborRates.isError && <p role="alert" className="text-xs text-red-700">Chargement des barèmes impossible.</p>}
               {detail.data.structuredRecommendations?.map(rec => <div key={rec.id} className="mt-2 flex items-center justify-between rounded border p-2 text-xs"><span>{rec.kind === 'PART' ? 'Pièce' : rec.kind === 'LABOR' ? 'Prestation' : 'Note'} · {rec.description} {rec.quantity ? `· ${rec.quantity}` : ''}</span>{rec.kind === 'NOTE' ? <span>À chiffrer manuellement si nécessaire</span> : <Button size="xs" variant="outline" disabled={run.isPending || detail.data?.items?.some(item => String(item.recommendation_id) === rec.id)} onClick={() => void action(() => run.mutateAsync({ path: `/service-diagnostics/${selected}/recommendations/${rec.id}/quote` }), 'Préconisation chiffrée')}>{detail.data?.items?.some(item => String(item.recommendation_id) === rec.id) ? 'Déjà chiffrée' : 'Reprendre au chiffrage'}</Button>}</div>)}
               <div className="mt-3 grid gap-2 sm:grid-cols-3">

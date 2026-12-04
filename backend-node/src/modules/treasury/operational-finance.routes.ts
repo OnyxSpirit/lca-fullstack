@@ -14,7 +14,7 @@ import {documentMultipart,type MultipartRequest} from '../documents/document-mul
 import {documentHash,storeDocument,validateDocumentFile} from '../documents/document-storage.js';
 import {pageMeta,paged,standardPageRequest} from '../../shared/pagination.js';
 import {financialEventLabel,financialDirectionLabel} from '../../shared/business-labels.js';
-import {createOperationalCashBox,listOperationalCashBoxes,retireOperationalCashBox,updateOperationalCashBox} from './operational-cash-boxes.service.js';
+import {createOperationalCashBox,listOperationalCashBoxes,reactivateOperationalCashBox,retireOperationalCashBox,updateOperationalCashBox} from './operational-cash-boxes.service.js';
 
 export const operationalFinanceRouter=Router();
 const id=(value:unknown)=>{const result=String(value??'');if(!/^[1-9]\d*$/.test(result))throw new HttpError(400,'Identifiant invalide');return result};
@@ -60,6 +60,14 @@ for(const action of ['deactivate','delete'] as const)operationalFinanceRouter.po
     return retired;
   }));
 }));
+operationalFinanceRouter.post('/operational-finance/:domain/cash-boxes/:id/reactivate',requireAnyAgencyPermission(['service.transit.cash.retire','parts.transit.cash.retire']),asyncHandler(async(r,res)=>{
+  const domain=domainFor(r),agencyId=agencyFor(r,cashRetirePermission(domain)),boxId=id(r.params.id);
+  res.json(await withCurrentAgencyAuthorizationRetry(r,async c=>{
+    const result=await reactivateOperationalCashBox(c,{agencyId,domain,boxId});
+    await writeAudit(c,r,{module:domain==='SAV'?'service':'parts',entityType:'operational_cash_box',entityId:boxId,action:'operational.cash_box.reactivated',newValues:{agencyId,domain,status:result.status},context:{mode:'EXPLICIT',agencyId}});
+    return result;
+  }));
+}));
 
 operationalFinanceRouter.post('/sav/transit/configuration',requireAgencyPermission('service.transit.configure'),asyncHandler(async(r,res)=>{
   const agencyId=agencyFor(r,'service.transit.configure');
@@ -73,9 +81,15 @@ operationalFinanceRouter.post('/sav/transit/configuration',requireAgencyPermissi
 
 operationalFinanceRouter.get('/sav/internal-invoices',requireAgencyPermission('service.transit.view'),asyncHandler(async(r,res)=>{
   const agencyId=agencyFor(r,'service.transit.view');
+  const paginated=r.query.page!==undefined||r.query.pageSize!==undefined;
+  const page=Number(r.query.page??1),pageSize=Number(r.query.pageSize??10);
+  if(paginated&&(!Number.isSafeInteger(page)||page<1||![10,20,50,100].includes(pageSize)))throw new HttpError(400,'Pagination des factures internes invalide');
+  const [count]=paginated?await query<RowDataPacket[]>('SELECT COUNT(*) total FROM sav_parts_internal_invoices WHERE agency_id=?',[agencyId]):[{total:0}];
+  const total=Number(count.total),totalPages=Math.max(1,Math.ceil(total/pageSize)),currentPage=Math.min(page,totalPages);
   const rows=await query<RowDataPacket[]>(`SELECT i.id,i.invoice_number invoiceNumber,i.repair_order_id repairOrderId,ro.order_number orderNumber,i.status,i.total_ht totalHT,i.amount_paid amountPaid,i.balance_due balanceDue,i.issued_at issuedAt
-    FROM sav_parts_internal_invoices i JOIN repair_orders ro ON ro.id=i.repair_order_id WHERE i.agency_id=? ORDER BY i.created_at DESC,i.id DESC LIMIT 100`,[agencyId]);
-  res.json(rows.map(row=>({...row,id:String(row.id),repairOrderId:String(row.repairOrderId)})));
+    FROM sav_parts_internal_invoices i JOIN repair_orders ro ON ro.id=i.repair_order_id WHERE i.agency_id=? ORDER BY i.created_at DESC,i.id DESC LIMIT ? OFFSET ?`,[agencyId,paginated?pageSize:100,paginated?(currentPage-1)*pageSize:0]);
+  const items=rows.map(row=>({...row,id:String(row.id),repairOrderId:String(row.repairOrderId)}));
+  res.json(paginated?{items,page:currentPage,pageSize,total,totalPages}:items);
 }));
 operationalFinanceRouter.get('/sav/internal-invoices/payment-destinations',requireAgencyPermission('service.transit.internal_pay'),asyncHandler(async(r,res)=>{
   const agencyId=agencyFor(r,'service.transit.internal_pay');

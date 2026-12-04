@@ -1537,7 +1537,7 @@ workshopRouter.patch(
   asyncHandler(async (r,res)=>{
     const id=idOf(r.params.id),reservation=idOf(r.params.reservationId),status=txt(r.body.status,"Statut",20,true)!;
     if(!["consumed","released"].includes(status)) throw new HttpError(400,"Action de réservation invalide");
-    const ro=scopedPartsOrder(r);ensureWritable(ro,['diagnosis','waiting_approval','in_progress']);
+    const ro=scopedPartsOrder(r);if(status==='consumed'&&ro.status==='received')throw new HttpError(409,"Démarrez les travaux de l'ordre de réparation avant d'enregistrer la consommation des pièces");ensureWritable(ro,['diagnosis','waiting_approval','in_progress']);
     const businessConfig=await getEffectiveBusinessSettings(String(ro.agency_id));
     const changed=await workshopTransaction(r,async c=>{
       const[lockedOrders]=await c.execute<RowDataPacket[]>('SELECT status FROM repair_orders WHERE id=? FOR UPDATE',[id]);if(!['diagnosis','waiting_approval','in_progress'].includes(String(lockedOrders[0]?.status)))throw new HttpError(409,'Les mouvements de réservation sont gelés pour cet OR');

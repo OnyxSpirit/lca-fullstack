@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
 import test from 'node:test';
 import mysql,{type RowDataPacket} from 'mysql2/promise';
-import {createOperationalCashBox,listOperationalCashBoxes,retireOperationalCashBox,updateOperationalCashBox} from '../src/modules/treasury/operational-cash-boxes.service.js';
+import {createOperationalCashBox,listOperationalCashBoxes,reactivateOperationalCashBox,retireOperationalCashBox,updateOperationalCashBox} from '../src/modules/treasury/operational-cash-boxes.service.js';
 import {operationalPaymentDestination} from '../src/modules/treasury/operational-finance.service.js';
 import {postMovement} from '../src/modules/treasury/treasury.service.js';
 
@@ -38,7 +38,17 @@ test('caisses SAV et Magasin : pluralité, moyens, soldes, retrait et isolation 
     await movement(first.treasuryAccountId,'OUT',100);
     await assert.rejects(()=>retireOperationalCashBox(c,{agencyId,domain:'SAV',boxId:first.id,actorId,action:'delete'}),/Désactivez/);
     await retireOperationalCashBox(c,{agencyId,domain:'SAV',boxId:first.id,actorId,action:'deactivate'});
+    const [beforeReactivation]=await c.execute<RowDataPacket[]>('SELECT COUNT(*) total FROM treasury_movements WHERE account_id=?',[first.treasuryAccountId]);
+    await reactivateOperationalCashBox(c,{agencyId,domain:'SAV',boxId:first.id});
+    const reactivated=(await listOperationalCashBoxes(c,agencyId,'SAV')).find(box=>box.id===first.id);
+    assert.equal(reactivated?.isActive,true);
+    assert.equal(reactivated?.methods.length,2);
+    await assert.rejects(()=>reactivateOperationalCashBox(c,{agencyId,domain:'SAV',boxId:first.id}),/déjà active/);
+    const [afterReactivation]=await c.execute<RowDataPacket[]>('SELECT COUNT(*) total FROM treasury_movements WHERE account_id=?',[first.treasuryAccountId]);
+    assert.equal(Number(afterReactivation[0]?.total),Number(beforeReactivation[0]?.total),'la réactivation ne crée aucun mouvement');
+    await retireOperationalCashBox(c,{agencyId,domain:'SAV',boxId:first.id,actorId,action:'deactivate'});
     await retireOperationalCashBox(c,{agencyId,domain:'SAV',boxId:first.id,actorId,action:'delete'});
+    await assert.rejects(()=>reactivateOperationalCashBox(c,{agencyId,domain:'SAV',boxId:first.id}),/introuvable/);
     const deleted=(await listOperationalCashBoxes(c,agencyId,'SAV')).find(box=>box.id===first.id);
     assert.equal(deleted?.isDeleted,true);
     assert.equal(deleted?.balance,0);

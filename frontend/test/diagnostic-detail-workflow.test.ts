@@ -64,5 +64,13 @@ test('page dédiée : les résumés D01/D02 restent visibles et le brouillon D03
   cleanup();client.clear();
 });
 
+test('bilan : les préconisations structurées sont visibles même sans texte libre',async()=>{
+  diagnostic={...original,active_step:'D04',diagnosis_summary:'Réparation nécessaire',structuredRecommendations:[{id:'7',kind:'PART',description:'Remplacer la courroie',quantity:1}]};
+  const{screen,cleanup,client}=await renderDiagnostic();
+  assert.ok(await screen.findByText('Préconisations : 1 préconisation(s) structurée(s)'));
+  assert.ok(screen.getByText('Pièce : Remplacer la courroie · 1'));
+  cleanup();client.clear();
+});
+
 afterEach(async()=>{const{useUiStore}=await import('../src/stores/uiStore.js');useUiStore.setState({toasts:[]})});
 after(()=>dom.window.close());

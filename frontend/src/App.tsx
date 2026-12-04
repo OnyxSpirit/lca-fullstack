@@ -74,6 +74,7 @@ function ModuleGuard({module,children}:{module:ModuleKey;children:React.ReactNod
     : can(MODULE_PERMISSION[module]));
   return allowed?<>{children}</>:<AccessDeniedPage/>;
 }
+function TransitModuleGuard({module,transitPermission,children}:{module:'service'|'parts';transitPermission:string;children:React.ReactNode}){const allowed=useAuthStore(state=>state.can(MODULE_PERMISSION[module])||state.can(transitPermission));return allowed?<>{children}</>:<AccessDeniedPage/>}
 function PermissionGuard({permission,children}:{permission:string;children:React.ReactNode}){const allowed=useAuthStore(state=>state.can(permission));return allowed?<>{children}</>:<AccessDeniedPage/>}
 function SecurityCenterGuard({children}:{children:React.ReactNode}){const allowed=useAuthStore(state=>SECURITY_CENTER_PERMISSIONS.some(state.can));return allowed?<>{children}</>:<AccessDeniedPage/>}
 function UsersRbacGuard({children}:{children:React.ReactNode}){const allowed=useAuthStore(({can})=>can('users.view')||can('roles.view')||SECURITY_CENTER_PERMISSIONS.some(can));return allowed?<>{children}</>:<AccessDeniedPage/>}
@@ -105,12 +106,12 @@ export default function App() {
           <Route path="vehicle-returns/:id" element={<ModuleGuard module="deliveries">{lazyPage(<VehicleReturnPage />)}</ModuleGuard>} />
           <Route path="customers" element={<ModuleGuard module="customers">{lazyPage(<CustomersListPage />)}</ModuleGuard>} />
           <Route path="customers/:id" element={<ModuleGuard module="customers">{lazyPage(<CustomerDetailPage />)}</ModuleGuard>} />
-          <Route path="service" element={<ModuleGuard module="service">{lazyPage(<ServiceDashboardPage />)}</ModuleGuard>} />
+          <Route path="service" element={<TransitModuleGuard module="service" transitPermission="service.transit.view">{lazyPage(<ServiceDashboardPage />)}</TransitModuleGuard>} />
           <Route path="service/transit" element={<PermissionGuard permission="service.transit.view">{lazyPage(<SavTransitSection />)}</PermissionGuard>} />
           <Route path="service/repair-orders/:id" element={<ModuleGuard module="service">{lazyPage(<RepairOrderDetailPage />)}</ModuleGuard>} />
           <Route path="service/diagnostics/:id" element={<ModuleGuard module="service">{lazyPage(<DiagnosticDetailPage />)}</ModuleGuard>} />
           <Route path="workshop" element={<Navigate to="/service" replace />} />
-          <Route path="parts" element={<ModuleGuard module="parts">{lazyPage(<SparePartsPage />)}</ModuleGuard>} />
+          <Route path="parts" element={<TransitModuleGuard module="parts" transitPermission="parts.transit.view">{lazyPage(<SparePartsPage />)}</TransitModuleGuard>} />
           <Route path="parts/transit" element={<PermissionGuard permission="parts.transit.view">{lazyPage(<PartsTransitSection />)}</PermissionGuard>} />
           <Route path="parts/repair-orders" element={<ModuleGuard module="parts">{lazyPage(<PartsWorkQueuePage />)}</ModuleGuard>} />
           <Route path="parts/repair-orders/:id" element={<ModuleGuard module="parts">{lazyPage(<PartsWorkQueuePage />)}</ModuleGuard>} />

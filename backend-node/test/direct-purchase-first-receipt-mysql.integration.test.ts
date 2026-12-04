@@ -130,29 +130,25 @@ test('achat direct sur stock neuf, concurrence, reliquat et rollback',{skip:!ena
      const reader=await createMysqlActor({label:'Lecteur inventaire',agencyId:agency,
        permissions:[{code:'parts.inventory.view',scope:'AGENCY'},{code:'stamp.use',scope:'AGENCY'}]});
      await execute('INSERT INTO service_stamp_role_authorizations(stamp_id,role_id,created_by) VALUES(?,?,?)',[stamp,reader.roleId,actor.userId]);
-     const catalogue=await auth(http.get('/api/document-marks/policy-signers'));
-     assert.equal(catalogue.status,200,catalogue.text);
-     assert.ok(catalogue.body.some((candidate:{id:string})=>candidate.id===actor.userId));
-     assert.ok(!catalogue.body.some((candidate:{id:string})=>candidate.id===reader.userId));
+     await execute("UPDATE document_mark_policies SET designated_signer_user_id=? WHERE agency_id=? AND document_type='PARTS_INVENTORY'",[actor.userId,agency]);
      const readPdf=()=>http.get('/api/parts-inventory/export-filtered/pdf').set('Authorization',`Bearer ${reader.accessToken}`).query(filters);
-     assert.equal((await readPdf()).status,409);
-     const policy=(signerId:string)=>auth(http.put('/api/document-marks/policies/PARTS_INVENTORY')).send({
-       signatureRequired:true,stampRequired:true,defaultStampId:stamp,designatedSignerId:signerId,
-     });
-     assert.equal((await policy(isolatedActor.userId)).status,403);
-     assert.equal((await policy(reader.userId)).status,400);
-     const configured=await policy(actor.userId);
+     assert.equal((await readPdf()).status,409,'L’ancienne désignation ne doit plus autoriser la signature d’un tiers');
+     const oldSelection=await auth(http.put('/api/document-marks/policies/PARTS_INVENTORY')).send({signatureRequired:true,stampRequired:true,defaultStampId:stamp,designatedSignerId:actor.userId});
+     assert.equal(oldSelection.status,400,oldSelection.text);
+     const configured=await auth(http.put('/api/document-marks/policies/PARTS_INVENTORY')).send({signatureRequired:true,stampRequired:true,defaultStampId:stamp});
      assert.equal(configured.status,200,configured.text);
-     assert.equal(configured.body.designated_signer_user_id,actor.userId);
-     const delegated=await readPdf();
-     assert.equal(delegated.status,200,delegated.text);
-     assert.ok((delegated.body.toString('latin1').match(/\/Subtype \/Image/g)??[]).length>=2);
-     await execute('DELETE FROM role_permissions WHERE role_id=? AND permission_id=(SELECT id FROM permissions WHERE code=?)',
-       [actor.roleId,'document.signature.apply']);
+     assert.equal(Object.hasOwn(configured.body,'designated_signer_user_id'),false);
+     const [legacy]=await query<RowDataPacket[]>("SELECT designated_signer_user_id FROM document_mark_policies WHERE agency_id=? AND document_type='PARTS_INVENTORY'",[agency]);
+     assert.equal(String(legacy.designated_signer_user_id),actor.userId,'La valeur historique est préservée en base mais neutralisée');
+     await execute("INSERT INTO role_permissions(role_id,permission_id,scope) SELECT ?,id,'AGENCY' FROM permissions WHERE code='document.signature.apply'",[reader.roleId]);
+     await execute("INSERT INTO user_signature_versions(user_id,version,file_url,mime_type,file_size,file_hash,created_by) VALUES(?,1,?,'image/png',?,?,?)",[reader.userId,...signature,reader.userId]);
+     const signedByReader=await readPdf();
+     assert.equal(signedByReader.status,200,signedByReader.text);
+     assert.ok((signedByReader.body.toString('latin1').match(/\/Subtype \/Image/g)??[]).length>=2);
+     await execute('DELETE FROM role_permissions WHERE role_id=? AND permission_id=(SELECT id FROM permissions WHERE code=?)',[reader.roleId,'document.signature.apply']);
      assert.equal((await readPdf()).status,409);
-     await execute("INSERT INTO role_permissions(role_id,permission_id,scope) SELECT ?,id,'AGENCY' FROM permissions WHERE code='document.signature.apply'",
-       [actor.roleId]);
-     if(process.env.MAG_COR_PROOF_DIR)await writeFile(join(process.env.MAG_COR_PROOF_DIR,'inventaire-signataire-designe.pdf'),delegated.body);
+     await execute("INSERT INTO role_permissions(role_id,permission_id,scope) SELECT ?,id,'AGENCY' FROM permissions WHERE code='document.signature.apply'",[reader.roleId]);
+     if(process.env.MAG_COR_PROOF_DIR)await writeFile(join(process.env.MAG_COR_PROOF_DIR,'inventaire-signataire-automatique.pdf'),signedByReader.body);
      const secondStamp=await insert("INSERT INTO service_stamps(concession_id,agency_id,name,document_context,created_by) VALUES(?,?,?,'PARTS_INVENTORY',?)",[concession,agency,'Second cachet fictif',actor.userId]);
      await execute('INSERT INTO service_stamp_agencies(stamp_id,agency_id,created_by) VALUES(?,?,?)',[secondStamp,agency,actor.userId]);
      await execute("INSERT INTO service_stamp_document_types(stamp_id,document_type,created_by) VALUES(?,'PARTS_INVENTORY',?)",[secondStamp,actor.userId]);
@@ -165,9 +161,6 @@ test('achat direct sur stock neuf, concurrence, reliquat et rollback',{skip:!ena
      assert.deepEqual(selection.body.details.stamps.map((candidate:{id:string})=>candidate.id),[stamp,secondStamp]);
      assert.equal((await readPdf().query({stampId:secondStamp})).status,200);
      assert.equal((await readPdf().query({stampId:'999999999999'})).status,403);
-     const cleared=await policy('');
-     assert.equal(cleared.status,200,cleared.text);
-     assert.equal(cleared.body.designated_signer_user_id,null);
    }
    const foreignCsv=await http.get('/api/parts-inventory/export-filtered/csv')
      .set('Authorization',`Bearer ${isolatedActor.accessToken}`).query({...filters,agencyId:agency});

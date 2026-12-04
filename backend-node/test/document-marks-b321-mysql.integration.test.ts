@@ -78,7 +78,7 @@ test('B3.2.1 persistance multi-documents, HTTP, audit et RBAC sur MySQL 8.4', { 
   assert.equal(secondRead.status, 200, secondRead.text);
   assert.deepEqual(new Set(secondRead.body.find((stamp: any) => String(stamp.id) === stampId).documentContexts), new Set(['INVOICE','DELIVERY_REPORT']));
 
-  const unsupported = await auth(admin.accessToken, api.patch(`/api/document-marks/stamps/${stampId}/document-types`)).send({ documentContexts: ['REPAIR_ORDER'] });
+  const unsupported = await auth(admin.accessToken, api.patch(`/api/document-marks/stamps/${stampId}/document-types`)).send({ documentContexts: ['EMPLOYEE_RECORD'] });
   assert.equal(unsupported.status, 400, unsupported.text);
   assert.equal(Number((await query<RowDataPacket[]>('SELECT COUNT(*) total FROM service_stamp_document_types WHERE stamp_id=?', [stampId]))[0]!.total), 2);
   const explicitWorkflow = await auth(admin.accessToken, api.put('/api/document-marks/policies/DELIVERY_REPORT')).send({ agencyId: admin.agencyId, signatureRequired: true, stampRequired: true, missingMarkBehavior: 'BLOCK', isActive: true });

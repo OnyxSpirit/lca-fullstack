@@ -13,12 +13,8 @@ export async function resolveDocumentMarks(input:{documentType:string;agencyId:s
  if(!policy)return null;
 
  const {roles,permissions}=await resolveAgencyActorAuthority(input.actorId,input.agencyId,connection);
- const signatoryId=policy.designated_signer_user_id?String(policy.designated_signer_user_id):input.actorId;
- const signatoryPermissions=signatoryId===input.actorId?permissions:
-   await resolveAgencyActorAuthority(signatoryId,input.agencyId,connection)
-     .then(authority=>authority.permissions)
-     .catch(error=>{if(error instanceof HttpError&&error.status===403)return null;throw error});
- const signatureScope=signatoryPermissions?.get('document.signature.apply'),stampScope=permissions.get('stamp.use');
+ const signatoryId=input.actorId;
+ const signatureScope=permissions.get('document.signature.apply'),stampScope=permissions.get('stamp.use');
  let signature:RowDataPacket|undefined;
  if(policy.signature_required&&signatureScope)signature=(await rows(connection,`SELECT s.*,CONCAT_WS(' ',u.first_name,u.last_name) identity,
    COALESCE(NULLIF(u.job_title,''),NULLIF(ep.position_title,'')) signer_function

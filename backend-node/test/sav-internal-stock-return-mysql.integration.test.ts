@@ -502,6 +502,29 @@ for(const scenario of cases)test(`SAV de la réception à la restitution — ${s
       assert.equal(denied.status,403,denied.text);
       if(process.env.MAG_COR_PROOF_DIR)await writeFile(join(process.env.MAG_COR_PROOF_DIR,file),pdf);
     }
+    const savReader=await createMysqlActor({label:'Lecteur facturation SAV',agencyId:agency,permissions:[{code:'service.billing.view',scope:'AGENCY'}]});
+    const list=await auth(api.get('/api/sav/invoices').query({page:1,pageSize:10}),savReader);
+    assert.equal(list.status,200,list.text);
+    assert.ok(list.body.items.some((item:{id:string})=>item.id===String(issued[0].id)));
+    assert.equal((await auth(api.get(`/api/invoices/${issued[0].id}/pdf`),savReader)).status,403);
+    assert.equal((await auth(api.get(`/api/sav/invoices/${issued[0].id}/pdf`),warehouseActor)).status,403);
+    const [beforePdf]=await query<RowDataPacket[]>('SELECT COUNT(*) documents FROM documents WHERE source_key=?',[`invoice:${issued[0].id}:issued:v2`]);
+    const [invoiceBefore]=await query<RowDataPacket[]>('SELECT status,total,amount_paid,balance_due FROM invoices WHERE id=?',[issued[0].id]);
+    const savPdf=await auth(api.get(`/api/sav/invoices/${issued[0].id}/pdf`),savReader).buffer(true).parse((stream,done)=>{const chunks:Buffer[]=[];stream.on('data',(chunk:Buffer)=>chunks.push(chunk));stream.on('end',()=>done(null,Buffer.concat(chunks)));stream.on('error',done)});
+    assert.equal(savPdf.status,200,savPdf.text);
+    assert.match(String(savPdf.headers['content-disposition']),/inline; filename="facture-sav-/);
+    const [issuedArchive]=await query<RowDataPacket[]>('SELECT file_url,file_hash FROM documents WHERE source_key=?',[`invoice:${issued[0].id}:issued:v2`]);
+    assert.deepEqual(savPdf.body,await readDocumentFile(issuedArchive.file_url,issuedArchive.file_hash));
+    const [afterPdf]=await query<RowDataPacket[]>('SELECT COUNT(*) documents FROM documents WHERE source_key=?',[`invoice:${issued[0].id}:issued:v2`]);
+    const [invoiceAfter]=await query<RowDataPacket[]>('SELECT status,total,amount_paid,balance_due FROM invoices WHERE id=?',[issued[0].id]);
+    assert.equal(Number(afterPdf.documents),Number(beforePdf.documents));
+    assert.deepEqual(invoiceAfter,invoiceBefore);
+    const partsDenied=await auth(api.get(`/api/sav/invoices/${sale.invoiceId}/pdf`),savReader);
+    assert.equal(partsDenied.status,404);
+    const foreignAgency=await insert('INSERT INTO agencies(concession_id,code,name) VALUES(?,?,?)',[concession,`RF${suffix}`,'Agence étrangère fictive']);
+    const foreignReader=await createMysqlActor({label:'Lecteur SAV autre agence',agencyId:foreignAgency,permissions:[{code:'service.billing.view',scope:'AGENCY'}]});
+    assert.equal((await auth(api.get(`/api/sav/invoices/${issued[0].id}/pdf`),foreignReader)).status,404);
+    assert.equal((await auth(api.get('/api/sav/invoices').query({page:1,pageSize:10}),foreignReader)).body.total,0);
   }
   const [requestReference]=await query<RowDataPacket[]>('SELECT request_number FROM sav_part_requests WHERE id=?',[need]);
   const [invoiceReference]=await query<RowDataPacket[]>('SELECT invoice_number FROM invoices WHERE id=?',[issued[0].id]);

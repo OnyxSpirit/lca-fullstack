@@ -8,7 +8,9 @@ import{formatCurrency,formatDate,formatDateTime}from'../../lib/utils';
 import{apiDownload,apiRequest}from'../../services/apiClient';
 import{useAuthStore}from'../../stores/authStore';
 import{useUiStore}from'../../stores/uiStore';
-import{useInvoicesPageQuery}from'../../api/erpHooks';
+import{erpKeys}from'../../api/erpHooks';
+import{invoiceStatusFromDb}from'../../services/mysqlStatusMap';
+import{openOfficialPdf}from'../../services/businessPdf';
 import{InvoicePaymentForm}from'../billing/InvoicePaymentComponents';
 import{generateUuid}from'../../lib/uuid';
 import{promptAction}from'../../components/ui/BusinessDialog';
@@ -19,14 +21,17 @@ const field='rounded-lg border border-slate-300 bg-white p-2 text-xs';
 const sessionEnabled=()=>Boolean(localStorage.getItem('lca-access-token'));
 const ErrorBox=({error}:{error:unknown})=><p className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error instanceof Error?error.message:'Erreur API'}</p>;
 
+type SavInvoiceRow={id:string;invoiceNumber:string;issueDate:string;total:number;amountPaid:number;balanceDue:number;status:string;currencyCode:string;agencyId:string;repairOrderId:string;repairOrderNumber:string;customerName:string};
+type SavInvoicePage={items:SavInvoiceRow[];page:number;pageSize:number;total:number;totalPages:number};
 export const SavBillingSection=()=>{
- const can=useAuthStore(s=>s.can),navigate=useNavigate(),[search,setSearch]=useState(''),[status,setStatus]=useState(''),[page,setPage]=useState(1),[pageSize,setPageSize]=useState(10);
- const query=useInvoicesPageQuery({type:'workshop',search,status,page,pageSize},can('service.billing.view')),invoices=query.data?.items??[];
+ const can=useAuthStore(s=>s.can),agencyId=useAuthStore(s=>s.currentAgency?.id),toast=useUiStore(s=>s.addToast),navigate=useNavigate(),[search,setSearch]=useState(''),[status,setStatus]=useState(''),[page,setPage]=useState(1),[pageSize,setPageSize]=useState(10);
+ const query=useQuery({queryKey:[...erpKeys.invoices,'sav',agencyId,search,status,page,pageSize],queryFn:async()=>{const params=new URLSearchParams({search,status,page:String(page),pageSize:String(pageSize)}),data=await apiRequest<SavInvoicePage>(`/sav/invoices?${params}`);return {...data,items:data.items.map(row=>({id:row.id,invoiceNumber:row.invoiceNumber,issueDate:row.issueDate,relatedDocNumber:row.repairOrderNumber,repairOrderId:row.repairOrderId,customerName:row.customerName,amountTTC:row.total,paidAmountTTC:row.amountPaid,remainingAmountTTC:row.balanceDue,currencyCode:row.currencyCode,status:invoiceStatusFromDb[row.status as keyof typeof invoiceStatusFromDb]??row.status}))}},enabled:sessionEnabled()&&can('service.billing.view')}),invoices=query.data?.items??[];
+ const viewInvoice=(invoiceId:string)=>void openOfficialPdf(`/sav/invoices/${encodeURIComponent(invoiceId)}/pdf`).catch(error=>toast({type:'error',title:'Document indisponible',description:error instanceof Error?error.message:'Erreur API'}));
  return <div className="space-y-4">
   <div className="flex flex-wrap gap-2"><input className={`${field} min-w-64 flex-1`} placeholder="Facture, OR ou client" value={search} onChange={e=>{setPage(1);setSearch(e.target.value)}}/><select className={field} value={status} onChange={e=>{setPage(1);setStatus(e.target.value)}}><option value="">Tous les états</option><option value="issued">À régler</option><option value="partially_paid">Partiellement réglée</option><option value="paid">Réglée</option><option value="overdue">Échue</option></select></div>
   {query.isError&&<ErrorBox error={query.error}/>}<Card padding="none"><div className="overflow-x-auto"><table className="w-full min-w-[920px] text-xs"><thead className="bg-slate-50 text-left"><tr><th className="p-3">Facture</th><th>OR</th><th>Client</th><th>Total</th><th>Encaissé</th><th>Solde</th><th>État</th><th>Actions</th></tr></thead><tbody>
    {query.isLoading&&<TableEmptyState colSpan={8} message="Chargement des factures SAV…" isLoading/>}{!query.isLoading&&!invoices.length&&<TableEmptyState colSpan={8} message="Aucune facture SAV"/>}
-   {invoices.map(invoice=><tr className="border-t" key={invoice.id}><td className="p-3 font-mono font-semibold">{invoice.invoiceNumber}<small className="block text-slate-500">{formatDate(invoice.issueDate)}</small></td><td><button className="text-blue-700 hover:underline" onClick={()=>invoice.repairOrderId&&navigate(`/service/repair-orders/${invoice.repairOrderId}`)}>{invoice.relatedDocNumber}</button></td><td>{invoice.customerName}</td><td>{formatCurrency(invoice.amountTTC,invoice.currencyCode)}</td><td>{formatCurrency(invoice.paidAmountTTC,invoice.currencyCode)}</td><td className="font-semibold">{formatCurrency(invoice.remainingAmountTTC,invoice.currencyCode)}</td><td>{financialStatusLabel(invoice.status)}</td><td><div className="flex gap-2"><Button size="xs" variant="outline" onClick={()=>navigate(`/billing/${invoice.id}`)}>Document</Button><InvoicePaymentForm invoice={invoice} canCollect={can('service.billing.collect')&&can('billing.payment.collect')}/></div></td></tr>)}
+   {invoices.map(invoice=><tr className="border-t" key={invoice.id}><td className="p-3 font-mono font-semibold">{invoice.invoiceNumber}<small className="block text-slate-500">{formatDate(invoice.issueDate)}</small></td><td><button className="text-blue-700 hover:underline" onClick={()=>invoice.repairOrderId&&navigate(`/service/repair-orders/${invoice.repairOrderId}`)}>{invoice.relatedDocNumber}</button></td><td>{invoice.customerName}</td><td>{formatCurrency(invoice.amountTTC,invoice.currencyCode)}</td><td>{formatCurrency(invoice.paidAmountTTC,invoice.currencyCode)}</td><td className="font-semibold">{formatCurrency(invoice.remainingAmountTTC,invoice.currencyCode)}</td><td>{financialStatusLabel(invoice.status)}</td><td><div className="flex gap-2"><Button size="xs" variant="outline" onClick={()=>viewInvoice(invoice.id)}>Document</Button><InvoicePaymentForm invoice={invoice} canCollect={can('service.billing.collect')&&can('billing.payment.collect')}/></div></td></tr>)}
   </tbody></table></div><ServerPagination page={query.data?.page??page} pageSize={query.data?.pageSize??pageSize} total={query.data?.total??0} totalPages={query.data?.totalPages} loading={query.isFetching} label="facture(s) SAV" onPageChange={setPage} onPageSizeChange={value=>{setPage(1);setPageSize(value)}}/></Card>
  </div>;
 };

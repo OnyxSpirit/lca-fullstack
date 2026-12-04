@@ -1,6 +1,7 @@
 import {Router,type Request} from 'express';
 import type {PoolConnection,RowDataPacket,ResultSetHeader} from 'mysql2/promise';
 import {query} from '../../config/database.js';
+import {requiredHistoricalBusinessPdf} from '../documents/business-document.service.js';
 import {requireAnyAgencyPermission as requireAnyPermission,requireAgencyPermission as requirePermission,withCurrentAgencyAuthorizationRetry} from '../rbac/agency-authorization.js';
 import {asyncHandler} from '../../middleware/error-handler.js';
 import {HttpError} from '../../shared/http-error.js';
@@ -27,11 +28,22 @@ export const savJournalEventLabel=(value:unknown)=>savJournalEventLabels[String(
 
 // Facturation SAV : projection spécialisée du référentiel Billing, sans dupliquer les factures.
 savOperationsRouter.get('/sav/invoices',requirePermission('service.billing.view'),asyncHandler(async(req,res)=>{
- const scoped=scope(req,'service.billing.view','i'),search=text(req.query.search,120),status=text(req.query.status,40),params:any[]=[...scoped.params];let where=`${scoped.sql} AND i.repair_order_id IS NOT NULL AND i.invoice_type='workshop'`;
+ const scoped=scope(req,'service.billing.view','i'),requested=standardPageRequest(req.query as Record<string,unknown>),search=text(req.query.search,120),status=text(req.query.status,40),params:any[]=[...scoped.params];let where=`${scoped.sql} AND i.repair_order_id IS NOT NULL AND i.invoice_type='workshop'`;
  if(search){where+=' AND (i.invoice_number LIKE ? OR ro.order_number LIKE ? OR c.company_name LIKE ? OR c.first_name LIKE ? OR c.last_name LIKE ?)';params.push(...Array(5).fill(`%${search}%`))}
  if(status){where+=' AND i.status=?';params.push(status)}
- const rows=await query<RowDataPacket[]>(`SELECT i.id,i.invoice_number,i.issue_date,i.total,i.amount_paid,i.balance_due,i.status,i.currency_code,i.agency_id,ro.id repair_order_id,ro.order_number,COALESCE(c.company_name,CONCAT_WS(' ',c.first_name,c.last_name)) customer_name FROM invoices i JOIN repair_orders ro ON ro.id=i.repair_order_id JOIN customers c ON c.id=i.customer_id WHERE ${where} ORDER BY i.issue_date DESC,i.id DESC LIMIT 250`,params);
- res.json(rows.map(row=>({id:String(row.id),invoiceNumber:row.invoice_number,issueDate:row.issue_date,total:Number(row.total),amountPaid:Number(row.amount_paid),balanceDue:Number(row.balance_due),status:row.status,currencyCode:row.currency_code,agencyId:String(row.agency_id),repairOrderId:String(row.repair_order_id),repairOrderNumber:row.order_number,customerName:row.customer_name})));
+ const from=`FROM invoices i JOIN repair_orders ro ON ro.id=i.repair_order_id JOIN customers c ON c.id=i.customer_id WHERE ${where}`,
+  [count]=await query<RowDataPacket[]>(`SELECT COUNT(*) total ${from}`,params),meta=pageMeta(count?.total,requested),rows=await query<RowDataPacket[]>(`SELECT i.id,i.invoice_number,i.issue_date,i.total,i.amount_paid,i.balance_due,i.status,i.currency_code,i.agency_id,ro.id repair_order_id,ro.order_number,COALESCE(c.company_name,CONCAT_WS(' ',c.first_name,c.last_name)) customer_name ${from} ORDER BY i.issue_date DESC,i.id DESC LIMIT ? OFFSET ?`,[...params,meta.pageSize,meta.offset]);
+ res.json(paged(rows.map(row=>({id:String(row.id),invoiceNumber:row.invoice_number,issueDate:row.issue_date,total:Number(row.total),amountPaid:Number(row.amount_paid),balanceDue:Number(row.balance_due),status:row.status,currencyCode:row.currency_code,agencyId:String(row.agency_id),repairOrderId:String(row.repair_order_id),repairOrderNumber:row.order_number,customerName:row.customer_name})),count?.total,meta));
+}));
+
+savOperationsRouter.get('/sav/invoices/:id/pdf',requirePermission('service.billing.view'),asyncHandler(async(req,res)=>{
+ const invoiceId=id(req.params.id),scoped=scope(req,'service.billing.view','i');
+ const [invoice]=await query<RowDataPacket[]>(`SELECT i.id,i.invoice_number FROM invoices i WHERE i.id=? AND i.invoice_type='workshop' AND i.repair_order_id IS NOT NULL AND ${scoped.sql}`,[invoiceId,...scoped.params]);
+ if(!invoice)throw new HttpError(404,'Facture SAV introuvable');
+ const pdf=await requiredHistoricalBusinessPdf(`invoice:${invoiceId}:issued:v2`,`invoice:${invoiceId}:issued:`);
+ res.setHeader('Content-Type','application/pdf');
+ res.setHeader('Content-Disposition',`inline; filename="facture-sav-${invoice.invoice_number}.pdf"`);
+ res.end(pdf);
 }));
 
 const savTransitInvoiceCondition="i.invoice_type='workshop' AND (i.repair_order_id IS NOT NULL OR i.service_diagnostic_id IS NOT NULL)";

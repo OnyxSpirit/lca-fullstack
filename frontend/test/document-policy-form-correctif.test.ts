@@ -28,3 +28,10 @@ test('CORRECTIF les libellés expliquent les règles d’émission et les docume
   assert.match(form,/issued:'Émission'/);
   assert.match(form,/confirmed:'Confirmation'/);
 });
+
+test('SIG-COR-01 toutes les règles utilisent les mêmes champs sans signataire manuel',()=>{
+  assert.doesNotMatch(form,/Signataire officiel|designatedSigner|policy-signers|Utilisateur qui génère le document/);
+  for(const name of['signature','stamp','defaultStamp','behavior','active'])
+    assert.match(form,new RegExp(`name="${name}"`));
+  assert.match(form,/Enregistrer/);
+});

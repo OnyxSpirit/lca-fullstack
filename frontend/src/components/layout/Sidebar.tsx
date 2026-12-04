@@ -143,6 +143,20 @@ export const Sidebar: React.FC = () => {
           icon: <Package className="w-4 h-4" />,
           module: 'parts',
         },
+        {
+          to: '/service/transit',
+          label: 'Caisse de transit SAV',
+          icon: <Wrench className="w-4 h-4" />,
+          module: 'service',
+          visible: can('service.transit.view'),
+        },
+        {
+          to: '/parts/transit',
+          label: 'Caisse de transit Magasin',
+          icon: <Package className="w-4 h-4" />,
+          module: 'parts',
+          visible: can('parts.transit.view'),
+        },
       ],
     },
     {

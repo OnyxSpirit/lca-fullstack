@@ -958,14 +958,14 @@ export const TreasuryPage: React.FC<{initialTab?:TreasuryLegacyTab;hideTabs?:boo
                 <b>{a.code}</b> — {a.name}
                 <br />
                 <span className="text-slate-500">
-                  {accountTypeLabel[a.account_type]} · {a.currency_code} ·{" "}
+                  {accountTypeLabel[a.account_type]} · {a.operational_domain==='SAV'?'Caisse SAV · ':a.operational_domain==='PARTS'?'Caisse Magasin · ':''}{a.currency_code} ·{" "}
                   {a.attachment_type==='AGENCY'?`Agence — ${a.agency_name}`:a.attachment_type==='CONCESSION'?`Concession — ${a.concession_name}`:"Rattachement historique non qualifié"} ·{" "}
                   {a.is_active ? "Actif" : "Inactif"}
                 </span>
               </span>
               <span className="flex items-center gap-2">
                 <b>{formatCurrency(Number(a.balance), a.currency_code)}</b>
-                {canManageAccounts && (
+                {canManageAccounts && !a.operational_domain && (
                   <>
                     <Button
                       size="xs"
@@ -1470,7 +1470,7 @@ export const TreasuryPage: React.FC<{initialTab?:TreasuryLegacyTab;hideTabs?:boo
           >
             <option value="">Compte actif</option>
             {accounts.data
-              ?.filter((a) => a.is_active)
+              ?.filter((a) => a.is_active && !a.operational_domain)
               .map((a) => (
                 <option key={a.id} value={a.id}>
                   {a.name} · {a.currency_code} · solde{" "}
@@ -2028,7 +2028,7 @@ export const TreasuryPage: React.FC<{initialTab?:TreasuryLegacyTab;hideTabs?:boo
             >
               <option value="">Sélectionner</option>
               {accounts.data
-                ?.filter((a) => a.is_active)
+                ?.filter((a) => a.is_active && !a.operational_domain)
                 .map((a) => (
                   <option key={a.id} value={a.id}>
                     {a.name} ·{" "}
@@ -2054,7 +2054,7 @@ export const TreasuryPage: React.FC<{initialTab?:TreasuryLegacyTab;hideTabs?:boo
               <option value="">Sélectionner</option>
               {accounts.data
                 ?.filter(
-                  (a) => a.is_active && a.id !== transferForm.sourceAccountId,
+                  (a) => a.is_active && !a.operational_domain && a.id !== transferForm.sourceAccountId,
                 )
                 .map((a) => (
                   <option key={a.id} value={a.id}>

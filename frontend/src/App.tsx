@@ -29,11 +29,12 @@ const DiagnosticDetailPage=lazy(()=>import('./modules/service/DiagnosticDetailPa
 // Conservé pour compatibilité et maintenance du module historique, sans réactiver sa route.
 const WorkshopPlanningPage=lazy(()=>import('./modules/workshop/WorkshopPlanningPage').then(module=>({default:module.WorkshopPlanningPage})));
 const SparePartsPage=lazy(()=>import('./modules/parts/SparePartsPage').then(module=>({default:module.SparePartsPage})));
+const PartsTransitSection=lazy(()=>import('./modules/parts/PartsTransitSection').then(module=>({default:module.PartsTransitSection})));
+const SavTransitSection=lazy(()=>import('./modules/service/SavBusinessSections').then(module=>({default:module.SavTransitSection})));
 const SparePartDetailPage=lazy(()=>import('./modules/parts/SparePartDetailPage').then(module=>({default:module.SparePartDetailPage})));
 const PartsWorkQueuePage=lazy(()=>import('./modules/parts/PartsWorkQueuePage').then(module=>({default:module.PartsWorkQueuePage})));
 const BillingPage=lazy(()=>import('./modules/billing/BillingPage').then(module=>({default:module.BillingPage})));
 const InvoiceDetailPage=lazy(()=>import('./modules/billing/InvoiceDetailPage').then(module=>({default:module.InvoiceDetailPage})));
-const TreasuryPartsTransitPage=lazy(()=>import('./modules/treasury/TreasuryPartsTransitPage').then(module=>({default:module.TreasuryPartsTransitPage})));
 const TreasuryPage=lazy(()=>import('./modules/treasury/TreasuryPage').then(module=>({default:module.TreasuryPage})));
 const FinancialDashboardPage=lazy(()=>import('./modules/treasury/FinancialDashboardPage').then(module=>({default:module.FinancialDashboardPage})));
 const TreasurySectionPage=lazy(()=>import('./modules/treasury/TreasurySectionPage').then(module=>({default:module.TreasurySectionPage})));
@@ -105,10 +106,12 @@ export default function App() {
           <Route path="customers" element={<ModuleGuard module="customers">{lazyPage(<CustomersListPage />)}</ModuleGuard>} />
           <Route path="customers/:id" element={<ModuleGuard module="customers">{lazyPage(<CustomerDetailPage />)}</ModuleGuard>} />
           <Route path="service" element={<ModuleGuard module="service">{lazyPage(<ServiceDashboardPage />)}</ModuleGuard>} />
+          <Route path="service/transit" element={<PermissionGuard permission="service.transit.view">{lazyPage(<SavTransitSection />)}</PermissionGuard>} />
           <Route path="service/repair-orders/:id" element={<ModuleGuard module="service">{lazyPage(<RepairOrderDetailPage />)}</ModuleGuard>} />
           <Route path="service/diagnostics/:id" element={<ModuleGuard module="service">{lazyPage(<DiagnosticDetailPage />)}</ModuleGuard>} />
           <Route path="workshop" element={<Navigate to="/service" replace />} />
           <Route path="parts" element={<ModuleGuard module="parts">{lazyPage(<SparePartsPage />)}</ModuleGuard>} />
+          <Route path="parts/transit" element={<PermissionGuard permission="parts.transit.view">{lazyPage(<PartsTransitSection />)}</PermissionGuard>} />
           <Route path="parts/repair-orders" element={<ModuleGuard module="parts">{lazyPage(<PartsWorkQueuePage />)}</ModuleGuard>} />
           <Route path="parts/repair-orders/:id" element={<ModuleGuard module="parts">{lazyPage(<PartsWorkQueuePage />)}</ModuleGuard>} />
           <Route path="parts/:id" element={<ModuleGuard module="parts">{lazyPage(<SparePartDetailPage />)}</ModuleGuard>} />
@@ -116,7 +119,7 @@ export default function App() {
           <Route path="billing" element={<ModuleGuard module="billing">{lazyPage(<BillingPage />)}</ModuleGuard>} />
           <Route path="billing/:id" element={<ModuleGuard module="billing">{lazyPage(<InvoiceDetailPage />)}</ModuleGuard>} />
           <Route path="treasury" element={<ModuleGuard module="treasury"><PermissionGuard permission="reporting.view">{lazyPage(<FinancialDashboardPage />)}</PermissionGuard></ModuleGuard>} />
-          <Route path="treasury/parts-transit" element={<PermissionGuard permission="parts.transit.view">{lazyPage(<TreasuryPartsTransitPage />)}</PermissionGuard>} />
+          <Route path="treasury/parts-transit" element={<PermissionGuard permission="parts.transit.view"><Navigate to="/parts/transit" replace /></PermissionGuard>} />
           <Route path="treasury/operations" element={<ModuleGuard module="treasury">{lazyPage(<TreasurySectionPage section="operations" />)}</ModuleGuard>} />
           <Route path="treasury/commitments" element={<PermissionGuard permission="treasury.coverage.view">{lazyPage(<TreasurySectionPage section="commitments" />)}</PermissionGuard>} />
           <Route path="treasury/reconciliation" element={<PermissionGuard permission="treasury.reconciliation.view">{lazyPage(<TreasuryReconciliationPage />)}</PermissionGuard>} />

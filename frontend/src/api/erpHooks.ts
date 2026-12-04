@@ -850,6 +850,10 @@ export const useCreateRepairOrder=()=>{const qc=useQueryClient();return useMutat
   mutationFn:(body:unknown)=>apiRequest<any>('/service-diagnostics',{method:'POST',body:JSON.stringify(body)}),
   onSuccess:()=>{void qc.invalidateQueries({queryKey:['service-diagnostics']});void qc.invalidateQueries({queryKey:erpKeys.repairOrders})},
 })};
+export const useCreateServiceReception=()=>{const qc=useQueryClient();return useMutation({
+  mutationFn:(body:unknown)=>apiRequest<{id:string;diagnostics:Array<{id:string;diagnosticNumber:string;vehicleId:string}>}>('/service-receptions',{method:'POST',body:JSON.stringify(body)}),
+  onSuccess:()=>{void qc.invalidateQueries({queryKey:['service-diagnostics']});void qc.invalidateQueries({queryKey:erpKeys.repairOrders})},
+})};
 export interface VehicleWarrantyEligibility{status:'NO_CONTRACT'|'UNDETERMINED'|'NOT_COVERED'|'PENDING_ACTIVATION'|'EXPIRED_BY_DATE'|'MILEAGE_REQUIRED'|'EXPIRED_BY_MILEAGE'|'ELIGIBLE_CONTRACTUALLY';currentMileage:number|null;mileageSource:'RECEPTION'|'RECEPTION_REQUIRED';contract:null|{id:string;decision:string;status:string;providerId:string|null;providerCode:string|null;providerName:string|null;durationMonths:number|null;mileageLimit:number|null;startDate:string|null;expiryDate:string|null;initialMileage:number|null;activatedAt:string|null}}
 export const useVehicleWarrantyEligibilityQuery=(vehicleId?:string,mileage?:number|null,requestEnabled=true)=>useQuery({queryKey:['vehicle-warranty-eligibility',vehicleId,mileage],queryFn:()=>apiRequest<VehicleWarrantyEligibility>(`/repair-orders/vehicles/${vehicleId}/warranty-eligibility${mileage==null?'':`?mileage=${mileage}`}`),enabled:enabled()&&requestEnabled&&Boolean(vehicleId)});
 export const useRepairTechnicianEmployeesQuery=(repairOrderId?:string,requestEnabled=true)=>useQuery({queryKey:['repair-technician-employees',repairOrderId],queryFn:()=>apiRequest<Array<{id:string;userId:string|null;agencyId:string;name:string}>>(`/repair-orders/${repairOrderId}/technician-employees`),enabled:enabled()&&requestEnabled&&Boolean(repairOrderId)});

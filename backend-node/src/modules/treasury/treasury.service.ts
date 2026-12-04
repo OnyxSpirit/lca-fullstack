@@ -210,7 +210,10 @@ const duplicate = (e: unknown) => {
 export async function listAccounts(r: Request) {
   const p = predicate(r, "treasury.view", "ta");
   return query<RowDataPacket[]>(
-    `SELECT ta.*,a.name agency_name,c.name concession_name,NOT(EXISTS(SELECT 1 FROM treasury_movements hx WHERE hx.account_id=ta.id) OR EXISTS(SELECT 1 FROM treasury_reservations hr WHERE hr.account_id=ta.id) OR EXISTS(SELECT 1 FROM treasury_account_mappings hf WHERE hf.treasury_account_id=ta.id) OR EXISTS(SELECT 1 FROM bank_statements hb WHERE hb.account_id=ta.id)) attachment_mutable,COALESCE(SUM(CASE WHEN tm.status='POSTED' AND tm.direction='IN' THEN tm.amount WHEN tm.status='POSTED' THEN -tm.amount ELSE 0 END),0) balance,COALESCE((SELECT SUM(tr.active_amount) FROM treasury_reservations tr WHERE tr.account_id=ta.id AND tr.status='ACTIVE'),0) reserved_amount,COALESCE(SUM(CASE WHEN tm.status='POSTED' AND tm.direction='IN' THEN tm.amount WHEN tm.status='POSTED' THEN -tm.amount ELSE 0 END),0)-COALESCE((SELECT SUM(tr.active_amount) FROM treasury_reservations tr WHERE tr.account_id=ta.id AND tr.status='ACTIVE'),0) available_balance FROM treasury_accounts ta JOIN concessions c ON c.id=ta.concession_id LEFT JOIN agencies a ON a.id=ta.agency_id LEFT JOIN treasury_movements tm ON tm.account_id=ta.id WHERE ${p.sql} GROUP BY ta.id,a.name,c.name ORDER BY ta.is_active DESC,ta.name`,
+    `SELECT ta.*,a.name agency_name,c.name concession_name,
+      CASE WHEN EXISTS(SELECT 1 FROM operational_cash_boxes cb WHERE cb.treasury_account_id=ta.id AND cb.domain='SAV') OR EXISTS(SELECT 1 FROM sav_transit_accounts st WHERE st.treasury_account_id=ta.id) OR EXISTS(SELECT 1 FROM operational_payment_routes opr WHERE opr.treasury_account_id=ta.id AND opr.domain='SAV' AND opr.custody='SERVICE') THEN 'SAV'
+        WHEN EXISTS(SELECT 1 FROM operational_cash_boxes cb WHERE cb.treasury_account_id=ta.id AND cb.domain='PARTS') OR EXISTS(SELECT 1 FROM parts_transit_accounts pt WHERE pt.treasury_account_id=ta.id) OR EXISTS(SELECT 1 FROM operational_payment_routes opr WHERE opr.treasury_account_id=ta.id AND opr.domain='PARTS' AND opr.custody='SERVICE') THEN 'PARTS' ELSE NULL END operational_domain,
+      NOT(EXISTS(SELECT 1 FROM treasury_movements hx WHERE hx.account_id=ta.id) OR EXISTS(SELECT 1 FROM treasury_reservations hr WHERE hr.account_id=ta.id) OR EXISTS(SELECT 1 FROM treasury_account_mappings hf WHERE hf.treasury_account_id=ta.id) OR EXISTS(SELECT 1 FROM bank_statements hb WHERE hb.account_id=ta.id)) attachment_mutable,COALESCE(SUM(CASE WHEN tm.status='POSTED' AND tm.direction='IN' THEN tm.amount WHEN tm.status='POSTED' THEN -tm.amount ELSE 0 END),0) balance,COALESCE((SELECT SUM(tr.active_amount) FROM treasury_reservations tr WHERE tr.account_id=ta.id AND tr.status='ACTIVE'),0) reserved_amount,COALESCE(SUM(CASE WHEN tm.status='POSTED' AND tm.direction='IN' THEN tm.amount WHEN tm.status='POSTED' THEN -tm.amount ELSE 0 END),0)-COALESCE((SELECT SUM(tr.active_amount) FROM treasury_reservations tr WHERE tr.account_id=ta.id AND tr.status='ACTIVE'),0) available_balance FROM treasury_accounts ta JOIN concessions c ON c.id=ta.concession_id LEFT JOIN agencies a ON a.id=ta.agency_id LEFT JOIN treasury_movements tm ON tm.account_id=ta.id WHERE ${p.sql} GROUP BY ta.id,a.name,c.name ORDER BY ta.is_active DESC,ta.name`,
     p.params,
   );
 }
@@ -538,6 +541,8 @@ export type TreasuryFaultHook = (
   point: TreasuryFaultPoint,
 ) => void | Promise<void>;
 async function assertOrdinaryTreasuryAccount(c:PoolConnection,accountId:string){
+  const [box]=await c.execute<RowDataPacket[]>('SELECT id FROM operational_cash_boxes WHERE treasury_account_id=? FOR SHARE',[accountId]);
+  if(box[0])throw new HttpError(409,'Ce compte appartient à une caisse de service');
   const [transit]=await c.execute<RowDataPacket[]>('SELECT agency_id FROM parts_transit_accounts WHERE treasury_account_id=? FOR SHARE',[accountId]);
   if(transit[0])throw new HttpError(409,'Ce compte est réservé aux opérations de la caisse de transit Magasin');
   const [sav]=await c.execute<RowDataPacket[]>('SELECT agency_id FROM sav_transit_accounts WHERE treasury_account_id=? FOR SHARE',[accountId]);

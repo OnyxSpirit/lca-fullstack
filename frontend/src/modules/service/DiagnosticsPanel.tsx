@@ -43,6 +43,7 @@ type Diagnostic = {
   tax_total: number;
   total: number;
   repair_order_id?: string | null;
+  reception_group_id?: string | null;
   diagnosis_summary?: string;
   complaint?: string;
   reception_observations?: string;
@@ -134,6 +135,11 @@ export function DiagnosticsPanel({ mode = 'diagnostics', selectedId }: { mode?: 
     queryFn: () => apiRequest<Diagnostic>(`/service-diagnostics/${selected}`),
     enabled: Boolean(selected),
   });
+  const group = useQuery({
+    queryKey: ['service-reception', detail.data?.reception_group_id],
+    queryFn: () => apiRequest<{id:string;quotation_number:string|null;quotation_status:string;subtotal:number|null;tax_total:number|null;total:number|null;diagnostics:Array<{id:string;diagnostic_number:string;status:string;active_step:string;repair_order_id:string|null;vin:string;registration_number:string;subtotal:number}>}>(`/service-receptions/${detail.data!.reception_group_id}`),
+    enabled: Boolean(detail.data?.reception_group_id),
+  });
   const laborRates = useQuery({
     queryKey: ['service-diagnostic-labor-rates', selected],
     queryFn: () => apiRequest<{ rates: { id: string; code: string; label: string; hourlyRate: number }[] }>(`/service-diagnostics/${selected}/labor-rates`),
@@ -166,6 +172,7 @@ export function DiagnosticsPanel({ mode = 'diagnostics', selectedId }: { mode?: 
     }) => apiRequest(path, { method, body: JSON.stringify(body) }),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ['service-diagnostics'] });
+      await queryClient.invalidateQueries({ queryKey: ['service-reception'] });
       if (selected) {
         await queryClient.invalidateQueries({ queryKey: ['service-diagnostic', selected] });
       }
@@ -284,7 +291,7 @@ export function DiagnosticsPanel({ mode = 'diagnostics', selectedId }: { mode?: 
     await action(
       () =>
         run.mutateAsync({
-          path: `/service-diagnostics/${selected}/issue`,
+          path: detail.data?.reception_group_id?`/service-receptions/${detail.data.reception_group_id}/issue`:`/service-diagnostics/${selected}/issue`,
           body: { taxMode, taxJustification, ...(quoteDiscount.mode === 'percent' ? { globalDiscountPercent: quoteDiscount.value } : { globalDiscount: quoteDiscount.value }) },
         }),
       'Devis émis',
@@ -296,16 +303,17 @@ export function DiagnosticsPanel({ mode = 'diagnostics', selectedId }: { mode?: 
     });
     if (!reason) return;
     await action(
-      () => run.mutateAsync({ path: `/service-diagnostics/${selected}/refuse`, body: { reason } }),
+      () => run.mutateAsync({ path: detail.data?.reception_group_id?`/service-receptions/${detail.data.reception_group_id}/refuse`:`/service-diagnostics/${selected}/refuse`, body: { reason } }),
       'Refus du devis enregistré',
     );
   };
   const accept = async () =>
     action(async () => {
       const result = (await run.mutateAsync({
-        path: `/service-diagnostics/${selected}/accept`,
-      })) as { id?: string };
-      if (result.id) navigate(`/service/repair-orders/${result.id}`);
+        path: detail.data?.reception_group_id?`/service-receptions/${detail.data.reception_group_id}/accept`:`/service-diagnostics/${selected}/accept`,
+      })) as { id?: string; repairOrders?:Array<{id:string}> };
+      const orderId=result.repairOrders?.[0]?.id??result.id;
+      if (orderId) navigate(`/service/repair-orders/${orderId}`);
     }, 'Acceptation enregistrée et OR créé');
   const showDocument = async (mode: 'view' | 'download') => action(async () => {
     const blob = await apiDownload(`/service-diagnostics/${selected}/document`);
@@ -472,7 +480,7 @@ export function DiagnosticsPanel({ mode = 'diagnostics', selectedId }: { mode?: 
               {!detail.data.items?.length && <p className="mt-2 text-xs text-amber-700">Ajoutez au moins une ligne avant de valider le chiffrage.</p>}
             </Card>}
             {detail.data.active_step === 'D04' && can('service.diagnostic.prepare') && <Card><h3 className="font-semibold">Clôture sans réparation</h3><p className="text-xs">Le diagnostic payant reste facturable selon les conditions acceptées.</p><label className="mt-2 block text-xs">Motif de clôture<textarea className="mt-1 w-full rounded border p-2" value={closureReason} onChange={event => setClosureReason(event.target.value)} /></label><Button variant="outline" disabled={run.isPending || !closureReason.trim()} onClick={() => void closeWithoutRepair()}>Clôturer sans réparation</Button></Card>}
-            {(detail.data.active_step === 'D05' || detail.data.quotation_number) && <Card><h2 className="font-semibold">D05 — Devis et décision du client</h2><p className="text-sm">{detail.data.quotation_number ? `Devis ${detail.data.quotation_number} · ${diagnosticStatusLabel(detail.data.status)}` : 'Chiffrage validé, prêt pour émission du devis.'}</p></Card>}
+            {(detail.data.active_step === 'D05' || detail.data.quotation_number) && <Card><h2 className="font-semibold">D05 — Devis et décision du client</h2><p className="text-sm">{detail.data.quotation_number ? `Devis ${detail.data.quotation_number} · ${diagnosticStatusLabel(detail.data.status)}` : 'Chiffrage validé, prêt pour émission du devis.'}</p>{group.data&&<div className="mt-3 space-y-1 text-xs"><b>Réception groupée · {group.data.diagnostics.length} véhicules</b>{group.data.diagnostics.map(d=><p key={d.id}><button className="text-blue-700 hover:underline" onClick={()=>setSelected(d.id)}>{d.diagnostic_number} · {d.registration_number} · VIN {d.vin}</button> — {diagnosticStatusLabel(d.status)} · {d.active_step} · {formatCurrency(Number(d.subtotal??0))} HT</p>)}{group.data.quotation_number&&<p className="font-semibold">Total global : {formatCurrency(Number(group.data.total??0))} TTC</p>}</div>}</Card>}
             {mode === 'diagnostics' && detail.data.active_step === 'D02' && (
               <Card>
                 <b className="text-sm">D02 — Ouverture du diagnostic</b>
@@ -513,9 +521,9 @@ export function DiagnosticsPanel({ mode = 'diagnostics', selectedId }: { mode?: 
               {mode === 'diagnostics' && can('service.diagnostic.prepare') && detail.data.active_step === 'D05' && (
                 <>
                   <Button variant="outline" disabled={run.isPending} onClick={() => void action(() => run.mutateAsync({ path: `/service-diagnostics/${selected}/pricing/reopen` }), 'Chiffrage rouvert')}>Modifier le chiffrage</Button>
-                  <CommercialDiscountField label="Remise commerciale globale du devis" discount={quoteDiscount} base={Number(detail.data.subtotal)} onChange={setQuoteDiscount} />
-                  <Button disabled={run.isPending} onClick={() => void issue('TAXABLE')}>Émettre avec TVA</Button>
-                  {can('service.tax.override') && <><label className="block w-full text-xs">Justification de l’exonération<textarea className="mt-1 w-full rounded border p-2" value={quoteTaxJustification} onChange={event => setQuoteTaxJustification(event.target.value)} /></label><Button disabled={run.isPending || !quoteTaxJustification.trim()} onClick={() => void issue('TAX_EXEMPT')}>Émettre sans TVA</Button></>}
+                  {!detail.data.reception_group_id&&<CommercialDiscountField label="Remise commerciale globale du devis" discount={quoteDiscount} base={Number(detail.data.subtotal)} onChange={setQuoteDiscount} />}
+                  <Button disabled={run.isPending||Boolean(detail.data.reception_group_id&&group.data?.diagnostics.some(d=>d.active_step!=='D05'))} onClick={() => void issue('TAXABLE')}>Émettre {detail.data.reception_group_id?'le devis global avec TVA':'avec TVA'}</Button>
+                  {can('service.tax.override') && <><label className="block w-full text-xs">Justification de l’exonération<textarea className="mt-1 w-full rounded border p-2" value={quoteTaxJustification} onChange={event => setQuoteTaxJustification(event.target.value)} /></label><Button disabled={run.isPending || !quoteTaxJustification.trim()||Boolean(detail.data.reception_group_id&&group.data?.diagnostics.some(d=>d.active_step!=='D05'))} onClick={() => void issue('TAX_EXEMPT')}>Émettre sans TVA</Button></>}
                 </>
               )}
               {detail.data.quotation_number && <><Button variant="outline" onClick={() => void showDocument('view')}>Voir le PDF</Button><Button variant="outline" onClick={() => void showDocument('download')}>Télécharger le PDF</Button></>}

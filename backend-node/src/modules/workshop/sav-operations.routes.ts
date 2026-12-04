@@ -29,17 +29,17 @@ export const savJournalEventLabel=(value:unknown)=>savJournalEventLabels[String(
 
 // Facturation SAV : projection spécialisée du référentiel Billing, sans dupliquer les factures.
 savOperationsRouter.get('/sav/invoices',requirePermission('service.billing.view'),asyncHandler(async(req,res)=>{
- const scoped=scope(req,'service.billing.view','i'),requested=standardPageRequest(req.query as Record<string,unknown>),search=text(req.query.search,120),status=text(req.query.status,40),params:any[]=[...scoped.params];let where=`${scoped.sql} AND i.repair_order_id IS NOT NULL AND i.invoice_type='workshop'`;
+ const scoped=scope(req,'service.billing.view','i'),requested=standardPageRequest(req.query as Record<string,unknown>),search=text(req.query.search,120),status=text(req.query.status,40),params:any[]=[...scoped.params];let where=`${scoped.sql} AND (i.repair_order_id IS NOT NULL OR i.service_reception_group_id IS NOT NULL) AND i.invoice_type='workshop'`;
  if(search){where+=' AND (i.invoice_number LIKE ? OR ro.order_number LIKE ? OR c.company_name LIKE ? OR c.first_name LIKE ? OR c.last_name LIKE ?)';params.push(...Array(5).fill(`%${search}%`))}
  if(status){where+=' AND i.status=?';params.push(status)}
- const from=`FROM invoices i JOIN repair_orders ro ON ro.id=i.repair_order_id JOIN customers c ON c.id=i.customer_id WHERE ${where}`,
-  [count]=await query<RowDataPacket[]>(`SELECT COUNT(*) total ${from}`,params),meta=pageMeta(count?.total,requested),rows=await query<RowDataPacket[]>(`SELECT i.id,i.invoice_number,i.issue_date,i.total,i.amount_paid,i.balance_due,i.status,i.currency_code,i.agency_id,ro.id repair_order_id,ro.order_number,COALESCE(c.company_name,CONCAT_WS(' ',c.first_name,c.last_name)) customer_name ${from} ORDER BY i.issue_date DESC,i.id DESC LIMIT ? OFFSET ?`,[...params,meta.pageSize,meta.offset]);
+ const from=`FROM invoices i LEFT JOIN repair_orders ro ON ro.id=COALESCE(i.repair_order_id,(SELECT d.repair_order_id FROM service_diagnostics d WHERE d.reception_group_id=i.service_reception_group_id ORDER BY d.reception_position LIMIT 1)) JOIN customers c ON c.id=i.customer_id WHERE ${where}`,
+  [count]=await query<RowDataPacket[]>(`SELECT COUNT(*) total ${from}`,params),meta=pageMeta(count?.total,requested),rows=await query<RowDataPacket[]>(`SELECT i.id,i.invoice_number,i.issue_date,i.total,i.amount_paid,i.balance_due,i.status,i.currency_code,i.agency_id,ro.id repair_order_id,CASE WHEN i.service_reception_group_id IS NOT NULL THEN CONCAT('Réception groupée #',i.service_reception_group_id) ELSE ro.order_number END order_number,COALESCE(c.company_name,CONCAT_WS(' ',c.first_name,c.last_name)) customer_name ${from} ORDER BY i.issue_date DESC,i.id DESC LIMIT ? OFFSET ?`,[...params,meta.pageSize,meta.offset]);
  res.json(paged(rows.map(row=>({id:String(row.id),invoiceNumber:row.invoice_number,issueDate:row.issue_date,total:Number(row.total),amountPaid:Number(row.amount_paid),balanceDue:Number(row.balance_due),status:row.status,currencyCode:row.currency_code,agencyId:String(row.agency_id),repairOrderId:String(row.repair_order_id),repairOrderNumber:row.order_number,customerName:row.customer_name})),count?.total,meta));
 }));
 
 savOperationsRouter.get('/sav/invoices/:id/pdf',requirePermission('service.billing.view'),asyncHandler(async(req,res)=>{
  const invoiceId=id(req.params.id),scoped=scope(req,'service.billing.view','i');
- const [invoice]=await query<RowDataPacket[]>(`SELECT i.id,i.invoice_number FROM invoices i WHERE i.id=? AND i.invoice_type='workshop' AND i.repair_order_id IS NOT NULL AND ${scoped.sql}`,[invoiceId,...scoped.params]);
+ const [invoice]=await query<RowDataPacket[]>(`SELECT i.id,i.invoice_number FROM invoices i WHERE i.id=? AND i.invoice_type='workshop' AND (i.repair_order_id IS NOT NULL OR i.service_reception_group_id IS NOT NULL) AND ${scoped.sql}`,[invoiceId,...scoped.params]);
  if(!invoice)throw new HttpError(404,'Facture SAV introuvable');
  const pdf=await requiredHistoricalBusinessPdf(`invoice:${invoiceId}:issued:v2`,`invoice:${invoiceId}:issued:`);
  res.setHeader('Content-Type','application/pdf');
@@ -47,7 +47,7 @@ savOperationsRouter.get('/sav/invoices/:id/pdf',requirePermission('service.billi
  res.end(pdf);
 }));
 
-const savTransitInvoiceCondition="i.invoice_type='workshop' AND (i.repair_order_id IS NOT NULL OR i.service_diagnostic_id IS NOT NULL)";
+const savTransitInvoiceCondition="i.invoice_type='workshop' AND (i.repair_order_id IS NOT NULL OR i.service_diagnostic_id IS NOT NULL OR i.service_reception_group_id IS NOT NULL)";
 const savConfirmedPayment="p.status='confirmed' AND NOT EXISTS(SELECT 1 FROM payment_cancellations pc WHERE pc.payment_id=p.id)";
 
 async function savTransitAvailable(connection:PoolConnection,agencyId:string,methodId:string){
@@ -88,7 +88,7 @@ async function transitBalances(req:any,permission='service.transit.view'){
 
 savOperationsRouter.get('/sav/transit/destinations',requirePermission('service.transit.view'),asyncHandler(async(req,res)=>{
  const agencyId=id(req.query.agencyId),methodId=id(req.query.paymentMethodId),scoped=agencyScope(req,'service.transit.view','a'),allowed=await query<RowDataPacket[]>(`SELECT a.id FROM agencies a WHERE a.id=? AND ${scoped.sql}`,[agencyId,...scoped.params]);if(!allowed[0])throw new HttpError(403,'Agence hors périmètre');
- const rows=await query<RowDataPacket[]>(`SELECT ta.id,ta.code,ta.name,ta.account_type,ta.currency_code,m.payment_method_id FROM treasury_account_mappings m JOIN treasury_accounts ta ON ta.id=m.treasury_account_id JOIN agencies a ON a.id=m.agency_id JOIN operational_payment_routes r ON r.agency_id=m.agency_id AND r.domain='SAV' AND r.payment_method_id=m.payment_method_id AND r.custody='SERVICE' AND r.is_active=TRUE WHERE m.agency_id=? AND m.payment_method_id=? AND m.is_active=TRUE AND ta.is_active=TRUE AND ta.concession_id=a.concession_id AND (ta.agency_id IS NULL OR ta.agency_id=a.id) AND ta.id<>r.treasury_account_id ORDER BY ta.name`,[agencyId,methodId]);res.json(rows.map(row=>({id:String(row.id),code:row.code,name:row.name,accountType:row.account_type,currencyCode:row.currency_code,paymentMethodId:String(row.payment_method_id)})));
+ const rows=await query<RowDataPacket[]>(`SELECT ta.id,ta.code,ta.name,ta.account_type,ta.currency_code,m.payment_method_id FROM treasury_account_mappings m JOIN treasury_accounts ta ON ta.id=m.treasury_account_id JOIN agencies a ON a.id=m.agency_id WHERE m.agency_id=? AND m.payment_method_id=? AND m.is_active=TRUE AND ta.is_active=TRUE AND ta.concession_id=a.concession_id AND (ta.agency_id IS NULL OR ta.agency_id=a.id) AND NOT EXISTS(SELECT 1 FROM operational_cash_boxes cb WHERE cb.treasury_account_id=ta.id) AND NOT EXISTS(SELECT 1 FROM operational_payment_routes r WHERE r.treasury_account_id=ta.id AND r.custody='SERVICE' AND r.is_active=TRUE) ORDER BY ta.name`,[agencyId,methodId]);res.json(rows.map(row=>({id:String(row.id),code:row.code,name:row.name,accountType:row.account_type,currencyCode:row.currency_code,paymentMethodId:String(row.payment_method_id)})));
 }));
 
 savOperationsRouter.get('/sav/transit',requirePermission('service.transit.view'),asyncHandler(async(req,res)=>{
@@ -100,7 +100,7 @@ savOperationsRouter.get('/sav/transit',requirePermission('service.transit.view')
 }));
 
 savOperationsRouter.post('/sav/transit',requirePermission('service.transit.initiate'),asyncHandler(async(req,res)=>{
- const agencyId=id(req.body.agencyId),methodId=id(req.body.paymentMethodId),destinationId=id(req.body.destinationAccountId),amount=money(req.body.amount),key=text(req.body.idempotencyKey,120),reference=text(req.body.externalReference,150),notes=text(req.body.notes,5000);
+ const agencyId=id(req.body.agencyId),methodId=id(req.body.paymentMethodId),sourceAccountId=req.body.sourceAccountId?id(req.body.sourceAccountId):undefined,destinationId=id(req.body.destinationAccountId),amount=money(req.body.amount),key=text(req.body.idempotencyKey,120),reference=text(req.body.externalReference,150),notes=text(req.body.notes,5000);
  if(!key)throw new HttpError(400,'Clé d’idempotence invalide');
  const scoped=agencyScope(req,'service.transit.initiate','a'),allowed=await query<RowDataPacket[]>(`SELECT a.id FROM agencies a WHERE a.id=? AND ${scoped.sql}`,[agencyId,...scoped.params]);if(!allowed[0])throw new HttpError(403,'Agence hors périmètre');
  const result=await savTransaction(req,['service.transit.initiate'],async connection=>{
@@ -108,7 +108,7 @@ savOperationsRouter.post('/sav/transit',requirePermission('service.transit.initi
   await connection.execute('SELECT id FROM agencies WHERE id=? FOR UPDATE',[agencyId]);
   const[dupes]=await connection.execute<RowDataPacket[]>('SELECT id,transfer_number FROM sav_transit_transfers WHERE agency_id=? AND idempotency_key=? FOR UPDATE',[agencyId,key]);if(dupes[0])return{id:String(dupes[0].id),transferNumber:dupes[0].transfer_number,duplicate:true};
   const[mappings]=await connection.execute<RowDataPacket[]>(`SELECT m.id,pm.code,pm.name,ta.id destination_id,ta.currency_code,ta.is_active,a.concession_id,ta.concession_id destination_concession_id,ta.agency_id destination_agency_id FROM treasury_account_mappings m JOIN payment_methods pm ON pm.id=m.payment_method_id AND pm.is_active=TRUE JOIN treasury_accounts ta ON ta.id=m.treasury_account_id JOIN agencies a ON a.id=m.agency_id WHERE m.agency_id=? AND m.payment_method_id=? AND m.treasury_account_id=? AND m.is_active=TRUE FOR UPDATE`,[agencyId,methodId,destinationId]),mapping=mappings[0];if(!mapping)throw new HttpError(409,'Destination incompatible avec ce moyen de paiement');if(!mapping.is_active)throw new HttpError(409,'La destination comptable est inactive');if(String(mapping.destination_concession_id)!==String(mapping.concession_id)||mapping.destination_agency_id!=null&&String(mapping.destination_agency_id)!==agencyId)throw new HttpError(409,'Destination comptable hors périmètre de l’agence');
-  const route=await operationalPaymentDestination(connection,{agencyId,domain:'SAV',methodId,currencyCode:String(mapping.currency_code)});
+  const route=await operationalPaymentDestination(connection,{agencyId,domain:'SAV',methodId,currencyCode:String(mapping.currency_code),accountId:sourceAccountId});
   if(route.custody!=='SERVICE')throw new HttpError(409,'Ce moyen est reçu directement en trésorerie centrale');
   const fundNature=route.fund_kind==='CASH'?'CASH':route.fund_kind==='ELECTRONIC'?'ELECTRONIC':'CENTRAL_ACCOUNT',kind=['CASH','CHEQUE'].includes(String(route.fund_kind))?'PHYSICAL_TRANSFER':'ACCOUNTING_RECONCILIATION',number=`TRS-${agencyId}-${randomUUID().slice(0,8).toUpperCase()}`,[created]=await connection.execute<ResultSetHeader>("INSERT INTO sav_transit_transfers(transfer_number,agency_id,payment_method_id,destination_account_id,operation_kind,fund_nature,amount,currency_code,reference,notes,idempotency_key,initiated_by) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",[number,agencyId,methodId,destinationId,kind,fundNature,amount,mapping.currency_code,reference||null,notes||null,key,req.user!.sub]);
   await allocateSavReceipts(connection,{transferId:String(created.insertId),agencyId,methodId,sourceId:String(route.treasury_account_id),amount});

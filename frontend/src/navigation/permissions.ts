@@ -70,7 +70,7 @@ export function moduleForRoute(path:string):ModulePermission|null{
 }
 
 const dynamicModuleCodes:Record<ModulePermission,string>={dashboard:'dashboard.view',modules:'dashboard.view',crm:'crm.prospect.view',customers:'customers.view',vehicles:'vehicles.view',showroom:'showroom.view',sales:'sales.view',deliveries:'delivery.view',service:'service.order.view',workshop:'workshop.view',parts:'parts.view',billing:'billing.view',treasury:'treasury.view',documents:'ged.view',notifications:'notifications.view',reports:'reporting.view',hr:'hr.view',users:'users.view',settings:'settings.view',activity:'activity.view'};
-export function canNavigateWithPermissions(permissions:Record<string,unknown>|undefined,path:string){const module=moduleForRoute(path);if(module==='billing')return['billing.view','billing.invoice.view','billing.payment.view','billing.payment.collect'].some(code=>hasDynamicPermission(permissions,code));return module!==null&&hasDynamicPermission(permissions,dynamicModuleCodes[module])}
+export function canNavigateWithPermissions(permissions:Record<string,unknown>|undefined,path:string){if(path.startsWith('/service/transit'))return hasDynamicPermission(permissions,'service.transit.view');if(path.startsWith('/parts/transit'))return hasDynamicPermission(permissions,'parts.transit.view');const module=moduleForRoute(path);if(module==='billing')return['billing.view','billing.invoice.view','billing.payment.view','billing.payment.collect'].some(code=>hasDynamicPermission(permissions,code));return module!==null&&hasDynamicPermission(permissions,dynamicModuleCodes[module])}
 
 export function canNavigateToRoute(roles:UserRole[]|UserRole,path:string):boolean{
   const module=moduleForRoute(path);

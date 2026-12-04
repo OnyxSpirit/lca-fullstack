@@ -18,6 +18,7 @@ export type TreasuryAccount = {
   available_balance: number;
   attachment_type: "AGENCY" | "CONCESSION" | null;
   attachment_mutable: boolean | number;
+  operational_domain: "SAV" | "PARTS" | null;
 };
 export type TreasuryCategory = {
   id: string;

@@ -104,14 +104,13 @@ partsTransitRouter.get('/parts/transit/destinations',requireAgencyPermission(vie
   const agencyId=agencyFor(r,view),methodId=id(r.query.paymentMethodId);
   const rows=await query<RowDataPacket[]>(`
     SELECT ta.id,ta.code,ta.name,ta.account_type accountType,ta.currency_code currencyCode
-    FROM operational_payment_routes route JOIN treasury_accounts source ON source.id=route.treasury_account_id AND source.is_active=TRUE
-    JOIN treasury_account_mappings m ON m.agency_id=route.agency_id AND m.is_active=TRUE
+    FROM treasury_account_mappings m
+    JOIN agencies a ON a.id=m.agency_id
     JOIN payment_methods pm ON pm.id=m.payment_method_id AND pm.is_active=TRUE
     JOIN treasury_accounts ta ON ta.id=m.treasury_account_id AND ta.is_active=TRUE
-    WHERE route.agency_id=? AND route.domain='PARTS' AND route.custody='SERVICE' AND route.is_active=TRUE
-      AND route.payment_method_id=pm.id AND pm.id=? AND ta.concession_id=source.concession_id AND ta.currency_code=source.currency_code
-      AND (ta.agency_id IS NULL OR ta.agency_id=route.agency_id)
-      AND ta.id<>source.id
+    WHERE m.agency_id=? AND m.is_active=TRUE AND pm.id=? AND ta.concession_id=a.concession_id
+      AND (ta.agency_id IS NULL OR ta.agency_id=a.id)
+      AND NOT EXISTS(SELECT 1 FROM operational_cash_boxes cb WHERE cb.treasury_account_id=ta.id)
       AND NOT EXISTS(SELECT 1 FROM operational_payment_routes reserved WHERE reserved.treasury_account_id=ta.id AND reserved.custody='SERVICE' AND reserved.is_active=TRUE)
     ORDER BY ta.name,ta.id`,[agencyId,methodId]);
   res.json(rows.map(row=>({...row,id:String(row.id),paymentMethodId:methodId})));
@@ -130,12 +129,12 @@ partsTransitRouter.post('/parts/transit/configuration',requireAgencyPermission(c
 }));
 
 partsTransitRouter.post('/parts/transit',requireAgencyPermission(initiate),asyncHandler(async(r,res)=>{
-  const methodId=id(r.body.paymentMethodId),destinationId=id(r.body.destinationAccountId),key=text(r.body.idempotencyKey,120);
+  const methodId=id(r.body.paymentMethodId),sourceAccountId=r.body.sourceAccountId?id(r.body.sourceAccountId):undefined,destinationId=id(r.body.destinationAccountId),key=text(r.body.idempotencyKey,120);
   if(!key)throw new HttpError(400,'Référence de demande obligatoire');
   const result=await withCurrentAgencyAuthorizationRetry(r,async c=>{
     const agencyId=agencyFor(r,initiate);
     const transfer=await requestPartsTransitTransfer(c,{
-      agencyId,methodId,destinationId,amount:Number(r.body.amount),key,
+      agencyId,methodId,sourceAccountId,destinationId,amount:Number(r.body.amount),key,
       reference:text(r.body.externalReference,150),notes:text(r.body.notes,5000),actorId:r.user!.sub,
     });
     if(!transfer.duplicate)await writeAudit(c,r,{module:'parts',entityType:'agency',entityId:agencyId,

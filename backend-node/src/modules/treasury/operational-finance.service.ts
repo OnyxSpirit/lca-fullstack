@@ -77,12 +77,39 @@ export async function saveOperationalRoute(c:PoolConnection,input:{agencyId:stri
   return{id:String(created.insertId),updated:false};
 }
 
-export async function operationalPaymentDestination(c:PoolConnection,input:{agencyId:string;domain:OperationalDomain;methodId:string;currencyCode:string}){
+export async function listOperationalPaymentDestinations(c:PoolConnection,input:{agencyId:string;domain:OperationalDomain;methodId:string;currencyCode:string}){
+  const agency=await lockOperationalAgency(c,input.agencyId);
+  const [flows]=await c.execute<RowDataPacket[]>('SELECT is_ready,activated_at FROM treasury_flow_configurations WHERE concession_id=? FOR SHARE',[agency.concession_id]);
+  const flowReady=Boolean(flows[0]?.is_ready&&flows[0]?.activated_at);
+  const [methods]=await c.execute<RowDataPacket[]>('SELECT code FROM payment_methods WHERE id=? AND is_active=TRUE FOR SHARE',[input.methodId]);
+  if(!methods[0])throw new HttpError(409,'Moyen de paiement inactif ou introuvable');
+  const fundKind:Record<string,FundKind>={CASH:'CASH',CHECK:'CHEQUE',CARD:'ELECTRONIC',MOBILE_MONEY:'ELECTRONIC',BANK_TRANSFER:'BANK',BANK_FINANCING:'BANK'};
+  const [boxes]=await c.execute<RowDataPacket[]>(`SELECT ta.id treasury_account_id,ta.code,ta.name,ta.account_type,ta.agency_id account_agency_id,ta.currency_code,
+    'SERVICE' custody,? fund_kind FROM operational_cash_boxes cb
+    JOIN operational_cash_box_methods cbm ON cbm.cash_box_id=cb.id AND cbm.payment_method_id=?
+    JOIN treasury_accounts ta ON ta.id=cb.treasury_account_id AND ta.is_active=TRUE
+    WHERE cb.agency_id=? AND cb.domain=? AND cb.is_deleted=FALSE AND ta.agency_id=? AND ta.concession_id=? AND ta.currency_code=?`,[fundKind[String(methods[0].code)]??'OTHER',input.methodId,input.agencyId,input.domain,input.agencyId,agency.concession_id,input.currencyCode]);
+  const [routes]=flowReady?await c.execute<RowDataPacket[]>(`SELECT ta.id treasury_account_id,ta.code,ta.name,ta.account_type,ta.agency_id account_agency_id,ta.currency_code,r.custody,r.fund_kind
+    FROM operational_payment_routes r JOIN treasury_accounts ta ON ta.id=r.treasury_account_id AND ta.is_active=TRUE
+    WHERE r.agency_id=? AND r.domain=? AND r.payment_method_id=? AND r.is_active=TRUE AND ta.currency_code=?`,[input.agencyId,input.domain,input.methodId,input.currencyCode]):[[] as RowDataPacket[]];
+  const byAccount=new Map<string,RowDataPacket>();
+  for(const row of [...routes,...boxes])byAccount.set(String(row.treasury_account_id),row);
+  return [...byAccount.values()];
+}
+
+export async function operationalPaymentDestination(c:PoolConnection,input:{agencyId:string;domain:OperationalDomain;methodId:string;currencyCode:string;accountId?:string}){
+  if(input.accountId){
+    const destinations=await listOperationalPaymentDestinations(c,input);
+    const selected=destinations.find(row=>String(row.treasury_account_id)===input.accountId);
+    if(!selected)throw new HttpError(409,'Caisse inactive ou incompatible avec ce moyen de paiement et cette agence');
+    if(selected.custody==='SERVICE')return selected;
+  }
   const [routes]=await c.execute<RowDataPacket[]>(`SELECT r.*,ta.code,ta.name,ta.account_type,ta.agency_id account_agency_id,ta.concession_id,ta.currency_code,ta.is_active
     FROM operational_payment_routes r JOIN treasury_accounts ta ON ta.id=r.treasury_account_id
     WHERE r.agency_id=? AND r.domain=? AND r.payment_method_id=? AND r.is_active=TRUE FOR UPDATE`,[input.agencyId,input.domain,input.methodId]);
   const route=routes[0];
   if(!route)throw new HttpError(409,'Aucune affectation financière explicite pour ce service, cette agence et ce moyen de paiement');
+  if(input.accountId&&String(route.treasury_account_id)!==input.accountId)throw new HttpError(409,'Destination financière différente de la caisse sélectionnée');
   const [flows]=await c.execute<RowDataPacket[]>(`SELECT fc.is_ready,fc.activated_at FROM agencies a JOIN treasury_flow_configurations fc ON fc.concession_id=a.concession_id WHERE a.id=? FOR SHARE`,[input.agencyId]);
   if(!flows[0]?.is_ready||!flows[0]?.activated_at)throw new HttpError(409,'Intégration Trésorerie inactive pour cette concession');
   await validateOperationalRoute(c,{agencyId:input.agencyId,domain:input.domain,methodId:input.methodId,accountId:String(route.treasury_account_id),custody:route.custody,fundKind:route.fund_kind});
@@ -168,7 +195,9 @@ export async function departOperationalTransfer(c:PoolConnection,input:{domain:O
   if(!mapped[0])throw new HttpError(409,'Destination incompatible avec le mode de paiement');
   const [reserved]=await c.execute<RowDataPacket[]>(`SELECT id FROM operational_payment_routes WHERE treasury_account_id=? AND custody='SERVICE' AND is_active=TRUE LIMIT 1 FOR SHARE`,[input.destinationId]);
   if(reserved[0])throw new HttpError(409,'La destination appartient à une caisse opérationnelle');
-  const sourceRoute=await operationalPaymentDestination(c,{agencyId:input.agencyId,domain:input.domain,methodId:input.methodId,currencyCode:input.currencyCode});
+  const [cashBox]=await c.execute<RowDataPacket[]>('SELECT id FROM operational_cash_boxes WHERE treasury_account_id=? LIMIT 1 FOR SHARE',[input.destinationId]);
+  if(cashBox[0])throw new HttpError(409,'La destination appartient à une caisse de service');
+  const sourceRoute=await operationalPaymentDestination(c,{agencyId:input.agencyId,domain:input.domain,methodId:input.methodId,currencyCode:input.currencyCode,accountId:input.sourceId});
   if(sourceRoute.custody!=='SERVICE'||String(sourceRoute.treasury_account_id)!==input.sourceId)throw new HttpError(409,'Ces fonds ne sont pas détenus par la caisse opérationnelle');
   if(Math.round((await operationalMethodBalance(c,input.sourceId,input.methodId))*100)<amountCents)throw new HttpError(409,'Fonds disponibles insuffisants pour ce moyen de paiement');
   const movementId=await postMovement(c,{accountId:input.sourceId,direction:'OUT',amount:amountCents/100,currencyCode:input.currencyCode,valueDate:new Date().toISOString().slice(0,10),description:`Départ du transfert ${input.reference}`,paymentMethodId:input.methodId,reference:input.reference,sourceType:'OPERATIONAL_TRANSFER',sourceId:`${input.domain}:${input.transferId}`,eventType:'DEPARTED',createdBy:input.actorId,operationalTransit:true});

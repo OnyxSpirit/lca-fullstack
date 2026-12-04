@@ -2,7 +2,7 @@ import {randomUUID} from 'node:crypto';
 import type {PoolConnection,ResultSetHeader,RowDataPacket} from 'mysql2/promise';
 import {HttpError} from '../../shared/http-error.js';
 import {postMovement,postTreasuryTransfer} from '../treasury/treasury.service.js';
-import {departOperationalTransfer,decideOperationalTransfer,operationalPaymentDestination} from '../treasury/operational-finance.service.js';
+import {departOperationalTransfer,decideOperationalTransfer,lockOperationalAgency,operationalPaymentDestination} from '../treasury/operational-finance.service.js';
 
 export async function lockPartsTransit(c:PoolConnection,agencyId:string){
   await c.execute('SELECT id FROM agencies WHERE id=? FOR UPDATE',[agencyId]);
@@ -26,6 +26,7 @@ async function compatibleDestination(c:PoolConnection,source:RowDataPacket,agenc
       AND pm.is_active=TRUE AND ta.is_active=TRUE AND ta.concession_id=? AND ta.currency_code=?
       AND (ta.agency_id IS NULL OR ta.agency_id=?)
       AND NOT EXISTS(SELECT 1 FROM parts_transit_accounts pt WHERE pt.treasury_account_id=ta.id)
+      AND NOT EXISTS(SELECT 1 FROM operational_cash_boxes cb WHERE cb.treasury_account_id=ta.id)
     FOR UPDATE`,[agencyId,methodId,destinationId,source.concession_id,source.currency_code,agencyId]);
   if(!accounts[0])throw new HttpError(409,'Destination incompatible avec ce moyen de paiement');
   return accounts[0];
@@ -34,13 +35,14 @@ async function compatibleDestination(c:PoolConnection,source:RowDataPacket,agenc
 const cents=(value:unknown)=>Math.round(Number(value)*100);
 
 export async function requestPartsTransitTransfer(c:PoolConnection,input:{
-  agencyId:string;methodId:string;destinationId:string;amount:number;actorId:string;key:string;reference:string|null;notes:string|null;
+  agencyId:string;methodId:string;sourceAccountId?:string;destinationId:string;amount:number;actorId:string;key:string;reference:string|null;notes:string|null;
 }){
   const {agencyId,methodId,destinationId,amount,actorId,key,reference,notes}=input;
   const requested=cents(amount);
   if(!Number.isSafeInteger(requested)||requested<=0||requested>999999999999999)throw new HttpError(400,'Montant du transfert invalide');
 
-  const route=await operationalPaymentDestination(c,{agencyId,domain:'PARTS',methodId,currencyCode:String((await lockPartsTransit(c,agencyId)).currency_code)});
+  const agency=await lockOperationalAgency(c,agencyId);
+  const route=await operationalPaymentDestination(c,{agencyId,domain:'PARTS',methodId,currencyCode:String(agency.currency_code),accountId:input.sourceAccountId});
   if(route.custody!=='SERVICE')throw new HttpError(409,'Ce moyen est reçu directement en trésorerie centrale');
   const [sources]=await c.execute<RowDataPacket[]>('SELECT * FROM treasury_accounts WHERE id=? FOR UPDATE',[route.treasury_account_id]);
   const source=sources[0];
@@ -97,7 +99,19 @@ export async function requestPartsTransitTransfer(c:PoolConnection,input:{
     remaining-=used;
     if(!remaining)break;
   }
-  if(remaining)throw new HttpError(409,'Fonds disponibles insuffisants');
+  if(remaining){
+    const [internalCredits]=await c.execute<RowDataPacket[]>(`SELECT COALESCE(SUM(payment.amount),0) total
+      FROM sav_parts_internal_invoice_payments payment
+      JOIN operational_cash_boxes box ON box.id=payment.destination_cash_box_id
+      WHERE box.treasury_account_id=? AND payment.payment_method_id=? FOR SHARE`,[source.id,methodId]);
+    const [unallocatedTransfers]=await c.execute<RowDataPacket[]>(`SELECT posting.amount,
+      COALESCE((SELECT SUM(allocation.amount) FROM parts_transit_allocations allocation WHERE allocation.transfer_id=posting.transfer_id),0) allocated
+      FROM operational_transfer_postings posting
+      WHERE posting.domain='PARTS' AND posting.source_account_id=? AND posting.payment_method_id=?
+        AND posting.status IN ('EN_ATTENTE_RECEPTION','CONFIRME') FOR SHARE`,[source.id,methodId]);
+    const availableInternal=cents(internalCredits[0]?.total??0)-unallocatedTransfers.reduce((sum,row)=>sum+cents(row.amount)-cents(row.allocated),0);
+    if(remaining>availableInternal)throw new HttpError(409,'Fonds disponibles insuffisants');
+  }
 
   const transferNumber=`TRM-${randomUUID().toUpperCase()}`;
   const kind=['CASH','CHEQUE'].includes(String(route.fund_kind))?'PHYSICAL_TRANSFER':'ACCOUNTING_RECONCILIATION';
@@ -116,7 +130,6 @@ export async function decidePartsTransitTransfer(c:PoolConnection,input:{
   agencyId:string;transferId:string;decision:'CONFIRME'|'REFUSE'|'ANNULE';reason:string|null;actorId:string;
 }){
   const {agencyId,transferId,decision,reason,actorId}=input;
-  const source=await lockPartsTransit(c,agencyId);
   const [rows]=await c.execute<RowDataPacket[]>('SELECT * FROM parts_transit_transfers WHERE id=? AND agency_id=? FOR UPDATE',[transferId,agencyId]);
   const transfer=rows[0];
   if(!transfer)throw new HttpError(404,'Transfert Magasin introuvable');
@@ -132,6 +145,7 @@ export async function decidePartsTransitTransfer(c:PoolConnection,input:{
       await c.execute(`UPDATE parts_transit_transfers SET status='CONFIRME',decided_by=?,decided_at=NOW(),decision_reason=? WHERE id=?`,[actorId,reason,transferId]);
       return {id:transferId,status:'CONFIRME',duplicate:false,treasuryTransferId:null};
     }
+    const source=await lockPartsTransit(c,agencyId);
     const destination=await compatibleDestination(c,source,agencyId,String(transfer.payment_method_id),String(transfer.destination_account_id));
     const [dates]=await c.execute<RowDataPacket[]>("SELECT DATE_FORMAT(CURRENT_DATE,'%Y-%m-%d') value_date");
     treasuryTransferId=await postTreasuryTransfer(c,{

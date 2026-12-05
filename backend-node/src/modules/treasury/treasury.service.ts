@@ -14,6 +14,7 @@ import {
 import { writeAudit } from "../activity/audit-writer.js";
 import { consumeReservation } from "./treasury-coverage.service.js";
 import{withCurrentAgencyAuthorization}from'../rbac/agency-authorization.js';
+import {insertWithStableCode} from '../../shared/stable-code.js';
 const treasuryTransaction=<T>(request:Request,work:(connection:PoolConnection)=>Promise<T>)=>withCurrentAgencyAuthorization(request,(connection)=>work(connection));
 
 type Permission =
@@ -34,12 +35,6 @@ const txt = (v: unknown, label: string, required = false, max = 255) => {
   if (required && !x) throw new HttpError(400, `${label} obligatoire`);
   if (x.length > max) throw new HttpError(400, `${label} trop long`);
   return x || null;
-};
-const code = (v: unknown) => {
-  const x = String(txt(v, "Code", true, 50)).toUpperCase();
-  if (!/^[A-Z0-9][A-Z0-9_-]*$/.test(x))
-    throw new HttpError(400, "Code invalide");
-  return x;
 };
 const amount = (v: unknown) => {
   const x = Number(v);
@@ -181,12 +176,14 @@ async function target(
 ) {
   const a = await actor(r, c),
     s = scope(r, p);
+  const activeAgency=String(r.agencyRbac?.activeAgencyId??a.agency_id);
   if (s === "OWN" || !s) throw new HttpError(403, "Scope collectif requis");
   let agencyId = agencyValue == null ? null : id(agencyValue),
     concessionId =
       concessionValue == null ? String(a.concession_id) : id(concessionValue);
   if (s === "AGENCY") {
-    agencyId = agencyValue == null ? null : String(a.agency_id);
+    if(agencyId!=null&&agencyId!==activeAgency)throw new HttpError(403,'Agence hors du périmètre actif');
+    agencyId=activeAgency;
     concessionId = String(a.concession_id);
   }
 
@@ -224,7 +221,7 @@ export async function accountTerritories(r: Request) {
   if (!concessions.length) return { concessions: [], agencies: [] };
   const ids = concessions.map((x) => String(x.id));
   const placeholders = ids.map(() => "?").join(",");
-  const agenciesRows = await query<RowDataPacket[]>(`SELECT id,name,concession_id FROM agencies WHERE is_active=TRUE AND concession_id IN (${placeholders}) ORDER BY name`, ids);
+  const agenciesRows = await query<RowDataPacket[]>(`SELECT id,name,concession_id FROM agencies WHERE is_active=TRUE AND concession_id IN (${placeholders}) AND id=? ORDER BY name`, [...ids,r.agencyRbac?.activeAgencyId??r.user!.agencyId]);
   return {
     concessions: concessions.map((x) => ({ id: String(x.id), name: String(x.name) })),
     agencies: agenciesRows.map((x) => ({ id: String(x.id), name: String(x.name), concessionId: String(x.concession_id) })),
@@ -244,20 +241,15 @@ export async function getAccount(r: Request, value: unknown) {
   return rows[0];
 }
 export async function createAccount(r: Request, b: any) {
-  const attachmentType = String(b?.attachmentType ?? "");
-  if (!['AGENCY','CONCESSION'].includes(attachmentType))
-    throw new HttpError(400, "Rattachement du compte obligatoire");
-  if (attachmentType === 'AGENCY' && (b?.agencyId == null || b.agencyId === ''))
-    throw new HttpError(400, "Agence obligatoire pour un compte d’agence");
-  if (attachmentType === 'CONCESSION' && b?.agencyId != null && b.agencyId !== '')
-    throw new HttpError(400, "Une agence ne doit pas être renseignée pour un compte de concession");
+  if (b?.attachmentType != null && b.attachmentType !== 'AGENCY')
+    throw new HttpError(400, "Un nouveau compte doit être rattaché à une agence");
   if (scope(r,'treasury.account.manage') !== 'AGENCY')
     throw new HttpError(403, "Le scope AGENCY est requis pour gérer un compte");
   const t = await target(
       r,
       "treasury.account.manage",
-      attachmentType === 'AGENCY' ? b?.agencyId : null,
-      b?.concessionId,
+      b?.agencyId ?? r.agencyRbac?.activeAgencyId ?? r.user!.agencyId,
+      null,
     ),
     type = String(b?.accountType ?? "");
   if (!["CASH", "BANK", "OTHER"].includes(type))
@@ -266,20 +258,21 @@ export async function createAccount(r: Request, b: any) {
   if (!/^[A-Z]{3}$/.test(currency)) throw new HttpError(400, "Devise invalide");
   try {
     const result = await treasuryTransaction(r,async (c) => {
-      const [x] = await c.execute<ResultSetHeader>(
+      const name=txt(b?.name, "Nom", true, 150)!;
+      const {result:x,code:generatedCode}=await insertWithStableCode(async generated=>(await c.execute<ResultSetHeader>(
         "INSERT INTO treasury_accounts(concession_id,agency_id,attachment_type,code,name,description,account_type,currency_code,created_by) VALUES(?,?,?,?,?,?,?,?,?)",
         [
           t.concessionId,
           t.agencyId,
-          attachmentType,
-          code(b?.code),
-          txt(b?.name, "Nom", true, 150),
+          'AGENCY',
+          generated,
+          name,
           txt(b?.description, "Description", false, 1000),
           type,
           currency,
           r.user!.sub,
         ],
-      );
+      ))[0],name,50);
       const accountId = String(x.insertId);
       if (b?.openingBalance != null) {
         const opening = amount(b.openingBalance),
@@ -309,7 +302,7 @@ export async function createAccount(r: Request, b: any) {
         "treasury_account",
         accountId,
         "treasury.account.created",
-        { ...t, attachmentType, type, currency },
+        { ...t, attachmentType:'AGENCY', code:generatedCode, type, currency },
       );
       return { id: accountId, agencies: await agencies(c, t.concessionId) };
     });
@@ -423,24 +416,25 @@ export async function createCategory(r: Request, b: any) {
     throw new HttpError(400, "Sens de catégorie invalide");
   try {
     return await treasuryTransaction(r,async (c) => {
-      const [x] = await c.execute<ResultSetHeader>(
+      const name=txt(b?.name, "Nom", true, 150)!;
+      const {result:x,code:generatedCode}=await insertWithStableCode(async generated=>(await c.execute<ResultSetHeader>(
         "INSERT INTO treasury_categories(concession_id,code,name,description,allowed_direction,created_by) VALUES(?,?,?,?,?,?)",
         [
           concessionId,
-          code(b?.code),
-          txt(b?.name, "Nom", true, 150),
+          generated,
+          name,
           txt(b?.description, "Description", false, 1000),
           direction,
           r.user!.sub,
         ],
-      );
+      ))[0],name,50);
       await audit(
         c,
         r,
         "treasury_category",
         String(x.insertId),
         "treasury.category.created",
-        { direction },
+        { direction, code:generatedCode },
       );
       return { id: String(x.insertId) };
     });
@@ -1443,15 +1437,15 @@ export async function reverse(
           409,
           "Une contre-écriture ne peut pas être contrepassée",
         );
-      if (original.transfer_id)
-        return reverseTransfer(
-          c,
-          r,
-          String(original.transfer_id),
-          reason,
-          valueDate,
-          fault,
-        );
+      if(original.transfer_id&&original.source_type==='TRANSFER')
+        return reverseTransfer(c,r,String(original.transfer_id),reason,valueDate,fault);
+      if (original.status !== 'POSTED' || !['MANUAL_RECEIPT','MANUAL_DISBURSEMENT'].includes(String(original.source_type)) || original.transfer_id)
+        throw new HttpError(409, 'Seules les entrées et sorties manuelles peuvent être contrepassées depuis le journal financier');
+      const [manual]=await c.execute<RowDataPacket[]>(`SELECT id FROM treasury_manual_operations WHERE id=? AND account_id=? AND direction=? AND amount=? FOR UPDATE`,[original.source_id,original.account_id,original.direction,original.amount]);
+      if(!manual[0]||original.source_type!==(original.direction==='IN'?'MANUAL_RECEIPT':'MANUAL_DISBURSEMENT'))
+        throw new HttpError(409,'Le mouvement ne correspond pas à une opération manuelle vérifiée');
+      const [previous]=await c.execute<RowDataPacket[]>('SELECT id FROM treasury_movements WHERE reversal_of_id=? LIMIT 1 FOR UPDATE',[movementId]);
+      if(previous[0])throw new HttpError(409,'Ce mouvement a déjà été contrepassé');
       if (original.direction === "IN") {
         const [balanceRows] = await c.execute<RowDataPacket[]>(
           "SELECT COALESCE(SUM(CASE WHEN status='POSTED' AND direction='IN' THEN amount WHEN status='POSTED' THEN -amount ELSE 0 END),0)>=CAST(? AS DECIMAL(15,2)) sufficient FROM treasury_movements WHERE account_id=?",

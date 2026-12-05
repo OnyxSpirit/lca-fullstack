@@ -117,12 +117,8 @@ const accountTypeLabel: Record<AccountType, string> = {
   BANK: "Banque",
   OTHER: "Autre",
 };
+const flowAccountCompatible=(methodCode:string,accountType:string)=>/^CASH(?:_|$)/.test(methodCode)?accountType==='CASH':accountType==='BANK'||accountType==='OTHER';
 const categoryError = (form: CategoryForm, editing: boolean) => {
-  if (!editing && !form.code.trim()) return "Le code est obligatoire.";
-  if (!editing && !/^[A-Z0-9][A-Z0-9_-]*$/.test(form.code.trim()))
-    return "Le code doit commencer par une lettre ou un chiffre et contenir uniquement des majuscules, chiffres, tirets ou tirets bas.";
-  if (form.code.trim().length > 50)
-    return "Le code ne peut pas dépasser 50 caractères.";
   if (!form.name.trim()) return "Le nom est obligatoire.";
   if (form.name.trim().length > 150)
     return "Le nom ne peut pas dépasser 150 caractères.";
@@ -131,11 +127,6 @@ const categoryError = (form: CategoryForm, editing: boolean) => {
   return "";
 };
 const accountError = (form: AccountForm, editing: boolean) => {
-  if (!editing && !form.code.trim()) return "Le code est obligatoire.";
-  if (!editing && !/^[A-Z0-9][A-Z0-9_-]*$/.test(form.code.trim()))
-    return "Le code doit commencer par une lettre ou un chiffre et contenir uniquement des majuscules, chiffres, tirets ou tirets bas.";
-  if (form.code.trim().length > 50)
-    return "Le code ne peut pas dépasser 50 caractères.";
   if (!form.name.trim()) return "Le nom est obligatoire.";
   if (form.name.trim().length > 150)
     return "Le nom ne peut pas dépasser 150 caractères.";
@@ -143,8 +134,7 @@ const accountError = (form: AccountForm, editing: boolean) => {
     return "La description ne peut pas dépasser 1 000 caractères.";
   if (!["CASH", "BANK", "OTHER"].includes(form.accountType))
     return "Le type de compte est invalide.";
-  if(!form.concessionId)return "La concession est obligatoire.";
-  if(form.attachmentType==='AGENCY'&&!form.agencyId)return "L’agence est obligatoire pour un compte d’agence.";
+  if(!editing&&!form.agencyId)return "L’agence est obligatoire pour un compte financier.";
   return "";
 };
 export const TreasuryPage: React.FC<{initialTab?:TreasuryLegacyTab;hideTabs?:boolean}> = ({initialTab="overview",hideTabs=false}) => {
@@ -336,7 +326,7 @@ export const TreasuryPage: React.FC<{initialTab?:TreasuryLegacyTab;hideTabs?:boo
   };
   const openAccountCreate = () => {
     const concessionId=accountTerritories.data?.concessions[0]?.id??"";
-    setAccountForm({...emptyAccount,concessionId,agencyId:accountTerritories.data?.agencies.find(a=>a.concessionId===concessionId)?.id??""});
+    setAccountForm({...emptyAccount,concessionId,agencyId:accountTerritories.data?.agencies[0]?.id??""});
     setAccountFormError("");
     setAccountModal({ mode: "create" });
   };
@@ -377,15 +367,13 @@ export const TreasuryPage: React.FC<{initialTab?:TreasuryLegacyTab;hideTabs?:boo
           name: accountForm.name.trim(),
           description: accountForm.description.trim(),
           accountType: accountForm.accountType,
-          attachmentType:accountForm.attachmentType,concessionId:accountForm.concessionId,agencyId:accountForm.attachmentType==='AGENCY'?accountForm.agencyId:undefined,
         });
       else
         await actions.createAccount.mutateAsync({
-          code: accountForm.code.trim(),
           name: accountForm.name.trim(),
           description: accountForm.description.trim(),
           accountType: accountForm.accountType,
-          attachmentType:accountForm.attachmentType,concessionId:accountForm.concessionId,agencyId:accountForm.attachmentType==='AGENCY'?accountForm.agencyId:undefined,
+          agencyId:accountForm.agencyId,
         });
       setAccountModal(null);
       toast({
@@ -467,7 +455,6 @@ export const TreasuryPage: React.FC<{initialTab?:TreasuryLegacyTab;hideTabs?:boo
         });
       else
         await actions.createCategory.mutateAsync({
-          code: categoryForm.code.trim(),
           name: categoryForm.name.trim(),
           description: categoryForm.description.trim(),
           allowedDirection: categoryForm.allowedDirection,
@@ -1099,7 +1086,7 @@ export const TreasuryPage: React.FC<{initialTab?:TreasuryLegacyTab;hideTabs?:boo
               </span>
               {m.is_reversed ? (
                 <span className="font-bold text-slate-500">Contrepassée</span>
-              ) : canReverse ? (
+              ) : canReverse && (m.source_type === 'MANUAL_RECEIPT' || m.source_type === 'MANUAL_DISBURSEMENT') ? (
                 <Button
                   size="xs"
                   variant="outline"
@@ -1254,7 +1241,8 @@ export const TreasuryPage: React.FC<{initialTab?:TreasuryLegacyTab;hideTabs?:boo
                 .filter(
                   (a) =>
                     a.is_active &&
-                    (a.agency_id === null || a.agency_id === flowForm.agencyId),
+                    (a.agency_id === null || a.agency_id === flowForm.agencyId) &&
+                    flowAccountCompatible(flows.data?.paymentMethods.find(method=>method.id===flowForm.paymentMethodId)?.code??'',a.account_type),
                 )
                 .map((a) => (
                   <option key={a.id} value={a.id}>
@@ -1597,32 +1585,9 @@ export const TreasuryPage: React.FC<{initialTab?:TreasuryLegacyTab;hideTabs?:boo
       >
         <form className="grid gap-4" onSubmit={submitAccount} noValidate>
           <label className="text-xs font-semibold">
-            Code
-            <input
-              autoFocus={accountModal?.mode === "create"}
-              required
-              disabled={accountModal?.mode === "edit"}
-              maxLength={50}
-              className={`${input} mt-1 w-full disabled:bg-slate-100 disabled:text-slate-500`}
-              value={accountForm.code}
-              onChange={(e) =>
-                setAccountForm({
-                  ...accountForm,
-                  code: e.target.value.toUpperCase(),
-                })
-              }
-              placeholder="CAISSE_PRINCIPALE"
-            />
-          </label>
-          {accountModal?.mode !== "edit" && (
-            <p className="-mt-3 text-[11px] text-slate-500">
-              Majuscules, chiffres, tirets et tirets bas uniquement.
-            </p>
-          )}
-          <label className="text-xs font-semibold">
             Nom
             <input
-              autoFocus={accountModal?.mode === "edit"}
+              autoFocus
               required
               maxLength={150}
               className={`${input} mt-1 w-full`}
@@ -1650,21 +1615,11 @@ export const TreasuryPage: React.FC<{initialTab?:TreasuryLegacyTab;hideTabs?:boo
               <option value="OTHER">Autre</option>
             </select>
           </label>
-          <label className="text-xs font-semibold">Rattachement du compte
-            <select required disabled={accountModal?.mode==='edit'&&!Boolean(accountModal.account?.attachment_mutable)} className={`${input} mt-1 w-full disabled:bg-slate-100`} value={accountForm.attachmentType} onChange={e=>setAccountForm({...accountForm,attachmentType:e.target.value as "AGENCY"|"CONCESSION",agencyId:""})}>
-              <option value="AGENCY">Agence</option><option value="CONCESSION">Concession</option>
+          <label className="text-xs font-semibold">Agence
+            <select required disabled={accountModal?.mode==='edit'} className={`${input} mt-1 w-full disabled:bg-slate-100`} value={accountForm.agencyId} onChange={e=>setAccountForm({...accountForm,agencyId:e.target.value})}>
+              <option value="">{accountModal?.mode==='edit'&&accountForm.agencyId===''?'Rattachement historique à la concession':'Sélectionner'}</option>{accountTerritories.data?.agencies.map(a=><option key={a.id} value={a.id}>{a.name}</option>)}
             </select>
           </label>
-          <label className="text-xs font-semibold">Concession
-            <select required disabled={accountModal?.mode==='edit'&&!Boolean(accountModal.account?.attachment_mutable)} className={`${input} mt-1 w-full disabled:bg-slate-100`} value={accountForm.concessionId} onChange={e=>setAccountForm({...accountForm,concessionId:e.target.value,agencyId:""})}>
-              <option value="">Sélectionner</option>{accountTerritories.data?.concessions.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}
-            </select>
-          </label>
-          {accountForm.attachmentType==='AGENCY'&&<label className="text-xs font-semibold">Agence
-            <select required disabled={accountModal?.mode==='edit'&&!Boolean(accountModal.account?.attachment_mutable)} className={`${input} mt-1 w-full disabled:bg-slate-100`} value={accountForm.agencyId} onChange={e=>setAccountForm({...accountForm,agencyId:e.target.value})}>
-              <option value="">Sélectionner</option>{accountTerritories.data?.agencies.filter(a=>a.concessionId===accountForm.concessionId).map(a=><option key={a.id} value={a.id}>{a.name}</option>)}
-            </select>
-          </label>}
           <label className="text-xs font-semibold">
             Description{" "}
             <span className="font-normal text-slate-500">(facultative)</span>
@@ -1693,7 +1648,7 @@ export const TreasuryPage: React.FC<{initialTab?:TreasuryLegacyTab;hideTabs?:boo
                     accountModal.account.concession_name}
                 </b>
               </p>
-              <p>{accountModal.account.attachment_mutable?'Le rattachement reste modifiable tant que le compte ne possède aucun historique ni engagement.':'Le rattachement est verrouillé car ce compte possède un historique ou un engagement financier.'}</p>
+              <p>Le rattachement historique et le code sont conservés lors de cette modification.</p>
             </div>
           )}
           {accountModal?.mode === "create" && (
@@ -1821,32 +1776,9 @@ export const TreasuryPage: React.FC<{initialTab?:TreasuryLegacyTab;hideTabs?:boo
       >
         <form className="grid gap-4" onSubmit={submitCategory} noValidate>
           <label className="text-xs font-semibold">
-            Code
-            <input
-              autoFocus={categoryModal?.mode === "create"}
-              required
-              disabled={categoryModal?.mode === "edit"}
-              maxLength={50}
-              className={`${input} mt-1 w-full disabled:bg-slate-100 disabled:text-slate-500`}
-              value={categoryForm.code}
-              onChange={(e) =>
-                setCategoryForm({
-                  ...categoryForm,
-                  code: e.target.value.toUpperCase(),
-                })
-              }
-              placeholder="RECETTES_DIVERSES"
-            />
-          </label>
-          {categoryModal?.mode !== "edit" && (
-            <p className="-mt-3 text-[11px] text-slate-500">
-              Majuscules, chiffres, tirets et tirets bas uniquement.
-            </p>
-          )}
-          <label className="text-xs font-semibold">
             Nom
             <input
-              autoFocus={categoryModal?.mode === "edit"}
+              autoFocus
               required
               maxLength={150}
               className={`${input} mt-1 w-full`}

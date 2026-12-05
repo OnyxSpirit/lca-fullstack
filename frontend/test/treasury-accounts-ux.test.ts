@@ -15,27 +15,26 @@ test('ACC-UX-01 création et modification utilisent des modales sans prompt comp
 });
 
 test('ACC-UX-02 formulaire respecte les champs et validations backend',()=>{
- for(const token of['accountForm.code','accountForm.name','accountForm.description','accountForm.accountType'])assert.ok(page.includes(token),token);
- assert.match(page,/maxLength=\{50\}/);
+ for(const token of['accountForm.name','accountForm.description','accountForm.accountType','accountForm.agencyId'])assert.ok(page.includes(token),token);
+ assert.doesNotMatch(page,/value=\{accountForm.code\}/);
  assert.match(page,/maxLength=\{150\}/);
  assert.match(page,/maxLength=\{1000\}/);
- assert.match(page,/\^\[A-Z0-9\]\[A-Z0-9_-\]\*\$/);
  for(const type of['CASH','BANK','OTHER'])assert.match(page,new RegExp(`<option value="${type}">`));
 });
 
-test('ACC-UX-03 création délègue la devise mais transmet un rattachement explicite sans solde ouverture',()=>{
+test('ACC-UX-03 création délègue la devise et transmet uniquement l’agence sans solde ouverture',()=>{
  const creation=page.slice(page.indexOf('const submitAccount'),page.indexOf('const openCategoryCreate'));
  assert.doesNotMatch(creation,/currencyCode|openingBalance|openingDate|openingJustification/);
- for(const field of['attachmentType','concessionId','agencyId'])assert.match(creation,new RegExp(field));
+ assert.match(creation,/agencyId:accountForm.agencyId/);
+ assert.doesNotMatch(creation,/attachmentType:accountForm|concessionId:accountForm|code:accountForm/);
  assert.doesNotMatch(page,/currencyCode:'XAF'/);
  assert.match(page,/Le serveur vérifiera que le rattachement sélectionné appartient à votre périmètre/);
  assert.match(page,/Aucun solde d’ouverture ne sera créé/);
 });
 
-test('ACC-UX-04 modification conserve code/devise, verrouille le rattachement utilisé et utilise PATCH',()=>{
+test('ACC-UX-04 modification conserve code/devise et utilise PATCH',()=>{
  assert.match(page,/disabled=\{accountModal\?\.mode==='edit'\}/);
- assert.match(page,/accountModal\?\.mode==='edit'&&!Boolean\(accountModal\.account\?\.attachment_mutable\)/);
- assert.match(page,/Le rattachement est verrouillé car ce compte possède un historique ou un engagement financier/);
+ assert.match(page,/Rattachement historique à la concession/);
  assert.match(hooks,/updateAccount:useMutation/);
  assert.match(hooks,/`\/treasury\/accounts\/\$\{id\}`/);
  assert.match(hooks,/method:'PATCH'/);

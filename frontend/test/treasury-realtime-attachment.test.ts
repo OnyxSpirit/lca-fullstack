@@ -5,10 +5,10 @@ import test from 'node:test';
 const page=readFileSync(new URL('../src/modules/treasury/TreasuryPage.tsx',import.meta.url),'utf8');
 const bootstrap=readFileSync(new URL('../src/components/AppBootstrap.tsx',import.meta.url),'utf8');
 
-test('le formulaire expose le rattachement, la concession et l’agence filtrée',()=>{
-  assert.match(page,/Rattachement du compte/);
-  assert.match(page,/a\.concessionId===accountForm\.concessionId/);
-  assert.match(page,/attachment_mutable/);
+test('le formulaire rattache les nouveaux comptes à une agence du périmètre',()=>{
+  assert.doesNotMatch(page,/Rattachement du compte/);
+  assert.match(page,/accountTerritories\.data\?\.agencies\.map/);
+  assert.match(page,/agencyId:accountForm\.agencyId/);
 });
 
 test('les KPI sont ventilés par devise et séparent les transferts internes',()=>{

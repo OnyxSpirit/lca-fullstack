@@ -104,6 +104,7 @@ export type TreasuryFlowMapping = {
   is_active: boolean;
   account_active: boolean;
   has_financial_history: boolean;
+  operational_destination: boolean | number;
   updated_at: string;
 };
 export type TreasuryFlowConfiguration = {
@@ -330,11 +331,10 @@ export function useTreasuryActions() {
     }),
     createAccount: useMutation({
       mutationFn: (body: {
-        code: string;
         name: string;
         description: string;
         accountType: "CASH" | "BANK" | "OTHER";
-        attachmentType:"AGENCY"|"CONCESSION";concessionId:string;agencyId?:string;
+        agencyId:string;
       }) =>
         apiRequest("/treasury/accounts", {
           method: "POST",

@@ -13,12 +13,12 @@ import {formatDocumentAmount} from './document-money.js';
 import {documentDate} from './vehicle-document-specs.js';
 import{documentPresentationValue}from'../../shared/business-labels.js';
 
-type Field=[string,unknown];
+type Field=[string,unknown,boolean?];
 type ArchiveInput={sourceKey:string;documentType:string;entityType:'customer'|'sale'|'invoice'|'delivery'|'vehicle_return'|'repair_order'|'showroom_test_drive'|'vehicle_movement'|'purchase_order_receipt'|'part_movement'|'accounting_entry'|'bank_statement';entityId:string;fileName:string;agencyId:string;createdBy:string|null;buffer:Buffer;afterInsert?:(connection:PoolConnection,documentId:string)=>Promise<void>;afterInsertOnly?:boolean};
 export const businessArchiveTestHooks:{afterDeliveryFileStored?:(absolutePath:string)=>Promise<void>;beforeBusinessPdfRender?:(title:string)=>Promise<void>}={};
 const safe=(value:unknown)=>String(value??'—');
 export async function renderBusinessPdf(title:string,fields:Field[],lines:string[]=[]){await businessArchiveTestHooks.beforeBusinessPdfRender?.(title);return new Promise<Buffer>((resolve,reject)=>{const doc=new PDFDocument({size:'A4',margin:45}),chunks:Buffer[]=[];doc.on('data',(x:Buffer)=>chunks.push(x));doc.on('end',()=>resolve(Buffer.concat(chunks)));doc.on('error',reject);doc.fontSize(20).fillColor('#8f1722').text(title).moveDown().fillColor('#111');for(const[label,value]of fields)doc.fontSize(10).text(`${label} : ${safe(documentPresentationValue(label,value))}`);if(lines.length){doc.moveDown().fontSize(12).text('Détails');for(const line of lines)doc.fontSize(9).text(line)}doc.moveDown(2).fontSize(8).fillColor('#64748b').text(`Document généré le ${new Date().toLocaleString('fr-CG')}`,{align:'center'});doc.end()})}
-async function renderAgencyBusinessPdf(agencyId:string,title:string,fields:Field[],lines:string[]=[],marks?:ResolvedDocumentMarks|null){await businessArchiveTestHooks.beforeBusinessPdfRender?.(title);return renderOfficialRecord({identity:await getBusinessIdentity(agencyId),title,marks,reference:safe(fields[0]?.[1]),fields:fields.map(([label,value])=>({label,value})),longText:lines.length?{title:'DÉTAIL',text:lines.join('\n')}:undefined})}
+async function renderAgencyBusinessPdf(agencyId:string,title:string,fields:Field[],lines:string[]=[],marks?:ResolvedDocumentMarks|null){await businessArchiveTestHooks.beforeBusinessPdfRender?.(title);return renderOfficialRecord({identity:await getBusinessIdentity(agencyId),title,marks,reference:safe(fields[0]?.[1]),fields:fields.map(([label,value,formatted])=>({label,value,formatted})),longText:lines.length?{title:'DÉTAIL',text:lines.join('\n')}:undefined})}
 
 export async function archiveBusinessDocument(input:ArchiveInput){
   const[existing]=await query<RowDataPacket[]>('SELECT id,file_url FROM documents WHERE source_key=? LIMIT 1',[input.sourceKey]);
@@ -50,20 +50,23 @@ export async function archiveSavPartsInternalInvoice(id:string,actorId:string){
   if(!invoice||invoice.status==='DRAFT')throw new HttpError(409,'Facture interne non émise');
   const items=await query<RowDataPacket[]>(`SELECT item.*,p.reference,p.name FROM sav_parts_internal_invoice_items item JOIN parts p ON p.id=item.part_id WHERE item.invoice_id=? ORDER BY item.id`,[id]);
   const deliveries=await query<RowDataPacket[]>(`SELECT dn.delivery_number FROM sav_parts_internal_invoice_deliveries link JOIN sav_part_delivery_notes dn ON dn.id=link.delivery_id WHERE link.invoice_id=? ORDER BY dn.id`,[id]);
+  const agencyId=String(invoice.agency_id),marks=await resolveDocumentMarks({documentType:'INVOICE',agencyId,actorId});
   const amount=(value:unknown)=>formatDocumentAmount(value,'XAF');
-  const buffer=await renderAgencyBusinessPdf(String(invoice.agency_id),'FACTURE INTERNE SAV–MAGASIN',[["Référence",invoice.invoice_number],["Ordre de réparation",invoice.order_number],["Bons de livraison",deliveries.map(d=>d.delivery_number).join(', ')],["Total HT",amount(invoice.total_ht)],["TVA",amount(0)],["Total à régler",amount(invoice.total_ht)]],items.map(item=>`${item.reference} — ${item.name} — ${item.quantity} × ${amount(item.unit_price_ht)} — remise ${amount(item.discount_ht)} — total HT ${amount(item.line_total_ht)}`));
-  return archiveBusinessDocument({sourceKey,documentType:'Facture interne SAV–Magasin',entityType:'repair_order',entityId:String(invoice.repair_order_id),fileName:`facture-interne-sav-magasin-${invoice.invoice_number}.pdf`,agencyId:String(invoice.agency_id),createdBy:actorId,buffer});
+  const buffer=await renderAgencyBusinessPdf(agencyId,'FACTURE INTERNE SAV–MAGASIN',[["Référence",invoice.invoice_number],["Ordre de réparation",invoice.order_number],["Bons de livraison",deliveries.map(d=>d.delivery_number).join(', ')],["Total HT",amount(invoice.total_ht)],["TVA",amount(0)],["Total à régler",amount(invoice.total_ht)]],items.map(item=>`${item.reference} — ${item.name} — ${item.quantity} × ${amount(item.unit_price_ht)} — remise ${amount(item.discount_ht)} — total HT ${amount(item.line_total_ht)}`),marks);
+  return archiveBusinessDocument({sourceKey,documentType:'Facture interne SAV–Magasin',entityType:'repair_order',entityId:String(invoice.repair_order_id),fileName:`facture-interne-sav-magasin-${invoice.invoice_number}.pdf`,agencyId,createdBy:actorId,buffer,afterInsert:marks?(c,documentId)=>snapshotResolvedMarks(c,documentId,marks,actorId):undefined,afterInsertOnly:true});
 }
 export async function archiveSavPartsInternalPayment(id:string,actorId:string){
   const sourceKey=savPartsInternalPaymentSource(id),existing=await existingArchive(sourceKey);if(existing)return existing;
-  const [payment]=await query<RowDataPacket[]>(`SELECT p.*,i.invoice_number,i.agency_id,src.name source_name,dst.name destination_name,pm.name method_name
+  const [payment]=await query<RowDataPacket[]>(`SELECT p.*,i.invoice_number,i.agency_id,src.name source_name,dst.name destination_name,pm.code method_code,pm.name method_name
     FROM sav_parts_internal_invoice_payments p JOIN sav_parts_internal_invoices i ON i.id=p.invoice_id
     JOIN operational_cash_boxes source_box ON source_box.id=p.source_cash_box_id JOIN treasury_accounts src ON src.id=source_box.treasury_account_id
     JOIN operational_cash_boxes destination_box ON destination_box.id=p.destination_cash_box_id JOIN treasury_accounts dst ON dst.id=destination_box.treasury_account_id
     JOIN payment_methods pm ON pm.id=p.payment_method_id WHERE p.id=?`,[id]);
   if(!payment)throw new HttpError(404,'Règlement interne introuvable');
-  const buffer=await renderAgencyBusinessPdf(String(payment.agency_id),'REÇU DE RÈGLEMENT INTERNE',[["Facture interne",payment.invoice_number],["Caisse SAV",payment.source_name],["Caisse Magasin",payment.destination_name],["Moyen de paiement",payment.method_name],["Montant",formatDocumentAmount(payment.amount,'XAF')],["Référence",payment.reference],["Transfert financier",payment.treasury_transfer_id]]);
-  return archiveBusinessDocument({sourceKey,documentType:'Reçu de règlement interne',entityType:'accounting_entry',entityId:String(payment.treasury_transfer_id),fileName:`recu-reglement-interne-${payment.invoice_number}-${id}.pdf`,agencyId:String(payment.agency_id),createdBy:actorId,buffer,afterInsert:async(c,documentId)=>{await c.execute('UPDATE sav_parts_internal_invoice_payments SET receipt_document_id=? WHERE id=? AND receipt_document_id IS NULL',[documentId,id])}});
+  const agencyId=String(payment.agency_id),marks=await resolveDocumentMarks({documentType:'PAYMENT_RECEIPT',agencyId,actorId});
+  const translatedMethod=documentPresentationValue('Moyen de paiement',payment.method_code),methodLabel=String(translatedMethod).startsWith('Valeur non reconnue')?payment.method_name:translatedMethod;
+  const buffer=await renderAgencyBusinessPdf(agencyId,'REÇU DE RÈGLEMENT INTERNE',[["Facture interne",payment.invoice_number],["Caisse SAV",payment.source_name],["Caisse Magasin",payment.destination_name],["Moyen de paiement",methodLabel,true],["Montant",formatDocumentAmount(payment.amount,'XAF')],["Référence",payment.reference],["Transfert financier",payment.treasury_transfer_id]],[],marks);
+  return archiveBusinessDocument({sourceKey,documentType:'Reçu de règlement interne',entityType:'accounting_entry',entityId:String(payment.treasury_transfer_id),fileName:`recu-reglement-interne-${payment.invoice_number}-${id}.pdf`,agencyId,createdBy:actorId,buffer,afterInsert:async(c,documentId)=>{if(marks)await snapshotResolvedMarks(c,documentId,marks,actorId);await c.execute('UPDATE sav_parts_internal_invoice_payments SET receipt_document_id=? WHERE id=? AND receipt_document_id IS NULL',[documentId,id])},afterInsertOnly:true});
 }
 
 export async function archiveServiceReceptionQuote(id:string,actorId:string,preparedMarks?:ResolvedDocumentMarks|null){
@@ -80,14 +83,17 @@ export async function archiveServiceReceptionQuote(id:string,actorId:string,prep
   const fields=[{label:'Client',value:group.customer_name},{label:'Véhicules',value:diagnostics.length},
     ...diagnostics.flatMap((d,index)=>[{label:`Véhicule ${index+1}`,value:`${d.vehicle_label} · ${d.registration_number??'—'} · VIN ${d.vin}`},{label:`Diagnostic ${index+1}`,value:`${d.diagnostic_number} · ${d.diagnosis_summary??d.complaint}`},{label:`Sous-total HT véhicule ${index+1}`,value:amount(d.subtotal)}]),
     {label:'Total HT',value:amount(group.subtotal)},{label:'Déduction des diagnostics HT',value:amount(diagnostics.reduce((sum,d)=>sum+Number(d.quoted_diagnostic_deduction_ht??0),0))},{label:'TVA',value:amount(group.tax_total)},{label:'Total TTC',value:amount(group.total)}];
-  const lines:string[]=[];
+  const lines:string[]=[],vehicleBlocks:string[]=[];
   for(const [index,d] of diagnostics.entries()){
-    lines.push(`VÉHICULE ${index+1} — ${d.vehicle_label} — ${d.registration_number??'—'} — VIN ${d.vin}`);
+    const block=[`VÉHICULE ${index+1} — ${d.vehicle_label} — ${d.registration_number??'—'} — VIN ${d.vin}`];
     const items=await query<RowDataPacket[]>('SELECT item_type,description,quantity,unit_price,discount,tax_rate,line_total FROM service_diagnostic_items WHERE diagnostic_id=? ORDER BY id',[d.id]);
-    for(const item of items)lines.push(`${item.item_type==='part'?'Pièce':'Main-d’œuvre'} — ${item.description} — ${item.quantity} × ${amount(item.unit_price)} — remise ${amount(item.discount)} — TVA ${item.tax_rate} % — total HT ${amount(item.line_total)}`);
-    lines.push(`Sous-total HT : ${amount(d.subtotal)} · Déduction diagnostic HT : ${amount(d.quoted_diagnostic_deduction_ht??0)} · TVA : ${amount(d.tax_total)} · Total TTC : ${amount(d.total)}`);
+    for(const item of items)block.push(`${item.item_type==='part'?'Pièce':'Main-d’œuvre'} — ${item.description} — ${item.quantity} × ${amount(item.unit_price)} — remise ${amount(item.discount)} — TVA ${item.tax_rate} % — total HT ${amount(item.line_total)}`);
+    block.push(`Sous-total HT : ${amount(d.subtotal)} · Déduction diagnostic HT : ${amount(d.quoted_diagnostic_deduction_ht??0)} · TVA : ${amount(d.tax_total)}`);
+    block.push(`Total TTC : ${amount(d.total)}`);
+    vehicleBlocks.push(block.join('\n'));
+    lines.push(...block);
   }
-  const buffer=await renderOfficialRecord({identity,title:'Devis SAV global',reference:String(group.quotation_number),marks,fields,longText:{title:'DÉTAIL PAR VÉHICULE',text:lines.join('\n')}});
+  const buffer=await renderOfficialRecord({identity,title:'Devis SAV global',reference:String(group.quotation_number),marks,fields,longText:{title:'DÉTAIL PAR VÉHICULE',text:lines.join('\n'),blocks:vehicleBlocks}});
   return archiveBusinessDocument({sourceKey,documentType:'Devis SAV global',entityType:'customer',entityId:String(group.customer_id),fileName:`devis-sav-global-${group.quotation_number}.pdf`,agencyId,createdBy:actorId,buffer,afterInsert:marks?(c,documentId)=>snapshotResolvedMarks(c,documentId,marks,actorId):undefined,afterInsertOnly:true});
 }
 

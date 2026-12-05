@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
+import {mkdir,writeFile} from 'node:fs/promises';
+import {join} from 'node:path';
 import test from 'node:test';
 import {PNG} from 'pngjs';
 import supertest from 'supertest';
@@ -48,6 +50,9 @@ test('devis SAV global : émission archivée, décision atomique et un OR par v�
   assert.equal((await auth(api.post(`/api/service-receptions/${groupId}/issue`)).send({taxMode:'TAXABLE'})).status,200);
   const pdf=await auth(api.get(`/api/service-receptions/${groupId}/document`));assert.equal(pdf.status,200,pdf.text);assert.equal(pdf.headers['content-type'],'application/pdf');
   const quoteText=execFileSync('pdftotext',['-','-'],{input:pdf.body}).toString();assert.match(quoteText,/Devis SAV global/);for(const index of [1,2])assert.match(quoteText,new RegExp(`GQ-${index}-${suffix}`));assert.match(quoteText,/SOUS-TOTAL HT VÉHICULE 1/i);
+  const quotePages=quoteText.split('\f').filter(page=>page.trim());
+  for(const page of quotePages){for(const heading of page.matchAll(/VÉHICULE ([12]) —/g))assert.match(page.slice(heading.index),/Total TTC :/,'le titre du véhicule doit rester avec son contenu');assert.ok(page.trim().length>50,'aucune page blanche injustifiée')}
+  if(process.env.LCA_DOCUMENT_CONTROL_DIR){await mkdir(process.env.LCA_DOCUMENT_CONTROL_DIR,{recursive:true});await writeFile(join(process.env.LCA_DOCUMENT_CONTROL_DIR,'devis-sav-multivehicules.pdf'),pdf.body)}
   const [documents]=await query<RowDataPacket[]>('SELECT COUNT(*) total FROM documents WHERE source_key=?',[`service-reception:${groupId}:quote-issued:v1`]);assert.equal(Number(documents.total),1);
   const [snapshots]=await query<RowDataPacket[]>('SELECT COUNT(*) total FROM document_mark_snapshots s JOIN documents d ON d.id=s.document_id WHERE d.source_key=?',[`service-reception:${groupId}:quote-issued:v1`]);assert.equal(Number(snapshots.total),1);
   const accepted=await auth(api.post(`/api/service-receptions/${groupId}/accept`)).send({});assert.equal(accepted.status,201,accepted.text);assert.equal(accepted.body.repairOrders.length,2);
@@ -70,6 +75,7 @@ test('devis SAV global : émission archivée, décision atomique et un OR par v�
   const listed=await auth(api.get('/api/sav/invoices')).query({pageSize:100});assert.equal(listed.status,200,listed.text);assert.ok(listed.body.items.some((item:{id:string})=>item.id===String(invoices[0].id)));
   const invoiceId=String(invoices[0].id),pdfInvoice=await auth(api.get(`/api/sav/invoices/${invoiceId}/pdf`));assert.equal(pdfInvoice.status,200,pdfInvoice.text);
   const invoiceText=execFileSync('pdftotext',['-','-'],{input:pdfInvoice.body}).toString();assert.match(invoiceText,/Sous-total véhicule/);for(const index of [1,2])assert.match(invoiceText,new RegExp(`GQ-${index}-${suffix}`));
+  if(process.env.LCA_DOCUMENT_CONTROL_DIR)await writeFile(join(process.env.LCA_DOCUMENT_CONTROL_DIR,'facture-sav-multivehicules.pdf'),pdfInvoice.body);
   const [method]=await query<RowDataPacket[]>("SELECT id FROM payment_methods WHERE code='CASH' AND is_active=TRUE LIMIT 1");assert.ok(method);
   const connection=await pool.getConnection();let accountId:string;
   try{await connection.beginTransaction();const box=await createOperationalCashBox(connection,{agencyId:agency,domain:'SAV',name:`Caisse SAV ${suffix}`,description:null,methodIds:[String(method.id)],isActive:true,actorId:actor.userId});accountId=box.treasuryAccountId;await connection.commit()}catch(error){await connection.rollback();throw error}finally{connection.release()}

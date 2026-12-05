@@ -124,6 +124,10 @@ test('achat direct sur stock neuf, concurrence, reliquat et rollback',{skip:!ena
    assert.equal(marked.status,200,marked.body.toString());
    assert.match(marked.body.toString('latin1'),/\/BM \/Multiply/);
    assert.ok((marked.body.toString('latin1').match(/\/Subtype \/Image/g)??[]).length>=2);
+   const historicInventory=await auth(http.get('/api/parts/inventory/pdf'));
+   assert.equal(historicInventory.status,200,historicInventory.text);
+   assert.match(spawnSync('pdftotext',['-','-'],{input:historicInventory.body,encoding:'utf8'}).stdout,/INVENTAIRE DES PIÈCES/);
+   if(process.env.MAG_COR_PROOF_DIR)await writeFile(join(process.env.MAG_COR_PROOF_DIR,'inventaire-historique-marques.pdf'),historicInventory.body);
    const isolatedActor=await createMysqlActor({label:'Inventaire autre agence',agencyId:foreign,
      permissions:[{code:'parts.inventory.view',scope:'AGENCY'}]});
    if(/^lca_int_sm_/.test(process.env.DB_NAME??'')){

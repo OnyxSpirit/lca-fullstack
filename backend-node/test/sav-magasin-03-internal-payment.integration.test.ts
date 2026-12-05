@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
+import {mkdir,writeFile} from 'node:fs/promises';
+import {join} from 'node:path';
 import test from 'node:test';
+import {PNG} from 'pngjs';
 import supertest from 'supertest';
 import type {ResultSetHeader,RowDataPacket} from 'mysql2/promise';
 import {createApp} from '../src/app.js';
@@ -10,11 +13,23 @@ import {ensureMysqlHttpAdministrator} from './helpers/mysql-auth-session-fixture
 import {createOperationalCashBox} from '../src/modules/treasury/operational-cash-boxes.service.js';
 import {createSavPartsInternalDraft} from '../src/modules/workshop/sav-parts-internal-invoice.service.js';
 import {postMovement} from '../src/modules/treasury/treasury.service.js';
+import {documentHash,storeDocument} from '../src/modules/documents/document-storage.js';
 
 if(process.env.LCA_INTERNAL_PAYMENT_QUALIFICATION==='1')test.after(async()=>pool.end());
 test('facture interne SAV–Magasin : brouillon, prix accepté et paiements atomiques',{skip:process.env.LCA_INTERNAL_PAYMENT_QUALIFICATION!=='1',timeout:120000},async()=>{
-  const admin=await ensureMysqlHttpAdministrator(['service.transit.view','service.transit.internal_pay','service.transit.configure','service.transit.expense','parts.transit.view','parts.transit.initiate','parts.transit.confirm','parts.transit.resolve']);
+  const admin=await ensureMysqlHttpAdministrator(['service.transit.view','service.transit.internal_pay','service.transit.configure','service.transit.expense','parts.transit.view','parts.transit.initiate','parts.transit.confirm','parts.transit.resolve','document.signature.apply','stamp.use']);
   const api=supertest(createApp()),auth=(request:supertest.Test)=>request.set('Authorization',`Bearer ${admin.accessToken}`),suffix=randomUUID().replaceAll('-','').slice(0,10),insert=async(sql:string,params:unknown[])=>String((await pool.execute<ResultSetHeader>(sql,params))[0].insertId);
+  const [agencyIdentity]=await query<RowDataPacket[]>('SELECT concession_id FROM agencies WHERE id=?',[admin.agencyId]);
+  const stamp=await insert("INSERT INTO service_stamps(concession_id,agency_id,name,document_context,created_by) VALUES(?,?,'Cachet interne fictif','INVOICE',?)",[agencyIdentity.concession_id,admin.agencyId,admin.userId]);
+  await pool.execute('INSERT INTO service_stamp_agencies(stamp_id,agency_id,created_by) VALUES(?,?,?)',[stamp,admin.agencyId,admin.userId]);
+  await pool.execute('INSERT INTO service_stamp_role_authorizations(stamp_id,role_id,created_by) VALUES(?,?,?)',[stamp,admin.roleId,admin.userId]);
+  for(const [type,status] of [['INVOICE','issued'],['PAYMENT_RECEIPT','confirmed']] as const){
+    await pool.execute('INSERT INTO service_stamp_document_types(stamp_id,document_type,created_by) VALUES(?,?,?)',[stamp,type,admin.userId]);
+    await pool.execute('INSERT INTO document_mark_policies(concession_id,agency_id,document_type,trigger_status,signature_required,stamp_required,default_stamp_id,created_by) VALUES(?,?,?,?,TRUE,TRUE,?,?)',[agencyIdentity.concession_id,admin.agencyId,type,status,stamp,admin.userId]);
+  }
+  const mark=async(name:string,channel:number,width:number,height:number)=>{const image=new PNG({width,height});for(let y=0;y<height;y++)for(let x=0;x<width;x++){const offset=(y*width+x)*4;image.data[offset+channel]=150;image.data[offset+3]=255}const buffer=PNG.sync.write(image),stored=await storeDocument({originalName:name,mimeType:'image/png',buffer},admin.agencyId);return[`ged:${stored.storageKey}`,buffer.length,documentHash(buffer)] as const};
+  await pool.execute("INSERT INTO user_signature_versions(user_id,version,file_url,mime_type,file_size,file_hash,created_by) VALUES(?,1,?,'image/png',?,?,?)",[admin.userId,...await mark('signature-interne-fictive.png',2,240,60),admin.userId]);
+  await pool.execute("INSERT INTO service_stamp_versions(stamp_id,version,file_url,mime_type,file_size,file_hash,created_by) VALUES(?,1,?,'image/png',?,?,?)",[stamp,...await mark('cachet-interne-fictif.png',0,100,130),admin.userId]);
   const [method]=await query<RowDataPacket[]>("SELECT id FROM payment_methods WHERE code='CASH' AND is_active=TRUE LIMIT 1");assert.ok(method);
   const customer=await insert('INSERT INTO customers(customer_code,agency_id,first_name,last_name) VALUES(?,?,?,?)',[`IPC${suffix}`,admin.agencyId,'Client','Interne']);
   const vehicle=await insert("INSERT INTO vehicles(agency_id,commercial_origin,commercial_origin_source,is_commercial_stock,identity_brand,identity_model,vehicle_type,vin,registration_number,mileage,status,created_by) VALUES(?,'EXTERNAL','WORKSHOP',FALSE,'Test','Modèle','used',?,?,0,'received',?)",[admin.agencyId,`C${suffix}123456789012345`.slice(0,17),`IP-${suffix}`,admin.userId]);
@@ -48,7 +63,13 @@ test('facture interne SAV–Magasin : brouillon, prix accepté et paiements atom
   assert.ok(balance);assert.equal(Number(all.find(row=>String(row.account_id)===sourceAccountId)!.amount),313.33);assert.equal(Number(all.find(row=>String(row.account_id)===destinationAccountId)!.amount),186.67);
   const pdf=await auth(api.get(`/api/sav/internal-invoices/${invoiceId!}/document`));assert.equal(pdf.status,200,pdf.text);assert.equal(pdf.headers['content-type'],'application/pdf');
   const pdfText=execFileSync('pdftotext',['-','-'],{input:pdf.body}).toString();assert.match(pdfText,/FACTURE INTERNE SAV/);assert.match(pdfText,/186,67 FCFA/);assert.match(pdfText,/TVA\s+0 FCFA/);
-  const receipt=await auth(api.get(`/api/sav/internal-invoices/${invoiceId!}/payments/${first.body.id}/document`));assert.equal(receipt.status,200,receipt.text);assert.equal(receipt.headers['content-type'],'application/pdf');assert.match(execFileSync('pdftotext',['-','-'],{input:receipt.body}).toString(),/100 FCFA/);
+  const receipt=await auth(api.get(`/api/sav/internal-invoices/${invoiceId!}/payments/${first.body.id}/document`));assert.equal(receipt.status,200,receipt.text);assert.equal(receipt.headers['content-type'],'application/pdf');
+  const receiptText=execFileSync('pdftotext',['-','-'],{input:receipt.body}).toString();assert.match(receiptText,/100 FCFA/);assert.match(receiptText,/Espèces/);assert.doesNotMatch(receiptText,/Valeur non reconnue/);
+  for(const [key,body] of [[`sav-parts-internal-invoice:${invoiceId!}:issued:v1`,pdf.body],[`sav-parts-internal-payment:${first.body.id}:posted:v1`,receipt.body]] as const){
+    const [snapshot]=await query<RowDataPacket[]>('SELECT s.signature_version_id,s.stamp_version_id,d.file_hash FROM documents d JOIN document_mark_snapshots s ON s.document_id=d.id WHERE d.source_key=?',[key]);
+    assert.ok(snapshot?.signature_version_id&&snapshot.stamp_version_id,key);assert.equal(snapshot.file_hash,documentHash(body));
+  }
+  if(process.env.LCA_DOCUMENT_CONTROL_DIR){await mkdir(process.env.LCA_DOCUMENT_CONTROL_DIR,{recursive:true});await writeFile(join(process.env.LCA_DOCUMENT_CONTROL_DIR,'facture-interne-sav-magasin.pdf'),pdf.body);await writeFile(join(process.env.LCA_DOCUMENT_CONTROL_DIR,'recu-reglement-interne.pdf'),receipt.body)}
   const detail=await auth(api.get(`/api/sav/internal-invoices/${invoiceId!}`));assert.equal(detail.status,200,detail.text);assert.equal(detail.body.payments.length,2);assert.equal(detail.body.items.length,1);
   const proof=await auth(api.post('/api/operational-finance/SAV/expense-attachments')).attach('file',pdf.body,'justificatif-depense.pdf');assert.equal(proof.status,201,proof.text);
   const expenseBody={sourceAccountId:sourceAccountId!,paymentMethodId:String(method.id),amount:10,nature:'Fournitures atelier',beneficiary:'Prestataire de qualification',reason:'Dépense de qualification',notes:'Liée à l’OR',relatedOperationType:'REPAIR_ORDER',relatedOperationId:order,documentId:proof.body.id,idempotencyKey:`expense-${suffix}`};

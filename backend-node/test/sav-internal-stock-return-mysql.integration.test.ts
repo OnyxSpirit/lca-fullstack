@@ -28,7 +28,7 @@ for(const scenario of cases)test(`SAV de la réception à la restitution — ${s
   const agency=await insert('INSERT INTO agencies(concession_id,code,name) VALUES(?,?,?)',[concession,`RS${suffix}`,'Agence fictive']);
   const actor=await createMysqlActor({label:'Logistique SAV fictive',agencyId:agency,permissions:[
     'document.signature.apply','stamp.use','parts.reservation.consume','parts.internal_request.view',
-    'service.diagnostic.create','service.diagnostic.prepare','service.diagnostic.view','service.diagnostic.decide','service.tax.override','service.order.receive','service.order.advance','service.order.ready','service.order.assign_technician','workshop.plan','workshop.assign_technician','workshop.assign_bay','workshop.bay.manage','workshop.session.track','service.order.view','service.order.quality_control','service.order.handover','service.parts.receive','service.parts.return','service.order.invoice','billing.invoice.create','billing.invoice.issue',
+    'service.diagnostic.create','service.diagnostic.prepare','service.diagnostic.view','service.diagnostic.decide','service.tax.override','service.order.receive','service.order.advance','service.order.ready','service.order.assign_technician','workshop.plan','workshop.assign_technician','workshop.assign_bay','workshop.bay.manage','workshop.session.track','service.order.view','service.documents.view','service.order.quality_control','service.order.handover','service.parts.receive','service.parts.return','service.order.invoice','billing.invoice.create','billing.invoice.issue',
     'billing.invoice.view','billing.payment.view','billing.payment.collect','billing.payment.cancel','service.transit.view','service.transit.configure','service.transit.initiate','service.transit.confirm','parts.transit.view','parts.transit.configure','parts.sale.create','service.journal.view','service.reporting.view',
   ].map(code=>({code,scope:'AGENCY' as const}))});
   const initialStamp=await insert('INSERT INTO service_stamps(concession_id,agency_id,name,document_context,created_by) VALUES(?,?,?,?,?)',[concession,agency,'Cachet SAV de qualification','WORKSHOP_ESTIMATE',actor.userId]);
@@ -235,6 +235,12 @@ for(const scenario of cases)test(`SAV de la réception à la restitution — ${s
     assert.equal(diagnostic.status,200,diagnostic.body.toString());
     assert.match(diagnostic.body.toString('latin1'),/\/BM \/Multiply/);
     if(process.env.MAG_COR_PROOF_DIR)await writeFile(join(process.env.MAG_COR_PROOF_DIR,'diagnostic-atelier-marques.pdf'),diagnostic.body);
+    await execute("INSERT INTO service_stamp_document_types(stamp_id,document_type,created_by) VALUES(?,'REPAIR_ORDER',?)",[stamp,actor.userId]);
+    await execute("INSERT INTO document_mark_policies(concession_id,agency_id,document_type,trigger_status,signature_required,stamp_required,default_stamp_id,created_by) VALUES(?,?,'REPAIR_ORDER','generated',TRUE,TRUE,?,?)",[concession,agency,stamp,actor.userId]);
+    const orderDocument=await downloadPdf(`/api/repair-orders/${order}/pdf`);
+    assert.equal(orderDocument.status,200,orderDocument.text);
+    assert.match(orderDocument.body.toString('latin1'),/\/BM \/Multiply/);
+    if(process.env.MAG_COR_PROOF_DIR)await writeFile(join(process.env.MAG_COR_PROOF_DIR,'ordre-reparation-marques.pdf'),orderDocument.body);
 
     await execute("INSERT IGNORE INTO service_stamp_document_types(stamp_id,document_type,created_by) VALUES(?,'WORKSHOP_ESTIMATE',?)",[stamp,actor.userId]);
     await execute(`INSERT INTO document_mark_policies(concession_id,agency_id,document_type,trigger_status,signature_required,stamp_required,default_stamp_id,created_by)

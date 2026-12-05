@@ -538,6 +538,8 @@ export function useBankReconciliationActions() {
         }),
       onSuccess: refresh,
     }),
+    correctDraft:useMutation({mutationFn:({id,body}:{id:string;body:any})=>apiRequest<any>(`/treasury/bank-statements/${id}/draft`,{method:'PATCH',body:JSON.stringify(body)}),onSuccess:refresh}),
+    discardPreview:useMutation({mutationFn:(id:string)=>apiRequest(`/treasury/bank-statements/${id}/discard-preview`,{method:'POST',body:'{}'}),onSuccess:refresh}),
     validateImport: useMutation({
       mutationFn: (id: string) =>
         apiRequest(`/treasury/bank-statements/${id}/validate`, {
@@ -581,5 +583,6 @@ export function useBankReconciliationActions() {
     createDiscrepancy:useMutation({mutationFn:(body:any)=>apiRequest('/treasury/bank-reconciliation/discrepancies',{method:'POST',body:JSON.stringify(body)}),onSuccess:refresh}),
     saveProfile:useMutation({mutationFn:({id,body}:{id?:string;body:any})=>apiRequest(id?`/treasury/bank-import-profiles/${id}`:'/treasury/bank-import-profiles',{method:id?'PATCH':'POST',body:JSON.stringify(body)}),onSuccess:refresh}),
     profileStatus:useMutation({mutationFn:({id,status}:{id:string;status:string})=>apiRequest(`/treasury/bank-import-profiles/${id}/status`,{method:'PATCH',body:JSON.stringify({status})}),onSuccess:refresh}),
+    deleteProfile:useMutation({mutationFn:(id:string)=>apiRequest(`/treasury/bank-import-profiles/${id}`,{method:'DELETE'}),onSuccess:refresh}),
   };
 }

@@ -13,3 +13,24 @@ export function contractEndDate(start: string, months: number | null): string | 
   exclusive.setUTCDate(exclusive.getUTCDate() - 1);
   return exclusive.toISOString().slice(0, 10);
 }
+
+export function providerContractEndDate(start: string, value: number | null, unit: 'DAY' | 'MONTH' | 'YEAR' | null): string | null {
+  if (!start || !value || !unit) return null;
+  if (unit === 'MONTH') return contractEndDate(start, value);
+  if (unit === 'YEAR') return contractEndDate(start, value * 12);
+  if (unit !== 'DAY' || !/^\d{4}-\d{2}-\d{2}$/.test(start) || !Number.isInteger(value) || value < 1 || value > 600) return null;
+  const [year, month, day] = start.split('-').map(Number);
+  const date = new Date(Date.UTC(year, month - 1, day));
+  if (date.toISOString().slice(0, 10) !== start) return null;
+  date.setUTCDate(date.getUTCDate() + value - 1);
+  return date.toISOString().slice(0, 10);
+}
+
+export function addContractOffsetDays(start: string, days: number): string | null {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(start) || !Number.isInteger(days) || days < 0) return null;
+  const [year, month, day] = start.split('-').map(Number);
+  const date = new Date(Date.UTC(year, month - 1, day));
+  if (date.toISOString().slice(0, 10) !== start) return null;
+  date.setUTCDate(date.getUTCDate() + days);
+  return date.toISOString().slice(0, 10);
+}

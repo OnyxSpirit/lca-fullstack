@@ -54,6 +54,16 @@ export interface EmployeeContractType {
   duration_kind: "FIXED_TERM" | "INDEFINITE";
   standard_duration_months: number | null;
   applicability: 'EMPLOYEE' | 'PROVIDER' | 'BOTH';
+  provider_service_subject: string | null;
+  provider_duration_value: number | null;
+  provider_duration_unit: 'DAY' | 'MONTH' | 'YEAR' | null;
+  provider_compensation_mode: 'PERIODIC' | 'FIXED' | 'INSTALLMENTS' | null;
+  provider_periodicity: 'MONTHLY' | 'QUARTERLY' | 'YEARLY' | null;
+  provider_contractual_amount: number | null;
+  provider_payment_terms: string | null;
+  provider_special_conditions: string | null;
+  provider_installments_template: Array<{ offsetDays: number; amount: number; description: string | null }> | null;
+  provider_requirements?: Array<{ documentTypeId: string; stage: 'ACTIVATION' | 'PAYMENT'; required: boolean; documentTypeName: string; isActive: boolean; categoryCode: string }>;
 }
 export interface EmployeeContract {
   id: string;

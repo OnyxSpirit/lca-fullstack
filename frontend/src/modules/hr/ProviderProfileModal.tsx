@@ -1,6 +1,7 @@
 import React,{useEffect,useRef,useState}from'react';
 import{useMutation,useQuery,useQueryClient}from'@tanstack/react-query';
 import{apiDownload,apiRequest}from'../../services/apiClient';
+import{openOfficialPdf}from'../../services/businessPdf';
 import{Button}from'../../components/ui/Button';
 import{Badge}from'../../components/ui/Badge';
 import{Modal}from'../../components/ui/Modal';
@@ -33,7 +34,7 @@ export function ProviderProfileModal({isOpen,onClose,agencies,initialProviderId,
  async function submit(e:React.FormEvent<HTMLFormElement>){e.preventDefault();try{const created=await create.mutateAsync({...formValues(e.currentTarget),identityType,existingIdentityId:selectedIdentityId||undefined,duplicateConfirmed});if(media)await upload.mutateAsync(media);toast({type:'success',title:'Prestataire créé',description:`Le profil ${created.providerCode} est disponible sans compte ERP.`})}catch(e){notify(e)}}
  const p=detail.data;
  useEffect(()=>{if(isOpen&&initialEdit&&p&&canManage)editForm.current?.querySelector<HTMLInputElement>('input[name="firstName"],input[name="companyName"]')?.focus()},[isOpen,initialEdit,p,canManage]);
- const print=async()=>{if(!providerId)return;try{const blob=await apiDownload(`/hr/providers/${providerId}/pdf`),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download=`fiche-prestataire-${p?.providerCode??providerId}.pdf`;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}catch(error){notify(error)}};
+ const print=async()=>{if(!providerId)return;try{await openOfficialPdf(`/hr/providers/${providerId}/pdf`)}catch(error){notify(error)}};
  const identityFields=(defaults?:Provider)=><>{(defaults?.identityType??identityType)==='INDIVIDUAL'?<><label className="text-xs">Prénom *<input name="firstName" required defaultValue={defaults?.firstName??''} className={input}/></label><label className="text-xs">Nom *<input name="lastName" required defaultValue={defaults?.lastName??''} className={input}/></label></>:<><label className="text-xs">Raison sociale *<input name="companyName" required defaultValue={defaults?.companyName??''} className={input}/></label><label className="text-xs">Nom commercial<input name="tradeName" defaultValue={defaults?.tradeName??''} className={input}/></label></>}</>;
  return <Modal isOpen={isOpen} onClose={onClose} title={providerId?'Dossier prestataire':'Nouveau prestataire'} maxWidth="2xl">
  {!providerId?<form className="grid gap-3 sm:grid-cols-2" onSubmit={submit}>

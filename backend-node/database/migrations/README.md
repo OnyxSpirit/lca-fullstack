@@ -176,3 +176,11 @@ La migration `161_bank_image_ocr.sql` élargit uniquement les trois énumératio
 bancaires de format source et de profil avec `IMAGE_OCR`. Les valeurs et fichiers
 historiques restent inchangés. L'image originale est conservée en
 `bank_statements.source_content` ; la conversion PNG sert uniquement à l'OCR.
+
+La migration `167_provider_contract_model_settings.sql` ajoute au référentiel
+contractuel commun les paramètres facultatifs des modèles prestataires, leurs
+exigences documentaires issues de la GED et les snapshots de durée des contrats
+individuels. Le nom des documents exigés est également figé lors des nouvelles
+attributions. Les modèles et contrats historiques ne reçoivent aucune valeur
+supposée ; les contrats prestataires sans modèle connu gardent leur référence
+NULL et leurs conditions existantes.

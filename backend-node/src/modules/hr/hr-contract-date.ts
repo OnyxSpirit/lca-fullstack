@@ -17,3 +17,15 @@ export function contractualEndDate(start: string, months: number): string {
   exclusive.setUTCDate(exclusive.getUTCDate() - 1);
   return exclusive.toISOString().slice(0, 10);
 }
+
+export function providerContractEndDate(start: string, value: number, unit: 'DAY' | 'MONTH' | 'YEAR'): string {
+  if (unit === 'MONTH') return contractualEndDate(start, value);
+  if (unit === 'YEAR') return contractualEndDate(start, value * 12);
+  if (unit !== 'DAY' || !/^\d{4}-\d{2}-\d{2}$/.test(start) || !Number.isInteger(value) || value < 1 || value > 600)
+    throw new HttpError(400, 'Durée du contrat prestataire invalide.');
+  const [year, month, day] = start.split('-').map(Number);
+  const date = new Date(Date.UTC(year!, month! - 1, day!));
+  if (date.toISOString().slice(0, 10) !== start) throw new HttpError(400, 'Date de début invalide.');
+  date.setUTCDate(date.getUTCDate() + value - 1);
+  return date.toISOString().slice(0, 10);
+}

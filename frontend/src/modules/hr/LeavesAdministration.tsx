@@ -5,6 +5,7 @@ import { Button } from "../../components/ui/Button";
 import { Card } from "../../components/ui/Card";
 import { ServerPagination } from "../../components/common/ServerPagination";
 const field = "rounded-md border border-slate-300 bg-white px-3 py-2 text-xs";
+const statusLabels: Record<string, string> = { DRAFT: 'Brouillon', PENDING: 'En attente', APPROVED: 'Approuvée', REJECTED: 'Refusée', CANCELLED: 'Annulée' };
 const dateLabel = (value: string) =>
   new Intl.DateTimeFormat("fr-FR").format(
     new Date(`${value.slice(0, 10)}T00:00:00Z`),
@@ -169,7 +170,7 @@ export function LeavesAdministration({
                             : "default"
                       }
                     >
-                      {leave.status}
+                      {statusLabels[leave.status] ?? 'Statut non reconnu'}
                     </Badge>
                   </td>
                 </tr>

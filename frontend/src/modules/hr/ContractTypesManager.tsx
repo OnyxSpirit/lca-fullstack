@@ -13,8 +13,9 @@ type Form = {
   description: string;
   durationKind: 'FIXED_TERM' | 'INDEFINITE';
   standardDurationMonths: string;
+  applicability: 'EMPLOYEE' | 'PROVIDER' | 'BOTH';
 };
-const empty: Form = { name: '', description: '', durationKind: 'INDEFINITE', standardDurationMonths: '' };
+const empty: Form = { name: '', description: '', durationKind: 'INDEFINITE', standardDurationMonths: '', applicability: 'EMPLOYEE' };
 
 export function ContractTypesManager({ concessionId, embedded = false }: { concessionId: string; embedded?: boolean }) {
   const canManage = useAuthStore(s => s.can('hr.contract.type.manage'));
@@ -37,6 +38,7 @@ export function ContractTypesManager({ concessionId, embedded = false }: { conce
       description: type.description ?? '',
       durationKind: type.duration_kind,
       standardDurationMonths: type.standard_duration_months == null ? '' : String(type.standard_duration_months),
+      applicability: type.applicability,
     });
     setError('');
   };
@@ -69,6 +71,7 @@ export function ContractTypesManager({ concessionId, embedded = false }: { conce
     description: type.description ?? '',
     durationKind: type.duration_kind,
     standardDurationMonths: type.standard_duration_months,
+    applicability: type.applicability,
     isActive: !type.is_active,
   }), type.is_active ? 'Type désactivé' : 'Type réactivé');
   const close = () => { if (!pending) { setOpen(false); reset(); } };
@@ -88,18 +91,19 @@ export function ContractTypesManager({ concessionId, embedded = false }: { conce
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead className="bg-slate-50">
-              <tr>{['Intitulé', 'Code', 'Durée', 'Statut', 'Actions'].map(title => <th key={title} scope="col" className="p-3">{title}</th>)}</tr>
+              <tr>{['Intitulé', 'Code', 'Applicabilité', 'Durée', 'Statut', 'Actions'].map(title => <th key={title} scope="col" className="p-3">{title}</th>)}</tr>
             </thead>
             <tbody>
-              {types.isPending && <tr><td colSpan={5} className="p-4 text-center" role="status">Chargement des contrats…</td></tr>}
-              {types.isError && <tr><td colSpan={5} className="p-4 text-center text-red-700" role="alert">
+              {types.isPending && <tr><td colSpan={6} className="p-4 text-center" role="status">Chargement des contrats…</td></tr>}
+              {types.isError && <tr><td colSpan={6} className="p-4 text-center text-red-700" role="alert">
                 Impossible de charger les contrats. <Button size="xs" variant="outline" onClick={() => void types.refetch()}>Réessayer</Button>
               </td></tr>}
-              {types.isSuccess && types.data.items.length === 0 && <tr><td colSpan={5} className="p-4 text-center text-slate-500">Aucun type de contrat ne correspond.</td></tr>}
+              {types.isSuccess && types.data.items.length === 0 && <tr><td colSpan={6} className="p-4 text-center text-slate-500">Aucun type de contrat ne correspond.</td></tr>}
               {types.data?.items.map(type => (
                 <tr key={type.id} className="border-t">
                   <th className="p-3" scope="row">{type.name}{type.description && <small className="mt-1 block font-normal text-slate-500">{type.description}</small>}</th>
                   <td className="p-3">{type.code}{type.is_used && <small className="mt-1 block text-slate-500">Historique protégé</small>}</td>
+                  <td className="p-3">{type.applicability === 'BOTH' ? 'Salariés et prestataires' : type.applicability === 'PROVIDER' ? 'Prestataires' : 'Salariés'}</td>
                   <td className="p-3">{type.duration_kind === 'FIXED_TERM' ? `Déterminée · ${type.standard_duration_months} mois` : 'Indéterminée'}</td>
                   <td className="p-3"><Badge variant={type.is_active ? 'success' : 'default'}>{type.is_active ? 'Actif' : 'Inactif'}</Badge></td>
                   <td className="p-3">
@@ -127,6 +131,11 @@ export function ContractTypesManager({ concessionId, embedded = false }: { conce
           <label className="text-xs font-semibold">Nature de la durée
             <select className={`${field} mt-1`} value={form.durationKind} onChange={e => setForm({ ...form, durationKind: e.target.value as Form['durationKind'], standardDurationMonths: e.target.value === 'INDEFINITE' ? '' : form.standardDurationMonths })}>
               <option value="INDEFINITE">Indéterminée</option><option value="FIXED_TERM">Déterminée</option>
+            </select>
+          </label>
+          <label className="text-xs font-semibold">Applicable à *
+            <select className={`${field} mt-1`} value={form.applicability} onChange={e => setForm({ ...form, applicability: e.target.value as Form['applicability'] })}>
+              <option value="EMPLOYEE">Salariés</option><option value="PROVIDER">Prestataires</option><option value="BOTH">Salariés et prestataires</option>
             </select>
           </label>
           {form.durationKind === 'FIXED_TERM' && <label className="text-xs font-semibold">Durée standard (mois) *

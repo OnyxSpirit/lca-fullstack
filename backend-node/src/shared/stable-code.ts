@@ -5,11 +5,11 @@ export function stableCodeBase(value: unknown, maxLength = 80) {
   return (normalized || 'REFERENCE').slice(0, maxLength).replace(/_+$/g, '') || 'REFERENCE';
 }
 
-export async function insertWithStableCode(insert: (code: string) => Promise<ResultSetHeader>, name: unknown, maxLength = 80) {
-  const base = stableCodeBase(name, maxLength);
+export async function insertWithStableCode(insert: (code: string) => Promise<ResultSetHeader>, name: unknown, maxLength = 80, separator: '_' | '-' = '_') {
+  const base = stableCodeBase(name, maxLength).replaceAll('_', separator);
   for (let sequence = 1; sequence <= 100; sequence += 1) {
-    const suffix = sequence === 1 ? '' : `_${sequence}`;
-    const code = `${base.slice(0, maxLength - suffix.length).replace(/_+$/g, '')}${suffix}`;
+    const suffix = sequence === 1 ? '' : `${separator}${sequence}`;
+    const code = `${base.slice(0, maxLength - suffix.length).replace(/[_-]+$/g, '')}${suffix}`;
     try { return { result: await insert(code), code }; }
     catch (error: any) { if (error?.code !== 'ER_DUP_ENTRY') throw error; }
   }

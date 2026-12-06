@@ -8,6 +8,7 @@ import { Card } from "../../components/ui/Card";
 import { useAuthStore } from "../../stores/authStore";
 import type { Agency } from "../../types";
 import { ServerPagination } from "../../components/common/ServerPagination";
+import { PersonnelStatusBadge } from "./PersonnelStatusBadge";
 type Item = {
   identityId: string;
   identityType: "INDIVIDUAL" | "COMPANY";
@@ -46,7 +47,7 @@ export function UnifiedPersonnelTable({
 }: {
   agencies: Agency[];
   onEmployee: (id: string, edit: boolean) => void;
-  onProvider: (id: string) => void;
+  onProvider: (id: string, edit: boolean) => void;
   onCreateEmployee: () => void;
   onCreateProvider: () => void;
 }) {
@@ -207,9 +208,10 @@ export function UnifiedPersonnelTable({
                       .join(" · ") || "Structure centrale"}
                   </td>
                   <td className="p-4">
-                    {[x.employee?.status, x.provider?.status]
-                      .filter(Boolean)
-                      .join(" · ")}
+                    <div className="flex flex-wrap gap-1">
+                      {x.employee && <PersonnelStatusBadge status={x.employee.status} />}
+                      {x.provider && <PersonnelStatusBadge status={x.provider.status} />}
+                    </div>
                   </td>
                   <td className="p-4">
                     <div className="flex justify-end gap-2">
@@ -235,9 +237,14 @@ export function UnifiedPersonnelTable({
                         <Button
                           size="xs"
                           variant="outline"
-                          onClick={() => onProvider(x.provider!.id)}
+                          onClick={() => onProvider(x.provider!.id, false)}
                         >
                           Fiche prestataire
+                        </Button>
+                      )}
+                      {x.provider && can("hr.providers.manage") && (
+                        <Button size="xs" variant="outline" onClick={() => onProvider(x.provider!.id, true)}>
+                          Modifier prestataire
                         </Button>
                       )}
                     </div>

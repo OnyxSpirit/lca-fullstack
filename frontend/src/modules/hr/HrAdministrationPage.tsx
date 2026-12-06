@@ -49,6 +49,7 @@ import { stockItemCreationPayload } from "./stockItemValidation";
 import { EmployeePhotoField } from "./EmployeePhotoField";
 import { ProviderProfileModal } from "./ProviderProfileModal";
 import { UnifiedPersonnelTable } from "./UnifiedPersonnelTable";
+import { PersonnelStatusBadge } from "./PersonnelStatusBadge";
 import { apiRequest } from "../../services/apiClient";
 import { ContributionsManager } from "./ContributionsManager";
 import { InternalStockValuation } from "./InternalStockValuation";
@@ -196,7 +197,7 @@ export const HrAdministrationPage: React.FC = () => {
     ),
     [reportFrom, setReportFrom] = useState(initialReportRange.from),
     [reportTo, setReportTo] = useState(initialReportRange.to);
-  const [providerModal,setProviderModal]=useState(false),[selectedProviderId,setSelectedProviderId]=useState<string>();
+  const [providerModal,setProviderModal]=useState(false),[selectedProviderId,setSelectedProviderId]=useState<string>(),[providerEditMode,setProviderEditMode]=useState(false);
   const [selectedEmployee, setSelectedEmployee] = useState<Employee>(),
     [employeePhoto,setEmployeePhoto]=useState<File|null>(null),
     [removeEmployeePhoto,setRemoveEmployeePhoto]=useState(false),
@@ -388,10 +389,10 @@ export const HrAdministrationPage: React.FC = () => {
           <RemunerationsAdministration />
         </HrSectionBoundary>
       )}
-      {tab === "employees"&&<UnifiedPersonnelTable agencies={agencies.data??[]} onEmployee={(id,edit)=>void openEmployee(id,edit)} onProvider={id=>{setSelectedProviderId(id);setProviderModal(true)}} onCreateEmployee={()=>{setEmployeePhoto(null);setRemoveEmployeePhoto(false);setModal('employee-create')}} onCreateProvider={()=>{setSelectedProviderId(undefined);setProviderModal(true)}}/>}
+      {tab === "employees"&&<UnifiedPersonnelTable agencies={agencies.data??[]} onEmployee={(id,edit)=>void openEmployee(id,edit)} onProvider={(id,edit)=>{setSelectedProviderId(id);setProviderEditMode(edit);setProviderModal(true)}} onCreateEmployee={()=>{setEmployeePhoto(null);setRemoveEmployeePhoto(false);setModal('employee-create')}} onCreateProvider={()=>{setSelectedProviderId(undefined);setProviderEditMode(false);setProviderModal(true)}}/>}
       {tab === "salaries" && (
         <>
-          <Card><h2 className="mb-3 text-sm font-bold">Cotisations</h2><ContributionsManager /></Card>
+          <Card><details><summary className="cursor-pointer text-sm font-bold">Cotisations</summary><div className="mt-3"><ContributionsManager /></div></details></Card>
           <div className="flex flex-wrap items-center justify-between gap-3">
             <Filters
               search={search}
@@ -463,17 +464,7 @@ export const HrAdministrationPage: React.FC = () => {
                         </Badge>
                       </td>
                       <td className="p-4">
-                        <Badge
-                          variant={
-                            x.employment_status === "active"
-                              ? "success"
-                              : x.employment_status === "departed"
-                                ? "danger"
-                                : "default"
-                          }
-                        >
-                          {statusLabel[x.employment_status]}
-                        </Badge>
+                        <PersonnelStatusBadge status={x.employment_status} />
                       </td>
                       {tab === "salaries" && (
                         <td className="p-4 text-right font-semibold">
@@ -725,13 +716,13 @@ export const HrAdministrationPage: React.FC = () => {
                       </p>
                       <p className="mt-1 text-xs text-slate-500">
                         Catégorie · {x.category_current_name ?? "Aucune"}
-                        {x.category_is_active === false ? " (inactive)" : ""}
+                        {x.category_is_active === false ? " (inactif)" : ""}
                       </p>
                     </div>
                     <Badge
                       variant={x.status === "active" ? "success" : "default"}
                     >
-                      {statusLabel[x.status] ?? x.status}
+                      {statusLabel[x.status] ?? "Statut non reconnu"}
                     </Badge>
                   </div>
                   <div className="mt-5 grid grid-cols-2 gap-3 text-xs sm:grid-cols-5">
@@ -1617,7 +1608,7 @@ export const HrAdministrationPage: React.FC = () => {
                 <span>
                   {dateLabel(x.expense_date)} · {x.label} ·{" "}
                   {x.category_current_name ?? "Sans catégorie"}
-                  {x.category_is_active === false ? " (inactive)" : ""}
+                  {x.category_is_active === false ? " (inactif)" : ""}
                   <br />
                   <small className="text-slate-500">
                     Dépense {money(x.amount)} · décaissé{" "}
@@ -1894,7 +1885,7 @@ export const HrAdministrationPage: React.FC = () => {
           }
         />
       </Modal>
-      <ProviderProfileModal isOpen={providerModal} onClose={()=>{setProviderModal(false);setSelectedProviderId(undefined)}} agencies={agencies.data??[]} initialProviderId={selectedProviderId}/>
+      <ProviderProfileModal isOpen={providerModal} onClose={()=>{setProviderModal(false);setSelectedProviderId(undefined)}} agencies={agencies.data??[]} initialProviderId={selectedProviderId} initialEdit={providerEditMode}/>
     </div>
   );
 };
@@ -2277,7 +2268,7 @@ const ExpenseEditForm = ({budget,expense,notify,actions}:{budget:Budget;expense:
   return <form className="grid gap-3" onSubmit={e=>{e.preventDefault();notify(actions.expenseUpdate.mutateAsync({id:expense.id,body:Object.fromEntries(new FormData(e.currentTarget).entries())}),"Dépense modifiée")}}>
     <p className="text-xs">Budget : <b>{budget.label}</b> · montant immuable : <b>{money(expense.amount)}</b> · payé : <b>{money(expense.disbursed_amount)}</b> · reste : <b>{money(expense.remaining_to_disburse)}</b></p>
     <input name="label" required className={input} defaultValue={expense.label} placeholder="Libellé"/>
-    <select name="categoryId" className={input} defaultValue={expense.category_id??""}><option value="">Aucune catégorie</option>{categories.data?.filter(c=>c.is_active||c.id===expense.category_id).map(c=><option key={c.id} value={c.id}>{c.name}{c.is_active?"":" (inactive)"}</option>)}</select>
+    <select name="categoryId" className={input} defaultValue={expense.category_id??""}><option value="">Aucune catégorie</option>{categories.data?.filter(c=>c.is_active||c.id===expense.category_id).map(c=><option key={c.id} value={c.id}>{c.name}{c.is_active?"":" (inactif)"}</option>)}</select>
     <input name="reference" className={input} defaultValue={expense.reference??""} placeholder="Référence"/>
     <Button type="submit" loading={actions.expenseUpdate.isPending}>Enregistrer</Button>
   </form>;
@@ -2285,7 +2276,7 @@ const ExpenseEditForm = ({budget,expense,notify,actions}:{budget:Budget;expense:
 
 const BudgetEditForm=({budget,notify,actions}:{budget:Budget;notify:Notify;actions:HrActions})=>{
   const categories=useBudgetCategoriesQuery("budget",budget.target_concession_id,true,true);
-  return <form className="grid gap-3 sm:grid-cols-2" onSubmit={e=>{e.preventDefault();notify(actions.budgetUpdate.mutateAsync({id:budget.id,body:Object.fromEntries(new FormData(e.currentTarget).entries())}),"Budget modifié")}}><input name="label" required className={input} defaultValue={budget.label}/><input name="initialAmount" type="number" min="0.01" step="0.01" required className={input} defaultValue={budget.initial_amount}/><input name="startDate" type="date" required className={input} defaultValue={budget.start_date.slice(0,10)}/><input name="endDate" type="date" required className={input} defaultValue={budget.end_date.slice(0,10)}/><select name="categoryId" className={input} defaultValue={budget.category_id??""}><option value="">Aucune catégorie</option>{categories.data?.filter(c=>c.is_active||c.id===budget.category_id).map(c=><option key={c.id} value={c.id}>{c.name}{c.is_active?"":" (inactive)"}</option>)}</select><Button type="submit" loading={actions.budgetUpdate.isPending}>Enregistrer</Button></form>;
+  return <form className="grid gap-3 sm:grid-cols-2" onSubmit={e=>{e.preventDefault();notify(actions.budgetUpdate.mutateAsync({id:budget.id,body:Object.fromEntries(new FormData(e.currentTarget).entries())}),"Budget modifié")}}><input name="label" required className={input} defaultValue={budget.label}/><input name="initialAmount" type="number" min="0.01" step="0.01" required className={input} defaultValue={budget.initial_amount}/><input name="startDate" type="date" required className={input} defaultValue={budget.start_date.slice(0,10)}/><input name="endDate" type="date" required className={input} defaultValue={budget.end_date.slice(0,10)}/><select name="categoryId" className={input} defaultValue={budget.category_id??""}><option value="">Aucune catégorie</option>{categories.data?.filter(c=>c.is_active||c.id===budget.category_id).map(c=><option key={c.id} value={c.id}>{c.name}{c.is_active?"":" (inactif)"}</option>)}</select><Button type="submit" loading={actions.budgetUpdate.isPending}>Enregistrer</Button></form>;
 };
 
 const BudgetFundForm = ({

@@ -53,6 +53,7 @@ export interface EmployeeContractType {
   is_used: boolean;
   duration_kind: "FIXED_TERM" | "INDEFINITE";
   standard_duration_months: number | null;
+  applicability: 'EMPLOYEE' | 'PROVIDER' | 'BOTH';
 }
 export interface EmployeeContract {
   id: string;
@@ -61,6 +62,7 @@ export interface EmployeeContract {
   contract_type_id: string;
   type_code_snapshot: string;
   type_name_snapshot: string;
+  type_description_snapshot: string | null;
   duration_kind_snapshot: "FIXED_TERM" | "INDEFINITE";
   duration_months_snapshot: number | null;
   reference: string;
@@ -82,7 +84,7 @@ export interface EmployeeContract {
   type_is_active: boolean;
 }
 export interface ContributionType{id:string;code:string;label:string;description:string|null;contribution_side:'EMPLOYEE'|'EMPLOYER';calculation_mode:'FIXED'|'PERCENTAGE';calculation_value:number;calculation_base:'BASE_SALARY'|'GROSS_REMUNERATION'|null;periodicity:'MONTHLY'|'ONE_TIME';is_active:boolean}
-export interface EmployeeContributionAssignment extends ContributionType{id:string;contribution_type_id:string;effective_start:string;effective_end:string|null}
+export interface EmployeeContributionAssignment extends ContributionType{id:string;contribution_type_id:string;effective_start:string;effective_end:string|null;allocation_mode:'EMPLOYEE'|'EMPLOYER'|'SHARED';employee_share_percent:number}
 export interface EmployeeLeaveType {
   id: string;
   concession_id: string;
@@ -473,12 +475,13 @@ export const useEmployeeContractTypesQuery = (
   concessionId: string | undefined,
   enabled: boolean,
   activeOnly = false,
+  target: 'EMPLOYEE' | 'PROVIDER' = 'EMPLOYEE',
 ) =>
   useQuery({
-    queryKey: ["hr", "contract-types", concessionId, activeOnly],
+    queryKey: ["hr", "contract-types", concessionId, activeOnly, target],
     queryFn: () =>
       apiRequest<EmployeeContractType[]>(
-        `/hr/contract-types?${params({ concessionId, active: activeOnly ? "true" : undefined })}`,
+        `/hr/contract-types?${params({ concessionId, active: activeOnly ? "true" : undefined, for: target })}`,
       ),
     enabled: enabled && Boolean(concessionId),
   });
@@ -850,6 +853,7 @@ export function useHrActions() {
         isActive?: boolean;
         durationKind: "FIXED_TERM" | "INDEFINITE";
         standardDurationMonths: number | null;
+        applicability?: 'EMPLOYEE' | 'PROVIDER' | 'BOTH';
       }) =>
         apiRequest(id ? `/hr/contract-types/${id}` : "/hr/contract-types", {
           method: id ? "PATCH" : "POST",
@@ -937,7 +941,7 @@ export function useHrActions() {
         ...body
       }: {
         id?: string;
-        code: string;
+        code?: string;
         label: string;
         description?: string;
         concessionId?: string;
@@ -1011,7 +1015,7 @@ export function useHrActions() {
         ...body
       }: {
         id?: string;
-        code: string;
+        code?: string;
         label: string;
         description?: string;
         concessionId?: string;

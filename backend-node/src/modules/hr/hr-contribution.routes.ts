@@ -1,24 +1,142 @@
-import{Router,type Request}from'express';
-import type{PoolConnection,ResultSetHeader,RowDataPacket}from'mysql2/promise';
-import{query}from'../../config/database.js';
-import{asyncHandler}from'../../middleware/error-handler.js';
-import{HttpError}from'../../shared/http-error.js';
-import{assertPermission,can,rbac,type PermissionScope}from'../rbac/rbac.service.js';
-import{withCurrentAgencyAuthorization}from'../rbac/agency-authorization.js';
-import{writeAudit}from'../activity/audit-writer.js';
-export const hrContributionRouter=Router();type B=Record<string,any>;
-const tx=<T>(r:Request,w:(c:PoolConnection)=>Promise<T>)=>withCurrentAgencyAuthorization(r,w);
-const id=(v:unknown)=>{const x=String(v??'');if(!/^[1-9]\d*$/.test(x))throw new HttpError(400,'Identifiant invalide.');return x};
-const text=(v:unknown,l:string,q=false,n=500)=>{const x=typeof v==='string'?v.trim():'';if(q&&!x)throw new HttpError(400,`${l} obligatoire.`);if(x.length>n)throw new HttpError(400,`${l} trop long.`);return x||null};
-const code=(v:unknown)=>{const x=String(v??'').trim().toUpperCase().replace(/[\s-]+/g,'_');if(!/^[A-Z0-9_]{1,50}$/.test(x))throw new HttpError(400,'Code invalide.');return x};
-const date=(v:unknown,l:string)=>{const x=String(v??'');if(!/^\d{4}-\d{2}-\d{2}$/.test(x)||Number.isNaN(Date.parse(`${x}T00:00:00Z`)))throw new HttpError(400,`${l} invalide.`);return x};
-const predicate=(r:Request,s:PermissionScope|null)=>s==='AGENCY'?{sql:'ep.agency_id=?',p:[r.user!.agencyId]}:s==='OWN'?{sql:'ep.user_id=?',p:[r.user!.sub]}:(()=>{throw new HttpError(403,'Périmètre invalide.')})();
-async function concession(r:Request){const[x]=await query<RowDataPacket[]>('SELECT concession_id FROM agencies WHERE id=?',[r.user!.agencyId]);if(!x)throw new HttpError(403,'Agence invalide.');return String(x.concession_id)}
-function values(b:B){const side=String(b.contributionSide),mode=String(b.calculationMode),base=b.calculationBase==null||b.calculationBase===''?null:String(b.calculationBase),periodicity=String(b.periodicity??'MONTHLY'),value=Number(b.calculationValue);if(!['EMPLOYEE','EMPLOYER'].includes(side))throw new HttpError(400,'Nature de cotisation invalide.');if(!['FIXED','PERCENTAGE'].includes(mode)||!Number.isFinite(value)||value<=0||mode==='PERCENTAGE'&&value>100)throw new HttpError(400,'Mode ou valeur de calcul invalide.');if(mode==='FIXED'&&base||mode==='PERCENTAGE'&&!['BASE_SALARY','GROSS_REMUNERATION'].includes(String(base)))throw new HttpError(400,'Base de calcul invalide.');if(!['MONTHLY','ONE_TIME'].includes(periodicity))throw new HttpError(400,'Périodicité invalide.');return{side,mode,base,periodicity,value}}
-async function audit(c:PoolConnection,r:Request,t:string,i:string,a:string,v:unknown){await writeAudit(c,r,{module:'hr',entityType:t,entityId:i,action:a,newValues:v})}
+import { Router, type Request } from 'express';
+import type { PoolConnection, ResultSetHeader, RowDataPacket } from 'mysql2/promise';
+import { query } from '../../config/database.js';
+import { asyncHandler } from '../../middleware/error-handler.js';
+import { HttpError } from '../../shared/http-error.js';
+import { assertPermission, can, rbac, type PermissionScope } from '../rbac/rbac.service.js';
+import { withCurrentAgencyAuthorization } from '../rbac/agency-authorization.js';
+import { writeAudit } from '../activity/audit-writer.js';
+import { nextHrReference } from './hr-reference-sequence.js';
 
-hrContributionRouter.get('/hr/contribution-types',asyncHandler(async(r,res)=>{const x=await rbac(r),permission=can(x,'hr.contribution.manage')?'hr.contribution.manage':can(x,'hr.contribution.assign')?'hr.contribution.assign':'hr.contribution.view',scope=await assertPermission(r,permission);if(scope==='OWN')throw new HttpError(403,'Le scope OWN ne couvre pas ce catalogue collectif.');const cid=await concession(r),where=['concession_id=?'],p:any[]=[cid];if(r.query.active==='true')where.push('is_active=TRUE');const rows=await query<RowDataPacket[]>(`SELECT * FROM employee_contribution_types WHERE ${where.join(' AND ')} ORDER BY label,id`,p);res.json(rows.map(x=>({...x,id:String(x.id),concession_id:String(x.concession_id),calculation_value:Number(x.calculation_value),is_active:Boolean(x.is_active)})))}));
-hrContributionRouter.post('/hr/contribution-types',asyncHandler(async(r,res)=>{if(await assertPermission(r,'hr.contribution.manage')!=='AGENCY')throw new HttpError(403,'Le scope AGENCY est requis.');const b=r.body as B,cid=await concession(r),v=values(b),result=await tx(r,async c=>{try{const[q]=await c.execute<ResultSetHeader>('INSERT INTO employee_contribution_types(concession_id,code,label,description,contribution_side,calculation_mode,calculation_value,calculation_base,periodicity,created_by,updated_by)VALUES(?,?,?,?,?,?,?,?,?,?,?)',[cid,code(b.code),text(b.label,'Intitulé',true,120),text(b.description,'Description'),v.side,v.mode,v.value,v.base,v.periodicity,r.user!.sub,r.user!.sub]);await audit(c,r,'employee_contribution_type',String(q.insertId),'contribution.type.created',v);return q.insertId}catch(e:any){if(e?.code==='ER_DUP_ENTRY')throw new HttpError(409,'Ce code ou cet intitulé existe déjà.');throw e}});res.status(201).json({id:String(result)})}));
-hrContributionRouter.patch('/hr/contribution-types/:id',asyncHandler(async(r,res)=>{if(await assertPermission(r,'hr.contribution.manage')!=='AGENCY')throw new HttpError(403,'Le scope AGENCY est requis.');const b=r.body as B,cid=await concession(r),v=values(b);if(typeof b.isActive!=='boolean')throw new HttpError(400,'État invalide.');await tx(r,async c=>{const[rows]=await c.execute<RowDataPacket[]>('SELECT * FROM employee_contribution_types WHERE id=? AND concession_id=? FOR UPDATE',[id(r.params.id),cid]);if(!rows[0])throw new HttpError(404,'Cotisation introuvable.');try{await c.execute('UPDATE employee_contribution_types SET code=?,label=?,description=?,contribution_side=?,calculation_mode=?,calculation_value=?,calculation_base=?,periodicity=?,is_active=?,updated_by=? WHERE id=?',[code(b.code),text(b.label,'Intitulé',true,120),text(b.description,'Description'),v.side,v.mode,v.value,v.base,v.periodicity,b.isActive,r.user!.sub,rows[0].id])}catch(e:any){if(e?.code==='ER_DUP_ENTRY')throw new HttpError(409,'Ce code ou cet intitulé existe déjà.');throw e}await audit(c,r,'employee_contribution_type',String(rows[0].id),'contribution.type.updated',{...v,isActive:b.isActive})});res.json({success:true})}));
-hrContributionRouter.get('/hr/employees/:employeeId/contributions',asyncHandler(async(r,res)=>{const employeeId=id(r.params.employeeId),p=predicate(r,await assertPermission(r,'hr.contribution.view'));const rows=await query<RowDataPacket[]>(`SELECT a.*,t.code,t.label,t.description,t.contribution_side,t.calculation_mode,t.calculation_value,t.calculation_base,t.periodicity,t.is_active FROM employee_contribution_assignments a JOIN employee_profiles ep ON ep.id=a.employee_profile_id JOIN employee_contribution_types t ON t.id=a.contribution_type_id WHERE a.employee_profile_id=? AND ${p.sql} ORDER BY a.effective_start DESC,a.id DESC`,[employeeId,...p.p]);res.json(rows.map(x=>({...x,id:String(x.id),employee_profile_id:String(x.employee_profile_id),contribution_type_id:String(x.contribution_type_id),calculation_value:Number(x.calculation_value),is_active:Boolean(x.is_active)})))}));
-hrContributionRouter.put('/hr/employees/:employeeId/contributions',asyncHandler(async(r,res)=>{const employeeId=id(r.params.employeeId),scope=await assertPermission(r,'hr.contribution.assign');if(scope==='OWN')throw new HttpError(403,'Le scope OWN ne permet pas les affectations.');const p=predicate(r,scope),items=Array.isArray(r.body.assignments)?r.body.assignments:[];if(items.length>100)throw new HttpError(400,'Trop de cotisations.');const normalized=items.map((x:B)=>({typeId:id(x.contributionTypeId),start:date(x.effectiveStart,'Début'),end:x.effectiveEnd?date(x.effectiveEnd,'Fin'):null}));if(new Set(normalized.map((x:{typeId:string})=>x.typeId)).size!==normalized.length)throw new HttpError(409,'Une cotisation ne peut être affectée deux fois dans la même configuration.');await tx(r,async c=>{const[emps]=await c.execute<RowDataPacket[]>(`SELECT ep.* FROM employee_profiles ep WHERE ep.id=? AND ${p.sql} FOR UPDATE`,[employeeId,...p.p]),ep=emps[0];if(!ep)throw new HttpError(404,'Employé introuvable.');for(const x of normalized){if(x.end&&x.end<x.start)throw new HttpError(400,'Période d’affectation invalide.');const[t]=await c.execute<RowDataPacket[]>('SELECT id FROM employee_contribution_types WHERE id=? AND concession_id=? AND is_active=TRUE FOR UPDATE',[x.typeId,ep.concession_id]);if(!t[0])throw new HttpError(409,'Cotisation active introuvable.')}await c.execute('UPDATE employee_contribution_assignments SET effective_end=DATE_SUB(CURDATE(),INTERVAL 1 DAY) WHERE employee_profile_id=? AND (effective_end IS NULL OR effective_end>=CURDATE())',[employeeId]);for(const x of normalized)await c.execute('INSERT INTO employee_contribution_assignments(employee_profile_id,contribution_type_id,effective_start,effective_end,created_by)VALUES(?,?,?,?,?) ON DUPLICATE KEY UPDATE effective_end=VALUES(effective_end)',[employeeId,x.typeId,x.start,x.end,r.user!.sub]);await audit(c,r,'employee_profile',employeeId,'contribution.assignments.updated',{count:normalized.length})});res.json({success:true,count:normalized.length})}));
+export const hrContributionRouter = Router();
+type Body = Record<string, unknown>;
+const tx = <T>(request: Request, work: (connection: PoolConnection) => Promise<T>) => withCurrentAgencyAuthorization(request, work);
+const id = (value: unknown) => { const out = String(value ?? ''); if (!/^[1-9]\d*$/.test(out)) throw new HttpError(400, 'Identifiant invalide.'); return out; };
+const text = (value: unknown, label: string, required = false, max = 500) => { const out = typeof value === 'string' ? value.trim() : ''; if (required && !out) throw new HttpError(400, `${label} obligatoire.`); if (out.length > max) throw new HttpError(400, `${label} trop long.`); return out || null; };
+const date = (value: unknown, label: string) => { const out = String(value ?? ''); const parsed = new Date(`${out}T00:00:00Z`); if (!/^\d{4}-\d{2}-\d{2}$/.test(out) || Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== out) throw new HttpError(400, `${label} invalide.`); return out; };
+const predicate = (request: Request, scope: PermissionScope | null) => scope === 'AGENCY' ? { sql: 'ep.agency_id=?', values: [request.user!.agencyId] } : scope === 'OWN' ? { sql: 'ep.user_id=?', values: [request.user!.sub] } : (() => { throw new HttpError(403, 'Périmètre invalide.'); })();
+async function concession(request: Request) { const [row] = await query<RowDataPacket[]>('SELECT concession_id FROM agencies WHERE id=?', [request.user!.agencyId]); if (!row) throw new HttpError(403, 'Agence invalide.'); return String(row.concession_id); }
+async function audit(connection: PoolConnection, request: Request, entity: string, entityId: string, action: string, value: unknown) { await writeAudit(connection, request, { module: 'hr', entityType: entity, entityId, action, newValues: value }); }
+
+function calculation(body: Body) {
+  const mode = String(body.calculationMode), base = body.calculationBase == null || body.calculationBase === '' ? null : String(body.calculationBase), periodicity = String(body.periodicity ?? 'MONTHLY');
+  const raw = String(body.calculationValue ?? ''), value = Number(raw);
+  if (!['FIXED', 'PERCENTAGE'].includes(mode) || !(mode === 'FIXED' ? /^\d+(?:\.\d{1,2})?$/ : /^\d+(?:\.\d{1,4})?$/).test(raw) || !Number.isFinite(value) || value <= 0 || (mode === 'PERCENTAGE' && value > 100)) throw new HttpError(400, 'Mode ou valeur de calcul invalide.');
+  if ((mode === 'FIXED' && base !== null) || (mode === 'PERCENTAGE' && !['BASE_SALARY', 'GROSS_REMUNERATION'].includes(String(base)))) throw new HttpError(400, 'Assiette de calcul invalide.');
+  if (!['MONTHLY', 'ONE_TIME'].includes(periodicity)) throw new HttpError(400, 'Périodicité invalide.');
+  return { mode, base, periodicity, value };
+}
+function allocation(body: Body) {
+  const mode = String(body.allocationMode), share = mode === 'EMPLOYEE' ? 100 : mode === 'EMPLOYER' ? 0 : Number(body.employeeSharePercent);
+  if (!['EMPLOYEE', 'EMPLOYER', 'SHARED'].includes(mode) || !Number.isFinite(share) || share < 0 || share > 100 || (mode === 'SHARED' && (share <= 0 || share >= 100 || Math.round(share * 100) !== share * 100))) throw new HttpError(400, 'Répartition de la cotisation invalide.');
+  return { mode, share };
+}
+async function lockEmployee(connection: PoolConnection, request: Request, employeeId: string) {
+  const scope = await assertPermission(request, 'hr.contribution.assign');
+  if (scope !== 'AGENCY') throw new HttpError(403, 'Le scope AGENCY est requis.');
+  const p = predicate(request, scope), [rows] = await connection.execute<RowDataPacket[]>(`SELECT ep.* FROM employee_profiles ep WHERE ep.id=? AND ${p.sql} FOR UPDATE`, [employeeId, ...p.values]);
+  if (!rows[0]) throw new HttpError(404, 'Employé introuvable.');
+  return rows[0];
+}
+async function createAssignment(connection: PoolConnection, request: Request, employee: RowDataPacket, body: Body) {
+  const typeId = id(body.contributionTypeId), start = date(body.effectiveStart, 'Début'), end = body.effectiveEnd ? date(body.effectiveEnd, 'Fin') : null;
+  if (end && end < start) throw new HttpError(400, 'Période d’affectation invalide.');
+  const [types] = await connection.execute<RowDataPacket[]>('SELECT id,contribution_side FROM employee_contribution_types WHERE id=? AND concession_id=? AND is_active=TRUE FOR UPDATE', [typeId, employee.concession_id]);
+  if (!types[0]) throw new HttpError(409, 'Cotisation active introuvable.');
+  const side = allocation({ ...body, allocationMode: body.allocationMode ?? types[0].contribution_side });
+  const [overlaps] = await connection.execute<RowDataPacket[]>("SELECT id FROM employee_contribution_assignments WHERE employee_profile_id=? AND contribution_type_id=? AND effective_start<=COALESCE(?,'9999-12-31') AND COALESCE(effective_end,'9999-12-31')>=? LIMIT 1 FOR UPDATE", [employee.id, typeId, end, start]);
+  if (overlaps[0]) throw new HttpError(409, 'Cette cotisation est déjà affectée sur la période choisie.');
+  const [result] = await connection.execute<ResultSetHeader>('INSERT INTO employee_contribution_assignments(employee_profile_id,contribution_type_id,allocation_mode,employee_share_percent,effective_start,effective_end,created_by) VALUES(?,?,?,?,?,?,?)', [employee.id, typeId, side.mode, side.share, start, end, request.user!.sub]);
+  await audit(connection, request, 'employee_contribution_assignment', String(result.insertId), 'contribution.assignment.created', { employeeId: String(employee.id), typeId, start, end, ...side });
+  return String(result.insertId);
+}
+const mapType = (row: RowDataPacket) => ({ ...row, id: String(row.id), concession_id: String(row.concession_id), calculation_value: Number(row.calculation_value), is_active: Boolean(row.is_active) });
+const mapAssignment = (row: RowDataPacket) => ({ ...row, id: String(row.id), employee_profile_id: String(row.employee_profile_id), contribution_type_id: String(row.contribution_type_id), calculation_value: Number(row.calculation_value), employee_share_percent: Number(row.employee_share_percent ?? (row.contribution_side === 'EMPLOYER' ? 0 : 100)), allocation_mode: row.allocation_mode ?? row.contribution_side, is_active: Boolean(row.is_active) });
+
+hrContributionRouter.get('/hr/contribution-types', asyncHandler(async (request, response) => {
+  const context = await rbac(request), permission = can(context, 'hr.contribution.manage') ? 'hr.contribution.manage' : can(context, 'hr.contribution.assign') ? 'hr.contribution.assign' : 'hr.contribution.view';
+  if (await assertPermission(request, permission) !== 'AGENCY') throw new HttpError(403, 'Le scope AGENCY est requis.');
+  const where = ['concession_id=?']; if (request.query.active === 'true') where.push('is_active=TRUE');
+  const rows = await query<RowDataPacket[]>(`SELECT * FROM employee_contribution_types WHERE ${where.join(' AND ')} ORDER BY label,id`, [await concession(request)]);
+  response.json(rows.map(mapType));
+}));
+hrContributionRouter.post('/hr/contribution-types', asyncHandler(async (request, response) => {
+  if (await assertPermission(request, 'hr.contribution.manage') !== 'AGENCY') throw new HttpError(403, 'Le scope AGENCY est requis.');
+  const body = request.body as Body, value = calculation(body), label = text(body.label, 'Intitulé', true, 120)!, cid = await concession(request);
+  const result = await tx(request, async connection => {
+    try {
+      const code = await nextHrReference(connection, 'CONTRIBUTION');
+      const [created] = await connection.execute<ResultSetHeader>("INSERT INTO employee_contribution_types(concession_id,code,label,description,contribution_side,calculation_mode,calculation_value,calculation_base,periodicity,created_by,updated_by) VALUES(?,?,?,?,'EMPLOYEE',?,?,?,?,?,?)", [cid, code, label, text(body.description, 'Description'), value.mode, value.value, value.base, value.periodicity, request.user!.sub, request.user!.sub]);
+      await audit(connection, request, 'employee_contribution_type', String(created.insertId), 'contribution.type.created', { code, ...value });
+      return String(created.insertId);
+    } catch (error: any) { if (error?.code === 'ER_DUP_ENTRY') throw new HttpError(409, 'Cet intitulé existe déjà.'); throw error; }
+  });
+  response.status(201).json({ id: result });
+}));
+hrContributionRouter.patch('/hr/contribution-types/:id', asyncHandler(async (request, response) => {
+  if (await assertPermission(request, 'hr.contribution.manage') !== 'AGENCY') throw new HttpError(403, 'Le scope AGENCY est requis.');
+  const body = request.body as Body, value = calculation(body), cid = await concession(request);
+  if (typeof body.isActive !== 'boolean') throw new HttpError(400, 'État invalide.');
+  await tx(request, async connection => {
+    const [rows] = await connection.execute<RowDataPacket[]>('SELECT * FROM employee_contribution_types WHERE id=? AND concession_id=? FOR UPDATE', [id(request.params.id), cid]);
+    const current = rows[0]; if (!current) throw new HttpError(404, 'Cotisation introuvable.');
+    if (body.code != null && String(body.code) !== String(current.code)) throw new HttpError(409, 'Le code de cotisation est immuable.');
+    try { await connection.execute('UPDATE employee_contribution_types SET label=?,description=?,calculation_mode=?,calculation_value=?,calculation_base=?,periodicity=?,is_active=?,updated_by=? WHERE id=?', [text(body.label, 'Intitulé', true, 120), text(body.description, 'Description'), value.mode, value.value, value.base, value.periodicity, body.isActive, request.user!.sub, current.id]); }
+    catch (error: any) { if (error?.code === 'ER_DUP_ENTRY') throw new HttpError(409, 'Cet intitulé existe déjà.'); throw error; }
+    await audit(connection, request, 'employee_contribution_type', String(current.id), 'contribution.type.updated', { ...value, isActive: body.isActive });
+  });
+  response.json({ success: true });
+}));
+hrContributionRouter.get('/hr/employees/:employeeId/contributions', asyncHandler(async (request, response) => {
+  const employeeId = id(request.params.employeeId), p = predicate(request, await assertPermission(request, 'hr.contribution.view'));
+  const rows = await query<RowDataPacket[]>(`SELECT a.*,t.code,t.label,t.description,t.contribution_side,t.calculation_mode,t.calculation_value,t.calculation_base,t.periodicity,t.is_active FROM employee_contribution_assignments a JOIN employee_profiles ep ON ep.id=a.employee_profile_id JOIN employee_contribution_types t ON t.id=a.contribution_type_id WHERE a.employee_profile_id=? AND ${p.sql} ORDER BY a.effective_start DESC,a.id DESC`, [employeeId, ...p.values]);
+  response.json(rows.map(mapAssignment));
+}));
+hrContributionRouter.post('/hr/employees/:employeeId/contributions', asyncHandler(async (request, response) => {
+  const employeeId = id(request.params.employeeId);
+  const assignmentId = await tx(request, async connection => createAssignment(connection, request, await lockEmployee(connection, request, employeeId), request.body as Body));
+  response.status(201).json({ id: assignmentId });
+}));
+hrContributionRouter.patch('/hr/employees/:employeeId/contributions/:assignmentId/end', asyncHandler(async (request, response) => {
+  const employeeId = id(request.params.employeeId), assignmentId = id(request.params.assignmentId), end = date(request.body.effectiveEnd, 'Fin');
+  await tx(request, async connection => {
+    await lockEmployee(connection, request, employeeId);
+    const [rows] = await connection.execute<RowDataPacket[]>('SELECT * FROM employee_contribution_assignments WHERE id=? AND employee_profile_id=? FOR UPDATE', [assignmentId, employeeId]);
+    const current = rows[0]; if (!current) throw new HttpError(404, 'Affectation introuvable.');
+    if (end < String(current.effective_start).slice(0, 10)) throw new HttpError(400, 'Fin antérieure au début de l’affectation.');
+    if (current.effective_end && end > String(current.effective_end).slice(0, 10)) throw new HttpError(409, 'Une affectation terminée ne peut pas être prolongée.');
+    await connection.execute('UPDATE employee_contribution_assignments SET effective_end=? WHERE id=?', [end, assignmentId]);
+    await audit(connection, request, 'employee_contribution_assignment', assignmentId, 'contribution.assignment.ended', { end });
+  });
+  response.json({ success: true });
+}));
+// Compatibilité du remplacement global : seules les affectations non historiques sont remplacées.
+hrContributionRouter.put('/hr/employees/:employeeId/contributions', asyncHandler(async (request, response) => {
+  const employeeId = id(request.params.employeeId), items = (request.body as Body).assignments;
+  if (!Array.isArray(items) || items.length > 100) throw new HttpError(400, 'Liste de cotisations invalide.');
+  const wanted = items.map((raw: Body) => ({ ...raw, contributionTypeId: id(raw.contributionTypeId), effectiveStart: date(raw.effectiveStart, 'Début'), effectiveEnd: raw.effectiveEnd ? date(raw.effectiveEnd, 'Fin') : null }));
+  if (new Set(wanted.map(item => item.contributionTypeId)).size !== wanted.length) throw new HttpError(409, 'Une cotisation ne peut être affectée deux fois dans la même configuration.');
+  await tx(request, async connection => {
+    const employee = await lockEmployee(connection, request, employeeId);
+    const [clock] = await connection.execute<RowDataPacket[]>("SELECT DATE_FORMAT(CURDATE(),'%Y-%m-%d') today,DATE_FORMAT(DATE_SUB(CURDATE(),INTERVAL 1 DAY),'%Y-%m-%d') yesterday");
+    const today = String(clock[0]!.today), yesterday = String(clock[0]!.yesterday);
+    const [existing] = await connection.execute<RowDataPacket[]>('SELECT * FROM employee_contribution_assignments WHERE employee_profile_id=? AND (effective_end IS NULL OR effective_end>=CURDATE()) FOR UPDATE', [employeeId]);
+    const keep = new Set<string>();
+    for (const item of wanted) {
+      if (item.effectiveEnd && item.effectiveEnd < item.effectiveStart) throw new HttpError(400, 'Période d’affectation invalide.');
+      const same = existing.find(row => String(row.contribution_type_id) === item.contributionTypeId && String(row.effective_start) === item.effectiveStart && (row.effective_end == null ? null : String(row.effective_end)) === item.effectiveEnd);
+      if (same) keep.add(String(same.id));
+    }
+    for (const row of existing) {
+      if (keep.has(String(row.id))) continue;
+      if (String(row.effective_start) >= today) throw new HttpError(409, 'Une affectation débutant aujourd’hui ou à venir doit être terminée individuellement.');
+      await connection.execute('UPDATE employee_contribution_assignments SET effective_end=? WHERE id=?', [yesterday, row.id]);
+    }
+    for (const item of wanted) {
+      if (existing.some(row => keep.has(String(row.id)) && String(row.contribution_type_id) === item.contributionTypeId)) continue;
+      await createAssignment(connection, request, employee, item);
+    }
+    await audit(connection, request, 'employee_profile', employeeId, 'contribution.assignments.updated', { count: wanted.length });
+  });
+  response.json({ success: true, count: wanted.length });
+}));

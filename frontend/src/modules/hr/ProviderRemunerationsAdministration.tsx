@@ -7,14 +7,14 @@ export function ProviderRemunerationsAdministration(){const can=useAuthStore(s=>
 <div className="flex flex-wrap items-end justify-between gap-3">
 <div>
 <h2 className="font-bold">Rémunérations des prestataires</h2>
-<p className="text-xs text-slate-500">Constatations contractuelles XAF distinctes de la paie salariée. Aucun paiement ni engagement financier au LOT 5.</p>
+<p className="text-xs text-slate-500">Consultez et préparez les rémunérations prévues par les contrats des prestataires.</p>
 </div>
 <div className="flex gap-2">
 <select className={input} value={status} onChange={e=>setStatus(e.target.value)}>
 <option value="">Tous les statuts</option>{Object.entries(labels).slice(0,5).map(([v,l])=>
 <option key={v} value={v}>{l}</option>)}</select>{can('hr.provider.remuneration.prepare')&&<Button onClick={()=>setOpen(true)}>Nouvelle constatation</Button>}</div>
 </div>
-</Card>{rows.isLoading&&<Card>Chargement…</Card>}{rows.isError&&<Card className="text-red-700">Chargement impossible.</Card>}{rowPage.visible.map(x=>
+</Card>{rows.isLoading&&<Card>Chargement…</Card>}{rows.isError&&<Card className="text-red-700">Chargement impossible.</Card>}{rows.isSuccess&&rowPage.visible.map(x=>
 <Card key={x.id}>
 <div className="flex justify-between gap-3">
 <div>
@@ -31,7 +31,7 @@ export function ProviderRemunerationsAdministration(){const can=useAuthStore(s=>
 <Button size="xs" onClick={()=>void run(`/hr/provider-remunerations/${x.id}/validate`)}>Valider la constatation</Button>
 <Button size="xs" variant="outline" onClick={()=>setReasonDialog({id:x.id,action:'reject'})}>Rejeter</Button>
 </>}{(x.status==='DRAFT'||x.status==='REJECTED')&&can('hr.provider.remuneration.prepare')&&<Button size="xs" variant="outline" onClick={()=>setReasonDialog({id:x.id,action:'cancel'})}>Annuler</Button>}</div>
-</Card>)}{rowPage.controls}{rows.isSuccess&&!rows.data?.length&&<Card>Aucune rémunération prestataire.</Card>}{error&&<p role="alert" className="rounded bg-red-50 p-3 text-xs text-red-700">{error}</p>}
+</Card>)}{rows.isSuccess&&rowPage.controls}{rows.isSuccess&&!rows.data?.length&&<Card>Aucune rémunération prestataire enregistrée.</Card>}{error&&<p role="alert" className="rounded bg-red-50 p-3 text-xs text-red-700">{error}</p>}
 <Modal isOpen={open} onClose={()=>setOpen(false)} title="Constater une rémunération prestataire">
 <form className="grid gap-3" onSubmit={e=>{e.preventDefault();const b=Object.fromEntries(new FormData(e.currentTarget).entries());void run('/hr/provider-remunerations',{...b,contractId})}}>
 <select required className={input} value={contractId} onChange={e=>setContractId(e.target.value)}>

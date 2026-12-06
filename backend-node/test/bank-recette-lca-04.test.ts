@@ -1,0 +1,9 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {positionedBankRows} from '../src/modules/treasury/bank-positioned-table.js';
+import {pdfLines} from '../src/modules/treasury/bank-file-extraction.service.js';
+const head='level\tpage_num\tblock_num\tpar_num\tline_num\tleft\ttop\twidth\ttext';
+function row(y:number,values:Array<[number,string]>){return values.map(([x,value])=>`5\t1\t1\t1\t1\t${x}\t${y}\t${value.length*10}\t${value}`).join('\n')}
+test('colonnes OCR : cellule débit vide, montant espacé, référence et libellé',()=>{const tsv=[head,row(10,[[10,'Date'],[120,'Référence'],[250,'Libellé'],[580,'Débit'],[710,'Crédit'],[850,'Solde']]),row(50,[[10,'02/11/2026'],[120,'VIR-001'],[250,'Virement'],[360,'client'],[580,'-'],[710,'750'],[745,'000'],[850,'3'],[875,'250'],[915,'000']])].join('\n');assert.deepEqual(positionedBankRows(tsv),[['02/11/2026','','Virement client','VIR-001','750000.00','','3250000.00']])});
+test('métadonnées PDF : période explicite du au',()=>{const result=pdfLines('Période : du 01/11/2026 au 30/11/2026\nSolde initial : 2 500 000\n02/11/2026 VIR-001 Virement client 0 750000 3250000',{});assert.equal(result.metadata.periodStart,'01/11/2026');assert.equal(result.metadata.periodEnd,'30/11/2026')});
+test('métadonnées PDF : mois en lettres et soldes',()=>{const result=pdfLines('Banque : Banque Horizon - Fictive\nTitulaire : Société Démonstration Automobile\nPériode : novembre 2026\nSolde initial : 2 500 000\nSolde final : 3 237 500\nTotal débits : 1 667 500\nTotal crédits : 2 405 000\n02/11/2026 VIR-001 Virement client 0 750000 3250000',{});assert.equal(result.metadata.bankName,'Banque Horizon - Fictive');assert.equal(result.metadata.periodStart,'01/11/2026');assert.equal(result.metadata.periodEnd,'30/11/2026');assert.equal(result.metadata.openingBalance,'2 500 000');assert.equal(result.metadata.closingBalance,'3 237 500')});

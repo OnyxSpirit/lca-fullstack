@@ -1,0 +1,38 @@
+import assert from 'node:assert/strict';
+import {createHash,randomUUID} from 'node:crypto';
+import {execFileSync} from 'node:child_process';
+import {mkdtempSync,readFileSync,readdirSync,rmSync,writeFileSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {after,test} from 'node:test';
+import PDFDocument from 'pdfkit';
+import supertest from 'supertest';
+import type{ResultSetHeader,RowDataPacket}from'mysql2/promise';
+import{createApp}from'../src/app.js';
+import{pool,query}from'../src/config/database.js';
+import{bootstrapDatabase}from'../src/scripts/database-bootstrap.js';
+import{readDocumentFile}from'../src/modules/documents/document-storage.js';
+import{createMysqlActor}from'./helpers/mysql-auth-session-fixture.js';
+
+const enabled=process.env.BANK_OCR_MYSQL_TEST==='1';if(enabled)after(()=>pool.end());
+async function pdf(pages:string[][]){const doc=new PDFDocument({size:'A4',margin:40}),chunks:Buffer[]=[];doc.on('data',chunk=>chunks.push(chunk));const result=new Promise<Buffer>(resolve=>doc.on('end',()=>resolve(Buffer.concat(chunks))));pages.forEach((lines,index)=>{if(index)doc.addPage();doc.font('Courier').fontSize(11);for(const line of lines)doc.text(line,{lineGap:7})});doc.end();return result}
+
+test('T01/T02 : PDF texte et PDF image seule traversent OCR, API, MySQL et source',{skip:!enabled,timeout:180000},async()=>{
+ assert.ok((await bootstrapDatabase()).version>=160);
+ const suffix=randomUUID().slice(0,8),insert=async(sql:string,values:unknown[])=>String((await pool.execute<ResultSetHeader>(sql,values))[0].insertId),concession=await insert('INSERT INTO concessions(name,code,currency_code) VALUES(?,?,?)',[`OCR ${suffix}`,`OCR${suffix}`,'XAF']),agency=await insert('INSERT INTO agencies(concession_id,name,code) VALUES(?,?,?)',[concession,`Agence OCR ${suffix}`,`OA${suffix}`]),actor=await createMysqlActor({label:`OCR ${suffix}`,agencyId:agency,permissions:['treasury.view','treasury.reconciliation.view','treasury.reconciliation.import','treasury.reconciliation.validate_import','treasury.reconciliation.export'].map(code=>({code,scope:'AGENCY' as const}))}),account=await insert("INSERT INTO treasury_accounts(concession_id,agency_id,attachment_type,code,name,account_type,currency_code,created_by) VALUES(?,?,'AGENCY',?,?,'BANK','XAF',?)",[concession,agency,`OCR_${suffix}`,'Banque OCR',actor.userId]),api=supertest(createApp()),auth=(call:supertest.Test)=>call.set('Authorization',`Bearer ${actor.accessToken}`);
+ const directory=mkdtempSync(join(tmpdir(),'lca-bank-ocr-03-'));
+ try{
+  const digital=await pdf([['Banque: Banque Fictive','Compte: TEST-000123','Devise: XAF','Période: 01/10/2026 au 31/10/2026','Solde initial: 5000,00','Date Date valeur Reference Libelle Debit Credit Solde','01/10/2026 02/10/2026 TRX111 Virement recu 0,00 1250,50 6250,50','02/10/2026 03/10/2026 TRX222 Frais bancaires 50,00 0,00 6200,50'],['Date Date valeur Reference Libelle Debit Credit Solde','03/10/2026 04/10/2026 TRX333 Depot client 0,00 300,00 6500,50','Solde final: 6500,50']]);
+  const digitalPath=join(directory,'digital.pdf'),prefix=join(directory,'scan');writeFileSync(digitalPath,digital);execFileSync('pdftoppm',['-png','-r','180',digitalPath,prefix]);const images=readdirSync(directory).filter(name=>/^scan-\d+\.png$/.test(name)).sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));assert.equal(images.length,2);
+  const scanned=new PDFDocument({size:'A4',margin:0}),chunks:Buffer[]=[];scanned.on('data',chunk=>chunks.push(chunk));const ready=new Promise<Buffer>(resolve=>scanned.on('end',()=>resolve(Buffer.concat(chunks))));images.forEach((image,index)=>{if(index)scanned.addPage();scanned.image(join(directory,image),0,0,{width:595.28,height:841.89})});scanned.end();const imageOnly=await ready,scannedPath=join(directory,'image-only.pdf');writeFileSync(scannedPath,imageOnly);assert.equal(execFileSync('pdftotext',[scannedPath,'-'],{encoding:'utf8'}).trim(),'');
+  const expectedAmounts=['1250.50','-50.00','300.00'],expectedBalances=['6250.50','6200.50','6500.50'];
+  for(const [name,buffer,format]of[['textuel',digital,'PDF_TEXT'],['numerise',imageOnly,'PDF_OCR']]as const){
+   const originalName=`releve-${name}-${suffix}.pdf`,before=Number((await query<RowDataPacket[]>('SELECT COUNT(*) count FROM bank_statements'))[0]!.count),response=await auth(api.post('/api/treasury/bank-statements/preview')).field('accountId',account).attach('file',buffer,{filename:originalName,contentType:'application/pdf'});
+   assert.equal(response.status,200,JSON.stringify(response.body));assert.equal(response.body.sourceFormat,format);assert.deepEqual(response.body.lines.map((line:any)=>line.signedAmount),expectedAmounts);assert.deepEqual(response.body.lines.map((line:any)=>line.balanceAfter),expectedBalances);assert.deepEqual(response.body.lines.map((line:any)=>line.reference),['TRX111','TRX222','TRX333']);assert.deepEqual(response.body.lines.map((line:any)=>line.valueDate),['2026-10-02','2026-10-03','2026-10-04']);assert.equal(Number((await query<RowDataPacket[]>('SELECT COUNT(*) count FROM bank_statements'))[0]!.count),before);
+   const corrections={periodStart:response.body.period.from,periodEnd:response.body.period.to,openingBalance:response.body.openingBalance,closingBalance:response.body.closingBalance,lines:response.body.lines,reviewDecisions:[]},confirmed=await auth(api.post('/api/treasury/bank-statements/confirm-preview')).field('accountId',account).field('fileHash',response.body.fileHash).field('corrections',JSON.stringify(corrections)).attach('file',buffer,{filename:originalName,contentType:'application/pdf'});
+   assert.equal(confirmed.status,201,JSON.stringify(confirmed.body));const[stored]=await query<RowDataPacket[]>('SELECT file_name,file_hash,source_content,source_format FROM bank_statements WHERE id=?',[confirmed.body.id]);assert.equal(stored.file_name,originalName);assert.equal(stored.file_hash,createHash('sha256').update(buffer).digest('hex'));assert.equal(stored.source_format,format);assert.equal(Buffer.compare(stored.source_content,buffer),0);
+   const detail=await auth(api.get(`/api/treasury/bank-statements/${confirmed.body.id}`));assert.deepEqual(detail.body.lines.map((line:any)=>Number(line.signed_amount).toFixed(2)),expectedAmounts);assert.deepEqual(detail.body.lines.map((line:any)=>Number(line.balance_after).toFixed(2)),expectedBalances);assert.deepEqual(detail.body.lines.map((line:any)=>line.value_date),['2026-10-02','2026-10-03','2026-10-04']);
+   const[archive]=await query<RowDataPacket[]>('SELECT file_url,file_hash FROM documents WHERE source_key=?',[`bank-statement:${confirmed.body.id}:validated:v1`]);assert.ok(archive);const archived=await readDocumentFile(String(archive.file_url),archive.file_hash),archivePath=join(directory,`${name}-archive.pdf`);writeFileSync(archivePath,archived);const archiveText=execFileSync('pdftotext',[archivePath,'-'],{encoding:'utf8'});assert.match(archiveText,/TRX111.*valeur 2026-10-02|valeur 2026-10-02.*TRX111/);assert.match(archiveText,/crédit 1250\.50/);assert.match(archiveText,/débit 50\.00/);assert.match(archiveText,/solde 6500\.50 FCFA/);const official=await auth(api.get(`/api/treasury/bank-statements/${confirmed.body.id}/pdf`)).buffer(true).parse((response,callback)=>{const chunks:Buffer[]=[];response.on('data',(chunk:Buffer)=>chunks.push(chunk));response.on('end',()=>callback(null,Buffer.concat(chunks)))});assert.equal(official.status,200);assert.equal(Buffer.compare(official.body,archived),0,'Le PDF officiel doit restituer l’archive GED intacte');
+  }
+ }finally{rmSync(directory,{recursive:true,force:true})}
+});

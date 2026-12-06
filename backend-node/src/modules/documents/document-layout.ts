@@ -78,8 +78,8 @@ export const officialMarkDimensions={
   signatureMaxWidth:cmToPdfPoints(4.5),
   stampZone:cmToPdfPoints(4),
   stampVisibleMax:cmToPdfPoints(3.8),
-  gap:10,
-  identityHeight:28,
+  overlap:cmToPdfPoints(.7),
+  identityHeight:24,
 }as const;
 
 function jpegDimensions(buffer:Buffer){
@@ -105,20 +105,25 @@ export function visibleImageBounds(buffer:Buffer):VisibleImageBounds|null{
   return null;
 }
 
-function placement(bounds:VisibleImageBounds,cell:OfficialMarkZone,maxVisibleWidth:number):OfficialMarkPlacement{
-  const scale=Math.min(maxVisibleWidth/bounds.width,cell.width/bounds.imageWidth,cell.height/bounds.imageHeight);
-  const drawWidth=bounds.imageWidth*scale,drawHeight=bounds.imageHeight*scale;
-  const drawX=cell.x+(cell.width-drawWidth)/2,drawY=cell.y+(cell.height-drawHeight)/2;
-  return{drawX,drawY,drawWidth,drawHeight,visibleX:drawX+bounds.left*scale,visibleY:drawY+bounds.top*scale,visibleWidth:bounds.width*scale,visibleHeight:bounds.height*scale};
+function placement(bounds:VisibleImageBounds,visibleX:number,visibleY:number,visibleWidth:number,visibleHeight:number):OfficialMarkPlacement{
+  const scale=visibleWidth/bounds.width;
+  return{drawX:visibleX-bounds.left*scale,drawY:visibleY-bounds.top*scale,drawWidth:bounds.imageWidth*scale,drawHeight:bounds.imageHeight*scale,visibleX,visibleY,visibleWidth,visibleHeight};
 }
 
 export function calculateOfficialMarkPlacements(marks:OfficialMarks,zone:OfficialMarkZone){
   const markHeight=Math.min(officialMarkDimensions.stampZone,Math.max(0,zone.height-officialMarkDimensions.identityHeight));
   const signatureBounds=marks.signatureBuffer?visibleImageBounds(marks.signatureBuffer):null,stampBounds=marks.stampBuffer?visibleImageBounds(marks.stampBuffer):null;
-  const both=Boolean(signatureBounds&&stampBounds),gap=both?Math.min(officialMarkDimensions.gap,zone.width*.08):0;
-  const cellWidth=both?(zone.width-gap)/2:zone.width;
-  const signature=signatureBounds?placement(signatureBounds,{x:zone.x,y:zone.y,width:cellWidth,height:markHeight},officialMarkDimensions.signatureWidth):null;
-  const stamp=stampBounds?placement(stampBounds,{x:both?zone.x+cellWidth+gap:zone.x,y:zone.y,width:cellWidth,height:markHeight},officialMarkDimensions.stampVisibleMax):null;
+  let signatureSize=signatureBounds?{width:officialMarkDimensions.signatureWidth,height:officialMarkDimensions.signatureWidth*signatureBounds.height/signatureBounds.width}:null;
+  if(signatureSize&&signatureSize.height>markHeight){const ratio=markHeight/signatureSize.height;signatureSize={width:signatureSize.width*ratio,height:markHeight}}
+  if(signatureSize)signatureSize.width=Math.min(signatureSize.width,officialMarkDimensions.signatureMaxWidth);
+  const stampScale=stampBounds?Math.min(officialMarkDimensions.stampVisibleMax/stampBounds.width,officialMarkDimensions.stampVisibleMax/stampBounds.height):0;
+  const stampSize=stampBounds?{width:stampBounds.width*stampScale,height:stampBounds.height*stampScale}:null;
+  const overlap=signatureSize&&stampSize?Math.min(officialMarkDimensions.overlap,signatureSize.width*.3,stampSize.width*.3):0;
+  const groupWidth=(signatureSize?.width??0)+(stampSize?.width??0)-overlap;
+  const startX=zone.x+Math.max(0,(zone.width-groupWidth)/2);
+  const signature=signatureBounds&&signatureSize?placement(signatureBounds,startX,zone.y+(markHeight-signatureSize.height)/2,signatureSize.width,signatureSize.height):null;
+  const stampX=startX+(signatureSize?signatureSize.width-overlap:0);
+  const stamp=stampBounds&&stampSize?placement(stampBounds,stampX,zone.y+(markHeight-stampSize.height)/2,stampSize.width,stampSize.height):null;
   return{signature,stamp,markHeight};
 }
 
@@ -144,8 +149,8 @@ function useMultiplyBlend(doc:PDFKit.PDFDocument){
 
 /**
  * Dessine les marques dans la zone officielle du modèle courant.
- * Les deux fichiers restent des XObjects PDF indépendants, chacun entièrement
- * inscrit dans sa moitié de la zone, sans découpage ni superposition.
+ * Les deux images restent des XObjects indépendants ; la signature est dessinée
+ * avant le cachet transparent, avec le chevauchement du modèle pro forma.
  */
 export function drawOfficialMarksInZone(doc:PDFKit.PDFDocument,marks:OfficialMarks|null|undefined,zone:OfficialMarkZone){
   if(!marks?.signatureBuffer&&!marks?.stampBuffer)return;

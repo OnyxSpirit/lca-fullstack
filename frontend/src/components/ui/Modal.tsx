@@ -8,7 +8,7 @@ export interface ModalProps {
   title?: React.ReactNode;
   description?: string;
   children: React.ReactNode;
-  maxWidth?: 'sm' | 'md' | 'lg' | 'xl' | '2xl' | '4xl' | 'full';
+  maxWidth?: 'sm' | 'md' | 'lg' | 'xl' | '2xl' | '4xl' | 'full' | 'screen';
 }
 
 export const Modal: React.FC<ModalProps> = ({
@@ -76,6 +76,7 @@ export const Modal: React.FC<ModalProps> = ({
     '2xl': 'max-w-2xl',
     '4xl': 'max-w-4xl',
     full: 'max-w-5xl',
+    screen: 'max-w-none w-[90vw]',
   };
 
   return (

@@ -1,0 +1,22 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import{parseBankCsv,inspectBankColumns}from'../src/modules/treasury/bank-reconciliation.service.js';
+import{pdfLines}from'../src/modules/treasury/bank-file-extraction.service.js';
+import{detectBankColumns}from'../src/modules/treasury/bank-column-dictionary.js';
+import{checkBankBalances}from'../src/modules/treasury/bank-balance-check.js';
+const csv=(text:string)=>({originalName:'releve.csv',mimeType:'text/csv',buffer:Buffer.from(text)});
+
+test('T03 colonnes françaises',()=>{const result=parseBankCsv(csv('Date;Libellé;Débit;Crédit\n05/11/2026;Frais;150,00;0'),{decimalSeparator:'COMMA'});assert.equal(result.lines[0]?.signedAmount,'-150.00')});
+test('T04 colonnes anglaises',()=>{const result=parseBankCsv(csv('Booking Date;Narration;Withdrawal;Deposit\n05/11/2026;Fee;150.00;0'),{dateOrder:'DMY'});assert.equal(result.lines[0]?.signedAmount,'-150.00')});
+test('T05 variantes typographiques',()=>{const result=detectBankColumns([' DÉBIT ','CRÉDIT.','Réf.','LIBELLÉ','Date d’opération']);assert.equal(result.mapping.debit,' DÉBIT ');assert.equal(result.mapping.credit,'CRÉDIT.');assert.equal(result.mapping.reference,'Réf.')});
+test('T06 date seule',()=>{const result=parseBankCsv(csv('Date;Description;Amount\n05/11/2026;Versement;+10.00'),{});assert.equal(result.lines[0]?.operationDate,'2026-11-05');assert.equal(result.lines[0]?.valueDate,null)});
+test('T07 date opération et date valeur',()=>{const result=parseBankCsv(csv('Date opération;Date de valeur;Libellé;Montant\n05/11/2026;06/11/2026;Versement;+10.00'),{});assert.equal(result.lines[0]?.operationDate,'2026-11-05');assert.equal(result.lines[0]?.valueDate,'2026-11-06')});
+test('T08 date de valeur seule',()=>{const result=parseBankCsv(csv('Date de valeur;Libellé;Montant\n06/11/2026;Versement;+10.00'),{});assert.equal(result.lines[0]?.operationDate,null);assert.equal(result.lines[0]?.valueDate,'2026-11-06')});
+test('T09 débit et crédit séparés',()=>{const result=parseBankCsv(csv('Date;Libellé;Débit;Crédit\n05/11/2026;Frais;150.00;0\n06/11/2026;Dépôt;0;250.00'),{});assert.deepEqual(result.lines.map(line=>line.signedAmount),['-150.00','250.00'])});
+test('T10 montant signé',()=>{const result=parseBankCsv(csv('Date;Libellé;Montant\n05/11/2026;Frais;-150.00\n06/11/2026;Dépôt;+250.00'),{});assert.deepEqual(result.lines.map(line=>line.signedAmount),['-150.00','250.00'])});
+test('T11 montant avec indicateur DR/CR',()=>{const result=parseBankCsv(csv('Date;Libellé;Montant;Sens\n05/11/2026;Frais;150.00;DR\n06/11/2026;Dépôt;250.00;CR'),{});assert.deepEqual(result.lines.map(line=>line.signedAmount),['-150.00','250.00'])});
+test('T12 colonnes inversées',()=>{const result=parseBankCsv(csv('Crédit;Référence;Date;Débit;Libellé\n0;R1;05/11/2026;150.00;Frais'),{});assert.equal(result.lines[0]?.signedAmount,'-150.00');assert.equal(result.lines[0]?.reference,'R1')});
+test('T13 sans solde ni référence',()=>{const result=parseBankCsv(csv('Date;Libellé;Montant\n05/11/2026;Frais;-150.00'),{});assert.equal(result.lines[0]?.balanceAfter,null);assert.equal(result.lines[0]?.reference,null)});
+test('T14 en-têtes répétés sur deux pages OCR',()=>{const result=pdfLines('Solde initial: 1000,00\nDate Libellé Débit Crédit Solde\n05/11/2026 REF1 Frais 150,00 0,00 850,00\nPage 2\nDate Libellé Débit Crédit Solde\n06/11/2026 REF2 Dépôt 0,00 250,00 1100,00',{});assert.equal(result.rows.length,3);assert.deepEqual(result.rows.slice(1).map(row=>row[4]),['-150.00','250.00'])});
+test('T15 incohérence arithmétique de solde',()=>{assert.deepEqual(checkBankBalances([{operationDate:'2026-11-05',signedAmount:'-150.00',balanceAfter:'860.00'}],'1000.00'),[{lineNumber:1,expected:'850.00',observed:'860.00'}])});
+test('T16 correspondance manuelle ambiguë',()=>{const file=csv('Date;Texte;Somme\n05/11/2026;Frais;-150.00'),inspected=inspectBankColumns(file,{});assert.deepEqual(inspected.unrecognized,['Texte','Somme']);const result=parseBankCsv(file,{mapping:{operationDate:'Date',description:'Texte',signedAmount:'Somme'}});assert.equal(result.lines[0]?.signedAmount,'-150.00')});

@@ -152,10 +152,12 @@ export type BankStatement = {
   imported_at: string;
 };
 export type BankStatementDetail = BankStatement & {
+  cancellation_reason: string | null;
+  rejection_reason: string | null;
   lines: Array<{
     id: string;
     line_number: number;
-    operation_date: string;
+    operation_date: string | null;
     value_date: string | null;
     description: string;
     bank_reference: string | null;
@@ -538,6 +540,8 @@ export function useBankReconciliationActions() {
         }),
       onSuccess: refresh,
     }),
+    inspectColumns:useMutation({mutationFn:(body:FormData)=>apiRequest<{headers:string[];mapping:Record<string,string>;unrecognized:string[];ambiguous:string[];sourceFormat:string}>('/treasury/bank-statements/columns',{method:'POST',body})}),
+    confirmPreview:useMutation({mutationFn:(body:FormData)=>apiRequest<any>('/treasury/bank-statements/confirm-preview',{method:'POST',body}),onSuccess:refresh}),
     correctDraft:useMutation({mutationFn:({id,body}:{id:string;body:any})=>apiRequest<any>(`/treasury/bank-statements/${id}/draft`,{method:'PATCH',body:JSON.stringify(body)}),onSuccess:refresh}),
     discardPreview:useMutation({mutationFn:(id:string)=>apiRequest(`/treasury/bank-statements/${id}/discard-preview`,{method:'POST',body:'{}'}),onSuccess:refresh}),
     validateImport: useMutation({

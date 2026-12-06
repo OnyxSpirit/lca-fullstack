@@ -43,9 +43,9 @@ export async function renderOfficialRecord(input:OfficialRecordInput){
    y=nextSectionY;
   }
   if(input.marks?.signatureBuffer||input.marks?.stampBuffer){
-   ensure(137);
+   ensure(180);
    y=drawSection(doc,'VALIDATION OFFICIELLE',y);
-   drawOfficialMarksInZone(doc,input.marks,{x:303,y:y+6,width:250,height:102});
+   drawOfficialMarksInZone(doc,input.marks,{x:303,y:y+6,width:250,height:145});
   }
   drawDocumentFooter(doc,input.identity);doc.end()})
 }

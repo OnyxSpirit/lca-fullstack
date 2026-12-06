@@ -163,3 +163,16 @@ les dépenses justifiées. Les mouvements financiers restent dans
 recrédité automatiquement. Les nouvelles permissions ne sont accordées à
 aucun rôle métier. Le schéma comptable des fonds en transit est configuré par
 agence dans les schémas existants, sans numéro de compte imposé.
+
+La migration `160_bank_value_date_only.sql` rend `bank_statement_lines.operation_date`
+facultative et impose qu'une ligne conserve au moins une date réelle parmi la
+date d'opération et la date de valeur. Aucune date historique n'est modifiée.
+Pour une ligne dotée uniquement d'une date de valeur, le rapprochement emploie
+cette date comme référence sans remplir artificiellement la date d'opération.
+La migration est appliquée par le runner existant ; son unique instruction DDL
+est vérifiée par les postconditions de nullabilité et de contrainte nommée.
+
+La migration `161_bank_image_ocr.sql` élargit uniquement les trois énumérations
+bancaires de format source et de profil avec `IMAGE_OCR`. Les valeurs et fichiers
+historiques restent inchangés. L'image originale est conservée en
+`bank_statements.source_content` ; la conversion PNG sert uniquement à l'OCR.

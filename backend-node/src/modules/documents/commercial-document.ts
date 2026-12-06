@@ -172,8 +172,8 @@ export async function renderRepairOrderDocument(order:any,identityOverride?:any,
   if(estimateMode){if(y+215>720)y=newPage();y=band('ACCEPTATION DU DEVIS',y+145)+12;doc.font('Helvetica-Bold').fontSize(8).fillColor('#111827').text('Signature du client',42,y,{width:200,align:'center'}).text('Responsable / agent · Signature et cachet',330,y,{width:223,align:'center'});doc.moveTo(42,y+145).lineTo(242,y+145).moveTo(330,y+145).lineTo(553,y+145).strokeColor('#94a3b8').stroke();}
   if(marks?.signatureBuffer||marks?.stampBuffer){
     const markY=Math.max(y+(estimateMode?145:126),doc.y)+12;
-    y=band('VALIDATION OFFICIELLE',markY+126>720?newPage():markY);
-    drawOfficialMarksInZone(doc,marks,{x:303,y:y+6,width:250,height:96});
+    y=band('VALIDATION OFFICIELLE',markY+190>720?newPage():markY);
+    drawOfficialMarksInZone(doc,marks,{x:303,y:y+6,width:250,height:145});
   }
   drawDocumentFooter(doc,identity);doc.end();
  });

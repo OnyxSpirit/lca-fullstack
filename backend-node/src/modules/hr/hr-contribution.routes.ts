@@ -7,6 +7,7 @@ import { assertPermission, can, rbac, type PermissionScope } from '../rbac/rbac.
 import { withCurrentAgencyAuthorization } from '../rbac/agency-authorization.js';
 import { writeAudit } from '../activity/audit-writer.js';
 import { nextHrReference } from './hr-reference-sequence.js';
+import { parseAllocation, resolveAssignmentAllocation } from './hr-contribution-allocation.js';
 
 export const hrContributionRouter = Router();
 type Body = Record<string, unknown>;
@@ -26,11 +27,6 @@ function calculation(body: Body) {
   if (!['MONTHLY', 'ONE_TIME'].includes(periodicity)) throw new HttpError(400, 'Périodicité invalide.');
   return { mode, base, periodicity, value };
 }
-function allocation(body: Body) {
-  const mode = String(body.allocationMode), share = mode === 'EMPLOYEE' ? 100 : mode === 'EMPLOYER' ? 0 : Number(body.employeeSharePercent);
-  if (!['EMPLOYEE', 'EMPLOYER', 'SHARED'].includes(mode) || !Number.isFinite(share) || share < 0 || share > 100 || (mode === 'SHARED' && (share <= 0 || share >= 100 || Math.round(share * 100) !== share * 100))) throw new HttpError(400, 'Répartition de la cotisation invalide.');
-  return { mode, share };
-}
 async function lockEmployee(connection: PoolConnection, request: Request, employeeId: string) {
   const scope = await assertPermission(request, 'hr.contribution.assign');
   if (scope !== 'AGENCY') throw new HttpError(403, 'Le scope AGENCY est requis.');
@@ -41,17 +37,17 @@ async function lockEmployee(connection: PoolConnection, request: Request, employ
 async function createAssignment(connection: PoolConnection, request: Request, employee: RowDataPacket, body: Body) {
   const typeId = id(body.contributionTypeId), start = date(body.effectiveStart, 'Début'), end = body.effectiveEnd ? date(body.effectiveEnd, 'Fin') : null;
   if (end && end < start) throw new HttpError(400, 'Période d’affectation invalide.');
-  const [types] = await connection.execute<RowDataPacket[]>('SELECT id,contribution_side FROM employee_contribution_types WHERE id=? AND concession_id=? AND is_active=TRUE FOR UPDATE', [typeId, employee.concession_id]);
+  const [types] = await connection.execute<RowDataPacket[]>('SELECT id,contribution_side,default_allocation_mode,default_employee_share_percent FROM employee_contribution_types WHERE id=? AND concession_id=? AND is_active=TRUE FOR UPDATE', [typeId, employee.concession_id]);
   if (!types[0]) throw new HttpError(409, 'Cotisation active introuvable.');
-  const side = allocation({ ...body, allocationMode: body.allocationMode ?? types[0].contribution_side });
+  const side = resolveAssignmentAllocation(types[0].default_allocation_mode, types[0].default_employee_share_percent, body);
   const [overlaps] = await connection.execute<RowDataPacket[]>("SELECT id FROM employee_contribution_assignments WHERE employee_profile_id=? AND contribution_type_id=? AND effective_start<=COALESCE(?,'9999-12-31') AND COALESCE(effective_end,'9999-12-31')>=? LIMIT 1 FOR UPDATE", [employee.id, typeId, end, start]);
   if (overlaps[0]) throw new HttpError(409, 'Cette cotisation est déjà affectée sur la période choisie.');
-  const [result] = await connection.execute<ResultSetHeader>('INSERT INTO employee_contribution_assignments(employee_profile_id,contribution_type_id,allocation_mode,employee_share_percent,effective_start,effective_end,created_by) VALUES(?,?,?,?,?,?,?)', [employee.id, typeId, side.mode, side.share, start, end, request.user!.sub]);
+  const [result] = await connection.execute<ResultSetHeader>('INSERT INTO employee_contribution_assignments(employee_profile_id,contribution_type_id,allocation_mode,employee_share_percent,allocation_origin,effective_start,effective_end,created_by) VALUES(?,?,?,?,?,?,?,?)', [employee.id, typeId, side.mode, side.share, side.origin, start, end, request.user!.sub]);
   await audit(connection, request, 'employee_contribution_assignment', String(result.insertId), 'contribution.assignment.created', { employeeId: String(employee.id), typeId, start, end, ...side });
   return String(result.insertId);
 }
-const mapType = (row: RowDataPacket) => ({ ...row, id: String(row.id), concession_id: String(row.concession_id), calculation_value: Number(row.calculation_value), is_active: Boolean(row.is_active) });
-const mapAssignment = (row: RowDataPacket) => ({ ...row, id: String(row.id), employee_profile_id: String(row.employee_profile_id), contribution_type_id: String(row.contribution_type_id), calculation_value: Number(row.calculation_value), employee_share_percent: Number(row.employee_share_percent ?? (row.contribution_side === 'EMPLOYER' ? 0 : 100)), allocation_mode: row.allocation_mode ?? row.contribution_side, is_active: Boolean(row.is_active) });
+const mapType = (row: RowDataPacket) => ({ ...row, id: String(row.id), concession_id: String(row.concession_id), calculation_value: Number(row.calculation_value), default_employee_share_percent: row.default_employee_share_percent == null ? null : Number(row.default_employee_share_percent), is_active: Boolean(row.is_active) });
+const mapAssignment = (row: RowDataPacket) => ({ ...row, id: String(row.id), employee_profile_id: String(row.employee_profile_id), contribution_type_id: String(row.contribution_type_id), calculation_value: Number(row.calculation_value), default_employee_share_percent: row.default_employee_share_percent == null ? null : Number(row.default_employee_share_percent), employee_share_percent: Number(row.employee_share_percent ?? (row.contribution_side === 'EMPLOYER' ? 0 : 100)), allocation_mode: row.allocation_mode ?? row.contribution_side, allocation_origin: row.allocation_origin ?? 'HISTORICAL', is_active: Boolean(row.is_active) });
 
 hrContributionRouter.get('/hr/contribution-types', asyncHandler(async (request, response) => {
   const context = await rbac(request), permission = can(context, 'hr.contribution.manage') ? 'hr.contribution.manage' : can(context, 'hr.contribution.assign') ? 'hr.contribution.assign' : 'hr.contribution.view';
@@ -62,12 +58,12 @@ hrContributionRouter.get('/hr/contribution-types', asyncHandler(async (request, 
 }));
 hrContributionRouter.post('/hr/contribution-types', asyncHandler(async (request, response) => {
   if (await assertPermission(request, 'hr.contribution.manage') !== 'AGENCY') throw new HttpError(403, 'Le scope AGENCY est requis.');
-  const body = request.body as Body, value = calculation(body), label = text(body.label, 'Intitulé', true, 120)!, cid = await concession(request);
+  const body = request.body as Body, value = calculation(body), side = parseAllocation(body), label = text(body.label, 'Intitulé', true, 120)!, cid = await concession(request);
   const result = await tx(request, async connection => {
     try {
       const code = await nextHrReference(connection, 'CONTRIBUTION');
-      const [created] = await connection.execute<ResultSetHeader>("INSERT INTO employee_contribution_types(concession_id,code,label,description,contribution_side,calculation_mode,calculation_value,calculation_base,periodicity,created_by,updated_by) VALUES(?,?,?,?,'EMPLOYEE',?,?,?,?,?,?)", [cid, code, label, text(body.description, 'Description'), value.mode, value.value, value.base, value.periodicity, request.user!.sub, request.user!.sub]);
-      await audit(connection, request, 'employee_contribution_type', String(created.insertId), 'contribution.type.created', { code, ...value });
+      const [created] = await connection.execute<ResultSetHeader>('INSERT INTO employee_contribution_types(concession_id,code,label,description,contribution_side,default_allocation_mode,default_employee_share_percent,calculation_mode,calculation_value,calculation_base,periodicity,created_by,updated_by) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)', [cid, code, label, text(body.description, 'Description'), side.mode === 'EMPLOYER' ? 'EMPLOYER' : 'EMPLOYEE', side.mode, side.share, value.mode, value.value, value.base, value.periodicity, request.user!.sub, request.user!.sub]);
+      await audit(connection, request, 'employee_contribution_type', String(created.insertId), 'contribution.type.created', { code, ...value, ...side });
       return String(created.insertId);
     } catch (error: any) { if (error?.code === 'ER_DUP_ENTRY') throw new HttpError(409, 'Cet intitulé existe déjà.'); throw error; }
   });
@@ -75,27 +71,46 @@ hrContributionRouter.post('/hr/contribution-types', asyncHandler(async (request,
 }));
 hrContributionRouter.patch('/hr/contribution-types/:id', asyncHandler(async (request, response) => {
   if (await assertPermission(request, 'hr.contribution.manage') !== 'AGENCY') throw new HttpError(403, 'Le scope AGENCY est requis.');
-  const body = request.body as Body, value = calculation(body), cid = await concession(request);
+  const body = request.body as Body, statusOnly = Object.keys(body).every(key => key === 'isActive'), value = statusOnly ? null : calculation(body), side = statusOnly ? null : parseAllocation(body), cid = await concession(request);
   if (typeof body.isActive !== 'boolean') throw new HttpError(400, 'État invalide.');
   await tx(request, async connection => {
     const [rows] = await connection.execute<RowDataPacket[]>('SELECT * FROM employee_contribution_types WHERE id=? AND concession_id=? FOR UPDATE', [id(request.params.id), cid]);
     const current = rows[0]; if (!current) throw new HttpError(404, 'Cotisation introuvable.');
     if (body.code != null && String(body.code) !== String(current.code)) throw new HttpError(409, 'Le code de cotisation est immuable.');
-    try { await connection.execute('UPDATE employee_contribution_types SET label=?,description=?,calculation_mode=?,calculation_value=?,calculation_base=?,periodicity=?,is_active=?,updated_by=? WHERE id=?', [text(body.label, 'Intitulé', true, 120), text(body.description, 'Description'), value.mode, value.value, value.base, value.periodicity, body.isActive, request.user!.sub, current.id]); }
+    try {
+      if (statusOnly) await connection.execute('UPDATE employee_contribution_types SET is_active=?,updated_by=? WHERE id=?', [body.isActive, request.user!.sub, current.id]);
+      else await connection.execute('UPDATE employee_contribution_types SET label=?,description=?,default_allocation_mode=?,default_employee_share_percent=?,calculation_mode=?,calculation_value=?,calculation_base=?,periodicity=?,is_active=?,updated_by=? WHERE id=?', [text(body.label, 'Intitulé', true, 120), text(body.description, 'Description'), side!.mode, side!.share, value!.mode, value!.value, value!.base, value!.periodicity, body.isActive, request.user!.sub, current.id]);
+    }
     catch (error: any) { if (error?.code === 'ER_DUP_ENTRY') throw new HttpError(409, 'Cet intitulé existe déjà.'); throw error; }
-    await audit(connection, request, 'employee_contribution_type', String(current.id), 'contribution.type.updated', { ...value, isActive: body.isActive });
+    await audit(connection, request, 'employee_contribution_type', String(current.id), 'contribution.type.updated', { ...value, ...side, isActive: body.isActive });
   });
   response.json({ success: true });
 }));
 hrContributionRouter.get('/hr/employees/:employeeId/contributions', asyncHandler(async (request, response) => {
   const employeeId = id(request.params.employeeId), p = predicate(request, await assertPermission(request, 'hr.contribution.view'));
-  const rows = await query<RowDataPacket[]>(`SELECT a.*,t.code,t.label,t.description,t.contribution_side,t.calculation_mode,t.calculation_value,t.calculation_base,t.periodicity,t.is_active FROM employee_contribution_assignments a JOIN employee_profiles ep ON ep.id=a.employee_profile_id JOIN employee_contribution_types t ON t.id=a.contribution_type_id WHERE a.employee_profile_id=? AND ${p.sql} ORDER BY a.effective_start DESC,a.id DESC`, [employeeId, ...p.values]);
+  const rows = await query<RowDataPacket[]>(`SELECT a.*,t.code,t.label,t.description,t.contribution_side,t.default_allocation_mode,t.default_employee_share_percent,t.calculation_mode,t.calculation_value,t.calculation_base,t.periodicity,t.is_active FROM employee_contribution_assignments a JOIN employee_profiles ep ON ep.id=a.employee_profile_id JOIN employee_contribution_types t ON t.id=a.contribution_type_id WHERE a.employee_profile_id=? AND ${p.sql} ORDER BY a.effective_start DESC,a.id DESC`, [employeeId, ...p.values]);
   response.json(rows.map(mapAssignment));
 }));
 hrContributionRouter.post('/hr/employees/:employeeId/contributions', asyncHandler(async (request, response) => {
   const employeeId = id(request.params.employeeId);
   const assignmentId = await tx(request, async connection => createAssignment(connection, request, await lockEmployee(connection, request, employeeId), request.body as Body));
   response.status(201).json({ id: assignmentId });
+}));
+hrContributionRouter.patch('/hr/employees/:employeeId/contributions/:assignmentId/allocation', asyncHandler(async (request, response) => {
+  const employeeId = id(request.params.employeeId), assignmentId = id(request.params.assignmentId), body = request.body as Body;
+  await tx(request, async connection => {
+    const employee = await lockEmployee(connection, request, employeeId);
+    const [rows] = await connection.execute<RowDataPacket[]>('SELECT a.*,a.effective_end<CURDATE() AS ended,t.default_allocation_mode,t.default_employee_share_percent FROM employee_contribution_assignments a JOIN employee_contribution_types t ON t.id=a.contribution_type_id WHERE a.id=? AND a.employee_profile_id=? AND t.concession_id=? FOR UPDATE', [assignmentId, employeeId, employee.concession_id]);
+    const current = rows[0]; if (!current) throw new HttpError(404, 'Affectation introuvable.');
+    if (Number(current.ended)) throw new HttpError(409, 'Une affectation historique terminée ne peut pas être modifiée.');
+    const useDefault = body.useDefault === true;
+    if (body.useDefault != null && typeof body.useDefault !== 'boolean') throw new HttpError(400, 'Choix de répartition invalide.');
+    if (!useDefault && body.allocationMode == null) throw new HttpError(400, 'Mode de prise en charge obligatoire.');
+    const side = resolveAssignmentAllocation(current.default_allocation_mode, current.default_employee_share_percent, body, useDefault);
+    await connection.execute('UPDATE employee_contribution_assignments SET allocation_mode=?,employee_share_percent=?,allocation_origin=? WHERE id=?', [side.mode, side.share, side.origin, assignmentId]);
+    await audit(connection, request, 'employee_contribution_assignment', assignmentId, 'contribution.assignment.allocation.updated', side);
+  });
+  response.json({ success: true });
 }));
 hrContributionRouter.patch('/hr/employees/:employeeId/contributions/:assignmentId/end', asyncHandler(async (request, response) => {
   const employeeId = id(request.params.employeeId), assignmentId = id(request.params.assignmentId), end = date(request.body.effectiveEnd, 'Fin');

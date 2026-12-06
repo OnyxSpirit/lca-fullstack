@@ -18,10 +18,14 @@ export function OperationTimeline({
   entries,
   loading,
   empty = "Aucun historique disponible.",
+  formatAmount,
+  missingActorLabel = "Acteur système",
 }: {
   entries?: TimelineEntry[];
   loading?: boolean;
   empty?: string;
+  formatAmount?: (amount: number) => string;
+  missingActorLabel?: string;
 }) {
   if (loading) return <p className="text-xs text-slate-500">Chargement de l’historique…</p>;
   if (!entries?.length) return <p className="text-xs text-slate-500">{empty}</p>;
@@ -30,10 +34,10 @@ export function OperationTimeline({
     return <li key={entry.id} className="relative text-xs before:absolute before:-left-[21px] before:top-1 before:h-2 before:w-2 before:rounded-full before:bg-[#8f1722]">
       <div className="flex flex-wrap justify-between gap-2"><b>{action.replaceAll("_", " ")}</b><time className="text-slate-500">{formatDateTime(entry.created_at)}</time></div>
       {(entry.old_status || entry.new_status) && <p className="text-slate-600">{entry.old_status ?? "—"} → {entry.new_status ?? "—"}</p>}
-      {entry.amount != null && <p>Montant : {Number(entry.amount).toLocaleString("fr-FR")}</p>}
+      {entry.amount != null && <p>Montant : {formatAmount ? formatAmount(Number(entry.amount)) : Number(entry.amount).toLocaleString("fr-FR")}</p>}
       {entry.amount_before != null && entry.amount_after != null && <p>Réservé : {Number(entry.amount_before).toLocaleString("fr-FR")} → {Number(entry.amount_after).toLocaleString("fr-FR")}</p>}
       {entry.reason && <p className="text-slate-600">Motif : {entry.reason}</p>}
-      <p className="text-slate-500">{entry.actor_name || "Acteur système"}</p>
+      <p className="text-slate-500">{entry.actor_name || missingActorLabel}</p>
     </li>;
   })}</ol>;
 }

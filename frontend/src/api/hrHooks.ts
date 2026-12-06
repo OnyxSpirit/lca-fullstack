@@ -83,8 +83,8 @@ export interface EmployeeContract {
   agency_id: string | null;
   type_is_active: boolean;
 }
-export interface ContributionType{id:string;code:string;label:string;description:string|null;contribution_side:'EMPLOYEE'|'EMPLOYER';calculation_mode:'FIXED'|'PERCENTAGE';calculation_value:number;calculation_base:'BASE_SALARY'|'GROSS_REMUNERATION'|null;periodicity:'MONTHLY'|'ONE_TIME';is_active:boolean}
-export interface EmployeeContributionAssignment extends ContributionType{id:string;contribution_type_id:string;effective_start:string;effective_end:string|null;allocation_mode:'EMPLOYEE'|'EMPLOYER'|'SHARED';employee_share_percent:number}
+export interface ContributionType{id:string;code:string;label:string;description:string|null;contribution_side:'EMPLOYEE'|'EMPLOYER';default_allocation_mode:'EMPLOYEE'|'EMPLOYER'|'SHARED'|null;default_employee_share_percent:number|null;calculation_mode:'FIXED'|'PERCENTAGE';calculation_value:number;calculation_base:'BASE_SALARY'|'GROSS_REMUNERATION'|null;periodicity:'MONTHLY'|'ONE_TIME';is_active:boolean}
+export interface EmployeeContributionAssignment extends ContributionType{id:string;contribution_type_id:string;effective_start:string;effective_end:string|null;allocation_mode:'EMPLOYEE'|'EMPLOYER'|'SHARED';employee_share_percent:number;allocation_origin:'DEFAULT'|'CUSTOM'|'HISTORICAL'}
 export interface EmployeeLeaveType {
   id: string;
   concession_id: string;

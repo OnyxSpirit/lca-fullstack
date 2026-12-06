@@ -1,4 +1,5 @@
 import React, { lazy, Suspense, useEffect, useMemo, useState } from "react";
+import { Tabs } from "../../components/ui/Tabs";
 import { useQuery } from "@tanstack/react-query";
 import { Plus, Search } from "lucide-react";
 import { useAgenciesQuery } from "../../api/erpHooks";
@@ -186,6 +187,9 @@ export const HrAdministrationPage: React.FC = () => {
   );
   const initialReportRange = useMemo(() => reportingRange("year"), []),
     [tab, setTab] = useState<Tab>("overview"),
+    [salarySection,setSalarySection]=useState<"contributions"|"parameters">("contributions"),
+    [stockSection,setStockSection]=useState<"articles"|"valuation"|"acquisitions">("articles"),
+    [budgetSection,setBudgetSection]=useState<"budgets"|"expenses"|"approvals">("budgets"),
     [search, setSearch] = useState(""),
     [status, setStatus] = useState(""),
     [agencyId, setAgencyId] = useState(""),
@@ -392,7 +396,9 @@ export const HrAdministrationPage: React.FC = () => {
       {tab === "employees"&&<UnifiedPersonnelTable agencies={agencies.data??[]} onEmployee={(id,edit)=>void openEmployee(id,edit)} onProvider={(id,edit)=>{setSelectedProviderId(id);setProviderEditMode(edit);setProviderModal(true)}} onCreateEmployee={()=>{setEmployeePhoto(null);setRemoveEmployeePhoto(false);setModal('employee-create')}} onCreateProvider={()=>{setSelectedProviderId(undefined);setProviderEditMode(false);setProviderModal(true)}}/>}
       {tab === "salaries" && (
         <>
-          <Card><details><summary className="cursor-pointer text-sm font-bold">Cotisations</summary><div className="mt-3"><ContributionsManager /></div></details></Card>
+          <Tabs accent="lca" tabs={[{id:"contributions",label:"Cotisations"},{id:"parameters",label:"Paramètres salariaux"}]} activeTab={salarySection} onChange={id=>setSalarySection(id as typeof salarySection)}/>
+          {salarySection==="contributions"&&<ContributionsManager/>}
+          {salarySection==="parameters"&&<>
           <div className="flex flex-wrap items-center justify-between gap-3">
             <Filters
               search={search}
@@ -512,11 +518,14 @@ export const HrAdministrationPage: React.FC = () => {
             </div>
             <ServerPagination page={page} pageSize={employeePageSize} total={employees.data?.total??0} loading={employees.isFetching} label="employé(s)" onPageChange={setPage} onPageSizeChange={size=>{setEmployeePageSize(size);setPage(1)}} />
           </Card>
+          </>}
         </>
       )}
       {tab === "stock" && (
         <>
-          {can("hr.stock.acquisition.view") && <InternalStockValuation />}
+          <Tabs accent="lca" tabs={[{id:"articles",label:"Articles et stocks"},...(can("hr.stock.acquisition.view")?[{id:"valuation",label:"Valorisation patrimoniale"},{id:"acquisitions",label:"Acquisitions historiques"}]:[])]} activeTab={stockSection} onChange={id=>setStockSection(id as typeof stockSection)}/>
+          {stockSection!=="articles"&&can("hr.stock.acquisition.view")&&<InternalStockValuation section={stockSection}/>}
+          {stockSection==="articles"&&<>
           <div className="flex flex-wrap items-center justify-between gap-3">
             <Filters
               search={search}
@@ -674,10 +683,13 @@ export const HrAdministrationPage: React.FC = () => {
             </TableEmpty>
             {stockPage.controls}
           </Card>
+          </>}
         </>
       )}
       {tab === "budgets" && (
         <>
+          <Tabs accent="lca" tabs={[{id:"budgets",label:"Budgets"},...(can("hr.expense.view")?[{id:"expenses",label:"Dépenses"},{id:"approvals",label:"Approbations"}]:[])]} activeTab={budgetSection} onChange={id=>setBudgetSection(id as typeof budgetSection)}/>
+          {budgetSection==="budgets"&&<>
           <div className="flex justify-end gap-2">
             {canManageBudgetCategories && (
               <Button
@@ -816,7 +828,8 @@ export const HrAdministrationPage: React.FC = () => {
               <Empty text="Aucun budget dans votre périmètre." />
             </Card>
           )}
-          {can("hr.expense.view") && <ExpensesWorkspace budgets={budgets.data??[]} can={can} notify={notify} onOpen={(expense)=>{setSelectedExpense(expense);setSelectedBudget(budgets.data?.find(b=>b.id===expense.budget_id));setModal("expense-disbursement")}} onCancel={(expense)=>{setSelectedExpense(expense);setSelectedBudget(budgets.data?.find(b=>b.id===expense.budget_id));setModal("expense-cancel")}} />}
+          </>}
+          {budgetSection!=="budgets"&&can("hr.expense.view") && <ExpensesWorkspace key={budgetSection} approvalOnly={budgetSection==="approvals"} budgets={budgets.data??[]} can={can} notify={notify} onOpen={(expense)=>{setSelectedExpense(expense);setSelectedBudget(budgets.data?.find(b=>b.id===expense.budget_id));setModal("expense-disbursement")}} onCancel={(expense)=>{setSelectedExpense(expense);setSelectedBudget(budgets.data?.find(b=>b.id===expense.budget_id));setModal("expense-cancel")}} />}
         </>
       )}
       {tab === "fiscal" && (
@@ -2163,12 +2176,12 @@ const BudgetCreationForm = ({
   );
 };
 
-const ExpensesWorkspace = ({budgets,can,notify,onOpen,onCancel}:{budgets:Budget[];can:(permission:string)=>boolean;notify:Notify;onOpen:(expense:Expense)=>void;onCancel:(expense:Expense)=>void}) => {
-  const [search,setSearch]=useState(""),[budgetId,setBudgetId]=useState(""),[status,setStatus]=useState(""),[from,setFrom]=useState(""),[to,setTo]=useState(""),[page,setPage]=useState(1),[pageSize,setPageSize]=useState(10),actions=useHrActions();
-  const filters={search,budgetId,status,from,to,page,pageSize},expenses=useAllExpensesQuery(filters,true),pages=Math.max(1,Math.ceil((expenses.data?.total??0)/pageSize));
+const ExpensesWorkspace = ({budgets,can,notify,onOpen,onCancel,approvalOnly=false}:{budgets:Budget[];can:(permission:string)=>boolean;notify:Notify;onOpen:(expense:Expense)=>void;onCancel:(expense:Expense)=>void;approvalOnly?:boolean}) => {
+  const [search,setSearch]=useState(""),[budgetId,setBudgetId]=useState(""),[status,setStatus]=useState(approvalOnly?"submitted":""),[from,setFrom]=useState(""),[to,setTo]=useState(""),[page,setPage]=useState(1),[pageSize,setPageSize]=useState(10),actions=useHrActions();
+  const filters={search,budgetId,status:approvalOnly?"submitted":status,from,to,page,pageSize},expenses=useAllExpensesQuery(filters,true),pages=Math.max(1,Math.ceil((expenses.data?.total??0)/pageSize));
   useEffect(()=>{if(page>pages)setPage(pages)},[page,pages]);
   const decide=(promise:Promise<unknown>,message:string)=>notify(promise,message);
-  return <section className="space-y-3"><div><h2 className="text-base font-bold">Dépenses</h2><p className="text-xs text-slate-500">Liste accessible sans sélectionner préalablement un budget. Les demandes soumises constituent la file d’approbation.</p></div><Card className="grid gap-2 sm:grid-cols-2 lg:grid-cols-5"><input className={input} placeholder="Rechercher" value={search} onChange={e=>{setSearch(e.target.value);setPage(1)}}/><select className={input} value={budgetId} onChange={e=>{setBudgetId(e.target.value);setPage(1)}}><option value="">Tous les budgets</option>{budgets.map(b=><option key={b.id} value={b.id}>{b.label}</option>)}</select><select className={input} value={status} onChange={e=>{setStatus(e.target.value);setPage(1)}}><option value="">Tous les statuts</option>{["draft","submitted","approved","rejected","cancelled"].map(s=><option key={s} value={s}>{statusLabel[s]??s}</option>)}</select><input aria-label="Dépenses depuis" type="date" className={input} value={from} onChange={e=>{setFrom(e.target.value);setPage(1)}}/><input aria-label="Dépenses jusqu’à" type="date" className={input} value={to} onChange={e=>{setTo(e.target.value);setPage(1)}}/></Card><Card padding="none"><div className="overflow-x-auto"><table className="w-full min-w-[850px] text-left text-xs"><thead><tr className="bg-slate-50"><th className="p-3">Date</th><th>Budget</th><th>Dépense</th><th>Montant</th><th>Statut</th><th>Décaissé / reste</th><th>Actions</th></tr></thead><tbody>{expenses.data?.items.map(x=><tr key={x.id} className="border-t"><td className="p-3">{dateLabel(x.expense_date)}</td><td>{x.budget_label}</td><td>{x.label}<small className="block text-slate-500">{x.reference??"Sans référence"}</small></td><td>{money(x.amount)}</td><td><Badge variant={x.approval_status==="approved"?"success":"default"}>{statusLabel[x.approval_status]??x.approval_status}</Badge></td><td>{money(x.disbursed_amount)} / {money(x.remaining_to_disburse)}</td><td><div className="flex flex-wrap gap-1"><Button size="xs" variant="outline" onClick={()=>onOpen(x)}>Détails</Button>{x.approval_status!=="cancelled"&&can("hr.expense.cancel")&&<Button size="xs" variant="outline" onClick={()=>onCancel(x)}>Annuler</Button>}{(x.approval_status==="draft"||x.approval_status==="rejected")&&can("hr.expense.submit")&&<Button size="xs" onClick={()=>void decide(actions.expenseSubmit.mutateAsync(x.id),"Dépense soumise")}>Soumettre</Button>}{x.approval_status==="submitted"&&can("hr.expense.approve")&&<><Button size="xs" onClick={()=>void decide(actions.expenseApprove.mutateAsync(x.id),"Dépense approuvée")}>Approuver</Button><Button size="xs" variant="outline" onClick={()=>void decide(actions.expenseReject.mutateAsync({id:x.id,reason:"Rejet après contrôle"}),"Dépense rejetée")}>Rejeter</Button></>}</div></td></tr>)}</tbody></table>{expenses.isLoading&&<Empty text="Chargement des dépenses…"/>}{expenses.isError&&<p className="p-4 text-xs text-red-700">Impossible de charger les dépenses : {expenses.error.message}</p>}{expenses.isSuccess&&!expenses.data.items.length&&<Empty text="Aucune dépense pour ces filtres."/>}</div><ServerPagination page={page} pageSize={pageSize} total={expenses.data?.total??0} totalPages={pages} loading={expenses.isFetching} label="résultat(s)" onPageChange={setPage} onPageSizeChange={size=>{setPageSize(size);setPage(1)}}/></Card></section>;
+  return <section className="space-y-3"><div><h2 className="text-base font-bold">{approvalOnly?"Approbations":"Dépenses"}</h2><p className="text-xs text-slate-500">{approvalOnly?"Demandes de dépenses soumises à décision.":"Liste accessible sans sélectionner préalablement un budget."}</p></div><Card className="grid gap-2 sm:grid-cols-2 lg:grid-cols-5"><input className={input} placeholder="Rechercher" value={search} onChange={e=>{setSearch(e.target.value);setPage(1)}}/><select className={input} value={budgetId} onChange={e=>{setBudgetId(e.target.value);setPage(1)}}><option value="">Tous les budgets</option>{budgets.map(b=><option key={b.id} value={b.id}>{b.label}</option>)}</select>{!approvalOnly&&<select className={input} value={status} onChange={e=>{setStatus(e.target.value);setPage(1)}}><option value="">Tous les statuts</option>{["draft","submitted","approved","rejected","cancelled"].map(s=><option key={s} value={s}>{statusLabel[s]??s}</option>)}</select>}<input aria-label="Dépenses depuis" type="date" className={input} value={from} onChange={e=>{setFrom(e.target.value);setPage(1)}}/><input aria-label="Dépenses jusqu’à" type="date" className={input} value={to} onChange={e=>{setTo(e.target.value);setPage(1)}}/></Card><Card padding="none"><div className="overflow-x-auto"><table className="w-full min-w-[850px] text-left text-xs"><thead><tr className="bg-slate-50"><th className="p-3">Date</th><th>Budget</th><th>Dépense</th><th>Montant</th><th>Statut</th><th>Décaissé / reste</th><th>Actions</th></tr></thead><tbody>{expenses.data?.items.map(x=><tr key={x.id} className="border-t"><td className="p-3">{dateLabel(x.expense_date)}</td><td>{x.budget_label}</td><td>{x.label}<small className="block text-slate-500">{x.reference??"Sans référence"}</small></td><td>{money(x.amount)}</td><td><Badge variant={x.approval_status==="approved"?"success":"default"}>{statusLabel[x.approval_status]??x.approval_status}</Badge></td><td>{money(x.disbursed_amount)} / {money(x.remaining_to_disburse)}</td><td><div className="flex flex-wrap gap-1"><Button size="xs" variant="outline" onClick={()=>onOpen(x)}>Détails</Button>{x.approval_status!=="cancelled"&&can("hr.expense.cancel")&&<Button size="xs" variant="outline" onClick={()=>onCancel(x)}>Annuler</Button>}{(x.approval_status==="draft"||x.approval_status==="rejected")&&can("hr.expense.submit")&&<Button size="xs" onClick={()=>void decide(actions.expenseSubmit.mutateAsync(x.id),"Dépense soumise")}>Soumettre</Button>}{x.approval_status==="submitted"&&can("hr.expense.approve")&&<><Button size="xs" onClick={()=>void decide(actions.expenseApprove.mutateAsync(x.id),"Dépense approuvée")}>Approuver</Button><Button size="xs" variant="outline" onClick={()=>void decide(actions.expenseReject.mutateAsync({id:x.id,reason:"Rejet après contrôle"}),"Dépense rejetée")}>Rejeter</Button></>}</div></td></tr>)}</tbody></table>{expenses.isLoading&&<Empty text="Chargement des dépenses…"/>}{expenses.isError&&<p className="p-4 text-xs text-red-700">Impossible de charger les dépenses : {expenses.error.message}</p>}{expenses.isSuccess&&!expenses.data.items.length&&<Empty text="Aucune dépense pour ces filtres."/>}</div><ServerPagination page={page} pageSize={pageSize} total={expenses.data?.total??0} totalPages={pages} loading={expenses.isFetching} label="résultat(s)" onPageChange={setPage} onPageSizeChange={size=>{setPageSize(size);setPage(1)}}/></Card></section>;
 };
 
 const ExpenseCreationForm = ({

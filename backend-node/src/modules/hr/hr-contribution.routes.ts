@@ -8,6 +8,7 @@ import { withCurrentAgencyAuthorization } from '../rbac/agency-authorization.js'
 import { writeAudit } from '../activity/audit-writer.js';
 import { nextHrReference } from './hr-reference-sequence.js';
 import { parseAllocation, resolveAssignmentAllocation } from './hr-contribution-allocation.js';
+import { effectiveContributionAllocation } from './hr-contribution-calculation.js';
 
 export const hrContributionRouter = Router();
 type Body = Record<string, unknown>;
@@ -47,7 +48,7 @@ async function createAssignment(connection: PoolConnection, request: Request, em
   return String(result.insertId);
 }
 const mapType = (row: RowDataPacket) => ({ ...row, id: String(row.id), concession_id: String(row.concession_id), calculation_value: Number(row.calculation_value), default_employee_share_percent: row.default_employee_share_percent == null ? null : Number(row.default_employee_share_percent), is_active: Boolean(row.is_active) });
-const mapAssignment = (row: RowDataPacket) => ({ ...row, id: String(row.id), employee_profile_id: String(row.employee_profile_id), contribution_type_id: String(row.contribution_type_id), calculation_value: Number(row.calculation_value), default_employee_share_percent: row.default_employee_share_percent == null ? null : Number(row.default_employee_share_percent), employee_share_percent: Number(row.employee_share_percent ?? (row.contribution_side === 'EMPLOYER' ? 0 : 100)), allocation_mode: row.allocation_mode ?? row.contribution_side, allocation_origin: row.allocation_origin ?? 'HISTORICAL', is_active: Boolean(row.is_active) });
+const mapAssignment = (row: RowDataPacket) => { const effective = effectiveContributionAllocation(row as any); return { ...effective, id: String(row.id), employee_profile_id: String(row.employee_profile_id), contribution_type_id: String(row.contribution_type_id), calculation_value: Number(row.calculation_value), default_employee_share_percent: row.default_employee_share_percent == null ? null : Number(row.default_employee_share_percent), employee_share_percent: Number(effective.employee_share_percent ?? (row.contribution_side === 'EMPLOYER' ? 0 : 100)), allocation_mode: effective.allocation_mode ?? row.contribution_side, allocation_origin: row.allocation_origin ?? 'HISTORICAL', is_active: Boolean(row.is_active) }; };
 
 hrContributionRouter.get('/hr/contribution-types', asyncHandler(async (request, response) => {
   const context = await rbac(request), permission = can(context, 'hr.contribution.manage') ? 'hr.contribution.manage' : can(context, 'hr.contribution.assign') ? 'hr.contribution.assign' : 'hr.contribution.view';

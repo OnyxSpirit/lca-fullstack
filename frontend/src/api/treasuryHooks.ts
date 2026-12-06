@@ -146,6 +146,7 @@ export type BankStatement = {
   total_debits: number;
   line_count: number;
   reconciled_count: number;
+  can_delete: boolean;
   difference_amount: number;
   status: "DRAFT" | "VALIDATED" | "REJECTED" | "CANCELLED";
   file_name: string;
@@ -163,6 +164,8 @@ export type BankStatementDetail = BankStatement & {
     bank_reference: string | null;
     signed_amount: number;
     balance_after: number | null;
+    allocated_amount: number;
+    remaining_amount: number;
     duplicate_class: string;
     reconciliation_id: string | null;
     treasury_movement_id: string | null;
@@ -560,6 +563,7 @@ export function useBankReconciliationActions() {
         }),
       onSuccess: refresh,
     }),
+    deleteStatement:useMutation({mutationFn:(id:string)=>apiRequest(`/treasury/bank-statements/${id}`,{method:'DELETE'}),onSuccess:refresh}),
     cancelImport:useMutation({mutationFn:({id,reason}:{id:string;reason:string})=>apiRequest(`/treasury/bank-statements/${id}/cancel`,{method:'POST',body:JSON.stringify({reason})}),onSuccess:refresh}),
     reconcile: useMutation({
       mutationFn: (body: {

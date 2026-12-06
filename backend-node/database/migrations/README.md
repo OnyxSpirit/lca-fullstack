@@ -184,3 +184,12 @@ individuels. Le nom des documents exigés est également figé lors des nouvelle
 attributions. Les modèles et contrats historiques ne reçoivent aucune valeur
 supposée ; les contrats prestataires sans modèle connu gardent leur référence
 NULL et leurs conditions existantes.
+
+La migration `168_archived_bank_statements_and_remunerations.sql` ajoute un
+horodatage et un auteur de suppression logique aux relevés bancaires et aux
+rémunérations des salariés. Les lignes, pièces, instantanés et historiques
+restent présents. Les listes opérationnelles masquent uniquement les éléments
+supprimés. Les garde-fous d'unicité des relevés refusés ou annulés et des
+rémunérations annulées restent ceux des migrations antérieures, ce qui permet
+la réimportation ou la nouvelle préparation. Les deux étapes DDL ont des
+postconditions de colonnes et de contraintes vérifiées par le runner existant.

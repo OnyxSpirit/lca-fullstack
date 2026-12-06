@@ -16,6 +16,13 @@ type Receipt={
 type ReceiptPage={items:Receipt[];total:number;page:number;pageSize:number;totalPages:number};
 
 export function PartsTransitSection(){
+  return <section className="space-y-5">
+    <h2 className="text-lg font-semibold">Caisse de transit Magasin</h2>
+    <SavTransitSection domain="parts" receipts={<PartsReceipts/>}/>
+  </section>;
+}
+
+function PartsReceipts(){
   const agencyId=useAuthStore(state=>state.currentAgency?.id);
   const [page,setPage]=useState(1),[pageSize,setPageSize]=useState(10);
   const receipts=useQuery({
@@ -23,11 +30,7 @@ export function PartsTransitSection(){
     queryFn:()=>apiRequest<ReceiptPage>(`/parts/transit/receipts?page=${page}&pageSize=${pageSize}`),
     enabled:Boolean(agencyId),
   });
-
-  return <section className="space-y-5">
-    <h2 className="text-lg font-semibold">Caisse de transit Magasin</h2>
-    <SavTransitSection domain="parts"/>
-    <Card padding="none">
+  return <Card padding="none">
       <h3 className="p-3 font-semibold">Encaissements Magasin</h3>
       {receipts.isError&&<p role="alert" className="p-3 text-sm text-red-700">{receipts.error.message}</p>}
       <div className="overflow-x-auto">
@@ -50,6 +53,5 @@ export function PartsTransitSection(){
       <ServerPagination page={receipts.data?.page??page} pageSize={pageSize} total={receipts.data?.total??0}
         totalPages={receipts.data?.totalPages} loading={receipts.isFetching} label="encaissement(s)"
         onPageChange={setPage} onPageSizeChange={value=>{setPageSize(value);setPage(1)}}/>
-    </Card>
-  </section>;
+    </Card>;
 }

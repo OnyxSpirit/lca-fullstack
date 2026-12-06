@@ -13,6 +13,7 @@ export interface TabsProps {
   activeTab: string;
   onChange: (id: string) => void;
   variant?: 'underline' | 'pills' | 'segmented';
+  accent?: 'default' | 'lca';
   className?: string;
 }
 
@@ -21,6 +22,7 @@ export const Tabs: React.FC<TabsProps> = ({
   activeTab,
   onChange,
   variant = 'underline',
+  accent = 'default',
   className,
 }) => {
   const onKeyDown=(event:React.KeyboardEvent<HTMLButtonElement>)=>{const items=[...(event.currentTarget.closest('[role="tablist"]')?.querySelectorAll<HTMLButtonElement>('[role="tab"]')??[])];if(!items.length)return;const current=items.indexOf(event.currentTarget);let next=current;if(event.key==='ArrowRight')next=(current+1)%items.length;else if(event.key==='ArrowLeft')next=(current-1+items.length)%items.length;else if(event.key==='Home')next=0;else if(event.key==='End')next=items.length-1;else return;event.preventDefault();items[next]?.focus();onChange(tabs[next]!.id)};
@@ -121,7 +123,7 @@ export const Tabs: React.FC<TabsProps> = ({
             className={cn(
               'flex items-center gap-2 py-3 text-sm font-medium border-b-2 transition-colors cursor-pointer whitespace-nowrap px-1',
               isActive
-                ? 'border-blue-700 text-blue-700 font-semibold'
+                ? accent === 'lca' ? 'border-red-700 text-red-700 font-semibold' : 'border-blue-700 text-blue-700 font-semibold'
                 : 'border-transparent text-slate-500 hover:text-slate-800 hover:border-slate-300'
             )}
           >
@@ -131,7 +133,7 @@ export const Tabs: React.FC<TabsProps> = ({
               <span
                 className={cn(
                   'px-2 py-0.5 rounded-full text-xs font-semibold',
-                  isActive ? 'bg-blue-50 text-blue-700 border border-blue-200' : 'bg-slate-100 text-slate-600'
+                  isActive ? accent === 'lca' ? 'bg-red-50 text-red-700 border border-red-200' : 'bg-blue-50 text-blue-700 border border-blue-200' : 'bg-slate-100 text-slate-600'
                 )}
               >
                 {tab.count}

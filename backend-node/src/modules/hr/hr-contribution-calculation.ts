@@ -7,6 +7,20 @@ export type ContributionInput = {
   employee_share_percent: number | string | null;
 };
 
+/** Les affectations par défaut suivent le référentiel actuel pour les nouvelles préparations. */
+export function effectiveContributionAllocation<T extends ContributionInput & {
+  allocation_origin?: 'DEFAULT' | 'CUSTOM' | null;
+  default_allocation_mode?: ContributionInput['allocation_mode'];
+  default_employee_share_percent?: number | string | null;
+}>(input: T): T {
+  if (input.allocation_origin !== 'DEFAULT' || !input.default_allocation_mode) return input;
+  return {
+    ...input,
+    allocation_mode: input.default_allocation_mode,
+    employee_share_percent: input.default_employee_share_percent ?? (input.default_allocation_mode === 'EMPLOYER' ? 0 : 100),
+  };
+}
+
 /** Arrondi au centime : part salariale arrondie, solde exact à la charge de l'employeur. */
 export function calculateContribution(input: ContributionInput, baseSalary: number, gross: number) {
   const base = input.calculation_base === 'GROSS_REMUNERATION' ? gross : baseSalary;

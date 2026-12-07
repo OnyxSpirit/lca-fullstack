@@ -1,0 +1,37 @@
+import type {RowDataPacket} from 'mysql2/promise';
+import {query} from '../../config/database.js';
+import {HttpError} from '../../shared/http-error.js';
+import {getBusinessIdentity} from '../settings/setting-resolver.js';
+import {formatDocumentAmount} from './document-money.js';
+import {renderOfficialRecord,type OfficialColumn,type OfficialField} from './official-record-document.js';
+
+type Entry=Record<string,any>;
+export type BankDocumentData={statement:Entry;lines:Entry[];discrepancies:Entry[];movements:Entry[]};
+const date=(v:unknown)=>{if(v==null||v==='')return 'Non renseignée';const d=v instanceof Date?v:new Date(`${String(v).slice(0,10)}T00:00:00Z`);return Number.isNaN(d.getTime())?'Non renseignée':new Intl.DateTimeFormat('fr-FR',{day:'2-digit',month:'2-digit',year:'numeric',timeZone:'UTC'}).format(d)};
+const money=(v:unknown,c:string)=>v==null?'Non renseigné':formatDocumentAmount(v,c);
+const cell=(v:unknown,c:string)=>money(v,c).replace(/ (FCFA|[A-Z]{3})$/,'');
+export function bankReconciliationDocumentModel({statement:s,lines,discrepancies,movements}:BankDocumentData){
+ const c=String(s.currency_code??'XAF'),period=`${date(s.period_start)} au ${date(s.period_end)}`,reference=String(s.file_name??'').trim();
+ const count=lines.filter(l=>l.reconciliation_id!=null||Number(l.allocated_amount)>=Math.abs(Number(l.signed_amount))).length;
+ const partial=lines.filter(l=>l.reconciliation_id==null&&Number(l.allocated_amount)>0&&Number(l.remaining_amount)>0).length;
+ const matched=lines.reduce((n,l)=>n+Math.round((l.reconciliation_id!=null?Math.abs(Number(l.signed_amount)):Number(l.allocated_amount))*100),0)/100;
+ const remaining=lines.reduce((n,l)=>n+Math.round((l.reconciliation_id!=null?0:Number(l.remaining_amount))*100),0)/100;
+ const fields:OfficialField[]=[
+  ['Relevé',reference?`${reference} · ${period}`:`Compte ${s.account_name??'non renseigné'} · ${period}`],['Référence bancaire / compte',s.external_reference],['Compte bancaire',s.account_name],['Agence',s.agency_name],['Banque',s.bank_name],['Période',period],['Devise du tableau',c==='XAF'?'FCFA':c],['Solde initial bancaire',money(s.opening_balance,c)],['Total des crédits',money(s.total_credits,c)],['Total des débits',money(s.total_debits,c)],['Solde final bancaire',money(s.closing_balance,c)]
+ ].map(([label,value])=>({label:String(label),value,formatted:true}));
+ const summary=[['Opérations bancaires',lines.length],['Rapprochées',count],['Partiellement rapprochées',partial],['Non rapprochées',lines.length-count],['Montant rapproché',money(matched,c)],['Montant restant à rapprocher',money(remaining,c)],['Écarts bancaires qualifiés',discrepancies.length],['Mouvements ERP non rapprochés',movements.length],['Solde interne historique','Non déterminable de manière fiable à la date du relevé'],['Soldes ajustés et écart résiduel','Non déterminables sans solde interne historique fiable']];
+ const sections=[{title:'SITUATION DU RAPPROCHEMENT',fields:summary.map(([label,value])=>({label:String(label),value,formatted:true}))}];
+ const columns:OfficialColumn[]=[{label:'Date d’opération',key:'operation_date',width:50},{label:'Date de valeur',key:'value_date',width:48},{label:'Référence',key:'bank_reference',width:60},{label:'Libellé',key:'description',width:116},{label:'Débit',key:'debit',width:54,align:'right' as const},{label:'Crédit',key:'credit',width:54,align:'right' as const},{label:'Solde',key:'balance_after',width:57,align:'right' as const},{label:'État du rapprochement',key:'state',width:72}].map(x=>({...x,formatted:true}));
+ const rows=lines.map(l=>({operation_date:date(l.operation_date),value_date:date(l.value_date),bank_reference:l.bank_reference??'Non renseignée',description:l.description??'—',debit:Number(l.signed_amount)<0?cell(Math.abs(Number(l.signed_amount)),c):'—',credit:Number(l.signed_amount)>0?cell(l.signed_amount,c):'—',balance_after:l.balance_after==null?'—':cell(l.balance_after,c),state:l.reconciliation_id!=null||Number(l.allocated_amount)>=Math.abs(Number(l.signed_amount))?'Rapprochée':Number(l.allocated_amount)>0?`Partielle (${cell(l.allocated_amount,c)} ; reste ${cell(l.remaining_amount,c)})`:'Non rapprochée'}));
+ const discrepancyLabels:Record<string,string>={"BANK_FEE": "Frais bancaires", "COMMISSION": "Commission", "DATE_DIFFERENCE": "Écart de date", "AMOUNT_DIFFERENCE": "Écart de montant", "MISSING_ERP_OPERATION": "Opération ERP absente", "OUTSTANDING_RECEIPT": "Encaissement en attente", "OUTSTANDING_CHEQUE": "Chèque en circulation", "TRANSFER_IN_TRANSIT": "Virement en transit", "UNKNOWN": "Écart à préciser", "OTHER": "Autre écart"};
+ const blocks=[...discrepancies.map(x=>`Écart ${discrepancyLabels[String(x.category)]??'non qualifié'} : ${x.justification??'Sans justification'} · ${money(x.amount,c)}`),...movements.map(x=>`Mouvement ERP ${date(x.value_date)} · ${x.reference??x.description??'Sans référence'} · ${x.direction==='IN'?'Crédit':'Débit'} ${money(x.remaining_amount,c)} restant`)];
+ return{reference:`Relevé du ${period}`,fields,sections,columns,rows,wrapRows:true,signatureLabels:['Comptable','Responsable financier'],longText:blocks.length?{title:'ÉCARTS ET MOUVEMENTS NON RAPPROCHÉS',text:blocks.join('\n'),blocks}:undefined};
+}
+export async function renderBankReconciliationPdf(id:string){
+ const [s]=await query<RowDataPacket[]>(`SELECT bs.*,ta.name account_name,ta.agency_id,a.name agency_name FROM bank_statements bs JOIN treasury_accounts ta ON ta.id=bs.account_id LEFT JOIN agencies a ON a.id=ta.agency_id WHERE bs.id=? AND bs.status='VALIDATED' AND bs.deleted_at IS NULL`,[id]);
+ if(!s||s.agency_id==null)throw new HttpError(404,'Relevé bancaire validé introuvable');
+ const lines=await query<RowDataPacket[]>(`SELECT bl.operation_date,bl.value_date,bl.bank_reference,bl.description,bl.signed_amount,bl.balance_after,br.id reconciliation_id,COALESCE(ba.used,0) allocated_amount,GREATEST(0,ABS(bl.signed_amount)-COALESCE(ba.used,0)) remaining_amount FROM bank_statement_lines bl LEFT JOIN bank_reconciliations br ON br.statement_line_id=bl.id AND br.status='VALIDATED' LEFT JOIN (SELECT statement_line_id,SUM(allocated_amount) used FROM bank_reconciliation_allocations WHERE status='ACTIVE' GROUP BY statement_line_id) ba ON ba.statement_line_id=bl.id WHERE bl.statement_id=? ORDER BY bl.line_number,bl.id`,[id]);
+ const discrepancies=await query<RowDataPacket[]>(`SELECT d.category,d.amount,d.justification FROM bank_reconciliation_discrepancies d JOIN bank_statement_lines bl ON bl.id=d.statement_line_id WHERE bl.statement_id=? AND d.status<>'CANCELLED' ORDER BY d.id`,[id]);
+ const movements=await query<RowDataPacket[]>(`SELECT tm.value_date,tm.reference,tm.description,tm.direction,tm.amount-COALESCE(ba.used,0) remaining_amount FROM treasury_movements tm LEFT JOIN (SELECT treasury_movement_id,SUM(allocated_amount) used FROM bank_reconciliation_allocations WHERE status='ACTIVE' GROUP BY treasury_movement_id) ba ON ba.treasury_movement_id=tm.id WHERE tm.account_id=? AND tm.currency_code=? AND tm.status='POSTED' AND tm.reversal_of_id IS NULL AND tm.value_date BETWEEN ? AND ? AND NOT EXISTS(SELECT 1 FROM bank_reconciliations br WHERE br.treasury_movement_id=tm.id AND br.status='VALIDATED') AND COALESCE(ba.used,0)<tm.amount ORDER BY tm.value_date,tm.id`,[s.account_id,s.currency_code,s.period_start,s.period_end]);
+ return renderOfficialRecord({identity:await getBusinessIdentity(String(s.agency_id)),title:'ÉTAT DE RAPPROCHEMENT BANCAIRE',...bankReconciliationDocumentModel({statement:s,lines,discrepancies,movements})});
+}

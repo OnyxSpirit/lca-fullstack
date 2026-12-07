@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import {useQuery} from '@tanstack/react-query';
 import { Download, Plus, RotateCcw } from "lucide-react";
 import { Card } from "../../components/ui/Card";
 import { Button } from "../../components/ui/Button";
@@ -14,12 +15,13 @@ import {
   useEntry,
   useEntryAction,
 } from "../../api/accountingEntryHooks";
-import { apiDownload } from "../../services/apiClient";
+import { apiDownload,apiRequest } from "../../services/apiClient";
 import { openOfficialPdf } from "../../services/businessPdf";
 import { formatCurrency, formatDate } from "../../lib/utils";
 import { financialStatusLabel } from "../../lib/userFacingLabels";
 import { promptAction } from "../../components/ui/BusinessDialog";
 import { ServerPagination } from "../../components/common/ServerPagination";
+import type {StockAcquisition} from "../../api/hrHooks";
 const emptyLine = () => ({
   accountId: "",
   label: "",
@@ -27,14 +29,15 @@ const emptyLine = () => ({
   credit: "0.00",
 });
 const num = (x: string) => Number(x) || 0;
-export function AccountingEntriesPanel() {
+export function AccountingEntriesPanel({prefill}:{prefill?:StockAcquisition|null}={}) {
   const can = useAuthStore((s) => s.can),
     [search, setSearch] = useState(""),
     [status, setStatus] = useState(""),
     [page, setPage] = useState(1),
     [pageSize, setPageSize] = useState(10),
     [selected, setSelected] = useState<string | null>(null),
-    [creating, setCreating] = useState(false),
+    [creating, setCreating] = useState(Boolean(prefill)),
+    [activePrefill,setActivePrefill]=useState(prefill),
     entries = useEntries(search, status, page, pageSize),
     detail = useEntry(selected),
     validate = useEntryAction(selected, "validate"),
@@ -113,7 +116,7 @@ export function AccountingEntriesPanel() {
           )}
         </div>
       </Card>
-      {creating && <EntryForm close={() => setCreating(false)} />}
+      {creating && <EntryForm prefill={activePrefill} close={() => {setCreating(false);setActivePrefill(null)}} />}
       <Card>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[850px] text-sm">
@@ -137,7 +140,7 @@ export function AccountingEntriesPanel() {
                   onClick={() => setSelected(x.id)}
                 >
                   <td className="py-3 font-mono font-bold">
-                    {x.entryNumber ?? "Brouillon"}
+                    {x.entryNumber ?? (x.status === "DRAFT" ? "Brouillon" : "Non numérotée")}
                   </td>
                   <td>{formatDate(x.accountingDate)}</td>
                   <td>{x.journalCode}</td>
@@ -253,7 +256,7 @@ export function AccountingEntriesPanel() {
     </div>
   );
 }
-function EntryForm({ close }: { close: () => void }) {
+function EntryForm({ close,prefill }: { close: () => void;prefill?:StockAcquisition|null }) {
   const activeAgency = useAuthStore((s) => s.currentAgency),
     create = useCreateEntry(),
     journals = useJournals(1, 100),
@@ -266,10 +269,12 @@ function EntryForm({ close }: { close: () => void }) {
       periodId: "",
       agencyId: activeAgency?.id ?? "",
       accountingDate: new Date().toISOString().slice(0, 10),
-      reference: "",
-      label: "",
+      reference: prefill?`ACQ-${prefill.id}`:"",
+      label: prefill?`Acquisition interne — ${prefill.designation}`:"",
       currencyCode: "XAF",
-      lines: [emptyLine(), emptyLine()],
+      thirdPartyType: "",
+      thirdPartyId: "",
+      lines: prefill?.total_acquisition_cost?[{...emptyLine(),debit:String(prefill.total_acquisition_cost),label:prefill.designation},{...emptyLine(),credit:String(prefill.total_acquisition_cost),label:prefill.designation}]:[emptyLine(), emptyLine()],
     }),
     totals = useMemo(
       () => ({
@@ -283,9 +288,12 @@ function EntryForm({ close }: { close: () => void }) {
         ...form,
         lines: form.lines.map((x, n) => (n === i ? { ...x, [key]: value } : x)),
       });
+  const hasThirdPartyAccount=form.lines.some(x=>accounts.data?.items.find(a=>a.id===x.accountId)?.accountClass===4);
+  const thirdParties=useQuery({queryKey:['accounting','third-parties',form.thirdPartyType],queryFn:()=>apiRequest<Array<{id:string;code:string;name:string}>>(`/accounting/third-parties?type=${form.thirdPartyType}`),enabled:Boolean(form.thirdPartyType)});
   return (
     <Card>
       <h3 className="mb-3 font-bold">Nouvelle pièce comptable</h3>
+      {prefill&&<p className="mb-3 text-xs text-slate-600">Préparation depuis l’acquisition {prefill.designation} · {formatCurrency(prefill.total_acquisition_cost??0,'XAF')}. Choisissez les comptes, le journal et la période selon votre décision comptable. Après création, associez ce brouillon depuis l’acquisition.</p>}
       <form
         className="space-y-3"
         onSubmit={async (e) => {
@@ -295,6 +303,7 @@ function EntryForm({ close }: { close: () => void }) {
         }}
       >
         <div className="grid gap-3 md:grid-cols-5">
+          <label className="text-xs font-semibold">Journal
           <select
             required
             className="rounded-lg border p-2"
@@ -309,7 +318,8 @@ function EntryForm({ close }: { close: () => void }) {
                   {x.code} — {x.name}
                 </option>
               ))}
-          </select>
+          </select></label>
+          <label className="text-xs font-semibold">Période comptable
           <select
             required
             className="rounded-lg border p-2"
@@ -322,7 +332,8 @@ function EntryForm({ close }: { close: () => void }) {
                 {x.code} — {x.periodName}
               </option>
             ))}
-          </select>
+          </select></label>
+          <label className="text-xs font-semibold">Date comptable
           <input
             required
             type="date"
@@ -331,27 +342,35 @@ function EntryForm({ close }: { close: () => void }) {
             onChange={(e) =>
               setForm({ ...form, accountingDate: e.target.value })
             }
-          />
+          /></label>
+          <label className="text-xs font-semibold">Référence
           <input
             required
             className="rounded-lg border p-2"
             placeholder="Référence"
             value={form.reference}
             onChange={(e) => setForm({ ...form, reference: e.target.value })}
-          />
+          /></label>
+          <label className="text-xs font-semibold">Libellé de la pièce
           <input
             required
             className="rounded-lg border p-2"
             placeholder="Libellé de la pièce"
             value={form.label}
             onChange={(e) => setForm({ ...form, label: e.target.value })}
-          />
+          /></label>
+          {hasThirdPartyAccount&&<><label className="text-xs font-semibold">Type de tiers
+            <select className="rounded-lg border p-2" value={form.thirdPartyType} onChange={e=>setForm({...form,thirdPartyType:e.target.value,thirdPartyId:''})}><option value="">Aucun tiers</option><option value="CUSTOMER">Client</option><option value="SUPPLIER">Fournisseur</option></select>
+          </label><label className="text-xs font-semibold">Tiers associé
+            <select required={Boolean(form.thirdPartyType)} className="rounded-lg border p-2" disabled={!form.thirdPartyType} value={form.thirdPartyId} onChange={e=>setForm({...form,thirdPartyId:e.target.value})}><option value="">Choisir un tiers</option>{thirdParties.data?.map(x=><option key={x.id} value={x.id}>{x.code} — {x.name}</option>)}</select>
+          </label></>}
         </div>
         {form.lines.map((x, i) => (
           <div
             key={i}
-            className="grid gap-2 rounded-xl bg-slate-50 p-2 md:grid-cols-5"
+            className="grid gap-2 rounded-xl bg-slate-50 p-2 md:grid-cols-6"
           >
+            <label className="text-xs font-semibold">Compte imputable
             <select
               required
               className="rounded-lg border p-2"
@@ -366,28 +385,32 @@ function EntryForm({ close }: { close: () => void }) {
                     {a.number} — {a.label}
                   </option>
                 ))}
-            </select>
+            </select></label>
+            <label className="text-xs font-semibold md:col-span-2">Libellé de ligne
             <input
               required
               className="rounded-lg border p-2 md:col-span-2"
               placeholder="Libellé de ligne"
               value={x.label}
               onChange={(e) => line(i, "label", e.target.value)}
-            />
+            /></label>
+            <label className="text-xs font-semibold">Débit (FCFA)
             <input
               className="rounded-lg border p-2"
               inputMode="decimal"
               placeholder="Débit"
               value={x.debit}
               onChange={(e) => line(i, "debit", e.target.value)}
-            />
+            /></label>
+            <label className="text-xs font-semibold">Crédit (FCFA)
             <input
               className="rounded-lg border p-2"
               inputMode="decimal"
               placeholder="Crédit"
               value={x.credit}
               onChange={(e) => line(i, "credit", e.target.value)}
-            />
+            /></label>
+            <Button type="button" size="xs" variant="outline" disabled={form.lines.length <= 2} onClick={() => setForm({ ...form, lines: form.lines.filter((_, index) => index !== i) })}>Retirer</Button>
           </div>
         ))}
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -423,7 +446,7 @@ function EntryForm({ close }: { close: () => void }) {
         {create.error && (
           <p className="text-sm text-red-700">
             {create.error instanceof Error
-              ? create.error.message
+              ? create.error?.message
               : "Erreur API"}
           </p>
         )}

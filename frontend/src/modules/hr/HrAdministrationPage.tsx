@@ -1543,7 +1543,7 @@ export const HrAdministrationPage: React.FC = () => {
                 <strong>
                   {x.movement_type === "entry" ? "+" : "−"}
                   {x.quantity} · solde {x.quantity_after}
-                  {x.total_acquisition_cost != null && <> · coût {money(x.total_acquisition_cost)} XAF</>}
+                  {x.total_acquisition_cost != null && <> · coût {money(x.total_acquisition_cost)} FCFA</>}
                 </strong>
               </div>
             ))}

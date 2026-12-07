@@ -193,3 +193,26 @@ supprimés. Les garde-fous d'unicité des relevés refusés ou annulés et des
 rémunérations annulées restent ceux des migrations antérieures, ce qui permet
 la réimportation ou la nouvelle préparation. Les deux étapes DDL ont des
 postconditions de colonnes et de contraintes vérifiées par le runner existant.
+
+La migration `170_accounting_journal_unique_name.sql` refuse les intitulés de
+journaux déjà dupliqués après normalisation (casse et espaces de bord), sans
+modifier les lignes historiques. Elle ajoute ensuite l'index unique sur le
+nom du journal. Le service conserve un contrôle métier explicite avant la
+contrainte. La migration doit être qualifiée sur MySQL 8.4 isolé avant toute
+application sur une base persistante.
+
+La migration `171_accounting_scheme_codes.sql` ajoute un code explicite et
+unique aux schémas comptables. La colonne reste nullable pour les schémas
+historiques, auxquels aucun code supposé n'est attribué. Le service exige ce
+code pour toute nouvelle création et sérialise les vérifications d'intitulé et
+de chevauchement dans la transaction. Aucune ligne d'imputation ou écriture
+historique n'est modifiée.
+
+La migration `172_accounting_acquisition_qualification.sql` ajoute des tables
+distinctes pour la décision comptable sur une acquisition RH et les fiches
+d'immobilisation qui en découlent. Elle ne classe aucune acquisition historique,
+ne lui affecte aucune écriture et ne crée aucun échéancier ou mouvement de
+trésorerie. Les quantités et valeurs d'immobilisations sont bornées par la
+source RH lors de leur création ; la référence comptable externe existante
+reste sur le mouvement RH. Les choix de méthode et de périodicité saisis par le
+comptable sont conservés sans déclencher de comptabilisation automatique.

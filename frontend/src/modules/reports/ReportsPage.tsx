@@ -7,7 +7,7 @@ import{FiscalSummaryPanel}from'./FiscalSummaryPanel';
 import{financialStatusLabel}from'../../lib/userFacingLabels';
 type Preset='month'|'quarter'|'year';const ymd=(d:Date)=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;function range(p:Preset){const now=new Date(),y=now.getFullYear(),m=now.getMonth();if(p==='month')return{from:ymd(new Date(y,m,1)),to:ymd(new Date(y,m+1,0)),granularity:'day' as const};if(p==='quarter'){const q=Math.floor(m/3)*3;return{from:ymd(new Date(y,q,1)),to:ymd(new Date(y,q+3,0)),granularity:'month' as const}}return{from:ymd(new Date(y,0,1)),to:ymd(new Date(y,11,31)),granularity:'month' as const}}
 const COLORS=['#2563eb','#0891b2','#059669','#d97706','#7c3aed','#dc2626'];
-const reportMoney=(value:number)=>`${new Intl.NumberFormat('fr-FR',{maximumFractionDigits:0}).format(value).replace(/[\u00a0\u202f]/g,'.')} XAF`;
+const reportMoney=(value:number)=>`${new Intl.NumberFormat('fr-FR',{maximumFractionDigits:0}).format(value)} FCFA`;
 const percent=(value:number)=>`${new Intl.NumberFormat('fr-FR',{minimumFractionDigits:1,maximumFractionDigits:1}).format(value)} %`;
 const frenchDate=(value:string)=>new Intl.DateTimeFormat('fr-FR').format(new Date(`${value}T12:00:00`));
 const chartDate=(value:string)=>/^\d{4}-\d{2}-\d{2}$/.test(value)?frenchDate(value):/^\d{4}-\d{2}$/.test(value)?new Intl.DateTimeFormat('fr-FR',{month:'short',year:'numeric'}).format(new Date(`${value}-01T12:00:00`)):value;

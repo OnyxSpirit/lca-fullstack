@@ -10,6 +10,7 @@ import{resolveMandatoryDocumentMarks,resolveDocumentMarks,snapshotResolvedMarks,
 import{getBusinessIdentity}from'../settings/setting-resolver.js';
 import{renderOfficialRecord}from'./official-record-document.js';
 import {formatDocumentAmount} from './document-money.js';
+import {renderBankReconciliationPdf} from './bank-reconciliation-document.js';
 import {documentDate} from './vehicle-document-specs.js';
 import{documentPresentationValue}from'../../shared/business-labels.js';
 
@@ -206,6 +207,50 @@ export async function archivePartMovement(id:string,createdBy:string|null,prepar
  const marks=preparedMarks===undefined?await resolveMandatoryDocumentMarks({documentType:'PARTS_MOVEMENT',agencyId:String(row.agency_id),actorId:signer}):preparedMarks;
  const buffer=await renderAgencyBusinessPdf(String(row.agency_id),'Bon de mouvement de pièce',[["Mouvement",`MVT-PI-${id}`],["Pièce",`${row.reference} — ${row.part_name}`],["Agence",row.agency_name],["Emplacement",row.location_name],["Type",row.movement_type],["Quantité",row.quantity],["Stock avant",row.stock_before],["Stock après",row.stock_after],["Référence",`${row.reference_type??''} ${row.reference_id??''}`],["Motif",row.reason],["Effectué par",row.performed_name],["Date",row.moved_at]],[],marks);return archiveBusinessDocument({sourceKey,documentType:'Bon de mouvement de pièce',entityType:'part_movement',entityId:id,fileName:`mouvement-piece-${id}.pdf`,agencyId:String(row.agency_id),createdBy,buffer,afterInsert:marks?(c,documentId)=>snapshotResolvedMarks(c,documentId,marks,createdBy??signer):undefined,afterInsertOnly:true})}
 export async function archiveVehicleMovement(id:string,createdBy:string|null){const sourceKey=`vehicle-movement:${id}:posted:v1`,existing=await existingArchive(sourceKey);if(existing)return existing;const[row]=await query<RowDataPacket[]>(`SELECT vm.*,v.stock_number,v.vin,fa.name from_agency,ta.name to_agency,fl.name from_location,tl.name to_location,CONCAT_WS(' ',u.first_name,u.last_name) performed_name,COALESCE(vm.to_agency_id,vm.from_agency_id,v.agency_id) archive_agency_id FROM vehicle_movements vm JOIN vehicles v ON v.id=vm.vehicle_id LEFT JOIN agencies fa ON fa.id=vm.from_agency_id LEFT JOIN agencies ta ON ta.id=vm.to_agency_id LEFT JOIN vehicle_locations fl ON fl.id=vm.from_vehicle_location_id LEFT JOIN vehicle_locations tl ON tl.id=vm.to_vehicle_location_id LEFT JOIN users u ON u.id=vm.performed_by WHERE vm.id=?`,[id]);if(!row)throw new HttpError(409,'Mouvement véhicule finalisé introuvable');const buffer=await renderAgencyBusinessPdf(String(row.archive_agency_id),row.movement_type==='entry'?'Bon de réception véhicule':'Bon de mouvement véhicule',[["Mouvement",`MVT-VH-${id}`],["Référence stock",row.stock_number],["VIN",row.vin],["Type",row.movement_type],["Origine",row.from_location??row.from_agency],["Destination",row.to_location??row.to_agency],["Motif",row.reason],["Effectué par",row.performed_name],["Date",row.moved_at]]);return archiveBusinessDocument({sourceKey,documentType:row.movement_type==='entry'?'Bon de réception véhicule':'Bon de mouvement véhicule',entityType:'vehicle_movement',entityId:id,fileName:`mouvement-vehicule-${id}.pdf`,agencyId:String(row.archive_agency_id),createdBy,buffer})}
-export async function archiveAccountingEntry(id:string,createdBy:string|null){const sourceKey=`accounting-entry:${id}:posted:v1`,existing=await existingArchive(sourceKey);if(existing)return existing;const[row]=await query<RowDataPacket[]>(`SELECT e.*,j.code journal_code,j.name journal_name,ag.name agency_name FROM accounting_entries e JOIN accounting_journals j ON j.id=e.journal_id LEFT JOIN agencies ag ON ag.id=e.agency_id WHERE e.id=? AND e.status IN('POSTED','REVERSED')`,[id]);if(!row||row.agency_id==null)throw new HttpError(409,'Écriture comptabilisée avec agence introuvable');const lines=await query<RowDataPacket[]>(`SELECT l.*,a.number account_number,a.label account_label FROM accounting_entry_lines l JOIN accounting_accounts a ON a.id=l.account_id WHERE l.entry_id=? ORDER BY l.line_order`,[id]),buffer=await renderAgencyBusinessPdf(String(row.agency_id),'Pièce comptable',[["Numéro",row.entry_number],["Référence",row.draft_reference],["Journal",`${row.journal_code} — ${row.journal_name}`],["Agence",row.agency_name],["Date comptable",row.accounting_date],["Libellé",row.label],["Devise",row.currency_code]],lines.map(x=>`${x.account_number} — ${x.account_label} — Débit ${x.debit} — Crédit ${x.credit}`));return archiveBusinessDocument({sourceKey,documentType:'Pièce comptable',entityType:'accounting_entry',entityId:id,fileName:`piece-comptable-${row.entry_number??id}.pdf`,agencyId:String(row.agency_id),createdBy,buffer})}
-export async function archiveBankStatement(id:string,createdBy:string|null){const sourceKey=`bank-statement:${id}:validated:v1`,existing=await existingArchive(sourceKey);if(existing)return existing;const[row]=await query<RowDataPacket[]>(`SELECT bs.*,ta.name account_name,ta.agency_id,a.name agency_name FROM bank_statements bs JOIN treasury_accounts ta ON ta.id=bs.account_id LEFT JOIN agencies a ON a.id=ta.agency_id WHERE bs.id=? AND bs.status='VALIDATED'`,[id]);if(!row||row.agency_id==null)throw new HttpError(409,'Relevé bancaire validé avec agence introuvable');const lines=await query<RowDataPacket[]>('SELECT operation_date,value_date,description,bank_reference,signed_amount,balance_after FROM bank_statement_lines WHERE statement_id=? ORDER BY line_number,id',[id]),buffer=await renderAgencyBusinessPdf(String(row.agency_id),'État de rapprochement bancaire',[["Relevé",row.statement_reference],["Compte",row.account_name],["Agence",row.agency_name],["Période",`${row.period_start} au ${row.period_end}`],["Solde initial",row.opening_balance],["Solde final",row.closing_balance],["Devise",row.currency_code]],lines.map(x=>`Opération ${x.operation_date??'—'} · valeur ${x.value_date??'—'} · ${x.bank_reference??'—'} · ${x.description} · débit ${Number(x.signed_amount)<0?(-Number(x.signed_amount)).toFixed(2):'—'} · crédit ${Number(x.signed_amount)>0?Number(x.signed_amount).toFixed(2):'—'} · solde ${x.balance_after==null?'—':Number(x.balance_after).toFixed(2)} ${row.currency_code==='XAF'?'FCFA':row.currency_code}`));return archiveBusinessDocument({sourceKey,documentType:'État de rapprochement bancaire',entityType:'bank_statement',entityId:id,fileName:`rapprochement-bancaire-${id}.pdf`,agencyId:String(row.agency_id),createdBy,buffer})}
+export async function archiveAccountingEntry(id:string,createdBy:string|null){
+  const sourceKey=`accounting-entry:${id}:posted:v1`,existing=await existingArchive(sourceKey);
+  if(existing)return existing;
+  const[row]=await query<RowDataPacket[]>(`SELECT e.*,j.code journal_code,j.name journal_name,ag.name agency_name
+    FROM accounting_entries e JOIN accounting_journals j ON j.id=e.journal_id
+    LEFT JOIN agencies ag ON ag.id=e.agency_id
+    WHERE e.id=? AND e.status IN('POSTED','REVERSED')`,[id]);
+  if(!row||row.agency_id==null)throw new HttpError(409,'Écriture comptabilisée avec agence introuvable');
+  const lines=await query<RowDataPacket[]>(`SELECT l.*,a.number account_number,a.label account_label
+    FROM accounting_entry_lines l JOIN accounting_accounts a ON a.id=l.account_id
+    WHERE l.entry_id=? ORDER BY l.line_order`,[id]);
+  const amount=(value:unknown)=>formatDocumentAmount(value,row.currency_code);
+  const debit=lines.reduce((total,line)=>total+Number(line.debit),0);
+  const credit=lines.reduce((total,line)=>total+Number(line.credit),0);
+  const fields=[
+    {label:'Numéro',value:row.entry_number??'Non numérotée'},
+    {label:'Référence',value:row.draft_reference},
+    {label:'Journal',value:`${row.journal_code} — ${row.journal_name}`},
+    {label:'Agence',value:row.agency_name},
+    {label:'Date comptable',value:documentDate(row.accounting_date),formatted:true},
+    {label:'Libellé',value:row.label},
+    {label:'Préparée par',value:row.created_by?`Utilisateur n° ${row.created_by}`:'Non renseigné'},
+    {label:'Créée le',value:row.created_at?documentDate(row.created_at):'Non renseigné',formatted:true},
+    {label:'Validée par',value:row.validated_by?`Utilisateur n° ${row.validated_by}`:'Non renseigné'},
+    {label:'Validée le',value:row.validated_at?documentDate(row.validated_at):'Non renseigné',formatted:true},
+    {label:'Comptabilisée par',value:row.posted_by?`Utilisateur n° ${row.posted_by}`:'Non renseigné'},
+    {label:'Comptabilisée le',value:row.posted_at?documentDate(row.posted_at):'Non renseigné',formatted:true},
+    ...(row.source_type&&row.source_type!=='MANUAL'?[{label:'Référence de génération automatique',value:row.external_reference??row.source_key??'Non renseignée',formatted:true}]:[]),
+    {label:'Total des débits',value:amount(debit),formatted:true},
+    {label:'Total des crédits',value:amount(credit),formatted:true},
+    {label:'Écart comptable',value:amount(Math.abs(debit-credit)),formatted:true},
+  ];
+  const buffer=await renderOfficialRecord({
+    identity:await getBusinessIdentity(String(row.agency_id)),title:'PIÈCE COMPTABLE',
+    reference:String(row.entry_number??row.draft_reference??id),fields,wrapRows:true,
+    columns:[
+      {label:'Compte',key:'account',width:130},
+      {label:'Libellé',key:'label',width:191},
+      {label:'Débit',key:'debit',width:95,align:'right',formatted:true},
+      {label:'Crédit',key:'credit',width:95,align:'right',formatted:true},
+    ],
+    rows:lines.map(line=>({account:`${line.account_number} — ${line.account_label}`,label:line.label,debit:amount(line.debit),credit:amount(line.credit)})),
+  });
+  return archiveBusinessDocument({sourceKey,documentType:'Pièce comptable',entityType:'accounting_entry',entityId:id,fileName:`piece-comptable-${row.entry_number??id}.pdf`,agencyId:String(row.agency_id),createdBy,buffer});
+}
+export async function archiveBankStatement(id:string,createdBy:string|null){const sourceKey=`bank-statement:${id}:validated:v1`,existing=await existingArchive(sourceKey);if(existing)return existing;const[row]=await query<RowDataPacket[]>(`SELECT ta.agency_id FROM bank_statements bs JOIN treasury_accounts ta ON ta.id=bs.account_id WHERE bs.id=? AND bs.status='VALIDATED'`,[id]);if(!row||row.agency_id==null)throw new HttpError(409,'Relevé bancaire validé avec agence introuvable');const buffer=await renderBankReconciliationPdf(id);return archiveBusinessDocument({sourceKey,documentType:'État de rapprochement bancaire',entityType:'bank_statement',entityId:id,fileName:`rapprochement-bancaire-${id}.pdf`,agencyId:String(row.agency_id),createdBy,buffer})}
 export async function archiveVehicleReturn(id:string,createdBy:string|null){const sourceKey=`vehicle-return:${id}:closed:v1`,existing=await existingArchive(sourceKey);if(existing)return existing;const[row]=await query<RowDataPacket[]>('SELECT * FROM post_delivery_vehicle_returns WHERE id=?',[id]);if(!row||row.status!=='CLOSED')throw new HttpError(409,'Retour clôturé introuvable');const deductions=await query<RowDataPacket[]>('SELECT label,amount FROM post_delivery_vehicle_return_deductions WHERE return_id=? ORDER BY id',[id]),lines=[...deductions.map(x=>`Retenue — ${x.label}: ${Number(x.amount).toFixed(2)} ${row.currency_code}`),`Avoirs: ${Number(row.credited_amount).toFixed(2)} ${row.currency_code}`,`Remboursements: ${Number(row.refunded_amount).toFixed(2)} ${row.currency_code}`,`Décision stock: ${row.stock_decision}`];const buffer=await renderBusinessPdf('Procès-verbal de retour post-livraison',[["Dossier",row.return_number],["Livraison",row.delivery_number_snapshot],["Vente",row.sale_number_snapshot],["Client",row.customer_name_snapshot],["Véhicule",row.vehicle_label_snapshot],["VIN",row.vin_snapshot],["Kilométrage retour",row.return_mileage],["Décision",row.decision_comment]],lines);return archiveBusinessDocument({sourceKey,documentType:'PV retour véhicule',entityType:'vehicle_return',entityId:id,fileName:`retour-${row.return_number}.pdf`,agencyId:String(row.agency_id),createdBy,buffer})}

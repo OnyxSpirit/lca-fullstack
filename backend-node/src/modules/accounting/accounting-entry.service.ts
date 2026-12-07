@@ -45,6 +45,16 @@ const amount = (v: unknown) => {
 };
 const centsAmount = (c: bigint) =>
   `${c / 100n}.${String(c % 100n).padStart(2, "0")}`;
+async function selectedThirdParty(c:PoolConnection,agencyId:string,typeRaw:unknown,idRaw:unknown){
+  if(!typeRaw&&!idRaw)return null;
+  const type=String(typeRaw??''),partyId=rid(idRaw);
+  if(type!=='CUSTOMER'&&type!=='SUPPLIER')throw new HttpError(400,'Type de tiers invalide');
+  const[rows]=type==='CUSTOMER'
+    ?await c.execute<RowDataPacket[]>("SELECT id,COALESCE(NULLIF(company_name,''),TRIM(CONCAT_WS(' ',first_name,last_name))) name FROM customers WHERE id=? AND agency_id=?",[partyId,agencyId])
+    :await c.execute<RowDataPacket[]>('SELECT id,name FROM suppliers WHERE id=?',[partyId]);
+  if(!rows[0])throw new HttpError(404,'Tiers comptable introuvable dans ce périmètre');
+  return{type,id:partyId,name:String(rows[0].name)};
+}
 export function validateLines(raw: unknown): Line[] {
   if (!Array.isArray(raw) || raw.length < 2 || raw.length > 200)
     throw new HttpError(
@@ -216,6 +226,12 @@ export async function list(r: Request) {
     ),
   };
 }
+export async function thirdParties(r:Request,typeRaw:unknown){
+ const type=String(typeRaw??''),agencyId=String(r.agencyRbac?.activeAgencyId??'');
+ if(type==='CUSTOMER')return query<RowDataPacket[]>("SELECT id,customer_code code,COALESCE(NULLIF(company_name,''),TRIM(CONCAT_WS(' ',first_name,last_name))) name FROM customers WHERE agency_id=? ORDER BY name LIMIT 500",[agencyId]);
+ if(type==='SUPPLIER')return query<RowDataPacket[]>('SELECT id,code,name FROM suppliers WHERE is_active=TRUE ORDER BY name LIMIT 500');
+ throw new HttpError(400,'Type de tiers invalide');
+}
 export async function detail(r: Request, entryId: string) {
   rid(entryId);
   const s = scope(r);
@@ -269,6 +285,7 @@ export async function save(r: Request, entryId: string | null, b: any) {
       accountingDate,
       lines,
     );
+    const thirdParty=await selectedThirdParty(c,String(agencyId),b.thirdPartyType,b.thirdPartyId);
     if (entryId) {
       rid(entryId);
       const [rows] = await c.execute<RowDataPacket[]>(
@@ -286,7 +303,7 @@ export async function save(r: Request, entryId: string | null, b: any) {
           "Le brouillon a été modifié par un autre utilisateur",
         );
       await c.execute(
-        "UPDATE accounting_entries SET journal_id=?,fiscal_year_id=?,period_id=?,agency_id=?,draft_reference=?,label=?,accounting_date=?,external_reference=?,version=version+1 WHERE id=?",
+        "UPDATE accounting_entries SET journal_id=?,fiscal_year_id=?,period_id=?,agency_id=?,draft_reference=?,label=?,accounting_date=?,external_reference=?,third_party_type=?,third_party_id=?,third_party_name=?,version=version+1 WHERE id=?",
         [
           journalId,
           ctx.period.fiscal_year_id,
@@ -296,6 +313,9 @@ export async function save(r: Request, entryId: string | null, b: any) {
           label,
           accountingDate,
           b.externalReference ?? null,
+          thirdParty?.type??null,
+          thirdParty?.id??null,
+          thirdParty?.name??null,
           entryId,
         ],
       );
@@ -312,7 +332,7 @@ export async function save(r: Request, entryId: string | null, b: any) {
       return { id: entryId, version: Number(old.version) + 1 };
     }
     const [result] = await c.execute<any>(
-      "INSERT INTO accounting_entries(journal_id,fiscal_year_id,period_id,agency_id,draft_reference,label,accounting_date,currency_code,external_reference,source_type,source_id,source_key,created_by) VALUES(?,?,?,?,?,?,?,'XAF',?,'MANUAL',NULL,NULL,?)",
+      "INSERT INTO accounting_entries(journal_id,fiscal_year_id,period_id,agency_id,draft_reference,label,accounting_date,currency_code,external_reference,third_party_type,third_party_id,third_party_name,source_type,source_id,source_key,created_by) VALUES(?,?,?,?,?,?,?,'XAF',?,?,?,?,'MANUAL',NULL,NULL,?)",
       [
         journalId,
         ctx.period.fiscal_year_id,
@@ -322,6 +342,9 @@ export async function save(r: Request, entryId: string | null, b: any) {
         label,
         accountingDate,
         b.externalReference ?? null,
+        thirdParty?.type??null,
+        thirdParty?.id??null,
+        thirdParty?.name??null,
         r.user!.sub,
       ],
     );
@@ -489,7 +512,7 @@ export async function reverse(r: Request, entryId: string, b: any) {
         "Aucune période ouverte ne couvre la date de contrepassation",
       );
     const [result] = await c.execute<any>(
-      "INSERT INTO accounting_entries(journal_id,fiscal_year_id,period_id,agency_id,draft_reference,label,accounting_date,currency_code,status,source_type,reversal_of_id,reversal_reason,created_by,validated_by,posted_by,validated_at,posted_at) VALUES(?,?,?,?,?,?,?,?,'POSTED','REVERSAL',?,?,?, ?,?,NOW(),NOW())",
+      "INSERT INTO accounting_entries(journal_id,fiscal_year_id,period_id,agency_id,draft_reference,label,accounting_date,currency_code,status,source_type,third_party_type,third_party_id,third_party_name,reversal_of_id,reversal_reason,created_by,validated_by,posted_by,validated_at,posted_at) VALUES(?,?,?,?,?,?,?,?,'POSTED','REVERSAL',?,?,?,?,?,?, ?,?,NOW(),NOW())",
       [
         e.journal_id,
         p.fiscal_year_id,
@@ -499,6 +522,9 @@ export async function reverse(r: Request, entryId: string, b: any) {
         `Contrepassation — ${e.label}`,
         date,
         e.currency_code,
+        e.third_party_type,
+        e.third_party_id,
+        e.third_party_name,
         entryId,
         reason,
         r.user!.sub,

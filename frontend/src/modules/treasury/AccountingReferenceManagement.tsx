@@ -4,6 +4,8 @@ import { Button } from "../../components/ui/Button";
 import { Modal } from "../../components/ui/Modal";
 import {
   useAccountingAccountHistory,
+  useAccountingJournalHistory,
+  useAccountingMappingHistory,
   useAccountingAccounts,
   useMappings,
   useUpdateAccountingAccount,
@@ -17,6 +19,7 @@ import { useUiStore } from "../../stores/uiStore";
 import { formatDate } from "../../lib/utils";
 import { ServerPagination } from "../../components/common/ServerPagination";
 import { ClientPagination } from "../../components/common/ClientPagination";
+import { accountingCodeLabel } from "../../lib/userFacingLabels";
 const field = "w-full rounded-lg border p-2 text-sm";
 export function AccountManagement() {
   const can = useAuthStore((s) => s.can),
@@ -117,18 +120,20 @@ export function AccountManagement() {
         title="Modifier le compte"
       >
         <form className="grid gap-3" onSubmit={save}>
+          <label className="text-xs font-semibold">Intitulé du compte
           <input
             name="label"
             className={field}
             required
             disabled={editing?.isReference}
             defaultValue={editing?.label}
-          />
+          /></label>
           {editing?.isReference && (
             <p className="text-xs text-amber-700">
               L’intitulé d’un compte de référence est protégé.
             </p>
           )}
+          <label className="text-xs font-semibold">État du compte
           <select
             name="isActive"
             className={field}
@@ -136,7 +141,7 @@ export function AccountManagement() {
           >
             <option value="true">Actif</option>
             <option value="false">Inactif</option>
-          </select>
+          </select></label>
           <Button type="submit" loading={update.isPending}>
             Enregistrer
           </Button>
@@ -173,6 +178,8 @@ export function JournalManagement() {
     [pageSize, setPageSize] = useState(10),
     journals = useJournals(page, pageSize),
     [editing, setEditing] = useState<any>(null),
+    [historyId, setHistoryId] = useState(""),
+    history = useAccountingJournalHistory(historyId),
     update = useUpdateJournal(editing?.id ?? "");
   const save = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -203,14 +210,17 @@ export function JournalManagement() {
           className="flex items-center justify-between border-t py-2 text-sm"
         >
           <span>
-            <b>{x.code}</b> — {x.name} · {x.journalType} ·{" "}
+            <b>{x.code}</b> — {x.name} · {accountingCodeLabel(x.journalType)} ·{" "}
             {x.isActive ? "Actif" : "Inactif"}
           </span>
-          {can("accounting.journal.manage") && (
-            <Button size="xs" variant="outline" onClick={() => setEditing(x)}>
-              Modifier
-            </Button>
-          )}
+          <div className="flex gap-1">
+            <Button size="xs" variant="outline" onClick={() => setHistoryId(x.id)}>Historique</Button>
+            {can("accounting.journal.manage") && (
+              <Button size="xs" variant="outline" onClick={() => setEditing(x)}>
+                Modifier
+              </Button>
+            )}
+          </div>
         </div>
       ))}
       <ServerPagination
@@ -225,24 +235,33 @@ export function JournalManagement() {
           setPage(1);
         }}
       />
+      <Modal isOpen={Boolean(historyId)} onClose={() => setHistoryId("")} title="Historique du journal">
+        <ClientPagination items={history.data ?? []} label="événement(s)" render={items => items.map((event: any) => <div key={event.id} className="border-b py-2 text-sm">
+          <b>{event.action === "CREATE" ? "Création" : event.action === "UPDATE" ? "Modification" : "Événement comptable"}</b> · {formatDate(event.createdAt)} · {`${event.firstName ?? ""} ${event.lastName ?? ""}`.trim() || `Utilisateur n° ${event.userId}`}
+        </div>)} />
+        {!history.isLoading && !history.data?.length && <p className="text-sm text-slate-500">Aucun historique enregistré.</p>}
+      </Modal>
       <Modal
         isOpen={Boolean(editing)}
         onClose={() => setEditing(null)}
         title="Modifier le journal"
       >
         <form className="grid gap-3" onSubmit={save}>
+          <label className="text-xs font-semibold">Code du journal
           <input
             name="code"
             required
             className={field}
             defaultValue={editing?.code}
-          />
+          /></label>
+          <label className="text-xs font-semibold">Intitulé du journal
           <input
             name="name"
             required
             className={field}
             defaultValue={editing?.name}
-          />
+          /></label>
+          <label className="text-xs font-semibold">Type de journal
           <select
             name="journalType"
             className={field}
@@ -256,9 +275,10 @@ export function JournalManagement() {
               "MISCELLANEOUS",
               "OPENING",
             ].map((x) => (
-              <option key={x}>{x}</option>
+              <option key={x} value={x}>{accountingCodeLabel(x)}</option>
             ))}
-          </select>
+          </select></label>
+          <label className="text-xs font-semibold">État du journal
           <select
             name="isActive"
             className={field}
@@ -266,7 +286,7 @@ export function JournalManagement() {
           >
             <option value="true">Actif</option>
             <option value="false">Inactif</option>
-          </select>
+          </select></label>
           <Button type="submit" loading={update.isPending}>
             Enregistrer
           </Button>
@@ -286,6 +306,8 @@ export function MappingManagement() {
       status: "active",
     }),
     [editing, setEditing] = useState<any>(null),
+    [historyId, setHistoryId] = useState(""),
+    history = useAccountingMappingHistory(historyId),
     [search, setSearch] = useState(""),
     update = useUpdateMapping(editing?.id ?? "");
   const save = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -323,19 +345,31 @@ export function MappingManagement() {
             <b>{x.treasuryAccountName}</b> → {x.accountingNumber} —{" "}
             {x.accountingLabel} · {x.isActive ? "Active" : "Inactive"}
           </span>
-          {can("accounting.mapping.manage") && (
-            <Button size="xs" variant="outline" onClick={() => setEditing(x)}>
-              Modifier
-            </Button>
-          )}
+          <div className="flex gap-1">
+            <Button size="xs" variant="outline" onClick={() => setHistoryId(x.id)}>Historique</Button>
+            {can("accounting.mapping.manage") && (
+              <Button size="xs" variant="outline" onClick={() => setEditing(x)}>
+                Modifier
+              </Button>
+            )}
+          </div>
         </div>
       ))}/>
+      <Modal isOpen={Boolean(historyId)} onClose={() => setHistoryId("")} title="Historique de la liaison">
+        <ClientPagination items={history.data ?? []} label="événement(s)" render={items => items.map((event: any) => <div key={event.id} className="border-b py-2 text-sm">
+          <b>{event.action === "CREATE" ? "Création" : event.action === "UPDATE" ? "Modification" : "Événement comptable"}</b> · {formatDate(event.createdAt)} · {`${event.firstName ?? ""} ${event.lastName ?? ""}`.trim() || `Utilisateur n° ${event.userId}`}
+          {event.oldValues && <p>Avant : compte de trésorerie n° {event.oldValues.treasury_account_id ?? "—"} → compte comptable n° {event.oldValues.accounting_account_id ?? "—"}, prise d’effet le {event.oldValues.effective_from ? formatDate(event.oldValues.effective_from) : "—"}.</p>}
+          {event.newValues && <p>Après : compte de trésorerie n° {event.newValues.treasuryAccountId ?? "—"} → compte comptable n° {event.newValues.accountingAccountId ?? "—"}, prise d’effet le {event.newValues.effectiveFrom ? formatDate(event.newValues.effectiveFrom) : "—"}.</p>}
+        </div>)} />
+        {!history.isLoading && !history.data?.length && <p className="text-sm text-slate-500">Aucun historique enregistré.</p>}
+      </Modal>
       <Modal
         isOpen={Boolean(editing)}
         onClose={() => setEditing(null)}
         title="Modifier la liaison"
       >
         <form className="grid gap-3" onSubmit={save}>
+          <label className="text-xs font-semibold">Compte de trésorerie
           <select
             name="treasuryAccountId"
             className={field}
@@ -346,7 +380,8 @@ export function MappingManagement() {
                 {x.name} · {x.currency_code}
               </option>
             ))}
-          </select>
+          </select></label>
+          <label className="text-xs font-semibold">Compte comptable
           <select
             name="accountingAccountId"
             className={field}
@@ -359,14 +394,16 @@ export function MappingManagement() {
                   {x.number} — {x.label}
                 </option>
               ))}
-          </select>
+          </select></label>
+          <label className="text-xs font-semibold">Date de prise d’effet
           <input
             name="effectiveFrom"
             type="date"
             required
             className={field}
             defaultValue={editing?.effectiveFrom?.slice(0, 10)}
-          />
+          /></label>
+          <label className="text-xs font-semibold">État de la liaison
           <select
             name="isActive"
             className={field}
@@ -374,7 +411,7 @@ export function MappingManagement() {
           >
             <option value="true">Active</option>
             <option value="false">Inactive</option>
-          </select>
+          </select></label>
           <Button type="submit" loading={update.isPending}>
             Enregistrer
           </Button>

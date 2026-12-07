@@ -94,7 +94,7 @@ export interface EmployeeContract {
   type_is_active: boolean;
 }
 export interface ContributionType{id:string;code:string;label:string;description:string|null;contribution_side:'EMPLOYEE'|'EMPLOYER';default_allocation_mode:'EMPLOYEE'|'EMPLOYER'|'SHARED'|null;default_employee_share_percent:number|null;calculation_mode:'FIXED'|'PERCENTAGE';calculation_value:number;calculation_base:'BASE_SALARY'|'GROSS_REMUNERATION'|null;periodicity:'MONTHLY'|'ONE_TIME';is_active:boolean}
-export interface EmployeeContributionAssignment extends ContributionType{id:string;contribution_type_id:string;effective_start:string;effective_end:string|null;allocation_mode:'EMPLOYEE'|'EMPLOYER'|'SHARED';employee_share_percent:number;allocation_origin:'DEFAULT'|'CUSTOM'|'HISTORICAL'}
+export interface EmployeeContributionAssignment extends ContributionType{id:string;contribution_type_id:string;effective_start:string;effective_end:string|null;allocation_mode:'EMPLOYEE'|'EMPLOYER'|'SHARED';employee_share_percent:number;allocation_origin:'DEFAULT'|'CUSTOM'|'HISTORICAL';status:'ACTIVE'|'CANCELLED';cancelled_at:string|null;cancelled_by:string|null}
 export interface EmployeeLeaveType {
   id: string;
   concession_id: string;
@@ -217,6 +217,7 @@ export interface StockAcquisition {
   acquisition_date:string; agency_id:string; agency_name:string; quantity:number;
   unit_acquisition_cost:number|null; total_acquisition_cost:number|null; movement_reference:string|null;
   supporting_document_reference:string|null; accounting_reference:string|null; accounted_at:string|null;
+  accounting_treatment:'EXPENSE'|'STOCK'|'FIXED_ASSET'|null; accounting_entry_id:string|null;
 }
 export interface StockAssignment {
   id:string; item_id:string; employee_profile_id:string; first_name:string; last_name:string;

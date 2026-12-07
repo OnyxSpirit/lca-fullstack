@@ -20,8 +20,10 @@ accountingRouter.patch('/accounting/fiscal-years/:id/status',permit('accounting.
 // préparation préalable et la réouverture conserve le motif obligatoire.
 accountingRouter.patch('/accounting/periods/:id/status',permit('accounting.closure.manage'),asyncHandler(async(r,res)=>{const period=String(r.params.id),status=String(r.body?.status??'');if(status==='CLOSED')return res.json(await advanced.closePeriod(r,period));if(status==='OPEN')return res.json(await advanced.reopenPeriod(r,period,r.body?.reason));res.status(400).json({message:'Statut de période invalide'})}));
 accountingRouter.get('/accounting/journals',permit('accounting.journal.view'),asyncHandler(async(r,res)=>res.json(await s.journals(r))));
+accountingRouter.get('/accounting/journals/:id/history',permit('accounting.journal.view'),asyncHandler(async(r,res)=>res.json(await s.journalHistory(String(r.params.id)))));
 accountingRouter.post('/accounting/journals',permit('accounting.journal.manage'),asyncHandler(async(r,res)=>res.status(201).json(await s.saveJournal(r,null,r.body))));
 accountingRouter.patch('/accounting/journals/:id',permit('accounting.journal.manage'),asyncHandler(async(r,res)=>res.json(await s.saveJournal(r,String(r.params.id),r.body))));
 accountingRouter.get('/accounting/mappings',permit('accounting.mapping.view'),asyncHandler(async(_r,res)=>res.json(await s.mappings())));
+accountingRouter.get('/accounting/mappings/:id/history',permit('accounting.mapping.view'),asyncHandler(async(r,res)=>res.json(await s.mappingHistory(String(r.params.id)))));
 accountingRouter.post('/accounting/mappings',permit('accounting.mapping.manage'),asyncHandler(async(r,res)=>res.status(201).json(await s.saveMapping(r,null,r.body))));
 accountingRouter.patch('/accounting/mappings/:id',permit('accounting.mapping.manage'),asyncHandler(async(r,res)=>res.json(await s.saveMapping(r,String(r.params.id),r.body))));

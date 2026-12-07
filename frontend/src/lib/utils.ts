@@ -10,7 +10,7 @@ export function formatCurrency(amount: number, currency = "XAF"): string {
   return new Intl.NumberFormat("fr-CG", {
     style: "currency",
     currency,
-    maximumFractionDigits: 0,
+    maximumFractionDigits: 2,
   }).format(amount);
 }
 
@@ -20,11 +20,12 @@ export function formatNumber(value: number): string {
 
 export function formatDate(dateString: string): string {
   try {
-    const date = new Date(dateString);
+    const civil = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateString);
+    if (civil) return `${civil[3]}/${civil[2]}/${civil[1]}`;
+    const date = parseApiInstant(dateString);
+    if (!date) return dateString;
     return new Intl.DateTimeFormat("fr-FR", {
-      day: "2-digit",
-      month: "short",
-      year: "numeric",
+      day: "2-digit", month: "2-digit", year: "numeric", timeZone: BUSINESS_TIME_ZONE,
     }).format(date);
   } catch {
     return dateString;
@@ -35,13 +36,13 @@ export function formatDateTime(dateString: string): string {
   try {
     const date = parseApiInstant(dateString);
     if(!date)return dateString;
-    return new Intl.DateTimeFormat("fr-FR", {
-      day: "2-digit",
-      month: "short",
-      hour: "2-digit",
-      minute: "2-digit",
+    const parts = new Intl.DateTimeFormat("fr-FR", {
+      day: "2-digit", month: "2-digit", year: "numeric",
+      hour: "2-digit", minute: "2-digit", hourCycle: "h23",
       timeZone: BUSINESS_TIME_ZONE,
-    }).format(date);
+    }).formatToParts(date);
+    const part = (type: string) => parts.find(value => value.type === type)?.value ?? "";
+    return `${part("day")}/${part("month")}/${part("year")} à ${part("hour")}:${part("minute")}`;
   } catch {
     return dateString;
   }
@@ -52,5 +53,5 @@ export function formatBusinessLocalDateTime(value:string):string{
   const match=value.match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/);
   if(!match)return value;
   const[,year,month,day,hour,minute]=match;
-  return `${day}/${month}/${year} ${hour}:${minute}`;
+  return `${day}/${month}/${year} à ${hour}:${minute}`;
 }

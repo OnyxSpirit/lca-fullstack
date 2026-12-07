@@ -415,6 +415,13 @@ export async function journals(r: Request) {
     );
   return { items, page: p, pageSize: size, total: Number(tot[0]?.total ?? 0) };
 }
+export async function journalHistory(journalId: string) {
+  id(journalId);
+  return query<RowDataPacket[]>(
+    "SELECT a.id,a.action,a.old_values oldValues,a.new_values newValues,a.created_at createdAt,a.user_id userId,u.first_name firstName,u.last_name lastName FROM audit_logs a LEFT JOIN users u ON u.id=a.user_id WHERE a.module='accounting' AND a.entity_type='accounting_journal' AND a.entity_id=? ORDER BY a.id DESC LIMIT 100",
+    [journalId],
+  );
+}
 export async function saveJournal(
   r: Request,
   journalId: string | null,
@@ -438,6 +445,12 @@ export async function saveJournal(
     throw new HttpError(400, "Type de journal invalide");
   try {
     return await transaction(async (c) => {
+      const [sameNames] = await c.execute<RowDataPacket[]>(
+        "SELECT id FROM accounting_journals WHERE LOWER(TRIM(name))=LOWER(TRIM(?)) AND id<>? LIMIT 1 FOR UPDATE",
+        [name, journalId ?? 0],
+      );
+      if (sameNames[0])
+        throw new HttpError(409, "Un journal porte déjà cet intitulé");
       if (journalId) {
         id(journalId);
         const [rows] = await c.execute<RowDataPacket[]>(
@@ -483,13 +496,21 @@ export async function saveJournal(
       return { id: String(result.insertId) };
     });
   } catch (e) {
-    return duplicate(e, "Le code de journal existe déjà");
+    const key = e && typeof e === "object" && "message" in e ? String(e.message) : "";
+    return duplicate(e, key.includes("uq_accounting_journal_name") ? "Un journal porte déjà cet intitulé" : "Le code de journal existe déjà");
   }
 }
 
 export async function mappings() {
   return query<RowDataPacket[]>(
     "SELECT m.id,m.effective_from effectiveFrom,m.effective_to effectiveTo,m.is_active isActive,m.agency_id agencyId,ag.name agencyName,t.id treasuryAccountId,t.name treasuryAccountName,t.account_type treasuryAccountType,t.currency_code currencyCode,a.id accountingAccountId,a.number accountingNumber,a.label accountingLabel FROM accounting_treasury_mappings m JOIN treasury_accounts t ON t.id=m.treasury_account_id JOIN accounting_accounts a ON a.id=m.accounting_account_id LEFT JOIN agencies ag ON ag.id=m.agency_id ORDER BY m.is_active DESC,m.effective_from DESC,m.id DESC",
+  );
+}
+export async function mappingHistory(mappingId: string) {
+  id(mappingId);
+  return query<RowDataPacket[]>(
+    "SELECT a.id,a.action,a.old_values oldValues,a.new_values newValues,a.created_at createdAt,a.user_id userId,u.first_name firstName,u.last_name lastName FROM audit_logs a LEFT JOIN users u ON u.id=a.user_id WHERE a.module='accounting' AND a.entity_type='accounting_mapping' AND a.entity_id=? ORDER BY a.id DESC LIMIT 100",
+    [mappingId],
   );
 }
 export async function saveMapping(
@@ -542,6 +563,11 @@ export async function saveMapping(
       );
     if (mappingId) {
       id(mappingId);
+      const [previous] = await c.execute<RowDataPacket[]>(
+        "SELECT * FROM accounting_treasury_mappings WHERE id=? FOR UPDATE",
+        [mappingId],
+      );
+      if (!previous[0]) throw new HttpError(404, "Liaison comptable introuvable");
       await c.execute(
         "UPDATE accounting_treasury_mappings SET accounting_account_id=?,agency_id=?,effective_from=?,is_active=?,updated_by=? WHERE id=?",
         [
@@ -559,7 +585,7 @@ export async function saveMapping(
         "accounting_mapping",
         mappingId,
         "UPDATE",
-        null,
+        previous[0],
         b,
       );
       return { id: mappingId };

@@ -12,6 +12,7 @@ import {
   PackageSearch,
 } from "lucide-react";
 import { Tabs } from "../../components/ui/Tabs";
+import { AccountingSubtabs } from "./AccountingSubtabs";
 import { Card } from "../../components/ui/Card";
 import { Button } from "../../components/ui/Button";
 import { PageHeader } from "../../components/common/PageHeader";
@@ -37,7 +38,6 @@ import { AccountingEntriesPanel } from "./AccountingEntriesPanel";
 import {
   AccountingControlsPanel,
   AccountingStatementsPanel,
-  CarryforwardPreparationPanel,
 } from "./AccountingAdvancedPanels";
 import { AccountingAnalysisPanel } from "./AccountingAnalysisPanel";
 import {
@@ -52,6 +52,7 @@ import {
 import { ServerPagination } from "../../components/common/ServerPagination";
 import { useClientPagination } from "../../components/common/ClientPagination";
 import { InternalStockValuation } from "../hr/InternalStockValuation";
+import type {StockAcquisition} from "../../api/hrHooks";
 
 const labels: Record<string, string> = {
   BALANCE_SHEET: "Compte de bilan",
@@ -189,20 +190,23 @@ function Plan() {
               setForm({ number: "", label: "", parentId: "" });
             }}
           >
+            <label className="text-xs font-semibold">Numéro du compte
             <input
               required
               className="rounded-lg border p-2"
               placeholder="Numéro"
               value={form.number}
               onChange={(e) => setForm({ ...form, number: e.target.value })}
-            />
+            /></label>
+            <label className="text-xs font-semibold">Intitulé du compte
             <input
               required
               className="rounded-lg border p-2"
               placeholder="Intitulé"
               value={form.label}
               onChange={(e) => setForm({ ...form, label: e.target.value })}
-            />
+            /></label>
+            <label className="text-xs font-semibold">Compte parent
             <select
               required
               className="rounded-lg border p-2"
@@ -215,7 +219,7 @@ function Plan() {
                   {x.number} — {x.label}
                 </option>
               ))}
-            </select>
+            </select></label>
             <Button type="submit" loading={create.isPending}>
               Créer
             </Button>
@@ -300,30 +304,34 @@ function Fiscal() {
               await create.mutateAsync(form);
             }}
           >
+            <label className="text-xs font-semibold">Code de l’exercice
             <input
               required
               className="rounded-lg border p-2"
               placeholder="Code"
               onChange={(e) => setForm({ ...form, code: e.target.value })}
-            />
+            /></label>
+            <label className="text-xs font-semibold">Intitulé de l’exercice
             <input
               required
               className="rounded-lg border p-2"
               placeholder="Intitulé"
               onChange={(e) => setForm({ ...form, name: e.target.value })}
-            />
+            /></label>
+            <label className="text-xs font-semibold">Date de début
             <input
               required
               type="date"
               className="rounded-lg border p-2"
               onChange={(e) => setForm({ ...form, startDate: e.target.value })}
-            />
+            /></label>
+            <label className="text-xs font-semibold">Date de fin
             <input
               required
               type="date"
               className="rounded-lg border p-2"
               onChange={(e) => setForm({ ...form, endDate: e.target.value })}
-            />
+            /></label>
             <Button type="submit" loading={create.isPending}>
               Créer
             </Button>
@@ -410,18 +418,21 @@ function Journals() {
               await create.mutateAsync(f);
             }}
           >
+            <label className="text-xs font-semibold">Code du journal
             <input
               required
               className="rounded-lg border p-2"
               placeholder="Code"
               onChange={(e) => setF({ ...f, code: e.target.value })}
-            />
+            /></label>
+            <label className="text-xs font-semibold">Intitulé du journal
             <input
               required
               className="rounded-lg border p-2"
               placeholder="Intitulé"
               onChange={(e) => setF({ ...f, name: e.target.value })}
-            />
+            /></label>
+            <label className="text-xs font-semibold">Type de journal
             <select
               className="rounded-lg border p-2"
               onChange={(e) => setF({ ...f, journalType: e.target.value })}
@@ -438,7 +449,7 @@ function Journals() {
                   {fr(x)}
                 </option>
               ))}
-            </select>
+            </select></label>
             <Button type="submit">Créer</Button>
           </form>
           <ErrorText error={create.error} />
@@ -524,6 +535,7 @@ function Mappings() {
               await create.mutateAsync(f);
             }}
           >
+            <label className="text-xs font-semibold">Compte de trésorerie
             <select
               required
               className="rounded-lg border p-2"
@@ -538,7 +550,8 @@ function Mappings() {
                   {x.name} — {x.currency_code}
                 </option>
               ))}
-            </select>
+            </select></label>
+            <label className="text-xs font-semibold">Compte comptable
             <select
               required
               className="rounded-lg border p-2"
@@ -555,14 +568,15 @@ function Mappings() {
                     {x.number} — {x.label}
                   </option>
                 ))}
-            </select>
+            </select></label>
+            <label className="text-xs font-semibold">Date de prise d’effet
             <input
               required
               type="date"
               className="rounded-lg border p-2"
               value={f.effectiveFrom}
               onChange={(e) => setF({ ...f, effectiveFrom: e.target.value })}
-            />
+            /></label>
             <Button type="submit">Lier</Button>
           </form>
           <ErrorText error={create.error} />
@@ -595,6 +609,7 @@ function Mappings() {
   );
 }
 export function AccountingPage() {
+  const [acquisitionToPrepare,setAcquisitionToPrepare]=useState<StockAcquisition|null>(null);
   const can = useAuthStore((s) => s.can),
     agencyId = useAuthStore((s) => s.currentAgency?.id),
     available = [
@@ -612,6 +627,12 @@ export function AccountingPage() {
     ].filter(Boolean) as string[],
     [tab, setTab] = useState(available[0] ?? "plan"),
     tabs = [
+      { id: "plan", label: "Plan comptable", icon: <BookOpen /> },
+      { id: "fiscal", label: "Exercices", icon: <CalendarRange /> },
+      { id: "journals", label: "Journaux", icon: <NotebookTabs /> },
+      { id: "mappings", label: "Liaisons", icon: <Link2 /> },
+      { id: "schemes", label: "Schémas", icon: <SlidersHorizontal /> },
+      { id: "integrations", label: "Intégrations", icon: <Workflow /> },
       { id: "entries", label: "Écritures", icon: <FileSpreadsheet /> },
       { id: "analysis", label: "Grand livre & balances", icon: <BookOpen /> },
       {
@@ -620,12 +641,6 @@ export function AccountingPage() {
         icon: <CalendarRange />,
       },
       { id: "statements", label: "États & échanges", icon: <NotebookTabs /> },
-      { id: "integrations", label: "Intégrations", icon: <Workflow /> },
-      { id: "schemes", label: "Schémas", icon: <SlidersHorizontal /> },
-      { id: "plan", label: "Plan comptable", icon: <BookOpen /> },
-      { id: "fiscal", label: "Exercices", icon: <CalendarRange /> },
-      { id: "journals", label: "Journaux", icon: <NotebookTabs /> },
-      { id: "mappings", label: "Liaisons", icon: <Link2 /> },
       { id: "stock-acquisitions", label: "Acquisitions internes", icon: <PackageSearch /> },
     ].filter((x) => available.includes(x.id));
   useEffect(() => {
@@ -637,16 +652,13 @@ export function AccountingPage() {
         title="Comptabilité générale"
         subtitle="Tenue, analyses, contrôles, clôtures et échanges comptables traçables."
       />
-      <Tabs tabs={tabs} activeTab={tab} onChange={setTab} />
+      <Tabs tabs={tabs} activeTab={tab} onChange={setTab} accent="lca" />
       {tab === "entries" ? (
-        <AccountingEntriesPanel />
+        <AccountingEntriesPanel prefill={acquisitionToPrepare} />
       ) : tab === "analysis" ? (
         <AccountingAnalysisPanel />
       ) : tab === "controls" ? (
-        <div className="space-y-4">
-          <AccountingControlsPanel />
-          <CarryforwardPreparationPanel />
-        </div>
+        <AccountingControlsPanel />
       ) : tab === "statements" ? (
         <AccountingStatementsPanel />
       ) : tab === "integrations" ? (
@@ -654,24 +666,24 @@ export function AccountingPage() {
       ) : tab === "schemes" ? (
         <AccountingSchemesPanel />
       ) : tab === "plan" ? (
-        <div className="space-y-4">
-          <Plan />
-          <AccountManagement />
-        </div>
+        <AccountingSubtabs sections={[
+          { id: "account-list", label: "Plan des comptes", content: <Plan /> },
+          { id: "account-management", label: "Gestion des comptes comptables", content: <AccountManagement /> },
+        ]} />
       ) : tab === "fiscal" ? (
         <Fiscal />
       ) : tab === "journals" ? (
-        <div className="space-y-4">
-          <Journals />
-          <JournalManagement />
-        </div>
+        <AccountingSubtabs sections={[
+          { id: "journal-list", label: "Journaux comptables", content: <Journals /> },
+          { id: "journal-management", label: "Gestion des journaux", content: <JournalManagement /> },
+        ]} />
       ) : tab === "mappings" ? (
-        <div className="space-y-4">
-          <Mappings />
-          <MappingManagement />
-        </div>
+        <AccountingSubtabs sections={[
+          { id: "mapping-list", label: "Liaisons comptables", content: <Mappings /> },
+          { id: "mapping-management", label: "Gestion des liaisons", content: <MappingManagement /> },
+        ]} />
       ) : (
-        <InternalStockValuation accountingOnly />
+        <InternalStockValuation accountingOnly onPrepareEntry={acquisition=>{setAcquisitionToPrepare(acquisition);setTab('entries')}} />
       )}
     </TreasuryWorkspace>
   );

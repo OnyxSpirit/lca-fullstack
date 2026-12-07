@@ -1,0 +1,26 @@
+import assert from 'node:assert/strict';
+import {writeFile} from 'node:fs/promises';
+import ExcelJS from 'exceljs';
+import {financialCsv} from '../dist/modules/reports/report.csv.js';
+import {financialWorkbook} from '../dist/modules/reports/financial-workbook.js';
+import {renderAccountingTable,ledgerColumns} from '../dist/modules/accounting/accounting-document.js';
+
+const destination=process.env.ACCOUNTING_EXPORT_OUTPUT;
+if(!destination)throw new Error('ACCOUNTING_EXPORT_OUTPUT requis');
+const rows=[['Compte','Date','Débit','Crédit'],['411 — Client fictif',new Date('2026-12-07T12:00:00Z'),9500000,-10000000]];
+const csv=financialCsv([['Compte','Montant','Texte'],['411 — Client fictif',-10000000,'=SOMME(1)']]);
+assert.match(csv,/"-10000000"/);
+assert.match(csv,/"'=SOMME\(1\)"/);
+await writeFile(`${destination}/balance-comptable.csv`,csv,'utf8');
+const{book}=financialWorkbook({sheetName:'Balance générale',rows,numericColumns:[3,4],dateColumns:[2],currencyColumns:[3,4]});
+const bytes=await book.xlsx.writeBuffer();
+await writeFile(`${destination}/balance-comptable.xlsx`,Buffer.from(bytes));
+const readBack=new ExcelJS.Workbook();await readBack.xlsx.load(bytes);
+const sheet=readBack.getWorksheet('Balance générale');
+assert.ok(sheet);assert.ok(sheet.getCell('B2').value instanceof Date);
+assert.equal(sheet.getCell('C2').value,9500000);assert.equal(sheet.getCell('D2').value,-10000000);
+assert.match(String(sheet.getCell('C2').numFmt),/FCFA/);
+const longLabel='Acquisition comptable fictive avec un libellé détaillé destiné à vérifier que la ligne reste lisible sans troncature dans la pièce imprimée.';
+const pdf=await renderAccountingTable({identity:{legalName:'La Congolaise de l’Automobile',agencyName:'Agence de qualification'},title:'GRAND LIVRE COMPTABLE',reference:'Qualification technique',period:{from:'2026-12-01',to:'2026-12-31'},columns:ledgerColumns,rows:[['07/12/2026','OD-2026-000001','OD','411',longLabel,9500000,0,9500000]],totals:['','','','TOTAUX','',9500000,0,null]});
+await writeFile(`${destination}/grand-livre-comptable.pdf`,pdf);
+console.log(JSON.stringify({csvBytes:Buffer.byteLength(csv),xlsxBytes:bytes.byteLength,pdfBytes:pdf.byteLength,excelDate:sheet.getCell('B2').value,excelAmount:sheet.getCell('C2').value}));

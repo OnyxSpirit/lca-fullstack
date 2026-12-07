@@ -41,9 +41,11 @@ async function createAssignment(connection: PoolConnection, request: Request, em
   const [types] = await connection.execute<RowDataPacket[]>('SELECT id,contribution_side,default_allocation_mode,default_employee_share_percent FROM employee_contribution_types WHERE id=? AND concession_id=? AND is_active=TRUE FOR UPDATE', [typeId, employee.concession_id]);
   if (!types[0]) throw new HttpError(409, 'Cotisation active introuvable.');
   const side = resolveAssignmentAllocation(types[0].default_allocation_mode, types[0].default_employee_share_percent, body);
-  const [overlaps] = await connection.execute<RowDataPacket[]>("SELECT id FROM employee_contribution_assignments WHERE employee_profile_id=? AND contribution_type_id=? AND effective_start<=COALESCE(?,'9999-12-31') AND COALESCE(effective_end,'9999-12-31')>=? LIMIT 1 FOR UPDATE", [employee.id, typeId, end, start]);
+  const [overlaps] = await connection.execute<RowDataPacket[]>("SELECT id FROM employee_contribution_assignments WHERE employee_profile_id=? AND contribution_type_id=? AND status='ACTIVE' AND deleted_at IS NULL AND effective_start<=COALESCE(?,'9999-12-31') AND COALESCE(effective_end,'9999-12-31')>=? LIMIT 1 FOR UPDATE", [employee.id, typeId, end, start]);
   if (overlaps[0]) throw new HttpError(409, 'Cette cotisation est déjà affectée sur la période choisie.');
-  const [result] = await connection.execute<ResultSetHeader>('INSERT INTO employee_contribution_assignments(employee_profile_id,contribution_type_id,allocation_mode,employee_share_percent,allocation_origin,effective_start,effective_end,created_by) VALUES(?,?,?,?,?,?,?,?)', [employee.id, typeId, side.mode, side.share, side.origin, start, end, request.user!.sub]);
+  let result: ResultSetHeader;
+  try { [result] = await connection.execute<ResultSetHeader>('INSERT INTO employee_contribution_assignments(employee_profile_id,contribution_type_id,allocation_mode,employee_share_percent,allocation_origin,effective_start,effective_end,created_by) VALUES(?,?,?,?,?,?,?,?)', [employee.id, typeId, side.mode, side.share, side.origin, start, end, request.user!.sub]); }
+  catch (error: any) { if (error?.code === 'ER_DUP_ENTRY') throw new HttpError(409, 'Cette cotisation est déjà affectée sur la période choisie.'); throw error; }
   await audit(connection, request, 'employee_contribution_assignment', String(result.insertId), 'contribution.assignment.created', { employeeId: String(employee.id), typeId, start, end, ...side });
   return String(result.insertId);
 }
@@ -89,7 +91,7 @@ hrContributionRouter.patch('/hr/contribution-types/:id', asyncHandler(async (req
 }));
 hrContributionRouter.get('/hr/employees/:employeeId/contributions', asyncHandler(async (request, response) => {
   const employeeId = id(request.params.employeeId), p = predicate(request, await assertPermission(request, 'hr.contribution.view'));
-  const rows = await query<RowDataPacket[]>(`SELECT a.*,t.code,t.label,t.description,t.contribution_side,t.default_allocation_mode,t.default_employee_share_percent,t.calculation_mode,t.calculation_value,t.calculation_base,t.periodicity,t.is_active FROM employee_contribution_assignments a JOIN employee_profiles ep ON ep.id=a.employee_profile_id JOIN employee_contribution_types t ON t.id=a.contribution_type_id WHERE a.employee_profile_id=? AND ${p.sql} ORDER BY a.effective_start DESC,a.id DESC`, [employeeId, ...p.values]);
+  const rows = await query<RowDataPacket[]>(`SELECT a.*,t.code,t.label,t.description,t.contribution_side,t.default_allocation_mode,t.default_employee_share_percent,t.calculation_mode,t.calculation_value,t.calculation_base,t.periodicity,t.is_active FROM employee_contribution_assignments a JOIN employee_profiles ep ON ep.id=a.employee_profile_id JOIN employee_contribution_types t ON t.id=a.contribution_type_id WHERE a.employee_profile_id=? AND a.deleted_at IS NULL AND ${p.sql} ORDER BY a.effective_start DESC,a.id DESC`, [employeeId, ...p.values]);
   response.json(rows.map(mapAssignment));
 }));
 hrContributionRouter.post('/hr/employees/:employeeId/contributions', asyncHandler(async (request, response) => {
@@ -101,7 +103,7 @@ hrContributionRouter.patch('/hr/employees/:employeeId/contributions/:assignmentI
   const employeeId = id(request.params.employeeId), assignmentId = id(request.params.assignmentId), body = request.body as Body;
   await tx(request, async connection => {
     const employee = await lockEmployee(connection, request, employeeId);
-    const [rows] = await connection.execute<RowDataPacket[]>('SELECT a.*,a.effective_end<CURDATE() AS ended,t.default_allocation_mode,t.default_employee_share_percent FROM employee_contribution_assignments a JOIN employee_contribution_types t ON t.id=a.contribution_type_id WHERE a.id=? AND a.employee_profile_id=? AND t.concession_id=? FOR UPDATE', [assignmentId, employeeId, employee.concession_id]);
+    const [rows] = await connection.execute<RowDataPacket[]>('SELECT a.*,a.effective_end<CURDATE() AS ended,t.default_allocation_mode,t.default_employee_share_percent FROM employee_contribution_assignments a JOIN employee_contribution_types t ON t.id=a.contribution_type_id WHERE a.id=? AND a.employee_profile_id=? AND a.status=\'ACTIVE\' AND a.deleted_at IS NULL AND t.concession_id=? FOR UPDATE', [assignmentId, employeeId, employee.concession_id]);
     const current = rows[0]; if (!current) throw new HttpError(404, 'Affectation introuvable.');
     if (Number(current.ended)) throw new HttpError(409, 'Une affectation historique terminée ne peut pas être modifiée.');
     const useDefault = body.useDefault === true;
@@ -117,12 +119,36 @@ hrContributionRouter.patch('/hr/employees/:employeeId/contributions/:assignmentI
   const employeeId = id(request.params.employeeId), assignmentId = id(request.params.assignmentId), end = date(request.body.effectiveEnd, 'Fin');
   await tx(request, async connection => {
     await lockEmployee(connection, request, employeeId);
-    const [rows] = await connection.execute<RowDataPacket[]>('SELECT * FROM employee_contribution_assignments WHERE id=? AND employee_profile_id=? FOR UPDATE', [assignmentId, employeeId]);
+    const [rows] = await connection.execute<RowDataPacket[]>('SELECT * FROM employee_contribution_assignments WHERE id=? AND employee_profile_id=? AND status=\'ACTIVE\' AND deleted_at IS NULL FOR UPDATE', [assignmentId, employeeId]);
     const current = rows[0]; if (!current) throw new HttpError(404, 'Affectation introuvable.');
     if (end < String(current.effective_start).slice(0, 10)) throw new HttpError(400, 'Fin antérieure au début de l’affectation.');
     if (current.effective_end && end > String(current.effective_end).slice(0, 10)) throw new HttpError(409, 'Une affectation terminée ne peut pas être prolongée.');
     await connection.execute('UPDATE employee_contribution_assignments SET effective_end=? WHERE id=?', [end, assignmentId]);
     await audit(connection, request, 'employee_contribution_assignment', assignmentId, 'contribution.assignment.ended', { end });
+  });
+  response.json({ success: true });
+}));
+hrContributionRouter.post('/hr/employees/:employeeId/contributions/:assignmentId/cancel', asyncHandler(async (request, response) => {
+  const employeeId = id(request.params.employeeId), assignmentId = id(request.params.assignmentId);
+  await tx(request, async connection => {
+    await lockEmployee(connection, request, employeeId);
+    const [rows] = await connection.execute<RowDataPacket[]>("SELECT *, (effective_start<=CURDATE() AND (effective_end IS NULL OR effective_end>=CURDATE())) in_progress FROM employee_contribution_assignments WHERE id=? AND employee_profile_id=? AND deleted_at IS NULL FOR UPDATE", [assignmentId, employeeId]);
+    const current = rows[0]; if (!current) throw new HttpError(404, 'Affectation introuvable.');
+    if (current.status !== 'ACTIVE' || !Number(current.in_progress)) throw new HttpError(409, 'Seule une affectation en cours peut être annulée.');
+    await connection.execute("UPDATE employee_contribution_assignments SET status='CANCELLED',cancelled_at=NOW(),cancelled_by=? WHERE id=?", [request.user!.sub, assignmentId]);
+    await audit(connection, request, 'employee_contribution_assignment', assignmentId, 'contribution.assignment.cancelled', { employeeId });
+  });
+  response.json({ success: true });
+}));
+hrContributionRouter.delete('/hr/employees/:employeeId/contributions/:assignmentId', asyncHandler(async (request, response) => {
+  const employeeId = id(request.params.employeeId), assignmentId = id(request.params.assignmentId);
+  await tx(request, async connection => {
+    await lockEmployee(connection, request, employeeId);
+    const [rows] = await connection.execute<RowDataPacket[]>("SELECT * FROM employee_contribution_assignments WHERE id=? AND employee_profile_id=? AND deleted_at IS NULL FOR UPDATE", [assignmentId, employeeId]);
+    const current = rows[0]; if (!current) throw new HttpError(404, 'Affectation introuvable.');
+    if (current.status !== 'CANCELLED') throw new HttpError(409, 'Annulez cette affectation avant de la supprimer.');
+    await connection.execute('UPDATE employee_contribution_assignments SET deleted_at=NOW(),deleted_by=? WHERE id=?', [request.user!.sub, assignmentId]);
+    await audit(connection, request, 'employee_contribution_assignment', assignmentId, 'contribution.assignment.deleted', { employeeId, cancelledAt: current.cancelled_at });
   });
   response.json({ success: true });
 }));
@@ -136,7 +162,7 @@ hrContributionRouter.put('/hr/employees/:employeeId/contributions', asyncHandler
     const employee = await lockEmployee(connection, request, employeeId);
     const [clock] = await connection.execute<RowDataPacket[]>("SELECT DATE_FORMAT(CURDATE(),'%Y-%m-%d') today,DATE_FORMAT(DATE_SUB(CURDATE(),INTERVAL 1 DAY),'%Y-%m-%d') yesterday");
     const today = String(clock[0]!.today), yesterday = String(clock[0]!.yesterday);
-    const [existing] = await connection.execute<RowDataPacket[]>('SELECT * FROM employee_contribution_assignments WHERE employee_profile_id=? AND (effective_end IS NULL OR effective_end>=CURDATE()) FOR UPDATE', [employeeId]);
+    const [existing] = await connection.execute<RowDataPacket[]>('SELECT * FROM employee_contribution_assignments WHERE employee_profile_id=? AND status=\'ACTIVE\' AND deleted_at IS NULL AND (effective_end IS NULL OR effective_end>=CURDATE()) FOR UPDATE', [employeeId]);
     const keep = new Set<string>();
     for (const item of wanted) {
       if (item.effectiveEnd && item.effectiveEnd < item.effectiveStart) throw new HttpError(400, 'Période d’affectation invalide.');

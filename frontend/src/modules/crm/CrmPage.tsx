@@ -1834,7 +1834,7 @@ export const CrmPage: React.FC = () => {
                   />
                 </label>
                 <label className="text-xs font-semibold">
-                  Budget XAF
+                  Budget FCFA
                   <input
                     type="number"
                     min="0"

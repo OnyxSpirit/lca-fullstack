@@ -3,7 +3,7 @@ import{useActivityConsolidatedQuery,useBudgetConsolidatedQuery,useCommercialCons
 import{Card,CardDescription,CardHeader,CardTitle}from'../../components/ui/Card';
 import{useAuthStore}from'../../stores/authStore';
 import type{ReportFilters}from'../../types/reports';
-const money=(v?:number)=>v==null?'—':`${new Intl.NumberFormat('fr-FR',{maximumFractionDigits:0}).format(v).replace(/[\u00a0\u202f]/g,'.')} XAF`,pct=(v?:number)=>v==null?'—':`${v.toLocaleString('fr-FR',{maximumFractionDigits:1})} %`;
+const money=(v?:number)=>v==null?'—':`${new Intl.NumberFormat('fr-FR',{maximumFractionDigits:0}).format(v)} FCFA`,pct=(v?:number)=>v==null?'—':`${v.toLocaleString('fr-FR',{maximumFractionDigits:1})} %`;
 const Item=({label,value}:{label:string;value:ReactNode})=><div className="rounded bg-slate-50 p-2"><p className="text-[11px] text-slate-500">{label}</p><p className="font-bold">{value??'—'}</p></div>;
 const Failure=({error}:{error:unknown})=>error?<p className="mt-3 rounded bg-red-50 p-3 text-sm text-red-700">{error instanceof Error?error.message:'Section indisponible'}</p>:null;
 const allowed=(can:(code:string)=>boolean,codes:string[])=>can('reporting.view')&&codes.every(can);

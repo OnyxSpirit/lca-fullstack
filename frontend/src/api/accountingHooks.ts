@@ -110,6 +110,12 @@ export const useJournals = (page = 1, pageSize = 10, search = "") =>
 export const useCreateJournal = () => useWrite("/accounting/journals");
 export const useUpdateJournal = (id: string) =>
   useWrite(`/accounting/journals/${id}`, "PATCH");
+export const useAccountingJournalHistory = (id: string) =>
+  useQuery({
+    queryKey: ["accounting", "journals", id, "history"],
+    queryFn: () => apiRequest<any[]>(`/accounting/journals/${id}/history`),
+    enabled: Boolean(id),
+  });
 export const useMappings = () =>
   useQuery({
     queryKey: ["accounting", "mappings"],
@@ -118,3 +124,9 @@ export const useMappings = () =>
 export const useCreateMapping = () => useWrite("/accounting/mappings");
 export const useUpdateMapping = (id: string) =>
   useWrite(`/accounting/mappings/${id}`, "PATCH");
+export const useAccountingMappingHistory = (id: string) =>
+  useQuery({
+    queryKey: ["accounting", "mappings", id, "history"],
+    queryFn: () => apiRequest<any[]>(`/accounting/mappings/${id}/history`),
+    enabled: Boolean(id),
+  });

@@ -1,3 +1,4 @@
+import {renderBankReconciliationPdf} from './bank-reconciliation-document.js';
 import {formatDocumentAmount} from './document-money.js';
 import {vehicleImageCollectionSql} from '../vehicles/vehicle-image-collection.js';
 import { vehicleDocumentStatusLabel } from '../../shared/business-labels.js';
@@ -219,6 +220,42 @@ officialDocumentRouter.get('/parts/inventory/pdf',asyncHandler(async(request,res
 
 officialDocumentRouter.get('/accounting/journals/:id/pdf',permit('accounting.journal.advanced.view'),asyncHandler(async(request,response)=>{const journalId=rid(request.params.id),from=String(request.query.from??'1900-01-01'),to=String(request.query.to??'2999-12-31'),a=agency(request),journal=await record('SELECT id,code,name FROM accounting_journals WHERE id=?',[journalId],'Journal introuvable'),rows=await query<RowDataPacket[]>(`SELECT e.accounting_date,e.entry_number,e.draft_reference,e.label entry_label,ac.number account_number,l.label,l.debit,l.credit FROM accounting_entries e JOIN accounting_entry_lines l ON l.entry_id=e.id JOIN accounting_accounts ac ON ac.id=l.account_id WHERE e.journal_id=? AND e.agency_id=? AND e.status IN('POSTED','REVERSED') AND e.accounting_date BETWEEN ? AND ? ORDER BY e.accounting_date,e.id,l.line_order`,[journalId,a,from,to]),columns:OfficialColumn[]=[{label:'Date',key:'accounting_date',width:55},{label:'Pièce',key:'entry_number',width:70},{label:'Compte',key:'account_number',width:62},{label:'Libellé',key:'label',width:194},{label:'Débit',key:'debit',width:65,align:'right'},{label:'Crédit',key:'credit',width:65,align:'right'}];send(response,await renderOfficialRecord({identity:await identity(request),title:'JOURNAL COMPTABLE',reference:`${journal.code} — ${journal.name}`,fields:[{label:'Période',value:`${from} au ${to}`},{label:'Nombre de lignes',value:rows.length}],columns,rows}),`journal-${journal.code}.pdf`)}));
 
-officialDocumentRouter.get('/accounting/entries/:id/pdf',permit('accounting.entry.view'),asyncHandler(async(request,response)=>{const id=rid(request.params.id),entry:any=await accountingEntries.detail(request,id),archived=await historicalBusinessPdf(`accounting-entry:${id}:posted:v1`);if(archived)return send(response,archived,`piece-comptable-${entry.entry_number??entry.id}.pdf`);const columns:OfficialColumn[]=[{label:'N°',key:'lineOrder',width:30},{label:'Compte',key:'accountNumber',width:80},{label:'Intitulé',key:'accountLabel',width:125},{label:'Libellé',key:'label',width:146},{label:'Débit',key:'debit',width:65,align:'right'},{label:'Crédit',key:'credit',width:65,align:'right'}];send(response,await renderOfficialRecord({identity:await identity(request),title:'PIÈCE COMPTABLE',reference:entry.entry_number??entry.draft_reference,fields:[{label:'Journal',value:`${entry.journalCode} — ${entry.journalName}`},{label:'Exercice',value:entry.fiscalYearCode},{label:'Période',value:entry.periodName},{label:'Date comptable',value:entry.accounting_date},{label:'Libellé',value:entry.label},{label:'Référence externe',value:entry.external_reference},{label:'Statut',value:entry.status}],columns,rows:entry.lines,signatureLabels:['Préparé par','Validé par']}),`piece-comptable-${entry.entry_number??entry.id}.pdf`)}));
+officialDocumentRouter.get('/accounting/entries/:id/pdf',permit('accounting.entry.view'),asyncHandler(async(request,response)=>{
+  const id=rid(request.params.id),entry:any=await accountingEntries.detail(request,id);
+  const archived=await historicalBusinessPdf(`accounting-entry:${id}:posted:v1`);
+  if(archived)return send(response,archived,`piece-comptable-${entry.entry_number??entry.id}.pdf`);
+  const amount=(value:unknown)=>formatDocumentAmount(value,String(entry.currency_code??'XAF'));
+  const debit=entry.lines.reduce((sum:number,line:any)=>sum+Number(line.debit),0);
+  const credit=entry.lines.reduce((sum:number,line:any)=>sum+Number(line.credit),0);
+  const columns:OfficialColumn[]=[
+    {label:'N°',key:'lineOrder',width:30},
+    {label:'Compte',key:'accountNumber',width:80},
+    {label:'Intitulé',key:'accountLabel',width:125},
+    {label:'Libellé',key:'label',width:146},
+    {label:'Débit',key:'debit',width:65,align:'right',formatted:true},
+    {label:'Crédit',key:'credit',width:65,align:'right',formatted:true},
+  ];
+  const fields:OfficialField[]=[
+    {label:'Journal',value:`${entry.journalCode} — ${entry.journalName}`},
+    {label:'Exercice',value:entry.fiscalYearCode},
+    {label:'Période',value:entry.periodName},
+    {label:'Date comptable',value:documentDate(entry.accounting_date),formatted:true},
+    {label:'Libellé',value:entry.label},
+    {label:'Référence externe',value:entry.external_reference},
+    {label:'Statut',value:entry.status},
+    {label:'Créée par',value:entry.created_by?`Utilisateur n° ${entry.created_by}`:'Non renseigné'},
+    {label:'Créée le',value:entry.created_at?documentDate(entry.created_at):'Non renseigné',formatted:true},
+    {label:'Validée par',value:entry.validated_by?`Utilisateur n° ${entry.validated_by}`:'Non renseigné'},
+    {label:'Validée le',value:entry.validated_at?documentDate(entry.validated_at):'Non renseigné',formatted:true},
+    {label:'Comptabilisée par',value:entry.posted_by?`Utilisateur n° ${entry.posted_by}`:'Non renseigné'},
+    {label:'Comptabilisée le',value:entry.posted_at?documentDate(entry.posted_at):'Non renseigné',formatted:true},
+    ...(entry.source_type&&entry.source_type!=='MANUAL'?[{label:'Source automatique',value:entry.source_key??entry.source_type,formatted:true}]:[]),
+    {label:'Total des débits',value:amount(debit),formatted:true},
+    {label:'Total des crédits',value:amount(credit),formatted:true},
+    {label:'Écart comptable',value:amount(Math.abs(debit-credit)),formatted:true},
+  ];
+  const rows=entry.lines.map((line:any)=>({...line,debit:amount(line.debit),credit:amount(line.credit)}));
+  send(response,await renderOfficialRecord({identity:await identity(request),title:'PIÈCE COMPTABLE',reference:entry.entry_number??entry.draft_reference,fields,columns,rows,wrapRows:true,signatureLabels:['Préparé par','Validé par']}),`piece-comptable-${entry.entry_number??entry.id}.pdf`);
+}));
 
-officialDocumentRouter.get('/treasury/bank-statements/:id/pdf',permit('treasury.reconciliation.export'),asyncHandler(async(request,response)=>{const id=rid(request.params.id),statement:any=await bankReconciliation.detail(request,id),archived=await historicalBusinessPdf(`bank-statement:${id}:validated:v1`);if(archived)return send(response,archived,`rapprochement-${statement.id}.pdf`);const columns:OfficialColumn[]=[{label:'N°',key:'line_number',width:30},{label:'Date',key:'operation_date',width:55},{label:'Libellé',key:'description',width:180},{label:'Référence',key:'bank_reference',width:85},{label:'Montant',key:'signed_amount',width:70,align:'right'},{label:'Rapprochement',key:'reconciliation_status',width:91}];const rows=statement.lines.map((line:any)=>({...line,reconciliation_status:line.reconciliation_id?'Rapprochée':'Non rapprochée'}));send(response,await renderOfficialRecord({identity:await identity(request),title:'ÉTAT DE RAPPROCHEMENT BANCAIRE',reference:`RELEVÉ N° ${statement.id}`,fields:[{label:'Banque',value:statement.bank_name},{label:'Compte',value:statement.account_name??statement.account_id},{label:'Période',value:`${statement.period_start} au ${statement.period_end}`},{label:'Devise',value:statement.currency_code},{label:'Solde initial',value:statement.opening_balance},{label:'Solde final',value:statement.closing_balance},{label:'Total crédits',value:statement.total_credits},{label:'Total débits',value:statement.total_debits},{label:'Statut',value:statement.status}],columns,rows,signatureLabels:['Comptable','Responsable financier']}),`rapprochement-${statement.id}.pdf`)}));
+officialDocumentRouter.get('/treasury/bank-statements/:id/pdf',permit('treasury.reconciliation.export'),asyncHandler(async(request,response)=>{const id=rid(request.params.id);await bankReconciliation.detail(request,id);send(response,await renderBankReconciliationPdf(id),`rapprochement-${id}.pdf`)}));

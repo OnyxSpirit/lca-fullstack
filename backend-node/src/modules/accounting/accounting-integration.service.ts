@@ -2,6 +2,7 @@ import type {Request} from 'express';
 import type {PoolConnection,RowDataPacket} from 'mysql2/promise';
 import {pool,query,transactionWithDeadlockRetry} from '../../config/database.js';
 import {HttpError} from '../../shared/http-error.js';
+import {writeAudit} from '../activity/audit-writer.js';
 import {cents} from './accounting-entry.service.js';
 import {pageMeta,paged,standardPageRequest} from '../../shared/pagination.js';
 
@@ -9,11 +10,28 @@ const eventLabels:Record<string,string>={INVOICE_ISSUED:'Facture client émise',
 const scope=(r:Request,alias='e')=>{const p=r.rbac?.permissions.get('accounting.integration.view'),a=String(r.agencyRbac?.activeAgencyId??r.user?.agencyId??'');return{sql:`${alias}.agency_id=?`,params:[a]}};
 const message=(e:unknown)=>e instanceof Error?e.message.slice(0,1000):'Erreur comptable non reconnue';
 const amount=(value:unknown)=>{const n=cents(value);return`${n/100n}.${String(n%100n).padStart(2,'0')}`};
+async function sourceThirdParty(c:PoolConnection,e:RowDataPacket){
+ const source=String(e.source_type),sourceId=String(e.source_id),agencyId=String(e.agency_id);
+ let rows:RowDataPacket[],type:'CUSTOMER'|'SUPPLIER';
+ if(source==='INVOICE'||source==='PAYMENT'||source==='CREDIT_NOTE'||source==='PAYMENT_REFUND'){
+  type='CUSTOMER';
+  const from=source==='INVOICE'?'invoices i':source==='PAYMENT'?'payments p JOIN invoices i ON i.id=p.invoice_id':source==='CREDIT_NOTE'?'credit_notes n JOIN invoices i ON i.id=n.invoice_id':'payment_refunds pr JOIN invoices i ON i.id=pr.invoice_id';
+  const sourceAlias=source==='INVOICE'?'i':source==='PAYMENT'?'p':source==='CREDIT_NOTE'?'n':'pr';
+  [rows]=await c.execute<RowDataPacket[]>(`SELECT customer.id,COALESCE(NULLIF(customer.company_name,''),TRIM(CONCAT_WS(' ',customer.first_name,customer.last_name))) name FROM ${from} JOIN customers customer ON customer.id=i.customer_id WHERE ${sourceAlias}.id=? AND i.agency_id=?`,[sourceId,agencyId]);
+ }else if(source==='SUPPLIER_INVOICE'||source==='SUPPLIER_CREDIT'){
+  type='SUPPLIER';
+  const table=source==='SUPPLIER_INVOICE'?'supplier_invoices':'supplier_credit_notes';
+  [rows]=await c.execute<RowDataPacket[]>(`SELECT supplier.id,supplier.name FROM ${table} source JOIN suppliers supplier ON supplier.id=source.supplier_id WHERE source.id=? AND source.agency_id=?`,[sourceId,agencyId]);
+ }else return null;
+ if(!rows[0])throw new HttpError(409,'Le tiers de l’opération source est introuvable dans cette agence');
+ return{type,id:String(rows[0].id),name:String(rows[0].name)};
+}
+
 
 export async function discover(runner:Pick<PoolConnection,'execute'>=pool){
  const statements=[
   `INSERT IGNORE INTO accounting_integration_events(source_type,source_id,event_type,source_key,agency_id,event_date,currency_code,reference,label,payload,created_by)
-   SELECT 'INVOICE',i.id,'INVOICE_ISSUED',CONCAT('INVOICE_ISSUED:',i.id),i.agency_id,i.issue_date,i.currency_code,i.invoice_number,CONCAT('Facture client ',i.invoice_number),JSON_OBJECT('total',i.total,'subtotal',i.subtotal,'tax',i.tax_total),i.created_by FROM invoices i WHERE i.status IN('issued','partially_paid','paid','overdue') AND i.created_at>=(SELECT started_at FROM accounting_automation_control WHERE id=1 AND enabled=TRUE)`,
+   SELECT 'INVOICE',i.id,'INVOICE_ISSUED',CONCAT('INVOICE_ISSUED:',i.id),i.agency_id,i.issue_date,i.currency_code,i.invoice_number,CONCAT('Facture client ',i.invoice_number),JSON_OBJECT('total',i.total,'subtotal',i.subtotal-COALESCE(i.discount_total,0),'tax',i.tax_total,'discount',COALESCE(i.discount_total,0)),i.created_by FROM invoices i WHERE i.status IN('issued','partially_paid','paid','overdue') AND i.created_at>=(SELECT started_at FROM accounting_automation_control WHERE id=1 AND enabled=TRUE)`,
   `INSERT IGNORE INTO accounting_integration_events(source_type,source_id,event_type,source_key,agency_id,event_date,currency_code,reference,label,payload,created_by)
    SELECT 'PAYMENT',p.id,'PAYMENT_CONFIRMED',CONCAT('PAYMENT_CONFIRMED:',p.id),i.agency_id,DATE(p.payment_date),i.currency_code,p.payment_number,CONCAT('Encaissement ',p.payment_number),JSON_OBJECT('amount',p.amount,'treasuryAccountId',tm.account_id),p.received_by FROM payments p JOIN invoices i ON i.id=p.invoice_id JOIN treasury_movements tm ON tm.source_type='PAYMENT' AND tm.source_id=CAST(p.id AS CHAR) COLLATE utf8mb4_unicode_ci AND tm.event_type='CONFIRMED' AND tm.status='POSTED' WHERE p.status='confirmed' AND NOT EXISTS(SELECT 1 FROM payment_cancellations pc WHERE pc.payment_id=p.id) AND p.created_at>=(SELECT started_at FROM accounting_automation_control WHERE id=1 AND enabled=TRUE)`,
   `INSERT IGNORE INTO accounting_integration_events(source_type,source_id,event_type,source_key,agency_id,event_date,currency_code,reference,label,payload,created_by)
@@ -68,7 +86,7 @@ async function processPaymentCancellation(c:PoolConnection,e:RowDataPacket,event
  const[periods]=await c.execute<RowDataPacket[]>("SELECT p.*,y.code year_code FROM accounting_periods p JOIN accounting_fiscal_years y ON y.id=p.fiscal_year_id WHERE ? BETWEEN p.start_date AND p.end_date AND p.status='OPEN' AND y.status='OPEN' ORDER BY p.start_date LIMIT 1 FOR UPDATE",[e.event_date]),period=periods[0];
  if(!period)throw new HttpError(409,"Aucune période comptable ouverte ne couvre la date d'annulation");
  const creator=String(actorId??e.created_by??'');if(!creator)throw new HttpError(409,"Aucun acteur ne peut être associé à la contrepassation");
- const[result]=await c.execute<any>("INSERT INTO accounting_entries(journal_id,fiscal_year_id,period_id,agency_id,draft_reference,label,accounting_date,currency_code,status,external_reference,source_type,source_id,source_key,reversal_of_id,reversal_reason,created_by,validated_by,posted_by,validated_at,posted_at) VALUES(?,?,?,?,?,?,?,?,'POSTED',?,?,?,?,?,?,?,?,?,NOW(),NOW())",[original.journal_id,period.fiscal_year_id,period.id,e.agency_id,e.reference,e.label,e.event_date,e.currency_code,e.reference,e.source_type,e.source_id,e.source_key,original.id,e.label,creator,creator,creator]),entryId=String(result.insertId);
+ const[result]=await c.execute<any>("INSERT INTO accounting_entries(journal_id,fiscal_year_id,period_id,agency_id,draft_reference,label,accounting_date,currency_code,status,external_reference,source_type,source_id,source_key,third_party_type,third_party_id,third_party_name,reversal_of_id,reversal_reason,created_by,validated_by,posted_by,validated_at,posted_at) VALUES(?,?,?,?,?,?,?,?,'POSTED',?,?,?,?,?,?,?,?,?,?,?,?,NOW(),NOW())",[original.journal_id,period.fiscal_year_id,period.id,e.agency_id,e.reference,e.label,e.event_date,e.currency_code,e.reference,e.source_type,e.source_id,e.source_key,original.third_party_type,original.third_party_id,original.third_party_name,original.id,e.label,creator,creator,creator]),entryId=String(result.insertId);
  await c.execute("INSERT INTO accounting_entry_lines(entry_id,line_order,account_id,agency_id,label,debit,credit,currency_code) SELECT ?,line_order,account_id,agency_id,CONCAT('Contrepassation — ',label),credit,debit,currency_code FROM accounting_entry_lines WHERE entry_id=?",[entryId,original.id]);
  await c.execute('INSERT INTO accounting_sequences(journal_id,fiscal_year_id,last_number) VALUES(?,?,0) ON DUPLICATE KEY UPDATE last_number=last_number',[original.journal_id,period.fiscal_year_id]);const[seq]=await c.execute<RowDataPacket[]>('SELECT last_number FROM accounting_sequences WHERE journal_id=? AND fiscal_year_id=? FOR UPDATE',[original.journal_id,period.fiscal_year_id]),next=Number(seq[0]!.last_number)+1,number=`${original.journal_code}-${period.year_code}-${String(next).padStart(6,'0')}`;await c.execute('UPDATE accounting_sequences SET last_number=? WHERE journal_id=? AND fiscal_year_id=?',[next,original.journal_id,period.fiscal_year_id]);await c.execute('UPDATE accounting_entries SET entry_number=? WHERE id=?',[number,entryId]);
  await c.execute("UPDATE accounting_entries SET status='REVERSED',reversed_by_id=?,reversal_reason=?,version=version+1 WHERE id=?",[entryId,e.label,original.id]);
@@ -86,25 +104,99 @@ export async function processEvent(eventId:string,actorId?:string){return transa
   const scheme=schemes[0],competitor=schemes[1];if(!scheme)throw new HttpError(409,'Aucun schéma comptable actif ne couvre cet événement');if(competitor&&String(scheme.agency_id??'')===String(competitor.agency_id??'')&&scheme.effective_from===competitor.effective_from)throw new HttpError(409,'Plusieurs schémas comptables concurrents couvrent cet événement');
   const[definitions]=await c.execute<RowDataPacket[]>('SELECT * FROM accounting_scheme_lines WHERE scheme_id=? ORDER BY line_order FOR UPDATE',[scheme.id]);if(definitions.length<2)throw new HttpError(409,'Le schéma comptable doit comporter au moins deux lignes');
   const payload=typeof e.payload==='string'?JSON.parse(e.payload):e.payload,lines=[] as any[];let debit=0n,credit=0n;
+  if(e.event_type==='INVOICE_ISSUED'){
+   const[invoices]=await c.execute<RowDataPacket[]>('SELECT subtotal,discount_total,tax_total,total FROM invoices WHERE id=? AND agency_id=?',[e.source_id,e.agency_id]);
+   if(!invoices[0])throw new HttpError(409,'La facture source est introuvable dans cette agence');
+   const invoice=invoices[0],net=cents(invoice.subtotal)-cents(invoice.discount_total??0);
+   if(net<0n)throw new HttpError(409,'La remise dépasse le montant hors taxe de la facture');
+   payload.subtotal=`${net/100n}.${String(net%100n).padStart(2,'0')}`;
+   payload.total=invoice.total;payload.tax=invoice.tax_total;
+  }
   for(const d of definitions){const raw=payload[String(d.amount_component).toLowerCase()];if(raw==null)throw new HttpError(409,`Le montant ${d.amount_component} est absent de l’événement`);const value=cents(raw);if(value===0n)continue;const accountId=await accountFor(c,d,payload,e.event_date);if(d.side==='DEBIT')debit+=value;else credit+=value;lines.push({...d,accountId,value:amount(raw)})}
   if(lines.length<2||debit!==credit||debit===0n)throw new HttpError(409,'Le schéma produit une écriture déséquilibrée ou vide');
   const[periods]=await c.execute<RowDataPacket[]>(`SELECT p.*,y.code year_code FROM accounting_periods p JOIN accounting_fiscal_years y ON y.id=p.fiscal_year_id WHERE ? BETWEEN p.start_date AND p.end_date AND p.status='OPEN' AND y.status='OPEN' ORDER BY p.start_date LIMIT 1 FOR UPDATE`,[e.event_date]),period=periods[0];if(!period)throw new HttpError(409,'Aucune période comptable ouverte ne couvre la date de l’événement');
   const ids=[...new Set(lines.map(x=>x.accountId))],[accounts]=await c.query<RowDataPacket[]>(`SELECT id,is_active,is_postable FROM accounting_accounts WHERE id IN(${ids.map(()=>'?').join(',')}) FOR UPDATE`,ids);if(accounts.length!==ids.length||accounts.some(x=>!x.is_active||!x.is_postable))throw new HttpError(409,'Le schéma utilise un compte inactif ou non imputable');
   const creator=String(actorId??e.created_by??'');if(!creator)throw new HttpError(409,'Aucun acteur ne peut être associé à l’écriture automatique');
-  let entryId:string;try{const[result]=await c.execute<any>("INSERT INTO accounting_entries(journal_id,fiscal_year_id,period_id,agency_id,draft_reference,label,accounting_date,currency_code,status,external_reference,source_type,source_id,source_key,created_by,validated_by,posted_by,validated_at,posted_at) VALUES(?,?,?,?,?,?,?,?,'POSTED',?,?,?,?,?,?,?,NOW(),NOW())",[scheme.journal_id,period.fiscal_year_id,period.id,e.agency_id,e.reference,e.label,e.event_date,e.currency_code,e.reference,e.source_type,e.source_id,e.source_key,creator,creator,creator]);entryId=String(result.insertId)}catch(error:any){if(error?.code!=='ER_DUP_ENTRY')throw error;const[existing]=await c.execute<RowDataPacket[]>('SELECT id FROM accounting_entries WHERE source_key=?',[e.source_key]);if(!existing[0])throw error;entryId=String(existing[0].id);await c.execute("UPDATE accounting_integration_events SET status='POSTED',accounting_entry_id=?,processed_at=NOW(),last_error=NULL WHERE id=?",[entryId,eventId]);await c.execute("INSERT INTO accounting_integration_attempts(event_id,attempt_number,status,message,accounting_entry_id,actor_id) VALUES(?,?,'DUPLICATE','Écriture existante retrouvée',?,?)",[eventId,attempt,entryId,actorId??null]);return{id:eventId,status:'POSTED',entryId,duplicate:true}}
+  const thirdParty=await sourceThirdParty(c,e);
+  let entryId:string;try{const[result]=await c.execute<any>("INSERT INTO accounting_entries(journal_id,fiscal_year_id,period_id,agency_id,draft_reference,label,accounting_date,currency_code,status,external_reference,source_type,source_id,source_key,third_party_type,third_party_id,third_party_name,created_by,validated_by,posted_by,validated_at,posted_at) VALUES(?,?,?,?,?,?,?,?,'POSTED',?,?,?,?,?,?,?,?,?,?,NOW(),NOW())",[scheme.journal_id,period.fiscal_year_id,period.id,e.agency_id,e.reference,e.label,e.event_date,e.currency_code,e.reference,e.source_type,e.source_id,e.source_key,thirdParty?.type??null,thirdParty?.id??null,thirdParty?.name??null,creator,creator,creator]);entryId=String(result.insertId)}catch(error:any){if(error?.code!=='ER_DUP_ENTRY')throw error;const[existing]=await c.execute<RowDataPacket[]>('SELECT id FROM accounting_entries WHERE source_key=?',[e.source_key]);if(!existing[0])throw error;entryId=String(existing[0].id);await c.execute("UPDATE accounting_integration_events SET status='POSTED',accounting_entry_id=?,processed_at=NOW(),last_error=NULL WHERE id=?",[entryId,eventId]);await c.execute("INSERT INTO accounting_integration_attempts(event_id,attempt_number,status,message,accounting_entry_id,actor_id) VALUES(?,?,'DUPLICATE','Écriture existante retrouvée',?,?)",[eventId,attempt,entryId,actorId??null]);return{id:eventId,status:'POSTED',entryId,duplicate:true}}
   for(let i=0;i<lines.length;i++){const x=lines[i];await c.execute("INSERT INTO accounting_entry_lines(entry_id,line_order,account_id,agency_id,label,debit,credit,currency_code) VALUES(?,?,?,?,?,?,?,?)",[entryId,i+1,x.accountId,e.agency_id,x.label,x.side==='DEBIT'?x.value:'0.00',x.side==='CREDIT'?x.value:'0.00',e.currency_code])}
   await c.execute('INSERT INTO accounting_sequences(journal_id,fiscal_year_id,last_number) VALUES(?,?,0) ON DUPLICATE KEY UPDATE last_number=last_number',[scheme.journal_id,period.fiscal_year_id]);const[seq]=await c.execute<RowDataPacket[]>('SELECT last_number FROM accounting_sequences WHERE journal_id=? AND fiscal_year_id=? FOR UPDATE',[scheme.journal_id,period.fiscal_year_id]),next=Number(seq[0]!.last_number)+1,number=`${scheme.journal_code}-${period.year_code}-${String(next).padStart(6,'0')}`;await c.execute('UPDATE accounting_sequences SET last_number=? WHERE journal_id=? AND fiscal_year_id=?',[next,scheme.journal_id,period.fiscal_year_id]);await c.execute('UPDATE accounting_entries SET entry_number=? WHERE id=?',[number,entryId]);
   await c.execute("UPDATE accounting_integration_events SET status='POSTED',accounting_entry_id=?,processed_at=NOW(),last_error=NULL WHERE id=?",[entryId,eventId]);await c.execute("INSERT INTO accounting_integration_attempts(event_id,attempt_number,status,message,accounting_entry_id,actor_id) VALUES(?,?,'POSTED',?,?,?)",[eventId,attempt,`Écriture ${number} comptabilisée`,entryId,actorId??null]);await c.execute("INSERT INTO audit_logs(user_id,agency_id,concession_id,context_mode,module,entity_type,entity_id,action,new_values) SELECT ?,a.id,a.concession_id,'EXPLICIT','accounting','accounting_integration_event',?,'POST',JSON_OBJECT('entryId',?,'sourceKey',?) FROM agencies a WHERE a.id=?",[creator,eventId,entryId,e.source_key,e.agency_id]);return{id:eventId,status:'POSTED',entryId,entryNumber:number,duplicate:false};
- }catch(error){const text=message(error),regularize=/schéma|liaison|compte|période|montant|acteur/i.test(text),status=regularize?'REGULARIZE':'FAILED';await c.execute('UPDATE accounting_integration_events SET status=?,last_error=?,next_attempt_at=NULL WHERE id=?',[status,text,eventId]);await c.execute('INSERT INTO accounting_integration_attempts(event_id,attempt_number,status,message,actor_id) VALUES(?,?,?,?,?)',[eventId,attempt,status,text,actorId??null]);return{id:eventId,status,error:text}}
+ }catch(error){const text=message(error),regularize=/schéma|liaison|compte|période|montant|acteur|tiers/i.test(text),status=regularize?'REGULARIZE':'FAILED';await c.execute('UPDATE accounting_integration_events SET status=?,last_error=?,next_attempt_at=NULL WHERE id=?',[status,text,eventId]);await c.execute('INSERT INTO accounting_integration_attempts(event_id,attempt_number,status,message,actor_id) VALUES(?,?,?,?,?)',[eventId,attempt,status,text,actorId??null]);return{id:eventId,status,error:text}}
  })}
 
 export async function processPending(limit=20){await discover();const rows=await query<RowDataPacket[]>("SELECT id FROM accounting_integration_events WHERE status='PENDING' OR(status='FAILED' AND next_attempt_at<=NOW()) ORDER BY id LIMIT ?",[limit]);for(const row of rows)await processEvent(String(row.id));return rows.length}
 export async function listEvents(r:Request){const s=scope(r),requested=standardPageRequest(r.query as Record<string,unknown>),where=[s.sql],params:any[]=[...s.params];if(r.query.status){where.push('e.status=?');params.push(String(r.query.status))}if(r.query.eventType){where.push('e.event_type=?');params.push(String(r.query.eventType))}if(r.query.search){where.push('(e.reference LIKE ? OR e.label LIKE ? OR e.source_key LIKE ?)');params.push(...Array(3).fill(`%${String(r.query.search).slice(0,100)}%`))}const from=`FROM accounting_integration_events e JOIN agencies a ON a.id=e.agency_id WHERE ${where.join(' AND ')}`,[count]=await query<RowDataPacket[]>(`SELECT COUNT(*) total ${from}`,params),meta=pageMeta(count?.total,requested),items=await query<RowDataPacket[]>(`SELECT e.id,e.source_type sourceType,e.source_id sourceId,e.event_type eventType,e.reference,e.label,e.event_date eventDate,e.status,e.attempts,e.last_error lastError,e.accounting_entry_id entryId,e.updated_at updatedAt,a.name agencyName ${from} ORDER BY e.id DESC LIMIT ? OFFSET ?`,[...params,meta.pageSize,meta.offset]);return paged(items,count?.total,meta)}
-export async function retry(r:Request,id:string){const rows=await query<RowDataPacket[]>('SELECT agency_id,status FROM accounting_integration_events WHERE id=?',[id]);if(!rows[0])throw new HttpError(404,'Événement comptable introuvable');if(!['FAILED','REGULARIZE','PENDING'].includes(rows[0].status))throw new HttpError(409,'Seul un traitement en attente ou en erreur peut être relancé');return processEvent(id,r.user!.sub)}
+export async function retry(r:Request,id:string){const agencyId=String(r.agencyRbac?.activeAgencyId??'');const rows=await query<RowDataPacket[]>('SELECT agency_id,status FROM accounting_integration_events WHERE id=? AND agency_id=?',[id,agencyId]);if(!rows[0])throw new HttpError(404,'Événement comptable introuvable dans cette agence');if(!['FAILED','REGULARIZE','PENDING'].includes(rows[0].status))throw new HttpError(409,'Seul un traitement en attente ou en erreur peut être relancé');return processEvent(id,r.user!.sub)}
 
-export async function listSchemes(r:Request){const requested=standardPageRequest(r.query as Record<string,unknown>),agencyId=String(r.agencyRbac?.activeAgencyId??r.user?.agencyId??''),search=String(r.query.search??'').trim().slice(0,100),status=String(r.query.status??'').trim(),where=['(s.agency_id IS NULL OR s.agency_id=?)'],params:any[]=[agencyId];if(search){where.push('(s.name LIKE ? OR s.domain_code LIKE ? OR s.event_type LIKE ?)');params.push(...Array(3).fill(`%${search}%`))}if(status){where.push('s.status=?');params.push(status)}const from=`FROM accounting_schemes s JOIN accounting_journals j ON j.id=s.journal_id LEFT JOIN agencies a ON a.id=s.agency_id WHERE ${where.join(' AND ')}`,[count]=await query<RowDataPacket[]>(`SELECT COUNT(*) total ${from}`,params),meta=pageMeta(count?.total,requested),items=await query<RowDataPacket[]>(`SELECT s.id,s.domain_code domainCode,s.event_type eventType,s.name,s.agency_id agencyId,a.name agencyName,s.effective_from effectiveFrom,s.effective_to effectiveTo,s.status,s.version,j.id journalId,j.code journalCode,j.name journalName,(SELECT COUNT(*) FROM accounting_scheme_lines l WHERE l.scheme_id=s.id) lineCount ${from} ORDER BY s.event_type,s.effective_from DESC,s.id DESC LIMIT ? OFFSET ?`,[...params,meta.pageSize,meta.offset]);return paged(items,count?.total,meta)}
-export async function saveScheme(r:Request,b:any){if(!eventLabels[String(b.eventType)])throw new HttpError(400,'Type d’événement comptable inconnu');if(!Array.isArray(b.lines)||b.lines.length<2)throw new HttpError(400,'Le schéma doit comporter au moins deux lignes');const operational=String(b.eventType).startsWith('OPERATIONAL_'),activeAgencyId=String(r.agencyRbac?.activeAgencyId??'');if(operational&&(!activeAgencyId||b.agencyId&&String(b.agencyId)!==activeAgencyId))throw new HttpError(403,'Schéma comptable opérationnel hors agence active');const agencyId=operational?activeAgencyId:b.agencyId?String(b.agencyId):null;return transactionWithDeadlockRetry(async c=>{const[result]=await c.execute<any>('INSERT INTO accounting_schemes(domain_code,event_type,name,journal_id,agency_id,effective_from,effective_to,status,created_by) VALUES(?,?,?,?,?,?,?,\'ACTIVE\',?)',[String(b.domainCode),String(b.eventType),String(b.name).trim(),String(b.journalId),agencyId,String(b.effectiveFrom),b.effectiveTo||null,r.user!.sub]);for(let i=0;i<b.lines.length;i++){const x=b.lines[i];await c.execute('INSERT INTO accounting_scheme_lines(scheme_id,line_order,side,amount_component,account_source,account_id,label) VALUES(?,?,?,?,?,?,?)',[result.insertId,i+1,x.side,x.amountComponent,x.accountSource??'FIXED',x.accountId||null,String(x.label)])}return{id:String(result.insertId)}})}
-export async function toggleScheme(id:string,active:boolean,userId:string){await pool.execute("UPDATE accounting_schemes SET status=?,version=version+1,updated_by=? WHERE id=?",[active?'ACTIVE':'INACTIVE',userId,id]);return{success:true}}
+export async function listSchemes(r:Request){
+ const requested=standardPageRequest(r.query as Record<string,unknown>),agencyId=String(r.agencyRbac?.activeAgencyId??r.user?.agencyId??''),search=String(r.query.search??'').trim().slice(0,100),status=String(r.query.status??'').trim();
+ const where=['(s.agency_id IS NULL OR s.agency_id=?)'],params:any[]=[agencyId];
+ if(search){where.push('(s.code LIKE ? OR s.name LIKE ? OR s.domain_code LIKE ? OR s.event_type LIKE ?)');params.push(...Array(4).fill(`%${search}%`))}
+ if(status){where.push('s.status=?');params.push(status)}
+ const from=`FROM accounting_schemes s JOIN accounting_journals j ON j.id=s.journal_id LEFT JOIN agencies a ON a.id=s.agency_id WHERE ${where.join(' AND ')}`;
+ const[count]=await query<RowDataPacket[]>(`SELECT COUNT(*) total ${from}`,params),meta=pageMeta(count?.total,requested);
+ const items=await query<RowDataPacket[]>(`SELECT s.id,s.code,s.domain_code domainCode,s.event_type eventType,s.name,s.agency_id agencyId,a.name agencyName,s.effective_from effectiveFrom,s.effective_to effectiveTo,s.status,s.version,j.id journalId,j.code journalCode,j.name journalName,(SELECT COUNT(*) FROM accounting_scheme_lines l WHERE l.scheme_id=s.id) lineCount ${from} ORDER BY s.event_type,s.effective_from DESC,s.id DESC LIMIT ? OFFSET ?`,[...params,meta.pageSize,meta.offset]);
+ return paged(items,count?.total,meta);
+}
+const auditScheme=(c:PoolConnection,r:Request,id:string,agencyId:string|null,action:string,oldValues?:unknown,newValues?:unknown)=>writeAudit(c,r,{module:'accounting',entityType:'accounting_scheme',entityId:id,action,oldValues,newValues,context:agencyId?{mode:'EXPLICIT',agencyId}:{mode:'GLOBAL',note:'Schéma comptable central'}});
+const schemeDate=(raw:unknown,label:string)=>{const value=String(raw??'');if(!/^\d{4}-\d{2}-\d{2}$/.test(value)||Number.isNaN(Date.parse(`${value}T00:00:00Z`)))throw new HttpError(400,`${label} invalide`);return value};
+const storedDate=(raw:unknown)=>raw instanceof Date?raw.toISOString().slice(0,10):String(raw).slice(0,10);
+async function assertNoSchemeOverlap(c:PoolConnection,eventType:string,agencyId:string|null,from:string,to:string|null,exceptId:string|null=null){
+ const[rows]=await c.execute<RowDataPacket[]>(`SELECT id,code,name FROM accounting_schemes WHERE event_type=? AND agency_id <=> ? AND status='ACTIVE' AND effective_from<=COALESCE(?,'9999-12-31') AND COALESCE(effective_to,'9999-12-31')>=? AND (? IS NULL OR id<>?) LIMIT 1 FOR UPDATE`,[eventType,agencyId,to,from,exceptId,exceptId]);
+ if(rows[0])throw new HttpError(409,`Chevauchement avec le schéma actif ${String(rows[0].code??rows[0].name)}`);
+}
+export async function schemeDetail(r:Request,id:string){
+ const agencyId=String(r.agencyRbac?.activeAgencyId??'');
+ const[rows]=await pool.execute<RowDataPacket[]>(`SELECT s.*,j.code journalCode,j.name journalName,a.name agencyName FROM accounting_schemes s JOIN accounting_journals j ON j.id=s.journal_id LEFT JOIN agencies a ON a.id=s.agency_id WHERE s.id=? AND (s.agency_id=? OR s.agency_id IS NULL)`,[id,agencyId]);
+ const scheme=rows[0];if(!scheme)throw new HttpError(404,'Schéma comptable introuvable');
+ const[lines]=await pool.execute<RowDataPacket[]>(`SELECT l.line_order lineOrder,l.side,l.amount_component amountComponent,l.account_source accountSource,l.label,a.number accountNumber,a.label accountLabel FROM accounting_scheme_lines l LEFT JOIN accounting_accounts a ON a.id=l.account_id WHERE l.scheme_id=? ORDER BY l.line_order`,[id]);
+ return{...scheme,lines};
+}
+export async function schemeHistory(r:Request,id:string){
+ await schemeDetail(r,id);
+ const[rows]=await pool.execute<RowDataPacket[]>(`SELECT a.id,a.action,a.old_values oldValues,a.new_values newValues,a.created_at createdAt,a.user_id userId,u.first_name firstName,u.last_name lastName FROM audit_logs a LEFT JOIN users u ON u.id=a.user_id WHERE a.module='accounting' AND a.entity_type='accounting_scheme' AND a.entity_id=? ORDER BY a.id DESC LIMIT 100`,[id]);
+ return rows;
+}
+export async function saveScheme(r:Request,b:any){
+ if(!eventLabels[String(b.eventType)])throw new HttpError(400,'Type d’événement comptable inconnu');
+ if(!Array.isArray(b.lines)||b.lines.length<2)throw new HttpError(400,'Le schéma doit comporter au moins deux lignes');
+ const code=String(b.code??'').trim().toUpperCase(),name=String(b.name??'').trim(),domain=String(b.domainCode??'').trim().toUpperCase();
+ if(!/^[A-Z0-9][A-Z0-9_-]{1,59}$/.test(code))throw new HttpError(400,'Code de schéma invalide');
+ if(!name||name.length>160)throw new HttpError(400,'Intitulé de schéma invalide');
+ if(!domain||domain.length>60)throw new HttpError(400,'Domaine métier invalide');
+ const from=schemeDate(b.effectiveFrom,'Date de début'),to=b.effectiveTo?schemeDate(b.effectiveTo,'Date de fin'):null;
+ if(to&&to<from)throw new HttpError(400,'La date de fin précède la date de début');
+ const activeAgencyId=String(r.agencyRbac?.activeAgencyId??'');if(!activeAgencyId)throw new HttpError(403,'Agence active requise');
+ const operational=String(b.eventType).startsWith('OPERATIONAL_');
+ if(b.agencyId&&String(b.agencyId)!==activeAgencyId)throw new HttpError(403,'Schéma hors agence active');
+ if(b.global===true&&(!r.agencyRbac?.isSuperAdmin||operational))throw new HttpError(403,'Schéma global non autorisé');
+ const agencyId=b.global===true?null:activeAgencyId;
+ try{return await transactionWithDeadlockRetry(async c=>{
+  await c.execute('SELECT id FROM accounting_automation_control WHERE id=1 FOR UPDATE');
+  const[duplicates]=await c.execute<RowDataPacket[]>('SELECT id FROM accounting_schemes WHERE LOWER(TRIM(name))=LOWER(?) AND agency_id <=> ? LIMIT 1 FOR UPDATE',[name,agencyId]);
+  if(duplicates[0])throw new HttpError(409,'Un schéma porte déjà cet intitulé dans ce périmètre');
+  await assertNoSchemeOverlap(c,String(b.eventType),agencyId,from,to);
+  const[result]=await c.execute<any>("INSERT INTO accounting_schemes(code,domain_code,event_type,name,journal_id,agency_id,effective_from,effective_to,status,created_by) VALUES(?,?,?,?,?,?,?,?,'ACTIVE',?)",[code,domain,String(b.eventType),name,String(b.journalId),agencyId,from,to,r.user!.sub]);
+  const id=String(result.insertId);
+  for(let i=0;i<b.lines.length;i++){const x=b.lines[i];await c.execute('INSERT INTO accounting_scheme_lines(scheme_id,line_order,side,amount_component,account_source,account_id,label) VALUES(?,?,?,?,?,?,?)',[id,i+1,x.side,x.amountComponent,x.accountSource??'FIXED',x.accountId||null,String(x.label)])}
+  await auditScheme(c,r,id,agencyId,'CREATE',null,{code,name,domain,eventType:String(b.eventType),from,to,lineCount:b.lines.length});
+  return{id};
+ })}catch(error:any){if(error?.code==='ER_DUP_ENTRY')throw new HttpError(409,'Ce code de schéma existe déjà');throw error}
+}
+export async function toggleScheme(r:Request,id:string,active:boolean){
+ const agencyId=String(r.agencyRbac?.activeAgencyId??'');
+ return transactionWithDeadlockRetry(async c=>{
+  await c.execute('SELECT id FROM accounting_automation_control WHERE id=1 FOR UPDATE');
+  const[rows]=await c.execute<RowDataPacket[]>(`SELECT * FROM accounting_schemes WHERE id=? AND (agency_id=? OR (agency_id IS NULL AND ?)) FOR UPDATE`,[id,agencyId,r.agencyRbac?.isSuperAdmin?1:0]);
+  const current=rows[0];if(!current)throw new HttpError(404,'Schéma comptable introuvable dans ce périmètre');
+  const next=active?'ACTIVE':'INACTIVE';if(current.status===next)return{success:true,changed:false};
+  if(active)await assertNoSchemeOverlap(c,String(current.event_type),current.agency_id==null?null:String(current.agency_id),storedDate(current.effective_from),current.effective_to?storedDate(current.effective_to):null,id);
+  await c.execute('UPDATE accounting_schemes SET status=?,version=version+1,updated_by=? WHERE id=?',[next,r.user!.sub,id]);
+  await auditScheme(c,r,id,current.agency_id==null?null:String(current.agency_id),active?'ACTIVATE':'DEACTIVATE',{status:current.status},{status:next});
+  return{success:true,changed:true};
+ });
+}
 export const integrationEventLabels=eventLabels;
 
 let timer:NodeJS.Timeout|undefined;export function startAccountingIntegrationWorker(){if(timer)return;const run=()=>processPending().catch(error=>console.error('Échec du traitement des intégrations comptables',error));void run();timer=setInterval(run,20000);timer.unref()}

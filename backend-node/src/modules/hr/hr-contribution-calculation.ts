@@ -21,6 +21,20 @@ export function effectiveContributionAllocation<T extends ContributionInput & {
   };
 }
 
+/** Une affectation antérieure à l'origine explicite ne peut pas être requalifiée implicitement. */
+export function hasUnresolvedHistoricalAllocation(input: ContributionInput & {
+  allocation_origin?: 'DEFAULT' | 'CUSTOM' | null;
+  default_allocation_mode?: ContributionInput['allocation_mode'];
+  default_employee_share_percent?: number | string | null;
+}): boolean {
+  if (input.allocation_origin != null || !input.default_allocation_mode) return false;
+  const mode = input.allocation_mode ?? input.contribution_side;
+  const share = mode === 'EMPLOYEE' ? 100 : mode === 'EMPLOYER' ? 0 : Number(input.employee_share_percent);
+  const defaultMode = input.default_allocation_mode;
+  const defaultShare = defaultMode === 'EMPLOYEE' ? 100 : defaultMode === 'EMPLOYER' ? 0 : Number(input.default_employee_share_percent);
+  return mode !== defaultMode || share !== defaultShare;
+}
+
 /** Arrondi au centime : part salariale arrondie, solde exact à la charge de l'employeur. */
 export function calculateContribution(input: ContributionInput, baseSalary: number, gross: number) {
   const base = input.calculation_base === 'GROSS_REMUNERATION' ? gross : baseSalary;

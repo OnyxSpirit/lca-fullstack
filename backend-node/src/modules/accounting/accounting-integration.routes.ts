@@ -4,5 +4,7 @@ accountingIntegrationRouter.get('/accounting/integrations',permit('accounting.in
 accountingIntegrationRouter.post('/accounting/integrations/discover',permit('accounting.integration.retry'),asyncHandler(async(_r,res)=>res.json({discovered:await s.discover()})));
 accountingIntegrationRouter.post('/accounting/integrations/:id/retry',permit('accounting.integration.retry'),asyncHandler(async(r,res)=>res.json(await s.retry(r,String(r.params.id)))));
 accountingIntegrationRouter.get('/accounting/schemes',permit('accounting.scheme.view'),asyncHandler(async(r,res)=>res.json({...await s.listSchemes(r),eventLabels:s.integrationEventLabels})));
+accountingIntegrationRouter.get('/accounting/schemes/:id/history',permit('accounting.scheme.view'),asyncHandler(async(r,res)=>res.json(await s.schemeHistory(r,String(r.params.id)))));
+accountingIntegrationRouter.get('/accounting/schemes/:id',permit('accounting.scheme.view'),asyncHandler(async(r,res)=>res.json(await s.schemeDetail(r,String(r.params.id)))));
 accountingIntegrationRouter.post('/accounting/schemes',permit('accounting.scheme.manage'),asyncHandler(async(r,res)=>res.status(201).json(await s.saveScheme(r,r.body))));
-accountingIntegrationRouter.patch('/accounting/schemes/:id/status',permit('accounting.scheme.manage'),asyncHandler(async(r,res)=>res.json(await s.toggleScheme(String(r.params.id),Boolean(r.body.active),r.user!.sub))));
+accountingIntegrationRouter.patch('/accounting/schemes/:id/status',permit('accounting.scheme.manage'),asyncHandler(async(r,res)=>res.json(await s.toggleScheme(r,String(r.params.id),r.body.active===true))));

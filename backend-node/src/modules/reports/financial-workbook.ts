@@ -21,6 +21,6 @@ export function financialWorkbook(input:FinancialWorkbookInput){
     sheet.views=[{state:'frozen',ySplit:header}];
     sheet.autoFilter={from:{row:header,column:1},to:{row:header,column:sheet.columnCount}};
   }
-  sheet.columns.forEach((column,index)=>{let width=12;column.eachCell?.({includeEmpty:false},cell=>{const value=cell.value instanceof Date?10:String(cell.value??'').length;width=Math.max(width,Math.min(42,value+2))});column.width=width;if(input.numericColumns?.includes(index+1))column.numFmt='#,##0.00';if(input.currencyColumns?.includes(index+1))column.numFmt='#,##0.00 "XAF"';if(input.dateColumns?.includes(index+1))column.numFmt='dd/mm/yyyy'});
+  sheet.columns.forEach((column,index)=>{let width=12;column.eachCell?.({includeEmpty:false},cell=>{const value=cell.value instanceof Date?10:String(cell.value??'').length;width=Math.max(width,Math.min(42,value+2))});column.width=width;if(input.numericColumns?.includes(index+1))column.numFmt='#,##0.00';if(input.currencyColumns?.includes(index+1))column.numFmt='#,##0.00 "FCFA"';if(input.dateColumns?.includes(index+1))column.numFmt='dd/mm/yyyy'});
   return{book,sheet};
 }

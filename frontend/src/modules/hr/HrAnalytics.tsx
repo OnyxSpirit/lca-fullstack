@@ -4,7 +4,7 @@ import type{HrOverview,HrReport}from'../../api/hrHooks';
 import{Card,CardDescription,CardHeader,CardTitle}from'../../components/ui/Card';
 
 const COLORS=['#8f1722','#2563eb','#0891b2','#059669','#d97706','#7c3aed'];
-const money=(value:number)=>`${new Intl.NumberFormat('fr-FR',{maximumFractionDigits:0}).format(Number.isFinite(value)?value:0).replace(/[\u00a0\u202f]/g,'.')} XAF`;
+const money=(value:number)=>`${new Intl.NumberFormat('fr-FR',{maximumFractionDigits:0}).format(Number.isFinite(value)?value:0)} FCFA`;
 const tickMoney=(value:number)=>new Intl.NumberFormat('fr-FR',{notation:'compact',maximumFractionDigits:1}).format(value);
 const periodLabel=(value:string)=>/^\d{4}-\d{2}$/.test(value)?new Intl.DateTimeFormat('fr-FR',{month:'short',year:'2-digit'}).format(new Date(`${value}-01T12:00:00`)):value;
 const ChartEmpty=()=> <p className="flex h-full items-center justify-center p-6 text-center text-xs text-slate-500">Aucune donnée disponible pour cette période.</p>;

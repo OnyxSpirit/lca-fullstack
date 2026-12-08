@@ -245,7 +245,7 @@ export const CustomerDetailPage: React.FC = () => {
                     Immatriculation : <span className="font-mono font-bold text-slate-700">{v.registrationNumber}</span> • VIN : <span className="font-mono text-slate-600">{v.vin}</span>
                   </div>
                   <div className="text-[11px] text-slate-400 mt-0.5">
-                    Mise en circulation : {v.firstRegistrationDate} • Kilométrage actuel : {v.mileage?.toLocaleString()} km
+                    Mise en circulation : {formatDate(v.firstRegistrationDate)} • Kilométrage actuel : {v.mileage?.toLocaleString('fr-CG')} km
                   </div>
                 </div>
               </div>
@@ -349,7 +349,7 @@ export const CustomerDetailPage: React.FC = () => {
                 {customerInvoices.map((inv) => (
                   <tr key={inv.id} className="hover:bg-slate-50">
                     <td className="py-2.5 px-4 font-bold text-blue-700">{inv.invoiceNumber}</td>
-                    <td className="py-2.5 px-4 text-slate-600">{inv.issueDate}</td>
+                    <td className="py-2.5 px-4 text-slate-600">{formatDate(inv.issueDate)}</td>
                     <td className="py-2.5 px-4 font-bold">{formatCurrency(inv.amountTTC)}</td>
                     <td className="py-2.5 px-4 font-bold text-rose-600">{formatCurrency(inv.remainingAmountTTC)}</td>
                     <td className="py-2.5 px-4"><StatusBadge status={inv.status} type="invoice" /></td>

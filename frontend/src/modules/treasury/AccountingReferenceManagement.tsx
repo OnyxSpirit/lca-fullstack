@@ -16,7 +16,7 @@ import {
 import { useTreasuryAccounts } from "../../api/treasuryHooks";
 import { useAuthStore } from "../../stores/authStore";
 import { useUiStore } from "../../stores/uiStore";
-import { formatDate } from "../../lib/utils";
+import { currencyLabel,formatDate,formatDateTime } from "../../lib/utils";
 import { ServerPagination } from "../../components/common/ServerPagination";
 import { ClientPagination } from "../../components/common/ClientPagination";
 import { accountingCodeLabel } from "../../lib/userFacingLabels";
@@ -44,13 +44,7 @@ export function AccountManagement() {
       });
       setEditing(null);
       toast({ type: "success", title: "Compte modifié" });
-    } catch (e) {
-      toast({
-        type: "error",
-        title: "Modification impossible",
-        description: e instanceof Error ? e.message : "Erreur API",
-      });
-    }
+    } catch { /* La mutation affiche l’erreur ; la saisie est conservée. */ }
   };
   return (
     <Card>
@@ -193,13 +187,7 @@ export function JournalManagement() {
       });
       setEditing(null);
       toast({ type: "success", title: "Journal modifié" });
-    } catch (e) {
-      toast({
-        type: "error",
-        title: "Modification impossible",
-        description: e instanceof Error ? e.message : "Erreur API",
-      });
-    }
+    } catch { /* La mutation affiche l’erreur ; la saisie est conservée. */ }
   };
   return (
     <Card>
@@ -237,7 +225,9 @@ export function JournalManagement() {
       />
       <Modal isOpen={Boolean(historyId)} onClose={() => setHistoryId("")} title="Historique du journal">
         <ClientPagination items={history.data ?? []} label="événement(s)" render={items => items.map((event: any) => <div key={event.id} className="border-b py-2 text-sm">
-          <b>{event.action === "CREATE" ? "Création" : event.action === "UPDATE" ? "Modification" : "Événement comptable"}</b> · {formatDate(event.createdAt)} · {`${event.firstName ?? ""} ${event.lastName ?? ""}`.trim() || `Utilisateur n° ${event.userId}`}
+          <b>{event.action === "CREATE" ? "Création" : event.action === "UPDATE" ? "Modification" : "Événement comptable"}</b> · {formatDateTime(event.createdAt)} · {`${event.firstName ?? ""} ${event.lastName ?? ""}`.trim() || `Utilisateur n° ${event.userId}`}
+          {event.oldValues&&<p>Avant : {event.oldValues.code} — {event.oldValues.name} · {accountingCodeLabel(event.oldValues.journal_type)} · {event.oldValues.is_active?'Actif':'Inactif'}.</p>}
+          {event.newValues&&<p>Après : {event.newValues.code} — {event.newValues.name} · {accountingCodeLabel(event.newValues.journalType)} · {event.newValues.isActive===false?'Inactif':'Actif'}.</p>}
         </div>)} />
         {!history.isLoading && !history.data?.length && <p className="text-sm text-slate-500">Aucun historique enregistré.</p>}
       </Modal>
@@ -322,20 +312,14 @@ export function MappingManagement() {
       });
       setEditing(null);
       toast({ type: "success", title: "Liaison modifiée" });
-    } catch (e) {
-      toast({
-        type: "error",
-        title: "Modification impossible",
-        description: e instanceof Error ? e.message : "Erreur API",
-      });
-    }
+    } catch { /* La mutation affiche l’erreur ; la saisie est conservée. */ }
   };
   return (
     <Card>
       <h3 className="mb-3 font-bold">
         Gestion des liaisons Trésorerie ↔ Comptabilité
       </h3>
-      <input className={`${field} mb-3`} placeholder="Rechercher un compte ou une agence" value={search} onChange={event => setSearch(event.target.value)}/>
+      <label className="text-xs font-semibold">Rechercher une liaison<input className={`${field} mb-3`} placeholder="Rechercher un compte ou une agence" value={search} onChange={event => setSearch(event.target.value)}/></label>
       <ClientPagination items={(mappings.data??[]).filter(x=>`${x.treasuryAccountName} ${x.accountingNumber} ${x.accountingLabel} ${x.agencyName??''}`.toLowerCase().includes(search.trim().toLowerCase()))} label="liaison(s) comptable(s)" render={items=>items.map((x) => (
         <div
           key={x.id}
@@ -357,7 +341,7 @@ export function MappingManagement() {
       ))}/>
       <Modal isOpen={Boolean(historyId)} onClose={() => setHistoryId("")} title="Historique de la liaison">
         <ClientPagination items={history.data ?? []} label="événement(s)" render={items => items.map((event: any) => <div key={event.id} className="border-b py-2 text-sm">
-          <b>{event.action === "CREATE" ? "Création" : event.action === "UPDATE" ? "Modification" : "Événement comptable"}</b> · {formatDate(event.createdAt)} · {`${event.firstName ?? ""} ${event.lastName ?? ""}`.trim() || `Utilisateur n° ${event.userId}`}
+          <b>{event.action === "CREATE" ? "Création" : event.action === "UPDATE" ? "Modification" : "Événement comptable"}</b> · {formatDateTime(event.createdAt)} · {`${event.firstName ?? ""} ${event.lastName ?? ""}`.trim() || `Utilisateur n° ${event.userId}`}
           {event.oldValues && <p>Avant : compte de trésorerie n° {event.oldValues.treasury_account_id ?? "—"} → compte comptable n° {event.oldValues.accounting_account_id ?? "—"}, prise d’effet le {event.oldValues.effective_from ? formatDate(event.oldValues.effective_from) : "—"}.</p>}
           {event.newValues && <p>Après : compte de trésorerie n° {event.newValues.treasuryAccountId ?? "—"} → compte comptable n° {event.newValues.accountingAccountId ?? "—"}, prise d’effet le {event.newValues.effectiveFrom ? formatDate(event.newValues.effectiveFrom) : "—"}.</p>}
         </div>)} />
@@ -377,7 +361,7 @@ export function MappingManagement() {
           >
             {treasury.data?.map((x) => (
               <option key={x.id} value={x.id}>
-                {x.name} · {x.currency_code}
+                {x.name} · {currencyLabel(x.currency_code)}
               </option>
             ))}
           </select></label>

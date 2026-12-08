@@ -634,7 +634,7 @@ export const VehicleDetailPage: React.FC = () => {
               <div className="py-2.5 flex justify-between">
                 <span className="text-slate-500">1ère Mise en Circulation</span>
                 <span className="font-semibold text-slate-800">
-                  {vehicle.firstRegistrationDate}
+                  {formatDate(vehicle.firstRegistrationDate)}
                 </span>
               </div>
               <div className="py-2.5 flex justify-between">

@@ -17,8 +17,10 @@ import { Card } from "../../components/ui/Card";
 import { Button } from "../../components/ui/Button";
 import { PageHeader } from "../../components/common/PageHeader";
 import { useAuthStore } from "../../stores/authStore";
+import { useUiStore } from "../../stores/uiStore";
 import { apiDownload } from "../../services/apiClient";
 import { openOfficialPdf } from "../../services/businessPdf";
+import { currencyLabel, formatDate } from "../../lib/utils";
 import { useTreasuryAccounts } from "../../api/treasuryHooks";
 import {
   useAccountingAccounts,
@@ -77,7 +79,8 @@ function ErrorText({ error }: { error: unknown }) {
   ) : null;
 }
 function Plan() {
-  const can = useAuthStore((s) => s.can),
+  const toast = useUiStore((s) => s.addToast),
+    can = useAuthStore((s) => s.can),
     [search, setSearch] = useState(""),
     [klass, setClass] = useState(""),
     [page, setPage] = useState(1),
@@ -183,33 +186,32 @@ function Plan() {
         <Card>
           <h3 className="mb-3 font-bold">Créer une subdivision</h3>
           <form
-            className="grid gap-3 md:grid-cols-4"
+            className="grid items-end gap-3 sm:grid-cols-2 xl:grid-cols-[repeat(3,minmax(0,1fr))_auto]"
             onSubmit={async (e) => {
               e.preventDefault();
-              await create.mutateAsync(form);
-              setForm({ number: "", label: "", parentId: "" });
+              try { await create.mutateAsync(form); setForm({number:"",label:"",parentId:""}); toast({type:"success",title:"Compte comptable créé"}); } catch { /* La mutation affiche l’erreur et conserve la saisie. */ }
             }}
           >
-            <label className="text-xs font-semibold">Numéro du compte
+            <label className="block min-w-0 text-xs font-semibold">Numéro du compte
             <input
               required
-              className="rounded-lg border p-2"
+              className="mt-1 block min-h-10 w-full rounded-lg border px-3 py-2"
               placeholder="Numéro"
               value={form.number}
               onChange={(e) => setForm({ ...form, number: e.target.value })}
             /></label>
-            <label className="text-xs font-semibold">Intitulé du compte
+            <label className="block min-w-0 text-xs font-semibold">Intitulé du compte
             <input
               required
-              className="rounded-lg border p-2"
+              className="mt-1 block min-h-10 w-full rounded-lg border px-3 py-2"
               placeholder="Intitulé"
               value={form.label}
               onChange={(e) => setForm({ ...form, label: e.target.value })}
             /></label>
-            <label className="text-xs font-semibold">Compte parent
+            <label className="block min-w-0 text-xs font-semibold">Compte parent
             <select
               required
-              className="rounded-lg border p-2"
+              className="mt-1 block min-h-10 w-full rounded-lg border px-3 py-2"
               value={form.parentId}
               onChange={(e) => setForm({ ...form, parentId: e.target.value })}
             >
@@ -220,7 +222,7 @@ function Plan() {
                 </option>
               ))}
             </select></label>
-            <Button type="submit" loading={create.isPending}>
+            <Button className="self-end justify-self-start" type="submit" loading={create.isPending}>
               Créer
             </Button>
           </form>
@@ -271,8 +273,9 @@ function Plan() {
     </div>
   );
 }
-function Fiscal() {
-  const can = useAuthStore((s) => s.can),
+export function Fiscal() {
+  const toast = useUiStore((s) => s.addToast),
+    can = useAuthStore((s) => s.can),
     data = useFiscalYears(),
     create = useCreateFiscalYear(),
     [form, setForm] = useState({
@@ -298,41 +301,45 @@ function Fiscal() {
             Créer un exercice et ses périodes mensuelles
           </h3>
           <form
-            className="grid gap-3 md:grid-cols-5"
+            className="grid items-end gap-3 sm:grid-cols-2 xl:grid-cols-[repeat(4,minmax(0,1fr))_auto]"
             onSubmit={async (e) => {
               e.preventDefault();
-              await create.mutateAsync(form);
+              try { await create.mutateAsync(form); setForm({code:"",name:"",startDate:"",endDate:""}); toast({type:"success",title:"Exercice comptable créé"}); } catch { /* La mutation affiche l’erreur et conserve la saisie. */ }
             }}
           >
-            <label className="text-xs font-semibold">Code de l’exercice
+            <label className="block min-w-0 text-xs font-semibold">Code de l’exercice
             <input
               required
-              className="rounded-lg border p-2"
+              className="mt-1 block min-h-10 w-full rounded-lg border px-3 py-2"
               placeholder="Code"
+              value={form.code}
               onChange={(e) => setForm({ ...form, code: e.target.value })}
             /></label>
-            <label className="text-xs font-semibold">Intitulé de l’exercice
+            <label className="block min-w-0 text-xs font-semibold">Intitulé de l’exercice
             <input
               required
-              className="rounded-lg border p-2"
+              className="mt-1 block min-h-10 w-full rounded-lg border px-3 py-2"
               placeholder="Intitulé"
+              value={form.name}
               onChange={(e) => setForm({ ...form, name: e.target.value })}
             /></label>
-            <label className="text-xs font-semibold">Date de début
+            <label className="block min-w-0 text-xs font-semibold">Date de début
             <input
               required
               type="date"
-              className="rounded-lg border p-2"
+              className="mt-1 block min-h-10 w-full rounded-lg border px-3 py-2"
+              value={form.startDate}
               onChange={(e) => setForm({ ...form, startDate: e.target.value })}
             /></label>
-            <label className="text-xs font-semibold">Date de fin
+            <label className="block min-w-0 text-xs font-semibold">Date de fin
             <input
               required
               type="date"
-              className="rounded-lg border p-2"
+              className="mt-1 block min-h-10 w-full rounded-lg border px-3 py-2"
+              value={form.endDate}
               onChange={(e) => setForm({ ...form, endDate: e.target.value })}
             /></label>
-            <Button type="submit" loading={create.isPending}>
+            <Button className="self-end justify-self-start" type="submit" loading={create.isPending}>
               Créer
             </Button>
           </form>
@@ -345,7 +352,7 @@ function Fiscal() {
             <div>
               <h3 className="font-bold">{y.name}</h3>
               <p className="text-xs text-slate-500">
-                {y.startDate} au {y.endDate}
+                {formatDate(y.startDate)} au {formatDate(y.endDate)}
               </p>
             </div>
             <div className="flex items-center gap-2">
@@ -376,7 +383,7 @@ function Period({ p }: { p: any }) {
     <div className="rounded-xl bg-slate-50 p-3">
       <b>{p.periodName}</b>
       <p className="text-xs text-slate-500">
-        {p.periodStart} → {p.periodEnd}
+        {formatDate(p.periodStart)} → {formatDate(p.periodEnd)}
       </p>
       <p className="my-2 text-xs font-semibold">{fr(p.periodStatus)}</p>
       <p className="text-[11px] text-slate-500">
@@ -401,7 +408,8 @@ function FiscalYearStatus({ year }: { year: FiscalRow }) {
   );
 }
 function Journals() {
-  const can = useAuthStore((s) => s.can),
+  const toast = useUiStore((s) => s.addToast),
+    can = useAuthStore((s) => s.can),
     [page, setPage] = useState(1),
     [pageSize, setPageSize] = useState(10),
     data = useJournals(page, pageSize),
@@ -412,29 +420,29 @@ function Journals() {
       {can("accounting.journal.manage") && (
         <Card>
           <form
-            className="grid gap-3 md:grid-cols-4"
+            className="grid items-end gap-3 sm:grid-cols-2 xl:grid-cols-[repeat(3,minmax(0,1fr))_auto]"
             onSubmit={async (e) => {
               e.preventDefault();
-              await create.mutateAsync(f);
+              try { await create.mutateAsync(f); setF({code:"",name:"",journalType:"SALES"}); toast({type:"success",title:"Journal comptable créé"}); } catch { /* La mutation affiche l’erreur et conserve la saisie. */ }
             }}
           >
-            <label className="text-xs font-semibold">Code du journal
+            <label className="block min-w-0 text-xs font-semibold">Code du journal
             <input
               required
-              className="rounded-lg border p-2"
+              className="mt-1 block min-h-10 w-full rounded-lg border px-3 py-2"
               placeholder="Code"
               onChange={(e) => setF({ ...f, code: e.target.value })}
             /></label>
-            <label className="text-xs font-semibold">Intitulé du journal
+            <label className="block min-w-0 text-xs font-semibold">Intitulé du journal
             <input
               required
-              className="rounded-lg border p-2"
+              className="mt-1 block min-h-10 w-full rounded-lg border px-3 py-2"
               placeholder="Intitulé"
               onChange={(e) => setF({ ...f, name: e.target.value })}
             /></label>
-            <label className="text-xs font-semibold">Type de journal
+            <label className="block min-w-0 text-xs font-semibold">Type de journal
             <select
-              className="rounded-lg border p-2"
+              className="mt-1 block min-h-10 w-full rounded-lg border px-3 py-2"
               onChange={(e) => setF({ ...f, journalType: e.target.value })}
             >
               {[
@@ -450,7 +458,7 @@ function Journals() {
                 </option>
               ))}
             </select></label>
-            <Button type="submit">Créer</Button>
+            <Button className="self-end justify-self-start" type="submit">Créer</Button>
           </form>
           <ErrorText error={create.error} />
         </Card>
@@ -484,7 +492,9 @@ function Journals() {
             </div>
           </div>
         ))}
-        {!data.data?.items.length && (
+        {data.isPending && <p className="text-sm text-slate-500">Chargement des journaux…</p>}
+        <ErrorText error={data.error} />
+        {!data.isPending && !data.error && !data.data?.items.length && (
           <p className="text-sm text-slate-500">Aucun journal comptable.</p>
         )}
         <ServerPagination
@@ -504,7 +514,8 @@ function Journals() {
   );
 }
 function Mappings() {
-  const can = useAuthStore((s) => s.can),
+  const toast = useUiStore((s) => s.addToast),
+    can = useAuthStore((s) => s.can),
     data = useMappings(),
     treasury = useTreasuryAccounts(),
     accounts = useAccountingAccounts({
@@ -529,16 +540,16 @@ function Mappings() {
         <Card>
           <h3 className="mb-3 font-bold">Nouvelle liaison</h3>
           <form
-            className="grid gap-3 md:grid-cols-4"
+            className="grid items-end gap-3 sm:grid-cols-2 xl:grid-cols-[minmax(0,2fr)_minmax(0,2fr)_minmax(0,1fr)_auto]"
             onSubmit={async (e) => {
               e.preventDefault();
-              await create.mutateAsync(f);
+              try { await create.mutateAsync(f); setF({treasuryAccountId:"",accountingAccountId:"",effectiveFrom:new Date().toISOString().slice(0,10)}); toast({type:"success",title:"Liaison comptable créée"}); } catch { /* La mutation affiche l’erreur et conserve la saisie. */ }
             }}
           >
-            <label className="text-xs font-semibold">Compte de trésorerie
+            <label className="block min-w-0 text-xs font-semibold">Compte de trésorerie
             <select
               required
-              className="rounded-lg border p-2"
+              className="mt-1 block min-h-10 w-full rounded-lg border px-3 py-2"
               value={f.treasuryAccountId}
               onChange={(e) =>
                 setF({ ...f, treasuryAccountId: e.target.value })
@@ -547,14 +558,14 @@ function Mappings() {
               <option value="">Compte de trésorerie</option>
               {treasury.data?.map((x) => (
                 <option key={x.id} value={x.id}>
-                  {x.name} — {x.currency_code}
+                  {x.name} — {currencyLabel(x.currency_code)}
                 </option>
               ))}
             </select></label>
-            <label className="text-xs font-semibold">Compte comptable
+            <label className="block min-w-0 text-xs font-semibold">Compte comptable
             <select
               required
-              className="rounded-lg border p-2"
+              className="mt-1 block min-h-10 w-full rounded-lg border px-3 py-2"
               value={f.accountingAccountId}
               onChange={(e) =>
                 setF({ ...f, accountingAccountId: e.target.value })
@@ -569,15 +580,15 @@ function Mappings() {
                   </option>
                 ))}
             </select></label>
-            <label className="text-xs font-semibold">Date de prise d’effet
+            <label className="block min-w-0 text-xs font-semibold">Date de prise d’effet
             <input
               required
               type="date"
-              className="rounded-lg border p-2"
+              className="mt-1 block min-h-10 w-full rounded-lg border px-3 py-2"
               value={f.effectiveFrom}
               onChange={(e) => setF({ ...f, effectiveFrom: e.target.value })}
             /></label>
-            <Button type="submit">Lier</Button>
+            <Button className="self-end justify-self-start" type="submit">Lier</Button>
           </form>
           <ErrorText error={create.error} />
         </Card>
@@ -586,7 +597,7 @@ function Mappings() {
         {mappingPage.visible.map((x) => (
           <div key={x.id} className="grid gap-2 border-b py-3 md:grid-cols-4">
             <b>
-              {x.treasuryAccountName} ({x.currencyCode})
+              {x.treasuryAccountName} ({currencyLabel(x.currencyCode)})
             </b>
             <span>
               {x.accountingNumber} — {x.accountingLabel}
@@ -597,7 +608,9 @@ function Mappings() {
             </span>
           </div>
         ))}
-        {!data.data?.length && (
+        {data.isPending && <p className="text-sm text-slate-500">Chargement des liaisons…</p>}
+        <ErrorText error={data.error} />
+        {!data.isPending && !data.error && !data.data?.length && (
           <p className="text-sm text-slate-500">
             Aucune liaison configurée. Aucun mouvement de trésorerie n’est
             modifié.
@@ -643,8 +656,9 @@ export function AccountingPage() {
       { id: "statements", label: "États & échanges", icon: <NotebookTabs /> },
       { id: "stock-acquisitions", label: "Acquisitions internes", icon: <PackageSearch /> },
     ].filter((x) => available.includes(x.id));
+  const activeTab = available.includes(tab) ? tab : available[0] ?? "plan";
   useEffect(() => {
-    if (!available.includes(tab)) setTab(available[0] ?? "plan");
+    if (tab !== activeTab) setTab(activeTab);
   }, [agencyId, available.join("|"), tab]);
   return (
     <TreasuryWorkspace>
@@ -652,32 +666,32 @@ export function AccountingPage() {
         title="Comptabilité générale"
         subtitle="Tenue, analyses, contrôles, clôtures et échanges comptables traçables."
       />
-      <Tabs tabs={tabs} activeTab={tab} onChange={setTab} accent="lca" />
-      {tab === "entries" ? (
+      <Tabs tabs={tabs} activeTab={activeTab} onChange={setTab} accent="lca" />
+      {activeTab === "entries" ? (
         <AccountingEntriesPanel prefill={acquisitionToPrepare} />
-      ) : tab === "analysis" ? (
+      ) : activeTab === "analysis" ? (
         <AccountingAnalysisPanel />
-      ) : tab === "controls" ? (
+      ) : activeTab === "controls" ? (
         <AccountingControlsPanel />
-      ) : tab === "statements" ? (
+      ) : activeTab === "statements" ? (
         <AccountingStatementsPanel />
-      ) : tab === "integrations" ? (
+      ) : activeTab === "integrations" ? (
         <AccountingIntegrationsPanel />
-      ) : tab === "schemes" ? (
+      ) : activeTab === "schemes" ? (
         <AccountingSchemesPanel />
-      ) : tab === "plan" ? (
+      ) : activeTab === "plan" ? (
         <AccountingSubtabs sections={[
           { id: "account-list", label: "Plan des comptes", content: <Plan /> },
           { id: "account-management", label: "Gestion des comptes comptables", content: <AccountManagement /> },
         ]} />
-      ) : tab === "fiscal" ? (
+      ) : activeTab === "fiscal" ? (
         <Fiscal />
-      ) : tab === "journals" ? (
+      ) : activeTab === "journals" ? (
         <AccountingSubtabs sections={[
           { id: "journal-list", label: "Journaux comptables", content: <Journals /> },
           { id: "journal-management", label: "Gestion des journaux", content: <JournalManagement /> },
         ]} />
-      ) : tab === "mappings" ? (
+      ) : activeTab === "mappings" ? (
         <AccountingSubtabs sections={[
           { id: "mapping-list", label: "Liaisons comptables", content: <Mappings /> },
           { id: "mapping-management", label: "Gestion des liaisons", content: <MappingManagement /> },

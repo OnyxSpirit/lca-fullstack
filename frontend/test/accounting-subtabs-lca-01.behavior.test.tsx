@@ -43,3 +43,34 @@ test('les sous-onglets affichent un seul panneau et préservent les saisies', as
   assert.equal(mounts, 1);
   cleanup();
 });
+
+test('le changement de section active immédiatement un sous-onglet valide', async () => {
+  const { render, screen, fireEvent, cleanup } = await import('@testing-library/react');
+  const { AccountingSubtabs } = await import('../src/modules/treasury/AccountingSubtabs');
+  const plan = [
+    { id: 'account-list', label: 'Plan des comptes', content: <p>Contenu plan</p> },
+    { id: 'account-management', label: 'Gestion des comptes comptables', content: <p>Gestion comptes</p> },
+  ];
+  const journals = [
+    { id: 'journal-list', label: 'Journaux comptables', content: <p>Contenu journaux</p> },
+    { id: 'journal-management', label: 'Gestion des journaux', content: <p>Gestion journaux</p> },
+  ];
+  const mappings = [
+    { id: 'mapping-list', label: 'Liaisons comptables', content: <p>Contenu liaisons</p> },
+    { id: 'mapping-management', label: 'Gestion des liaisons', content: <p>Gestion liaisons</p> },
+  ];
+  const view = render(<AccountingSubtabs sections={plan} />);
+  fireEvent.click(screen.getByRole('tab', { name: 'Gestion des comptes comptables' }));
+  view.rerender(<AccountingSubtabs sections={journals} />);
+  assert.equal(screen.getByRole('tab', { name: 'Journaux comptables' }).getAttribute('aria-selected'), 'true');
+  assert.equal(screen.getByRole('tabpanel', { name: 'Journaux comptables' }).hidden, false);
+  assert.ok(screen.getByText('Contenu journaux'));
+  fireEvent.click(screen.getByRole('tab', { name: 'Gestion des journaux' }));
+  view.rerender(<AccountingSubtabs sections={mappings} />);
+  assert.equal(screen.getByRole('tab', { name: 'Liaisons comptables' }).getAttribute('aria-selected'), 'true');
+  assert.equal(screen.getByRole('tabpanel', { name: 'Liaisons comptables' }).hidden, false);
+  assert.ok(screen.getByText('Contenu liaisons'));
+  view.rerender(<AccountingSubtabs sections={plan} />);
+  assert.equal(screen.getByRole('tabpanel', { name: 'Plan des comptes' }).hidden, false);
+  cleanup();
+});

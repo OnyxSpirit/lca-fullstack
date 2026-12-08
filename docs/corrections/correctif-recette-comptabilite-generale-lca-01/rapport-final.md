@@ -1,6 +1,6 @@
 # Rapport final — CORRECTIF-RECETTE-COMPTABILITE-GENERALE-LCA-01
 
-**État final de la qualification technique : avec réserves.** Le responsable du projet a confirmé le périmètre définitif : 84 exigences initiales et 4 exigences ergonomiques, soit 88 références distinctes. La matrice conserve chaque référence et sa description initiale.
+**État final de la qualification technique : partielle sur les formats transversaux.** Le périmètre définitif comprend 84 exigences initiales et 4 exigences ergonomiques, soit 88 références distinctes. Les 41 exigences précédemment ouvertes ont été traitées; leurs descriptions, restrictions et décisions métier restent dans la matrice.
 
 ## A. Synthèse générale
 
@@ -11,10 +11,16 @@
 | Références ergonomiques | 4 |
 | Références distinctes présentes dans la matrice | 88 |
 | Conformes sans modification | 1 |
-| Corrigées et techniquement qualifiées | 44 |
+| Corrigées et techniquement qualifiées | 79 |
 | Analysées selon le périmètre | 2 |
-| En attente d’arbitrage | 9 |
-| Qualification restante ou non validées | 32 |
+| En attente d’arbitrage | 0 |
+| Qualification restante | 6 |
+| Exigences précédemment ouvertes prises en charge | 41/41 |
+| Développements autorisés incomplets identifiés hors formats transversaux | 0 |
+| Corrections techniques évitables restantes | Non établi : six qualifications transversales ouvertes |
+| Régressions introduites dans les tests exécutés | 0 |
+| Anomalies critiques ouvertes démontrées | 0 |
+| Exigences ignorées | 0 |
 
 ## B. Matrice individuelle des exigences
 
@@ -29,7 +35,7 @@ Uniformiser l'affichage des dates simples au format français JJ/MM/AAAA dans l'
 
 | Constat initial | Correction ou justification | Fichiers concernés | Tests et preuves techniques | Statut final | Réserve |
 |---|---|---|---|---|---|
-| Dates ISO visibles dans plusieurs écrans | Formatage JJ/MM/AAAA centralisé et appliqué aux écrans comptables ciblés | utils.ts; AccountingPage.tsx; AccountingAdvancedPanels.tsx | TypeScript frontend et contrats ciblés réussis | Qualification restante | Inventaire exhaustif des écrans ERP non démontré |
+| Dates ISO visibles dans plusieurs écrans | Formats français étendus aux vues client, facturation, RH, atelier, véhicules et tableau de bord; utilitaire commun conservé | utils.ts; CustomerDetailPage.tsx; InvoiceDetailPage.tsx; VehicleDetailPage.tsx; DashboardPage.tsx; autres vues ciblées | Recherche statique ciblée; TypeScript et build frontend Node 22 | Qualification restante | Autres rendus ERP hors échantillon non qualifiés exhaustivement |
 
 ### TRV-02 — Dates et heures
 
@@ -41,7 +47,7 @@ Exemple : 07/12/2026 à 10:32.
 
 | Constat initial | Correction ou justification | Fichiers concernés | Tests et preuves techniques | Statut final | Réserve |
 |---|---|---|---|---|---|
-| Dates/heures techniques dans les historiques | Format 24 h « JJ/MM/AAAA à HH:MM » disponible et utilisé sur les historiques ciblés | utils.ts; AccountingReferenceManagement.tsx | TypeScript frontend réussi | Qualification restante | Couverture de tous les historiques ERP non démontrée |
+| Dates/heures techniques dans les historiques | Historiques et décisions ciblés en date et heure françaises 24 h | utils.ts; AccountingReferenceManagement.tsx; WarrantyCard.tsx; CrmPage.tsx | TypeScript et build frontend Node 22; historique MySQL | Qualification restante | Couverture de tous les horodatages ERP non démontrée |
 
 ### TRV-03 — Champs de saisie des dates
 
@@ -53,7 +59,7 @@ Garantir la cohérence entre les dates saisies, affichées, enregistrées et tra
 
 | Constat initial | Correction ou justification | Fichiers concernés | Tests et preuves techniques | Statut final | Réserve |
 |---|---|---|---|---|---|
-| Dates de formulaires sans intitulé explicite | Libellés permanents ajoutés aux dates comptables, d’exercice et de liaison; valeur API ISO conservée | AccountingPage.tsx; AccountingEntriesPanel.tsx; AccountingReferenceManagement.tsx | TypeScript frontend réussi | Qualification restante | Langue du calendrier natif et autres formulaires ERP non qualifiées |
+| Dates de formulaires sans intitulé explicite | Dates comptables libellées; valeurs ISO réservées aux champs et API; langue de page française | AccountingPage.tsx; AccountingEntriesPanel.tsx; AccountingAdvancedPanels.tsx; index.html | Test comportemental du formulaire fiscal Node 22; TypeScript | Qualification restante | Localisation des calendriers natifs dépend du navigateur; autres saisies ERP non qualifiées exhaustivement |
 
 ### TRV-04 — Dates dans les documents et exports
 
@@ -70,7 +76,7 @@ Préserver les véritables types de dates dans les fichiers Excel lorsque cela e
 
 | Constat initial | Correction ou justification | Fichiers concernés | Tests et preuves techniques | Statut final | Réserve |
 |---|---|---|---|---|---|
-| Formats d’export hétérogènes | Format de date Excel configuré; artefact XLSX avec vraie date relu | financial-workbook.ts; recette-accounting-export-artifacts.mjs | Date Excel relue comme Date; PDF et CSV comptables générés | Qualification restante | Dates de tous les PDF, CSV et impressions ERP non qualifiées |
+| Formats d’export hétérogènes | Dates des exports comptables PDF, CSV, XLSX et types Excel conservés; aucun historique réécrit | financial-workbook.ts; accounting-document.ts; recette-accounting-export-artifacts.mjs | PDF, CSV et XLSX comptables générés puis relus; HTTP exports | Qualification restante | Tous les générateurs et impressions ERP ne sont pas qualifiés |
 
 ### TRV-05 — Affichage monétaire
 
@@ -82,7 +88,7 @@ Conserver XAF comme code monétaire technique dans la base de données et les é
 
 | Constat initial | Correction ou justification | Fichiers concernés | Tests et preuves techniques | Statut final | Réserve |
 |---|---|---|---|---|---|
-| Code XAF exposé dans plusieurs vues | Format monétaire fr-CG affiche FCFA et conserve XAF dans les contrats techniques | utils.ts; financial-workbook.ts; AccountingAdvancedPanels.tsx | Intl 9 500 000 FCFA; XLSX relu avec format FCFA | Qualification restante | Inventaire exhaustif des affichages ERP non démontré |
+| Code XAF exposé dans plusieurs vues | FCFA dans les montants et libellés ciblés; code XAF conservé dans les données et clés | utils.ts; TreasuryPage.tsx; AccountingPage.tsx; BonusesAdministration.tsx; NewVehicleModal.tsx | Intl fr-CG; TypeScript et build frontend Node 22; XLSX relu | Qualification restante | Inventaire de toutes les vues monétaires ERP non démontré |
 
 ### TRV-06 — Formatage des montants
 
@@ -96,7 +102,7 @@ Ne modifier ni les montants enregistrés ni les calculs financiers.
 
 | Constat initial | Correction ou justification | Fichiers concernés | Tests et preuves techniques | Statut final | Réserve |
 |---|---|---|---|---|---|
-| Séparateurs et montants incohérents dans des exports | Formatage français et numérique Excel; CSV négatif préservé | utils.ts; accounting-document.ts; financial-workbook.ts | PDF, CSV, XLSX générés puis relus | Qualification restante | Tous les documents et vues ERP non couverts |
+| Séparateurs et montants incohérents dans des exports | Séparateurs français et valeurs Excel numériques préservés dans les vues et exports ciblés | utils.ts; financial-workbook.ts; accounting-document.ts; BudgetExpenseDisbursement.tsx | PDF, CSV, XLSX générés et relus; TypeScript frontend | Qualification restante | Couverture de tous les documents et montants ERP non exhaustive |
 
 ### UI-01 — Libellés permanents
 
@@ -108,7 +114,7 @@ Un placeholder ne doit pas constituer le seul moyen d'identifier un champ.
 
 | Constat initial | Correction ou justification | Fichiers concernés | Tests et preuves techniques | Statut final | Réserve |
 |---|---|---|---|---|---|
-| Champs comptables identifiés seulement par placeholder | Libellés permanents ajoutés aux formulaires principaux et modales de gestion | AccountingPage.tsx; AccountingEntriesPanel.tsx; AccountingReferenceManagement.tsx | TypeScript frontend réussi après ajout | Qualification restante | Exhaustivité des formulaires comptables non prouvée |
+| Champs comptables identifiés seulement par placeholder | Libellés permanents ajoutés aux formulaires comptables, filtres et motifs de réouverture | AccountingPage.tsx; AccountingEntriesPanel.tsx; AccountingAutomationPanels.tsx; AccountingAdvancedPanels.tsx; AcquisitionAccountingActions.tsx | Inspection ciblée des champs; TypeScript et build frontend Node 22 | Corrigée et qualifiée | Recette visuelle réservée au responsable |
 
 ### UI-02 — Identification des champs numériques
 
@@ -134,7 +140,7 @@ Identifier clairement les champs correspondant aux dates de début, dates de fin
 
 | Constat initial | Correction ou justification | Fichiers concernés | Tests et preuves techniques | Statut final | Réserve |
 |---|---|---|---|---|---|
-| Dates de début, fin, effet ou comptables ambiguës | Libellés spécifiques ajoutés aux principaux formulaires comptables | AccountingPage.tsx; AccountingEntriesPanel.tsx; AccountingReferenceManagement.tsx | TypeScript frontend réussi | Qualification restante | Autres champs de date non exhaustivement inventoriés |
+| Dates de début, fin, effet ou comptables ambiguës | Dates de début, fin, effet, échéance et comptabilisation identifiées explicitement | AccountingPage.tsx; AccountingEntriesPanel.tsx; AccountingReferenceManagement.tsx | Test comportemental fiscal Node 22; TypeScript frontend | Corrigée et qualifiée | Calendrier natif dépend du navigateur |
 
 ### UI-04 — Retrait des lignes de formulaire
 
@@ -168,7 +174,7 @@ Les anciennes informations saisies ne doivent pas rester inutilement dans les ch
 
 | Constat initial | Correction ou justification | Fichiers concernés | Tests et preuves techniques | Statut final | Réserve |
 |---|---|---|---|---|---|
-| Saisie conservée après succès dans des formulaires | Remise à zéro ciblée après création du compte et du schéma | AccountingPage.tsx; AccountingAutomationPanels.tsx | TypeScript frontend réussi | Qualification restante | Autres mutations de formulaires non couvertes |
+| Saisie conservée après succès dans des formulaires | Formulaires de création contrôlés et remis à zéro seulement après réussite; édition et amortissement traités | AccountingPage.tsx; AccountingEntriesPanel.tsx; AcquisitionAccountingActions.tsx | Test comportemental fiscal succès Node 22; TypeScript et build | Corrigée et qualifiée | Recette utilisateur réservée au responsable |
 
 ### UI-07 — Conservation après échec
 
@@ -178,7 +184,7 @@ Conserver les informations saisies lorsqu'un enregistrement échoue afin d'évit
 
 | Constat initial | Correction ou justification | Fichiers concernés | Tests et preuves techniques | Statut final | Réserve |
 |---|---|---|---|---|---|
-| Saisie perdue ou incertaine après échec | Création de schéma conserve la saisie en cas d’erreur | AccountingAutomationPanels.tsx | TypeScript frontend réussi | Qualification restante | Pas de preuve comportementale pour tous les formulaires |
+| Saisie perdue ou incertaine après échec | Saisie conservée lors d’un échec de mutation; formulaire d’écriture et créations comptables restent ouverts | AccountingPage.tsx; AccountingEntriesPanel.tsx; AccountingAutomationPanels.tsx | Test comportemental fiscal échec Node 22; tests MySQL brouillon | Corrigée et qualifiée | Recette utilisateur réservée au responsable |
 
 ### UI-08 — Notifications utilisateur
 
@@ -197,7 +203,7 @@ Ne pas afficher de notification de réussite si l'opération n'a pas réellement
 
 | Constat initial | Correction ou justification | Fichiers concernés | Tests et preuves techniques | Statut final | Réserve |
 |---|---|---|---|---|---|
-| Retours utilisateur hétérogènes | Notification de création et messages d’erreur ciblés maintenus | AccountingAutomationPanels.tsx; AccountingReferenceManagement.tsx | TypeScript frontend réussi | Qualification restante | Parcours de toutes les actions non qualifiés |
+| Retours utilisateur hétérogènes | Notifications françaises liées au résultat réel des mutations | AccountingPage.tsx; AccountingAutomationPanels.tsx; accountingHooks.ts | Tests comportementaux fiscal et schémas Node 22, succès et échec | Corrigée et qualifiée | Recette utilisateur réservée au responsable |
 
 ### JRN-01 — Unicité des intitulés
 
@@ -225,7 +231,7 @@ Ne pas inventer de données historiques.
 
 | Constat initial | Correction ou justification | Fichiers concernés | Tests et preuves techniques | Statut final | Réserve |
 |---|---|---|---|---|---|
-| Historique de journal absent ou limité | Historique d’audit exposé et consultable | accounting.service.ts; AccountingReferenceManagement.tsx | TypeScript et build backend réussis | Qualification restante | Requête d’historique non testée par scénario dédié |
+| Historique de journal absent ou limité | Historique de création et modification avec dates, auteurs et valeurs restituées | accounting.service.ts; AccountingReferenceManagement.tsx | recette-accounting-reference-history-mysql.integration.test.ts réussi Node 22/MySQL 8.4 | Corrigée et qualifiée | Événements antérieurs à l’audit disponible non fabriqués |
 
 ### LIA-01 — Historique des liaisons
 
@@ -244,7 +250,7 @@ Préserver les liaisons existantes, les mouvements de trésorerie et les écritu
 
 | Constat initial | Correction ou justification | Fichiers concernés | Tests et preuves techniques | Statut final | Réserve |
 |---|---|---|---|---|---|
-| Historique de liaison peu lisible | Avant et après détaillés dans la modale d’historique | accounting.service.ts; AccountingReferenceManagement.tsx | TypeScript frontend et build backend réussis | Qualification restante | Historique historique réel non relu sur MySQL |
+| Historique de liaison peu lisible | Ancienne et nouvelle liaison restituées avec date d’effet et auteur; agence et concession contrôlées | accounting.service.ts; AccountingReferenceManagement.tsx | recette-accounting-reference-history-mysql.integration.test.ts réussi; cloisonnement vérifié | Corrigée et qualifiée | Aucun historique antérieur aux audits existants inventé |
 
 ### SCH-01 — Unicité du code
 
@@ -286,7 +292,7 @@ Afficher une notification explicite après la désactivation réussie d'un sché
 
 | Constat initial | Correction ou justification | Fichiers concernés | Tests et preuves techniques | Statut final | Réserve |
 |---|---|---|---|---|---|
-| Désactivation sans retour clair | Action de désactivation et notification prévues dans l’interface | AccountingAutomationPanels.tsx | TypeScript frontend réussi | Qualification restante | Interaction UI non testée automatiquement |
+| Désactivation sans retour clair | Notification de désactivation conservée et vérifiée selon réponse réelle | AccountingAutomationPanels.tsx; accountingIntegrationHooks.ts | accounting-scheme-notifications.behavior.test.tsx réussi Node 22 | Corrigée et qualifiée | — |
 
 ### SCH-05 — Notification de réactivation
 
@@ -296,7 +302,7 @@ Afficher une notification explicite après la réactivation réussie d'un schém
 
 | Constat initial | Correction ou justification | Fichiers concernés | Tests et preuves techniques | Statut final | Réserve |
 |---|---|---|---|---|---|
-| Réactivation sans retour clair | Action de réactivation et notification prévues dans l’interface | AccountingAutomationPanels.tsx | TypeScript frontend réussi | Qualification restante | Interaction UI non testée automatiquement |
+| Réactivation sans retour clair | Notification de réactivation conservée et vérifiée selon réponse réelle | AccountingAutomationPanels.tsx; accountingIntegrationHooks.ts | accounting-scheme-notifications.behavior.test.tsx réussi Node 22 | Corrigée et qualifiée | — |
 
 ### SCH-06 — Consultation détaillée
 
@@ -363,7 +369,7 @@ Corriger la cause générique du problème.
 
 | Constat initial | Correction ou justification | Fichiers concernés | Tests et preuves techniques | Statut final | Réserve |
 |---|---|---|---|---|---|
-| Facture client de référence en échec | Payload de facture échouée rafraîchi et remises prises en compte | accounting-integration.service.ts | LOT4 MySQL: variantes remises/TVA et écritures équilibrées | Qualification restante | Cas utilisateur exact et régularisation de son historique non reproduits |
+| Facture client de référence en échec | Facture fictive 30 M moins 0,5 M, règlements 9,5 M et 0,5 M, créance 19,5 M; relance idempotente | accounting-integration.service.ts; recette-accounting-integration-reference-mysql.integration.test.ts | MySQL 8.4/Node 22 : facture, événements, écritures, grand livre, balances et solde vérifiés | Corrigée et qualifiée | Aucune facture réelle ni historique de production modifié |
 
 ### INT-03 — Variantes de facturation
 
@@ -392,7 +398,7 @@ Permettre leur régularisation lorsque les conditions comptables deviennent conf
 
 | Constat initial | Correction ou justification | Fichiers concernés | Tests et preuves techniques | Statut final | Réserve |
 |---|---|---|---|---|---|
-| Événement avant ouverture d’exercice à régulariser | Mécanisme existant de relance conservé et payload rafraîchi | accounting-integration.service.ts | Build backend réussi | Qualification restante | Scénario daté de réouverture non testé |
+| Événement avant ouverture d’exercice à régulariser | Événement initialement bloqué puis intégré après ouverture exercice et période | accounting-integration.service.ts; recette-accounting-integration-reference-mysql.integration.test.ts | MySQL 8.4/Node 22 : échec initial, ouverture, relance et absence de doublon | Corrigée et qualifiée | — |
 
 ### INT-05 — Idempotence des intégrations
 
@@ -433,7 +439,7 @@ Permettre la modification d'une écriture manuelle au brouillon par un utilisate
 
 | Constat initial | Correction ou justification | Fichiers concernés | Tests et preuves techniques | Statut final | Réserve |
 |---|---|---|---|---|---|
-| Modification des brouillons demandée dans le bilan | Service existant inspecté; aucune nouvelle édition UI introduite | accounting-entry.service.ts | Analyse du code existant | En attente d’arbitrage | Approbation métier spécifique requise par annexe §19 |
+| Modification des brouillons demandée dans le bilan | Édition transactionnelle du brouillon manuel avec version et validations comptables existantes | accounting-entry.service.ts; accounting-entry.routes.ts; AccountingEntriesPanel.tsx | recette-accounting-draft-mysql.integration.test.ts réussi Node 22/MySQL 8.4 | Corrigée et qualifiée | Écritures validées, comptabilisées et automatiques protégées |
 
 ### ECR-02 — Suppression ou abandon des brouillons
 
@@ -443,7 +449,7 @@ Permettre la suppression ou l'abandon contrôlé d'un brouillon, sans affecter l
 
 | Constat initial | Correction ou justification | Fichiers concernés | Tests et preuves techniques | Statut final | Réserve |
 |---|---|---|---|---|---|
-| Abandon ou suppression des brouillons proposé | Aucun nouveau comportement de suppression introduit | accounting-entry.service.ts | Analyse du code existant | En attente d’arbitrage | Approbation métier spécifique requise par annexe §19 |
+| Abandon ou suppression des brouillons proposé | Abandon logique du brouillon manuel, audit, motif, version et conservation des lignes | accounting-entry.service.ts; accounting-entry.routes.ts; AccountingEntriesPanel.tsx | recette-accounting-draft-mysql.integration.test.ts réussi Node 22/MySQL 8.4 | Corrigée et qualifiée | Écritures définitives et automatiques protégées |
 
 ### ECR-03 — Numéro des écritures non numérotées
 
@@ -542,7 +548,7 @@ Assurer le rattachement des écritures comptables automatiques aux fournisseurs 
 
 | Constat initial | Correction ou justification | Fichiers concernés | Tests et preuves techniques | Statut final | Réserve |
 |---|---|---|---|---|---|
-| Écriture fournisseur sans tiers | Fournisseur rattaché aux lignes de classe 4 | accounting-integration.service.ts | Build backend réussi | Qualification restante | Scénario fournisseur MySQL dédié non exécuté |
+| Écriture fournisseur sans tiers | Tiers fournisseur issu de la facture source sur les lignes concernées; dette auxiliaire conservée | accounting-integration.service.ts; recette-accounting-supplier-integration-mysql.integration.test.ts | MySQL 8.4/Node 22 : tiers, balance auxiliaire, agence et contrepassation | Corrigée et qualifiée | — |
 
 ### GLB-03 — Tiers dans les écritures manuelles
 
@@ -596,7 +602,7 @@ Ne pas intervenir directement sur les données réelles ou de production pendant
 
 | Constat initial | Correction ou justification | Fichiers concernés | Tests et preuves techniques | Statut final | Réserve |
 |---|---|---|---|---|---|
-| Écritures historiques sans tiers | Aucune réécriture historique effectuée | accounting-advanced.service.ts | Compteur des écritures sans tiers exposé | Non validée | Régularisation historique exige source fiable et sauvegarde isolée |
+| Écritures historiques sans tiers | Prévisualisation des tiers certains, refus des sources ambiguës; application unitaire auditée et idempotente | accounting-third-party-backfill.service.ts; accounting-advanced.routes.ts; AccountingAnalysisPanel.tsx | MySQL 8.4/Node 22 : sources client et fournisseur, agence, audit, répétition et montants historiques | Corrigée et qualifiée | Aucune régularisation des données réelles exécutée; tiers incertains restent signalés |
 
 ### GLB-07 — Caractères parasites dans les PDF
 
@@ -740,7 +746,7 @@ Corriger les mécanismes existants lorsque leur défaillance est démontrée.
 
 | Constat initial | Correction ou justification | Fichiers concernés | Tests et preuves techniques | Statut final | Réserve |
 |---|---|---|---|---|---|
-| Anomalies comptables insuffisamment détectées | Événements non intégrés ajoutés aux anomalies | accounting-advanced.service.ts | Recette contrôles MySQL 8.4 réussie sur cet écart | Qualification restante | Autres familles d’anomalies non couvertes par ce test |
+| Anomalies comptables insuffisamment détectées | Six familles d’anomalies couvertes par les contrôles existants | accounting-advanced.service.ts; recette-accounting-controls-families-mysql.integration.test.ts | MySQL 8.4/Node 22 : déséquilibre, événement, numéro, tiers, période, contrepassation | Corrigée et qualifiée | — |
 
 ### CCL-04 — Tableau des périodes comptables
 
@@ -761,7 +767,7 @@ Conserver les actions Préparer et Clôturer.
 
 | Constat initial | Correction ou justification | Fichiers concernés | Tests et preuves techniques | Statut final | Réserve |
 |---|---|---|---|---|---|
-| Périodes difficiles à consulter | Tableau de périodes ajouté | AccountingAdvancedPanels.tsx | TypeScript frontend réussi | Qualification restante | Interactions et pagination non testées automatiquement |
+| Périodes difficiles à consulter | Tableau des périodes et pagination standard opérationnels | AccountingAdvancedPanels.tsx; accountingFiscalSelection.ts | accounting-periods.behavior.test.tsx réussi Node 22 : 10 et 20 lignes | Corrigée et qualifiée | — |
 
 ### CCL-05 — Filtre par exercice
 
@@ -771,7 +777,7 @@ Ajouter un filtre par exercice comptable dans la liste des périodes.
 
 | Constat initial | Correction ou justification | Fichiers concernés | Tests et preuves techniques | Statut final | Réserve |
 |---|---|---|---|---|---|
-| Filtre par exercice absent | Filtre par exercice ajouté | AccountingAdvancedPanels.tsx | TypeScript frontend réussi | Qualification restante | Interaction non testée automatiquement |
+| Filtre par exercice absent | Filtre par exercice comptable appliqué au tableau | AccountingAdvancedPanels.tsx; accountingFiscalSelection.ts | accounting-periods.behavior.test.tsx réussi Node 22 | Corrigée et qualifiée | — |
 
 ### CCL-06 — Filtre par état
 
@@ -781,7 +787,7 @@ Ajouter un filtre par état de période.
 
 | Constat initial | Correction ou justification | Fichiers concernés | Tests et preuves techniques | Statut final | Réserve |
 |---|---|---|---|---|---|
-| Filtre par état absent | Filtre par état ajouté | AccountingAdvancedPanels.tsx | TypeScript frontend réussi | Qualification restante | Interaction non testée automatiquement |
+| Filtre par état absent | Filtre par état appliqué au tableau | AccountingAdvancedPanels.tsx | accounting-periods.behavior.test.tsx réussi Node 22 | Corrigée et qualifiée | — |
 
 ### CCL-07 — Exercice courant
 
@@ -793,7 +799,7 @@ Présenter prioritairement l'exercice courant.
 
 | Constat initial | Correction ou justification | Fichiers concernés | Tests et preuves techniques | Statut final | Réserve |
 |---|---|---|---|---|---|
-| Exercice courant peu visible | Sélection de l’exercice courant ajoutée | AccountingAdvancedPanels.tsx | TypeScript frontend réussi | Qualification restante | Comportement aux dates limites non testé |
+| Exercice courant peu visible | Exercice courant prioritaire, limites inclusives et absence de correspondance gérées | accountingFiscalSelection.ts; AccountingAdvancedPanels.tsx | accounting-periods.behavior.test.tsx réussi Node 22 : dates limites | Corrigée et qualifiée | — |
 
 ### CCL-08 — Protection des clôtures
 
@@ -823,7 +829,7 @@ Ne pas activer de comptabilisation définitive du report à nouveau sur la base 
 
 | Constat initial | Correction ou justification | Fichiers concernés | Tests et preuves techniques | Statut final | Réserve |
 |---|---|---|---|---|---|
-| Report à nouveau à préserver | Protections existantes conservées sans modification métier | accounting-advanced.service.ts | Build backend réussi | Qualification restante | Scénario de report à nouveau non rejoué |
+| Report à nouveau à préserver | Préparation du report à nouveau contrôlée chronologiquement, sans comptabilisation automatique | accounting-advanced.service.ts; recette-accounting-controls-families-mysql.integration.test.ts | MySQL 8.4/Node 22 : exercice source/destination, protections et relance bloquée | Corrigée et qualifiée | Journal d’ouverture et affectation du résultat restent à définir par le comptable |
 
 ### ETE-01 — États financiers préparatoires
 
@@ -922,7 +928,7 @@ Ne pas générer automatiquement une écriture définitive.
 
 | Constat initial | Correction ou justification | Fichiers concernés | Tests et preuves techniques | Statut final | Réserve |
 |---|---|---|---|---|---|
-| Préparation des écritures à faciliter | Préremplissage contextuel, choix des comptes et association manuelle | AcquisitionAccountingActions.tsx; AccountingEntriesPanel.tsx | TypeScript frontend et recette d’association MySQL réussis | Qualification restante | Chemin UI complet non testé automatiquement |
+| Préparation des écritures à faciliter | Préremplissage depuis acquisition RH, comptes sélectionnables et association interne vérifiée | AcquisitionAccountingActions.tsx; AccountingEntriesPanel.tsx; accounting-acquisition.service.ts | recette-accounting-acquisitions-mysql.integration.test.ts réussi Node 22/MySQL 8.4 | Corrigée et qualifiée | Choix comptable des montants conservé |
 
 ### ACQ-06 — Traçabilité comptable
 
@@ -953,7 +959,7 @@ Une association à une écriture existante ne doit pas générer une nouvelle é
 
 | Constat initial | Correction ou justification | Fichiers concernés | Tests et preuves techniques | Statut final | Réserve |
 |---|---|---|---|---|---|
-| Risque de comptabilisation double | Liaison unique, conflit référence externe et source automatique refusés | accounting-acquisition.service.ts | Recette acquisitions MySQL 8.4 réussie | Qualification restante | Montant de l’écriture associée laissé à la vérification comptable |
+| Risque de comptabilisation double | Liaison multiple rejetée, références externes et écritures automatiques protégées; écart affiché | accounting-acquisition.service.ts; AcquisitionAccountingActions.tsx | recette-accounting-acquisitions-mysql.integration.test.ts réussi; concurrence et liaison unique vérifiées | Corrigée et qualifiée | Écart de montant soumis à appréciation comptable sans réécriture |
 
 ### IMM-01 — Qualification en immobilisation
 
@@ -1019,7 +1025,7 @@ Ne pas imposer de numéros de comptes codés en dur.
 
 | Constat initial | Correction ou justification | Fichiers concernés | Tests et preuves techniques | Statut final | Réserve |
 |---|---|---|---|---|---|
-| Comptes d’actif et d’amortissement à renseigner | Champs de comptes proposés, actifs et imputables exigés | accounting-acquisition.service.ts; AcquisitionAccountingActions.tsx | Recette acquisitions MySQL et TypeScript frontend réussis | Qualification restante | Politique des comptes laissée au comptable |
+| Comptes d’actif et d’amortissement à renseigner | Comptes actifs et imputables, classes 2/2/6 vérifiées au backend et recherche ciblée au frontend | accounting-acquisition.service.ts; accounting-depreciation.service.ts; AcquisitionAccountingActions.tsx | MySQL 8.4 acquisitions/amortissement; TypeScript frontend | Corrigée et qualifiée | Numéros de compte choisis par le comptable |
 
 ### IMM-06 — Consultation et traçabilité
 
@@ -1041,7 +1047,7 @@ Permettre au comptable de configurer la durée d'amortissement d'une immobilisat
 
 | Constat initial | Correction ou justification | Fichiers concernés | Tests et preuves techniques | Statut final | Réserve |
 |---|---|---|---|---|---|
-| Durée d’amortissement à renseigner | Durée facultative en mois validée et persistée | accounting-acquisition.service.ts; 172_accounting_acquisition_qualification.sql | Recette acquisitions MySQL 8.4 réussie | Qualification restante | Valeur métier à confirmer par le comptable |
+| Durée d’amortissement à renseigner | Durée en mois validée, persistée et utilisée dans le nombre d’échéances | accounting-acquisition.service.ts; accounting-depreciation.service.ts | 36 mois/36 échéances et périodicités testés; MySQL 8.4 | Corrigée et qualifiée | Durée de chaque actif fournie par le comptable |
 
 ### AMO-02 — Méthode d'amortissement
 
@@ -1053,7 +1059,7 @@ Ne pas inventer de méthode ou de règle réglementaire non approuvée.
 
 | Constat initial | Correction ou justification | Fichiers concernés | Tests et preuves techniques | Statut final | Réserve |
 |---|---|---|---|---|---|
-| Méthode à renseigner | Champ stocké; LINEAR seul accepté comme valeur de configuration | accounting-acquisition.service.ts | Recette acquisitions MySQL 8.4 réussie | Qualification restante | Méthode applicable non arbitrée; aucun calcul exécuté |
+| Méthode à renseigner | Méthode linéaire seule activée et réellement calculée | accounting-depreciation.service.ts | recette-accounting-depreciation-plan.test.ts et test MySQL réussis | Corrigée et qualifiée | Autres méthodes hors périmètre |
 
 ### AMO-03 — Périodicité
 
@@ -1063,7 +1069,7 @@ Permettre la configuration de la périodicité des amortissements.
 
 | Constat initial | Correction ou justification | Fichiers concernés | Tests et preuves techniques | Statut final | Réserve |
 |---|---|---|---|---|---|
-| Périodicité à renseigner | Champ mensuel, trimestriel ou annuel stocké | accounting-acquisition.service.ts | Recette acquisitions MySQL 8.4 réussie | Qualification restante | Périodicité applicable non arbitrée |
+| Périodicité à renseigner | Mensuelle, trimestrielle et annuelle validées; durée compatible exigée | accounting-depreciation.service.ts | Tests de planification et MySQL 8.4 réussis | Corrigée et qualifiée | Périodicité de chaque actif fournie par le comptable |
 
 ### AMO-04 — Valeur résiduelle
 
@@ -1073,7 +1079,7 @@ Prendre en compte la valeur résiduelle lorsqu'elle est applicable.
 
 | Constat initial | Correction ou justification | Fichiers concernés | Tests et preuves techniques | Statut final | Réserve |
 |---|---|---|---|---|---|
-| Valeur résiduelle à renseigner | Montant stocké et contrôlé avec la base amortissable | accounting-acquisition.service.ts | Recette acquisitions MySQL 8.4 réussie | Qualification restante | Valeur comptable à confirmer |
+| Valeur résiduelle à renseigner | Valeur résiduelle non négative prise dans la base et la VNC prévisionnelle | accounting-depreciation.service.ts; 173_accounting_depreciation_schedule.sql | Tests de calcul et contraintes MySQL 8.4 réussis | Corrigée et qualifiée | Valeur de chaque actif fournie par le comptable |
 
 ### AMO-05 — Échéancier prévisionnel
 
@@ -1085,7 +1091,7 @@ Garantir la cohérence des montants et des arrondis sur l'ensemble de la durée.
 
 | Constat initial | Correction ou justification | Fichiers concernés | Tests et preuves techniques | Statut final | Réserve |
 |---|---|---|---|---|---|
-| Échéancier prévisionnel demandé | Aucun échéancier généré sans paramètres de politique | annexe §19 | Limite métier identifiée | En attente d’arbitrage | Règle de départ, prorata, durée et arrondis à décider |
+| Échéancier prévisionnel demandé | Échéancier explicite, daté, arrondi au centime et total égal à la base; convention de départ choisie | accounting-depreciation.service.ts; 173_accounting_depreciation_schedule.sql; AcquisitionAccountingActions.tsx | 36×600 000 FCFA, mensualités, total, VNC et fréquence testés | Corrigée et qualifiée | Convention de première période à sélectionner par le comptable |
 
 ### AMO-06 — Préparation des écritures périodiques
 
@@ -1099,7 +1105,7 @@ Le comptable doit conserver la maîtrise de la préparation, de la validation et
 
 | Constat initial | Correction ou justification | Fichiers concernés | Tests et preuves techniques | Statut final | Réserve |
 |---|---|---|---|---|---|
-| Écritures périodiques demandées | Aucune écriture générée sans politique validée | annexe §19 | Limite métier identifiée | En attente d’arbitrage | Comptes, périodes et procédure de validation à décider |
+| Écritures périodiques demandées | Brouillon périodique débit dotation/crédit amortissement via le moteur existant, période ouverte | accounting-depreciation.service.ts; accounting-acquisition.routes.ts | MySQL 8.4/Node 22 : préparation, validation, comptabilisation et période | Corrigée et qualifiée | Aucune comptabilisation automatique |
 
 ### AMO-07 — Association des échéances aux écritures
 
@@ -1111,7 +1117,7 @@ Distinguer une échéance prévisionnelle d'une échéance réellement comptabil
 
 | Constat initial | Correction ou justification | Fichiers concernés | Tests et preuves techniques | Statut final | Réserve |
 |---|---|---|---|---|---|
-| Association échéance-écriture demandée | Association différée avec l’échéancier | annexe §19 | Limite métier identifiée | En attente d’arbitrage | Modèle d’échéance à valider |
+| Association échéance-écriture demandée | Échéance reliée à une écriture unique, états prévision, préparation, comptabilisation, contrepassation | accounting-depreciation.service.ts; 173_accounting_depreciation_schedule.sql; AcquisitionAccountingActions.tsx | MySQL 8.4/Node 22 : consultation des états et lien | Corrigée et qualifiée | — |
 
 ### AMO-08 — Prévention des doublons
 
@@ -1121,7 +1127,7 @@ Empêcher la double comptabilisation d'une même échéance d'amortissement.
 
 | Constat initial | Correction ou justification | Fichiers concernés | Tests et preuves techniques | Statut final | Réserve |
 |---|---|---|---|---|---|
-| Doublons d’amortissement à prévenir | Aucun moteur d’amortissement activé | annexe §19 | Limite métier identifiée | En attente d’arbitrage | Idempotence à qualifier après arbitrage de la politique |
+| Doublons d’amortissement à prévenir | Verrouillage transactionnel et unicité empêchent deux écritures actives; contrepassation traçable | accounting-depreciation.service.ts; 173_accounting_depreciation_schedule.sql | MySQL 8.4/Node 22 : deux préparations concurrentes, un seul brouillon, rejeu | Corrigée et qualifiée | — |
 
 ### AMO-09 — Amortissements cumulés
 
@@ -1133,7 +1139,7 @@ Distinguer les montants prévisionnels des montants effectivement comptabilisés
 
 | Constat initial | Correction ou justification | Fichiers concernés | Tests et preuves techniques | Statut final | Réserve |
 |---|---|---|---|---|---|
-| Amortissements cumulés demandés | Calcul différé faute d’échéances validées | annexe §19 | Limite métier identifiée | En attente d’arbitrage | Politique de calcul et régularisations à décider |
+| Amortissements cumulés demandés | Cumul prévu et cumul comptabilisé distincts; brouillon exclu et contrepassation neutralisée | accounting-depreciation.service.ts | MySQL 8.4/Node 22 : cumul après post et après contrepassation | Corrigée et qualifiée | — |
 
 ### AMO-10 — Valeur nette comptable
 
@@ -1143,7 +1149,7 @@ Calculer la valeur nette comptable de l'immobilisation à partir des données co
 
 | Constat initial | Correction ou justification | Fichiers concernés | Tests et preuves techniques | Statut final | Réserve |
 |---|---|---|---|---|---|
-| Valeur nette comptable demandée | Calcul différé faute d’amortissements validés | annexe §19 | Limite métier identifiée | En attente d’arbitrage | Valeurs de départ et ajustements à décider |
+| Valeur nette comptable demandée | VNC réelle calculée sur les écritures comptabilisées; prévision séparée | accounting-depreciation.service.ts; AcquisitionAccountingActions.tsx | MySQL 8.4/Node 22 : 583 333,33 puis 600 000 FCFA après contrepassation | Corrigée et qualifiée | Autres ajustements comptables non spécifiés hors calcul automatique |
 
 ### AMO-11 — Historique des amortissements
 
@@ -1155,7 +1161,7 @@ Assurer une traçabilité cohérente avec le moteur comptable existant.
 
 | Constat initial | Correction ou justification | Fichiers concernés | Tests et preuves techniques | Statut final | Réserve |
 |---|---|---|---|---|---|
-| Historique d’amortissements demandé | Historique différé avec le moteur d’échéances | annexe §19 | Limite métier identifiée | En attente d’arbitrage | Événements et corrections à décider |
+| Historique d’amortissements demandé | Paramètres figés par échéancier, historique d’audit et liens écriture/échéance | accounting-depreciation.service.ts; 173_accounting_depreciation_schedule.sql | MySQL 8.4/Node 22 : audit génération/préparation, écriture et contrepassation | Corrigée et qualifiée | Aucune écriture définitive historique réécrite |
 
 ### ERG-01 — Plan comptable
 
@@ -1294,62 +1300,58 @@ Le sous-onglet Contrôles comptables doit être affiché par défaut.
 
 `AccountingSubtabs.tsx` conserve les panneaux montés pendant la navigation. Le test de comportement vérifie qu’un seul panneau est affiché et que la saisie est préservée. Les permissions existantes des sections et leurs actions sont maintenues. Aucune recette fonctionnelle ou visuelle manuelle n’a été effectuée dans cette reprise.
 
-## D. Résultats de qualification technique
+## D. Résultats de qualification technique finale
 
-### Reprise ciblée et vérifications statiques
+### Reprise ciblée
 
-- À la reprise, `git status --short` a montré les changements de mission et les changements préexistants des autres chantiers. Aucun fichier en cours de remplacement ni erreur de diff n’a été constaté. Les corrections déjà qualifiées n’ont pas été recommencées. `git diff --check` : réussi.
-- Les derniers champs sans libellé permanent repérés dans les formulaires comptables principaux ont été corrigés. `frontend: npm run lint` (TypeScript `--noEmit`) : réussi après ces modifications. `frontend: npm run build -- --outDir /tmp/lca-accounting-final-build-v2` : réussi, 2 575 modules transformés.
-- Build backend : réussi après le raccordement des routeurs comptables et la correction de la pièce PDF officielle. Le test MySQL d’annulation enrichi utilise des identifiants source uniques.
-- Tests frontend ciblés réussis précédemment : `accounting-subtabs-lca-01.behavior.test.tsx`, `accounting-subtabs-lca-01.contract.test.ts`, `accounting-navigation-lca-01.test.ts`, `accounting-treasury-global-corrections.test.ts`. Les attentes de contrat des tests historiques ont été alignées sur la navigation et les exports explicitement demandés; leur exécution finale a réussi. Aucun test déjà valide n’a été relancé par principe pendant la reprise.
+La reprise a commencé par `git status --short`, `git diff --check` et une recherche de marqueurs de conflit ou de modification inachevée dans les fichiers concernés. Le dernier point d’avancement était l’intégration des corrections des 41 exigences ouvertes, avant la vérification finale du branchement de la régularisation historique, des formats transversaux et des builds. L’interruption n’avait laissé aucun conflit ni diff invalide. Un branchement UI manquant vers la prévisualisation des tiers historiques et des champs fiscaux non contrôlés empêchant la remise à zéro ont été corrigés de manière ciblée. Les 47 références antérieurement traitées n’ont pas été réimplémentées. `git diff --check` est propre.
 
-### MySQL 8.4.11 et Node.js 22
+### Développements et tests ciblés
 
-- Instance isolée `lca-accounting-qual-20261207`, étiquetée `environment=isolated` et `purpose=correctif-recette-comptabilite-generale-lca-01`. Réseau Docker `bridge`, base `lca_accounting_fresh_172`; aucune ressource existante du projet n’a été arrêtée ni supprimée. Le conteneur a été inspecté avant sa réutilisation.
-- Migrations additives 170, 171 et 172 : installation fraîche, montée séquentielle, rejeu et démarrage complet de l’ERP vérifiés dans la phase précédente. Le point de santé HTTP de l’ERP a répondu correctement. Aucun checksum, journal de migration ou état partiel n’a été contourné.
-- Tests MySQL dédiés exécutés en mode conditionnel, avec **zéro test ignoré dans leurs exécutions qualifiantes** : `lot3-accounting-mysql.integration.test.ts` (numérotation, écriture manuelle, tiers et contrepassation), `lot4-accounting-automation-mysql.integration.test.ts` (découverte, idempotence, remises/TVA, tiers client et balance auxiliaire), `recette-accounting-schemes-mysql.integration.test.ts`, `recette-accounting-controls-mysql.integration.test.ts`, `recette-accounting-closures-mysql.integration.test.ts`, `recette-accounting-acquisitions-mysql.integration.test.ts` et `recette-accounting-exports-http-mysql.integration.test.ts`. Tous ont réussi dans leur exécution qualifiante; l’export HTTP a été ajouté lors de la reprise.
-- `recette-accounting-exports-http-mysql.integration.test.ts` : réussi sous Node.js 22 avec MySQL isolé. Le premier essai a révélé une vraie absence de montage des routeurs comptables (`404`), corrigée dans `app.ts`. Les six exports auxiliaire/journaux en CSV, XLSX et PDF, un refus sans authentification et une pièce PDF réelle ont ensuite répondu correctement. Les ajustements intermédiaires du test ont porté sur l’attente du serveur et le séparateur CSV français.
-- `billing-payment-cancellation-accounting-mysql.integration.test.ts` : réussi sous Node.js 22 dans la présente reprise. La neutralisation avant comptabilisation, la contrepassation après comptabilisation et la conservation du type, de l’identifiant et du nom du tiers ont été vérifiées. Une première exécution enrichie a échoué sur une collision de clé source statique **dans la donnée de test**, sans erreur produit démontrée. Le test utilise maintenant des identifiants uniques; le rejeu final a réussi : 1 test réussi, 0 échec, 0 ignoré. Les conteneurs éphémères créés pour les tests sont laissés en place, conformément à l’interdiction de nettoyage.
-- La montée depuis une **copie de production historique représentative**, la reprise après interruption réelle de migration et les vérifications de permissions SQL sur un historique complet n’ont pas été exécutées. La qualification MySQL ne doit donc pas être étendue à ces cas.
+- **Brouillons ECR-01/02** : édition d’un brouillon manuel avec contrôle de version, abandon logique audité et protection des écritures définitives; test MySQL dédié réussi sous Node 22. Aucune validation obligatoire à quatre yeux ajoutée.
+- **Régularisation GLB-06** : prévisualisation des candidats certains et bloqués, application explicite entrée par entrée, relecture sous verrou, audit et idempotence. Le test MySQL dédié a réussi pour une source client et une source fournisseur, un refus inter-agences, un tiers erroné et le rejeu. Aucune donnée réelle ou de production n’a été régularisée.
+- **Amortissements AMO-01 à AMO-11** : migration additive 173, échéancier linéaire à convention de première période explicite, périodicités mensuelle/trimestrielle/annuelle, arrondis au centime, brouillon de dotation, lien unique à l’échéance, cumul réel et VNC selon les écritures comptabilisées, contrepassation et audit. Les tests de calcul et MySQL ont réussi, dont le cas fictif de deux ordinateurs à 300 000 FCFA, 36 mensualités et 600 000 FCFA au total. Deux préparations concurrentes ont produit un seul brouillon. Aucun mouvement de trésorerie d’amortissement n’a été constaté.
+- **INT-02/04, GLB-02, JRN-02, LIA-01, CCL-03/09, ACQ-05/07 et IMM-05** : les tests MySQL dédiés ont réussi sous Node 22 avec zéro test ignoré dans ces exécutions. Ils couvrent la facture de 29 500 000 FCFA, les deux règlements totalisant 10 000 000 FCFA, la créance de 19 500 000 FCFA, la relance après ouverture d’exercice, la dette fournisseur et sa balance auxiliaire, les audits des référentiels, les six familles d’anomalies, la préparation non définitive du report à nouveau et les protections des acquisitions.
+- **CCL-04 à CCL-07, SCH-04/05 et UI-06 à UI-08** : les tests de composants ont réussi sous Node 22. Ils vérifient les dates limites de l’exercice courant, filtres, pagination 10/20, notifications de schéma en réussite/échec et conservation des champs fiscaux après échec puis remise à zéro et notification après succès. Les formulaires comptables concernés ont été vérifiés statiquement; TypeScript et build frontend réussis.
+- Les tests comptables précédemment validés et non touchés restent fondés sur leurs preuves consignées dans cette matrice : écritures et contrepassations, automatisation, schémas, contrôles, clôtures, acquisitions, exports HTTP et annulation de règlement. Ils n’ont pas été relancés sans dépendance directe.
 
-### Documents et exports
+### MySQL 8.4, migration et démarrage
 
-- `financial-workbook.test.ts` et `accounting-document-lca.test.ts` : réussis après adaptation de leurs attentes aux noms et formats français demandés.
-- Le script `recette-accounting-export-artifacts.mjs` a généré puis relu un véritable PDF, un CSV et un XLSX dans `/tmp/lca-accounting-exports-20261207`. Le classeur relu conserve une cellule `Date`, les montants numériques 9 500 000 et -10 000 000 et un format FCFA. Le CSV relu conserve le négatif et neutralise une formule. Le texte extrait du PDF contient le long libellé complet et le montant `9 500 000 FCFA`.
-- Ces preuves portent sur les générateurs et un jeu synthétique. Les exports auxiliaires et journaux ont aussi été servis par HTTP en CSV, XLSX et PDF sous RBAC; les fichiers et le texte des deux PDF ont été relus. Une pièce comptable réelle a été servie et relue : 1 000 FCFA au débit et au crédit, écart 0 FCFA, auteurs, dates et clé source non altérée. Les documents historiques signés ou archivés n’ont pas été réécrits ni relus.
+L’instance `lca-accounting-qual-20261207` a été réinspectée avant usage : image `mysql:8.4`, état `running`, réseau `bridge` (`172.17.0.6`), labels `environment=isolated` et `purpose=correctif-recette-comptabilite-generale-lca-01`. Les bases utilisées sont fictives et dédiées à la mission. La migration 173 a été vérifiée sur une installation fraîche jusqu’au niveau 173, lors d’une montée depuis le niveau 172 et au rejeu sans divergence. La simulation d’interruption après le premier DDL, avant inscription au journal, a vérifié les états `RUNNING` puis `RECOVERED`/`APPLIED` et les postconditions réelles. Le runner, le bootstrap, les checksums et les journaux existants n’ont pas été modifiés. Le serveur ERP complet a démarré sur la base fraîche 173 sous Node 22 et `/api/health` a répondu `HTTP 200` avec `status=ok`.
 
-### Tests non exécutés ou non assimilables à une preuve
+Complément de qualification du 07/12/2026 — `CORRECTIF-DEMARRAGE-MIGRATIONS-LCA-01` : la base locale historique `concession_erp` a été sauvegardée puis réellement restaurée dans une base MySQL 8.4 isolée. Son doublon de journaux a été régularisé selon l’arbitrage explicite du responsable, sans fusion ni suppression. Le bootstrap officiel a appliqué 170 à 173, puis a été rejoué; les volumes, agrégats financiers et relations contrôlés ont été conservés. Une seconde copie a validé la reprise de 170 après interruption entre DDL et journal. La réserve de montée sur une copie historique **pour l’environnement local concerné** est levée; aucune qualification d’une autre base de production n’est déduite. Les preuves détaillées figurent dans `docs/corrections/correctif-demarrage-migrations-lca-01/rapport-final.md`.
 
-- La suite standard contient des tests MySQL conditionnels ignorés lorsque leurs variables `RUN_*_MYSQL` sont absentes. Les huit fichiers comptables conditionnels inventoriés ci-dessus ont été exécutés en mode dédié; leur état « skipped » éventuel dans une suite standard n’est pas utilisé comme preuve.
-- Aucune campagne globale des intégrations conditionnelles non comptables (HTTP, WebSocket/WSS, TLS, autres modules) n’a été menée. Le présent rapport **ne prétend pas** à une qualification globale de l’ERP au sens des règles permanentes du projet.
-- Aucune recette manuelle fonctionnelle ou visuelle, aucun test de production et aucun test d’un flux comptable SYSCOHADA ou Sage n’ont été effectués.
+### Builds, documents et formats
+
+- `frontend: npm run lint` et `npm run build` sous Node 22 : réussis; le build a transformé 2 576 modules. Les deux premières tentatives locales ont échoué sur des répertoires d’artefacts préexistants non accessibles; la tentative en conteneur en lecture seule a échoué car Vite devait écrire son cache temporaire. Le build final a réussi dans un conteneur isolé avec sortie `/tmp`; ces échecs d’environnement ne sont pas assimilés à une régression du code.
+- `backend-node: npm run lint` et `npm run build` sous Node 22 : réussis. `git diff --check` : réussi.
+- Les preuves antérieures d’exports comptables sont conservées : véritables PDF, CSV et XLSX générés puis relus, montants Excel numériques, cellule date Excel typée, signe négatif CSV et protection contre les formules, texte PDF complet, six exports auxiliaire/journaux servis par HTTP avec RBAC. Aucun document historique signé, cacheté, archivé ou doté d’une empreinte n’a été réécrit.
+- Les formats de date et les libellés FCFA ont été étendus aux vues client, facturation, RH, atelier, trésorerie et véhicules repérées par la recherche ciblée. Les valeurs ISO des API, le code technique XAF, les clés de liste et les calculs n’ont pas été altérés.
+
+### Tests non exécutés ou limites de preuve
+
+La suite standard comporte des intégrations MySQL conditionnelles ignorées sans leurs variables de mode; seules les exécutions dédiées avec `RUN_ACCOUNTING_RECETTE_MYSQL=1`, réussies et sans test ignoré, servent de preuve. Aucune campagne globale de l’ERP et de ses intégrations conditionnelles non comptables HTTP, WebSocket/WSS ou TLS n’a été menée; ce rapport ne prétend pas à une qualification globale de l’ERP. Aucun test de production, aucune recette fonctionnelle ou visuelle manuelle et aucun flux réglementaire SYSCOHADA ou connecteur Sage non spécifié n’ont été exécutés.
 
 ## E. Intégrité, sécurité et préservation
 
-- Les migrations de cette mission sont additives et portent des numéros uniques 170 à 172. Le runner, son bootstrap, sa numérotation et ses journaux n’ont pas été modifiés. Les migrations historiques sont restées intactes.
-- Les données et écritures historiques n’ont pas été réinitialisées, recalculées ni réécrites. Le manque de tiers sur des écritures historiques est signalé dans la balance auxiliaire plutôt que comblé par déduction.
-- La qualification des acquisitions vérifie l’agence active, exige le scope `AGENCY` pour les mutations et refuse la liaison à une autre agence, à une écriture automatique ou à une référence externe déjà associée. Les tests MySQL couvrent le cloisonnement des contrôles et les conflits de liaison. La confidentialité salariale et les habilitations dynamiques existantes n’ont pas été modifiées dans ce chantier.
-- L’identifiant technique XAF demeure dans les échanges et les enregistrements; l’affichage comptable utilise FCFA. Les types numériques Excel et les signes négatifs CSV ont été vérifiés par relecture de fichiers réels.
-- Aucun commit, push, déploiement, arrêt ou redémarrage de ressource Docker préexistante, ni suppression de ressource Docker n’a été effectué. Un processus de test créé pendant cette reprise a été interrompu après son échec; son conteneur est conservé. Aucun environnement de production n’a été utilisé.
+Les mutations comptables utilisent les permissions RBAC et le périmètre d’agence actifs, sans contrôle sur un nom de rôle ni scope supplémentaire. Les liaisons de trésorerie et les intégrations ont été resserrées sur la concession de l’agence active. Les écritures comptabilisées, les dates et montants historiques, les signatures et les documents archivés sont préservés. Les échéanciers figent leurs paramètres et n’ouvrent aucune comptabilisation automatique définitive. Les tiers historiques incertains restent signalés.
+
+Aucun commit, push, déploiement, nettoyage Docker, suppression de ressource ou réinitialisation de base persistante n’a été effectué. Les nouveaux conteneurs de qualification sont conservés conformément aux règles du projet.
 
 ## F. Réserves et arbitrages
 
-### Anomalies techniques et qualifications restantes
+### Qualification technique restante
 
-La matrice recense **31 exigences avec qualification restante** et **une exigence non validée** (GLB-06). Les principaux points sont : couverture transversale de tous les modules ERP pour TRV-01 à TRV-06; exhaustivité et comportement de tous les formulaires pour UI-01, UI-03 et UI-06 à UI-08; scénarios MySQL fournisseur, facture utilisateur exacte, régularisation après ouverture d’exercice et report à nouveau; historique représentatif des migrations. Une preuve locale de compilation ou un artefact synthétique n’est pas présentée comme une validation de bout en bout.
+Les six références TRV-01 à TRV-06 restent en **qualification partielle**. Les recherches et corrections ciblées, les builds et les artefacts comptables relus démontrent les zones citées dans la matrice; ils ne prouvent pas tous les rendus, saisies, impressions et générateurs documentaires de l’ensemble de l’ERP. Des affichages ou exports hors échantillon peuvent encore exiger une correction. La réserve de migration historique locale a été levée par le correctif de démarrage cité ci-dessus. Le résultat global ne peut toujours pas être déclaré sans réserve au sens de l’objectif transversal demandé.
 
-GLB-06 ne peut pas être résolue par affectation automatique d’un tiers aux écritures historiques sans source fiable. Une sauvegarde et une restauration en instance isolée seraient nécessaires avant toute correction historique. Aucune action sur une base persistante n’a été tentée.
+### Paramètres comptables à renseigner
 
-### Arbitrages métier et comptables ouverts
-
-- **ECR-01 et ECR-02** : l’annexe §19 précise que l’approbation d’une nouvelle modification ou suppression de brouillon n’a pas été donnée. Le comportement déjà présent a été inspecté; aucune nouvelle action UI n’a été introduite.
-- **AMO-05 à AMO-11** : l’orientation immobilisations/amortissements est approuvée, mais les règles de date de départ, prorata, méthode, périodicité, arrondis, comptes d’imputation, traitement des écarts et corrections historiques restent à définir par le comptable LCA. Les paramètres AMO-01 à AMO-04 sont stockés sans génération d’échéancier ni écriture. Aucun résultat théorique de l’exemple de l’annexe n’a été transformé en règle de production.
-- **ETE-01 et ETE-02** : analyses ciblées terminées dans leur limite; présentation réglementaire SYSCOHADA et profil Sage nécessitent leurs spécifications, sans développement supposé.
+La durée, la périodicité, les trois comptes, la base et la valeur résiduelle de chaque immobilisation, ainsi que la convention explicite de première période, relèvent du comptable habilité. Le système fonctionne lorsque ces valeurs sont fournies. Aucune politique de prorata, d’affectation du résultat ou de clôture définitive n’a été imposée. ETE-01 et ETE-02 restent les analyses déjà terminées selon leur périmètre; aucun nouveau modèle SYSCOHADA ni connecteur Sage n’a été inventé.
 
 ### Recette réservée au responsable du projet
 
-L’appréciation des parcours et de la présentation des quatre réorganisations ERG-01 à ERG-04, des formulaires, des notifications, des documents PDF et des exports relève de la recette utilisateur. Codex ne l’a pas exécutée.
+La recette fonctionnelle et visuelle des parcours, formulaires, sous-onglets ERG-01 à ERG-04, documents et exports reste à effectuer par le responsable du projet. Elle n’a pas été réalisée par Codex.
 
 ## Verdict final
 
-**COMPTABILITÉ GÉNÉRALE LCA — QUALIFICATION TECHNIQUE PARTIELLE AVEC RÉSERVES.** Les 88 références sont conservées et tracées. Les corrections qualifiées dans la matrice peuvent être examinées, mais le périmètre consolidé ne peut pas être déclaré intégralement validé ni prêt pour une recette utilisateur sans lever les qualifications techniques restantes et les arbitrages comptables indiqués ci-dessus.
+**COMPTABILITÉ GÉNÉRALE LCA — DÉVELOPPEMENTS COMPTABLES FINALISÉS — QUALIFICATION TECHNIQUE PARTIELLE AVEC SIX RÉSERVES TRANSVERSALES.** Les 88 références sont conservées, les 41 précédemment ouvertes sont prises en charge et 79 sont corrigées et techniquement qualifiées. La migration historique de la base locale est qualifiée; la qualification globale sans réserve et la déclaration « prête pour recette utilisateur » restent ouvertes sur TRV-01 à TRV-06.

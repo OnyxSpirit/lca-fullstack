@@ -1,0 +1,45 @@
+-- Échéancier explicite d'amortissement. Aucun actif historique n'est classé,
+-- aucune écriture n'est créée et aucun mouvement de trésorerie n'est produit.
+CREATE TABLE accounting_depreciation_schedules (
+ id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ fixed_asset_id BIGINT UNSIGNED NOT NULL,
+ agency_id BIGINT UNSIGNED NOT NULL,
+ start_convention ENUM('CURRENT_FULL_PERIOD','NEXT_FULL_PERIOD') NOT NULL,
+ in_service_date DATE NOT NULL,
+ acquisition_value DECIMAL(18,2) NOT NULL,
+ depreciable_base DECIMAL(18,2) NOT NULL,
+ residual_value DECIMAL(18,2) NOT NULL,
+ useful_life_months SMALLINT UNSIGNED NOT NULL,
+ depreciation_method VARCHAR(40) NOT NULL,
+ depreciation_frequency VARCHAR(40) NOT NULL,
+ generated_by BIGINT UNSIGNED NOT NULL,
+ generated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ UNIQUE KEY uq_accounting_depreciation_asset(fixed_asset_id),
+ KEY idx_accounting_depreciation_agency(agency_id,id),
+ CONSTRAINT chk_accounting_depreciation_values CHECK(acquisition_value>0 AND depreciable_base>0 AND residual_value>=0 AND depreciable_base+residual_value<=acquisition_value AND useful_life_months>0),
+ CONSTRAINT fk_accounting_depreciation_asset FOREIGN KEY(fixed_asset_id) REFERENCES accounting_fixed_assets(id) ON DELETE RESTRICT,
+ CONSTRAINT fk_accounting_depreciation_agency FOREIGN KEY(agency_id) REFERENCES agencies(id) ON DELETE RESTRICT,
+ CONSTRAINT fk_accounting_depreciation_creator FOREIGN KEY(generated_by) REFERENCES users(id) ON DELETE RESTRICT
+) ENGINE=InnoDB;
+
+CREATE TABLE accounting_depreciation_installments (
+ id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ schedule_id BIGINT UNSIGNED NOT NULL,
+ sequence_number SMALLINT UNSIGNED NOT NULL,
+ period_start DATE NOT NULL,
+ due_date DATE NOT NULL,
+ planned_amount DECIMAL(18,2) NOT NULL,
+ planned_cumulative DECIMAL(18,2) NOT NULL,
+ planned_net_book_value DECIMAL(18,2) NOT NULL,
+ accounting_entry_id BIGINT UNSIGNED NULL,
+ prepared_by BIGINT UNSIGNED NULL,
+ prepared_at DATETIME NULL,
+ UNIQUE KEY uq_accounting_depreciation_sequence(schedule_id,sequence_number),
+ UNIQUE KEY uq_accounting_depreciation_due(schedule_id,due_date),
+ UNIQUE KEY uq_accounting_depreciation_entry(accounting_entry_id),
+ KEY idx_accounting_depreciation_due_date(due_date),
+ CONSTRAINT chk_accounting_depreciation_installment_values CHECK(planned_amount>=0 AND planned_cumulative>=0 AND planned_net_book_value>=0),
+ CONSTRAINT fk_accounting_depreciation_schedule FOREIGN KEY(schedule_id) REFERENCES accounting_depreciation_schedules(id) ON DELETE RESTRICT,
+ CONSTRAINT fk_accounting_depreciation_entry FOREIGN KEY(accounting_entry_id) REFERENCES accounting_entries(id) ON DELETE RESTRICT,
+ CONSTRAINT fk_accounting_depreciation_preparer FOREIGN KEY(prepared_by) REFERENCES users(id) ON DELETE RESTRICT
+) ENGINE=InnoDB;

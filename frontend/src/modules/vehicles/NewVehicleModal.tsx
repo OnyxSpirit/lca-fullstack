@@ -13,6 +13,7 @@ import { useUiStore } from "../../stores/uiStore";
 import { Modal } from "../../components/ui/Modal";
 import { Button } from "../../components/ui/Button";
 import { numberOrUndefined } from "../../lib/numericInput";
+import { formatCurrency } from "../../lib/utils";
 import { hasVinStandardExcludedLetters, normalizeVin, normalizeVinInput, VIN_CONFORMITY_WARNING, VIN_PATTERN } from "./vehicleVin";
 import {
   clearVehicleFinancialValues,
@@ -506,7 +507,7 @@ export const NewVehicleModal: React.FC<Props> = ({ isOpen, onClose }) => {
               ] as const
             ).map(([name, label, placeholder]) => (
               <label key={name} className="text-xs font-semibold">
-                {label} ({currencyCode})
+                {label} ({currencyCode === 'XAF' ? 'FCFA' : currencyCode})
                 <input
                   type="number"
                   min="0"
@@ -528,10 +529,10 @@ export const NewVehicleModal: React.FC<Props> = ({ isOpen, onClose }) => {
           </div>
           {form.hasReceptionDefect&&<div className="grid gap-3 sm:grid-cols-2">
             <label className="text-xs font-semibold sm:col-span-2">Description du défaut *<textarea required maxLength={2000} value={form.receptionDefectDescription} onChange={field('receptionDefectDescription')} placeholder="Ex. Phare avant droit cassé" className="mt-1 min-h-20 w-full rounded-lg border p-2.5"/></label>
-            <label className="text-xs font-semibold">Réduction liée au défaut ({currencyCode})<input type="number" min="0" step="0.01" value={form.receptionDefectDiscount} onChange={field('receptionDefectDiscount')} className="mt-1 w-full rounded-lg border p-2.5"/></label>
+            <label className="text-xs font-semibold">Réduction liée au défaut ({currencyCode === 'XAF' ? 'FCFA' : currencyCode})<input type="number" min="0" step="0.01" value={form.receptionDefectDiscount} onChange={field('receptionDefectDiscount')} className="mt-1 w-full rounded-lg border p-2.5"/></label>
             <label className="text-xs font-semibold">Motif de la réduction {receptionPrice.discount>0?'*':''}<textarea required={receptionPrice.discount>0} maxLength={2000} value={form.receptionDefectDiscountReason} onChange={field('receptionDefectDiscountReason')} placeholder="Justification commerciale" className="mt-1 min-h-20 w-full rounded-lg border p-2.5"/></label>
           </div>}
-          <div className="grid gap-2 rounded-lg bg-slate-50 p-3 text-xs sm:grid-cols-3"><div>Prix avant réduction<br/><b>{receptionPrice.initial.toLocaleString('fr-FR')} {currencyCode}</b></div><div>Réduction liée au défaut<br/><b className="text-red-700">- {receptionPrice.discount.toLocaleString('fr-FR')} {currencyCode}</b></div><div>Prix après réduction<br/><b className="text-emerald-700">{receptionPrice.final.toLocaleString('fr-FR')} {currencyCode}</b></div></div>
+          <div className="grid gap-2 rounded-lg bg-slate-50 p-3 text-xs sm:grid-cols-3"><div>Prix avant réduction<br/><b>{formatCurrency(receptionPrice.initial,currencyCode)}</b></div><div>Réduction liée au défaut<br/><b className="text-red-700">- {formatCurrency(receptionPrice.discount,currencyCode)}</b></div><div>Prix après réduction<br/><b className="text-emerald-700">{formatCurrency(receptionPrice.final,currencyCode)}</b></div></div>
           {receptionPrice.error&&<p role="alert" className="text-xs text-red-700">{receptionPrice.error}</p>}
         </section>}
         <section className="space-y-3">

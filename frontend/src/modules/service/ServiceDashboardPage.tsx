@@ -156,7 +156,7 @@ export const ServiceDashboardPage: React.FC = () => {
                 >
                   <td className="py-3 px-4">
                     <div className="font-bold text-slate-900">{orItem.orNumber}</div>
-                    <div className="text-[10px] text-slate-400">{orItem.appointmentDate}</div>
+                    <div className="text-[10px] text-slate-400">{formatDate(orItem.appointmentDate)}</div>
                   </td>
                   <td className="py-3 px-4">
                     <div className="font-semibold text-slate-800">{orItem.customerName}</div>

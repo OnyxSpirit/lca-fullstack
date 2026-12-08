@@ -10,7 +10,7 @@ const eventLabels:Record<string,string>={INVOICE_ISSUED:'Facture client émise',
 const scope=(r:Request,alias='e')=>{const p=r.rbac?.permissions.get('accounting.integration.view'),a=String(r.agencyRbac?.activeAgencyId??r.user?.agencyId??'');return{sql:`${alias}.agency_id=?`,params:[a]}};
 const message=(e:unknown)=>e instanceof Error?e.message.slice(0,1000):'Erreur comptable non reconnue';
 const amount=(value:unknown)=>{const n=cents(value);return`${n/100n}.${String(n%100n).padStart(2,'0')}`};
-async function sourceThirdParty(c:PoolConnection,e:RowDataPacket){
+export async function sourceThirdParty(c:PoolConnection,e:RowDataPacket){
  const source=String(e.source_type),sourceId=String(e.source_id),agencyId=String(e.agency_id);
  let rows:RowDataPacket[],type:'CUSTOMER'|'SUPPLIER';
  if(source==='INVOICE'||source==='PAYMENT'||source==='CREDIT_NOTE'||source==='PAYMENT_REFUND'){
@@ -20,10 +20,10 @@ async function sourceThirdParty(c:PoolConnection,e:RowDataPacket){
   [rows]=await c.execute<RowDataPacket[]>(`SELECT customer.id,COALESCE(NULLIF(customer.company_name,''),TRIM(CONCAT_WS(' ',customer.first_name,customer.last_name))) name FROM ${from} JOIN customers customer ON customer.id=i.customer_id WHERE ${sourceAlias}.id=? AND i.agency_id=?`,[sourceId,agencyId]);
  }else if(source==='SUPPLIER_INVOICE'||source==='SUPPLIER_CREDIT'){
   type='SUPPLIER';
-  const table=source==='SUPPLIER_INVOICE'?'supplier_invoices':'supplier_credit_notes';
-  [rows]=await c.execute<RowDataPacket[]>(`SELECT supplier.id,supplier.name FROM ${table} source JOIN suppliers supplier ON supplier.id=source.supplier_id WHERE source.id=? AND source.agency_id=?`,[sourceId,agencyId]);
+  const from=source==='SUPPLIER_INVOICE'?'supplier_invoices source':'supplier_credit_notes source JOIN supplier_invoices invoice ON invoice.id=source.supplier_invoice_id AND invoice.agency_id=source.agency_id AND invoice.supplier_id=source.supplier_id';
+  [rows]=await c.execute<RowDataPacket[]>(`SELECT supplier.id,supplier.name FROM ${from} JOIN suppliers supplier ON supplier.id=source.supplier_id WHERE source.id=? AND source.agency_id=?`,[sourceId,agencyId]);
  }else return null;
- if(!rows[0])throw new HttpError(409,'Le tiers de l’opération source est introuvable dans cette agence');
+ if(rows.length!==1||!rows[0]?.id||!String(rows[0].name??'').trim())throw new HttpError(409,'Le tiers de l’opération source est introuvable ou ambigu dans cette agence');
  return{type,id:String(rows[0].id),name:String(rows[0].name)};
 }
 
@@ -66,7 +66,7 @@ export async function discover(runner:Pick<PoolConnection,'execute'>=pool){
  let discovered=0;for(const sql of statements){const[result]=await runner.execute<any>(sql);discovered+=Number(result.affectedRows??0)}return discovered;
 }
 
-async function accountFor(c:PoolConnection,line:RowDataPacket,payload:any,date:string){if(line.account_source==='FIXED')return String(line.account_id);const treasury=String(payload.treasuryAccountId??'');const[rows]=await c.execute<RowDataPacket[]>(`SELECT accounting_account_id FROM accounting_treasury_mappings WHERE treasury_account_id=? AND is_active=TRUE AND effective_from<=? AND(effective_to IS NULL OR effective_to>=?) ORDER BY (agency_id IS NOT NULL) DESC,effective_from DESC LIMIT 1 FOR UPDATE`,[treasury,date,date]);if(!rows[0])throw new HttpError(409,'Aucune liaison comptable active pour le compte de trésorerie');return String(rows[0].accounting_account_id)}
+async function accountFor(c:PoolConnection,line:RowDataPacket,payload:any,date:string,agencyId:string){if(line.account_source==='FIXED')return String(line.account_id);const treasury=String(payload.treasuryAccountId??'');const[rows]=await c.execute<RowDataPacket[]>(`SELECT m.accounting_account_id FROM accounting_treasury_mappings m JOIN treasury_accounts t ON t.id=m.treasury_account_id JOIN agencies active_agency ON active_agency.id=? AND active_agency.concession_id=t.concession_id WHERE m.treasury_account_id=? AND(m.agency_id=? OR m.agency_id IS NULL) AND(t.agency_id=? OR t.agency_id IS NULL) AND m.is_active=TRUE AND m.effective_from<=? AND(m.effective_to IS NULL OR m.effective_to>=?) ORDER BY (m.agency_id IS NOT NULL) DESC,m.effective_from DESC LIMIT 1 FOR UPDATE`,[agencyId,treasury,agencyId,agencyId,date,date]);if(!rows[0])throw new HttpError(409,'Aucune liaison comptable active pour le compte de trésorerie dans cette agence');return String(rows[0].accounting_account_id)}
 
 async function processPaymentCancellation(c:PoolConnection,e:RowDataPacket,eventId:string,attempt:number,actorId?:string){
  const payload=typeof e.payload==='string'?JSON.parse(e.payload):e.payload,originalPaymentId=String(payload?.originalPaymentId??'');
@@ -112,7 +112,7 @@ export async function processEvent(eventId:string,actorId?:string){return transa
    payload.subtotal=`${net/100n}.${String(net%100n).padStart(2,'0')}`;
    payload.total=invoice.total;payload.tax=invoice.tax_total;
   }
-  for(const d of definitions){const raw=payload[String(d.amount_component).toLowerCase()];if(raw==null)throw new HttpError(409,`Le montant ${d.amount_component} est absent de l’événement`);const value=cents(raw);if(value===0n)continue;const accountId=await accountFor(c,d,payload,e.event_date);if(d.side==='DEBIT')debit+=value;else credit+=value;lines.push({...d,accountId,value:amount(raw)})}
+  for(const d of definitions){const raw=payload[String(d.amount_component).toLowerCase()];if(raw==null)throw new HttpError(409,`Le montant ${d.amount_component} est absent de l’événement`);const value=cents(raw);if(value===0n)continue;const accountId=await accountFor(c,d,payload,e.event_date,String(e.agency_id));if(d.side==='DEBIT')debit+=value;else credit+=value;lines.push({...d,accountId,value:amount(raw)})}
   if(lines.length<2||debit!==credit||debit===0n)throw new HttpError(409,'Le schéma produit une écriture déséquilibrée ou vide');
   const[periods]=await c.execute<RowDataPacket[]>(`SELECT p.*,y.code year_code FROM accounting_periods p JOIN accounting_fiscal_years y ON y.id=p.fiscal_year_id WHERE ? BETWEEN p.start_date AND p.end_date AND p.status='OPEN' AND y.status='OPEN' ORDER BY p.start_date LIMIT 1 FOR UPDATE`,[e.event_date]),period=periods[0];if(!period)throw new HttpError(409,'Aucune période comptable ouverte ne couvre la date de l’événement');
   const ids=[...new Set(lines.map(x=>x.accountId))],[accounts]=await c.query<RowDataPacket[]>(`SELECT id,is_active,is_postable FROM accounting_accounts WHERE id IN(${ids.map(()=>'?').join(',')}) FOR UPDATE`,ids);if(accounts.length!==ids.length||accounts.some(x=>!x.is_active||!x.is_postable))throw new HttpError(409,'Le schéma utilise un compte inactif ou non imputable');

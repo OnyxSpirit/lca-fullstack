@@ -14,6 +14,10 @@ export function formatCurrency(amount: number, currency = "XAF"): string {
   }).format(amount);
 }
 
+export function currencyLabel(currency: string): string {
+  return currency === "XAF" ? "FCFA" : currency;
+}
+
 export function formatNumber(value: number): string {
   return new Intl.NumberFormat("fr-FR").format(value);
 }

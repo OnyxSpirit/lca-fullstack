@@ -7,7 +7,7 @@ import {
 } from "../../api/erpHooks";
 import { Button } from "../../components/ui/Button";
 import { Modal } from "../../components/ui/Modal";
-import { formatCurrency, formatDateTime } from "../../lib/utils";
+import { currencyLabel, formatCurrency, formatDateTime } from "../../lib/utils";
 import { financialStatusLabel } from "../../lib/userFacingLabels";
 import { generateUuid } from "../../lib/uuid";
 import { apiDownload, apiRequest } from "../../services/apiClient";
@@ -215,7 +215,7 @@ export const InvoicePaymentForm: React.FC<{
                 <option value="">Sélectionner explicitement</option>
                 {accounts.map((item) => (
                   <option key={item.id} value={item.id}>
-                    {item.name} ({item.code}) — {item.currencyCode}
+                    {item.name} ({item.code}) — {currencyLabel(item.currencyCode)}
                   </option>
                 ))}
               </select>

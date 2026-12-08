@@ -501,13 +501,18 @@ export async function saveJournal(
   }
 }
 
-export async function mappings() {
+export async function mappings(r:Request) {
+  const agencyId=String(r.agencyRbac?.activeAgencyId??'');if(!agencyId)throw new HttpError(403,'Agence active requise');
   return query<RowDataPacket[]>(
-    "SELECT m.id,m.effective_from effectiveFrom,m.effective_to effectiveTo,m.is_active isActive,m.agency_id agencyId,ag.name agencyName,t.id treasuryAccountId,t.name treasuryAccountName,t.account_type treasuryAccountType,t.currency_code currencyCode,a.id accountingAccountId,a.number accountingNumber,a.label accountingLabel FROM accounting_treasury_mappings m JOIN treasury_accounts t ON t.id=m.treasury_account_id JOIN accounting_accounts a ON a.id=m.accounting_account_id LEFT JOIN agencies ag ON ag.id=m.agency_id ORDER BY m.is_active DESC,m.effective_from DESC,m.id DESC",
+    "SELECT m.id,m.effective_from effectiveFrom,m.effective_to effectiveTo,m.is_active isActive,m.agency_id agencyId,ag.name agencyName,t.id treasuryAccountId,t.name treasuryAccountName,t.account_type treasuryAccountType,t.currency_code currencyCode,a.id accountingAccountId,a.number accountingNumber,a.label accountingLabel FROM accounting_treasury_mappings m JOIN treasury_accounts t ON t.id=m.treasury_account_id JOIN agencies active_agency ON active_agency.id=? AND active_agency.concession_id=t.concession_id JOIN accounting_accounts a ON a.id=m.accounting_account_id LEFT JOIN agencies ag ON ag.id=m.agency_id WHERE (m.agency_id=? OR m.agency_id IS NULL) AND (t.agency_id=? OR t.agency_id IS NULL) ORDER BY m.is_active DESC,m.effective_from DESC,m.id DESC",
+    [agencyId,agencyId,agencyId],
   );
 }
-export async function mappingHistory(mappingId: string) {
+export async function mappingHistory(r:Request,mappingId: string) {
   id(mappingId);
+  const agencyId=String(r.agencyRbac?.activeAgencyId??'');if(!agencyId)throw new HttpError(403,'Agence active requise');
+  const visible=await query<RowDataPacket[]>("SELECT m.id FROM accounting_treasury_mappings m JOIN treasury_accounts t ON t.id=m.treasury_account_id JOIN agencies active_agency ON active_agency.id=? AND active_agency.concession_id=t.concession_id WHERE m.id=? AND (m.agency_id=? OR m.agency_id IS NULL) AND (t.agency_id=? OR t.agency_id IS NULL)",[agencyId,mappingId,agencyId,agencyId]);
+  if(!visible[0])throw new HttpError(404,'Liaison comptable introuvable dans cette agence');
   return query<RowDataPacket[]>(
     "SELECT a.id,a.action,a.old_values oldValues,a.new_values newValues,a.created_at createdAt,a.user_id userId,u.first_name firstName,u.last_name lastName FROM audit_logs a LEFT JOIN users u ON u.id=a.user_id WHERE a.module='accounting' AND a.entity_type='accounting_mapping' AND a.entity_id=? ORDER BY a.id DESC LIMIT 100",
     [mappingId],
@@ -520,18 +525,20 @@ export async function saveMapping(
 ) {
   const treasuryId = id(b.treasuryAccountId),
     accountId = id(b.accountingAccountId),
-    agencyId = b.agencyId ? id(b.agencyId) : null,
+    agencyId = String(r.agencyRbac?.activeAgencyId??''),
     effective = date(b.effectiveFrom, "Date de prise d’effet");
+  if(!agencyId||b.agencyId&&id(b.agencyId)!==agencyId)throw new HttpError(403,'Liaison hors agence active');
   return transaction(async (c) => {
-    const [[treasury], [account]] = await Promise.all([
+    const [[treasury], [account], [agencies]] = await Promise.all([
       c.execute<RowDataPacket[]>(
-        "SELECT id,account_type,agency_id FROM treasury_accounts WHERE id=? AND is_active=TRUE",
+        "SELECT id,account_type,agency_id,concession_id FROM treasury_accounts WHERE id=? AND is_active=TRUE",
         [treasuryId],
       ),
       c.execute<RowDataPacket[]>(
         "SELECT id,number,is_active,is_postable FROM accounting_accounts WHERE id=?",
         [accountId],
       ),
+      c.execute<RowDataPacket[]>('SELECT concession_id FROM agencies WHERE id=?',[agencyId]),
     ]);
     if (!treasury[0] || !account[0]?.is_active || !account[0]?.is_postable)
       throw new HttpError(
@@ -543,11 +550,7 @@ export async function saveMapping(
         409,
         "Un compte Treasury doit être lié à un compte comptable de classe 5",
       );
-    if (
-      agencyId &&
-      treasury[0].agency_id &&
-      String(treasury[0].agency_id) !== agencyId
-    )
+    if (!agencies[0]||String(treasury[0].concession_id)!==String(agencies[0].concession_id)||treasury[0].agency_id&&String(treasury[0].agency_id)!==agencyId)
       throw new HttpError(
         409,
         "L’agence de la liaison est incompatible avec le compte Treasury",
@@ -568,9 +571,11 @@ export async function saveMapping(
         [mappingId],
       );
       if (!previous[0]) throw new HttpError(404, "Liaison comptable introuvable");
+      if(String(previous[0].agency_id)!==agencyId)throw new HttpError(403,'Liaison hors agence active');
       await c.execute(
-        "UPDATE accounting_treasury_mappings SET accounting_account_id=?,agency_id=?,effective_from=?,is_active=?,updated_by=? WHERE id=?",
+        "UPDATE accounting_treasury_mappings SET treasury_account_id=?,accounting_account_id=?,agency_id=?,effective_from=?,is_active=?,updated_by=? WHERE id=?",
         [
+          treasuryId,
           accountId,
           agencyId,
           effective,

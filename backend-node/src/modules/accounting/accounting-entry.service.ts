@@ -259,7 +259,7 @@ export async function exportRows(r: Request) {
     s.params,
   );
 }
-export async function save(r: Request, entryId: string | null, b: any) {
+export async function saveInTransaction(c: PoolConnection, r: Request, entryId: string | null, b: any) {
   const journalId = rid(b.journalId),
     periodId = rid(b.periodId),
     accountingDate = day(b.accountingDate),
@@ -277,7 +277,6 @@ export async function save(r: Request, entryId: string | null, b: any) {
     agencyId,
     entryId ? "accounting.entry.update" : "accounting.entry.create",
   );
-  return transactionWithDeadlockRetry(async (c) => {
     const ctx = await assertContext(
       c,
       journalId,
@@ -295,8 +294,8 @@ export async function save(r: Request, entryId: string | null, b: any) {
         old = rows[0];
       if (!old) throw new HttpError(404, "Écriture comptable introuvable");
       await territory(r, old.agency_id, "accounting.entry.update");
-      if (old.status !== "DRAFT")
-        throw new HttpError(409, "Seul un brouillon peut être modifié");
+      if (old.status !== "DRAFT" || old.source_type !== "MANUAL")
+        throw new HttpError(409, "Seul un brouillon manuel peut être modifié");
       if (Number(old.version) !== Number(b.version))
         throw new HttpError(
           409,
@@ -360,6 +359,44 @@ export async function save(r: Request, entryId: string | null, b: any) {
       agencyId,
     );
     return { id: newId, version: 1 };
+}
+export async function save(r: Request, entryId: string | null, b: any) {
+  return transactionWithDeadlockRetry(c => saveInTransaction(c, r, entryId, b));
+}
+export async function abandonDraft(r: Request, entryId: string, body: any) {
+  rid(entryId);
+  const reason = txt(body?.reason, "Motif d’abandon", 500);
+  return transactionWithDeadlockRetry(async (c) => {
+    const [rows] = await c.execute<RowDataPacket[]>(
+      "SELECT * FROM accounting_entries WHERE id=? FOR UPDATE", [entryId],
+    );
+    const entry = rows[0];
+    if (!entry) throw new HttpError(404, "Écriture comptable introuvable");
+    await territory(r, entry.agency_id, "accounting.entry.update");
+    if (entry.status !== "DRAFT" || entry.source_type !== "MANUAL")
+      throw new HttpError(409, "Seul un brouillon manuel peut être abandonné");
+    if (Number(entry.version) !== Number(body?.version))
+      throw new HttpError(409, "Le brouillon a été modifié par un autre utilisateur");
+    const [linkedAcquisitions] = await c.execute<RowDataPacket[]>(
+      'SELECT movement_id FROM accounting_acquisition_decisions WHERE accounting_entry_id=? FOR UPDATE',
+      [entryId],
+    );
+    await c.execute(
+      "UPDATE accounting_entries SET status='CANCELLED',version=version+1 WHERE id=?",
+      [entryId],
+    );
+    for(const linked of linkedAcquisitions)await writeAudit(c,r,{
+      module:'accounting',entityType:'accounting_acquisition',entityId:String(linked.movement_id),
+      action:'UNLINK_ENTRY',oldValues:{entryId},newValues:{entryId:null,reason},
+      context:{mode:'EXPLICIT',agencyId:String(entry.agency_id)},
+    });
+    await c.execute(
+      "UPDATE accounting_acquisition_decisions SET accounting_entry_id=NULL,linked_by=NULL,linked_at=NULL WHERE accounting_entry_id=?",
+      [entryId],
+    );
+    await audit(c, r, entryId, "CANCEL", {status:entry.status,version:entry.version},
+      {status:"CANCELLED",reason}, entry.agency_id);
+    return {id:entryId,status:"CANCELLED",version:Number(entry.version)+1};
   });
 }
 async function lockedBalanced(c: PoolConnection, entryId: string) {

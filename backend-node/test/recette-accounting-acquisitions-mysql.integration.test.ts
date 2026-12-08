@@ -5,7 +5,7 @@ import {pool} from '../src/config/database.ts';
 import {classifyAcquisition,createFixedAsset,linkAcquisitionEntry,acquisitionAssets,availableAcquisitionEntries} from '../src/modules/accounting/accounting-acquisition.service.ts';
 
 test('qualification d’une acquisition RH, immobilisation et liaison interne sans double comptabilisation',{skip:process.env.RUN_ACCOUNTING_RECETTE_MYSQL!=='1'},async()=>{
- const stamp=Date.now().toString(36).toUpperCase(),c=await pool.getConnection();let agencyId='',userId='',movementId='',entryId='';
+ const stamp=Date.now().toString(36).toUpperCase(),c=await pool.getConnection();let agencyId='',userId='',movementId='',secondMovementId='',entryId='';
  try{
   await c.beginTransaction();
   const[co]:any=await c.execute('INSERT INTO concessions(name,code) VALUES(?,?)',[`Concession ${stamp}`,`C${stamp}`]);
@@ -13,6 +13,7 @@ test('qualification d’une acquisition RH, immobilisation et liaison interne sa
   const[u]:any=await c.execute('INSERT INTO users(agency_id,first_name,last_name,email,password_hash) VALUES(?,?,?,?,?)',[agencyId,'Test','Acquisition',`asset-${stamp}@example.invalid`,'integration-only']);userId=String(u.insertId);
   const[item]:any=await c.execute('INSERT INTO internal_stock_items(agency_id,designation,reference,unit,current_quantity,created_by) VALUES(?,?,?,?,2,?)',[agencyId,'Ordinateurs',`MAT-${stamp}`,'pièce',userId]);
   const[movement]:any=await c.execute("INSERT INTO internal_stock_movements(item_id,agency_id,movement_type,quantity,quantity_before,quantity_after,unit_acquisition_cost,total_acquisition_cost,movement_date,supporting_document_reference,performed_by) VALUES(?,?,'entry',2,0,2,300000,600000,'2026-12-01',?,?)",[item.insertId,agencyId,`FACT-${stamp}`,userId]);movementId=String(movement.insertId);
+  const[second]:any=await c.execute("INSERT INTO internal_stock_movements(item_id,agency_id,movement_type,quantity,quantity_before,quantity_after,unit_acquisition_cost,total_acquisition_cost,movement_date,supporting_document_reference,performed_by) VALUES(?,?,'entry',1,2,3,300000,300000,'2026-12-02',?,?)",[item.insertId,agencyId,`FACT2-${stamp}`,userId]);secondMovementId=String(second.insertId);
   const[y]:any=await c.execute("INSERT INTO accounting_fiscal_years(code,name,start_date,end_date,status,created_by) VALUES(?,?,?,?,'OPEN',?)",[`FY${stamp}`,`Exercice ${stamp}`,'2026-01-01','2026-12-31',userId]);
   const[p]:any=await c.execute("INSERT INTO accounting_periods(fiscal_year_id,period_number,name,start_date,end_date,status) VALUES(?,1,?,?,?,'OPEN')",[y.insertId,`Période ${stamp}`,'2026-01-01','2026-12-31']);
   const[j]:any=await c.execute("INSERT INTO accounting_journals(code,name,journal_type,is_active,created_by) VALUES(?,?,'PURCHASES',TRUE,?)",[`J${stamp}`.slice(0,12),`Journal ${stamp}`,userId]);
@@ -28,6 +29,9 @@ test('qualification d’une acquisition RH, immobilisation et liaison interne sa
  assert.equal((await availableAcquisitionEntries(request,movementId)).some(row=>String(row.id)===entryId),true);
  assert.equal((await linkAcquisitionEntry(request,movementId,entryId)).changed,true);
  assert.equal((await linkAcquisitionEntry(request,movementId,entryId)).changed,false);
+ await classifyAcquisition(request,secondMovementId,'EXPENSE');
+ await assert.rejects(()=>linkAcquisitionEntry(request,secondMovementId,entryId),/déjà associée à une autre acquisition/);
+ assert.equal((await availableAcquisitionEntries(request,secondMovementId)).some(row=>String(row.id)===entryId),false);
  const[rows]:any=await pool.execute('SELECT accounting_entry_id FROM accounting_acquisition_decisions WHERE movement_id=?',[movementId]);assert.equal(String(rows[0].accounting_entry_id),entryId);
  const[entries]:any=await pool.execute('SELECT COUNT(*) total FROM accounting_entries WHERE id=?',[entryId]);assert.equal(Number(entries[0].total),1);
  await pool.end();

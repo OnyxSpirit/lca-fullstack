@@ -32,7 +32,7 @@ import {
   useTreasuryReservations,
   useTreasurySummary,
 } from "../../api/treasuryHooks";
-import { formatCurrency, formatDate } from "../../lib/utils";
+import { currencyLabel, formatCurrency, formatDate } from "../../lib/utils";
 import { TreasuryManualDocuments } from "./TreasuryManualDocuments";
 import { BankReconciliationPanel } from "./BankReconciliationPanel";
 import { TreasuryFlowMappingsTable } from "./TreasuryFlowMappingsTable";
@@ -661,24 +661,24 @@ export const TreasuryPage: React.FC<{initialTab?:TreasuryLegacyTab;hideTabs?:boo
         <>
           {(summary.data?.byCurrency??[]).map(kpi=><div key={kpi.currencyCode} className="grid gap-4 md:grid-cols-4">
             <Card>
-              <p className="text-xs text-slate-500">Solde interne net · {kpi.currencyCode}</p>
+              <p className="text-xs text-slate-500">Solde interne net · {currencyLabel(kpi.currencyCode)}</p>
               <p className="text-2xl font-bold">
                 {formatCurrency(kpi.balance,kpi.currencyCode)}
               </p>
             </Card>
             <Card>
-              <p className="text-xs text-slate-500">Entrées internes · {kpi.currencyCode}</p>
+              <p className="text-xs text-slate-500">Entrées internes · {currencyLabel(kpi.currencyCode)}</p>
               <p className="text-xl font-bold text-emerald-700">
                 {formatCurrency(kpi.totalIn,kpi.currencyCode)}
               </p>
             </Card>
             <Card>
-              <p className="text-xs text-slate-500">Sorties internes · {kpi.currencyCode}</p>
+              <p className="text-xs text-slate-500">Sorties internes · {currencyLabel(kpi.currencyCode)}</p>
               <p className="text-xl font-bold text-red-700">
                 {formatCurrency(kpi.totalOut,kpi.currencyCode)}
               </p>
             </Card>
-            <Card><p className="text-xs text-slate-500">Transactions internes · {kpi.currencyCode}</p><p className="text-xl font-bold">{formatCurrency(kpi.internalTransfers,kpi.currencyCode)}</p></Card>
+            <Card><p className="text-xs text-slate-500">Transactions internes · {currencyLabel(kpi.currencyCode)}</p><p className="text-xl font-bold">{formatCurrency(kpi.internalTransfers,kpi.currencyCode)}</p></Card>
           </div>)}
           <Card>
             <h2 className="mb-3 font-bold">Comptes accessibles</h2>
@@ -726,7 +726,7 @@ export const TreasuryPage: React.FC<{initialTab?:TreasuryLegacyTab;hideTabs?:boo
                   className={`rounded-md border p-3 text-xs ${x.indicativeShortfall > 0 ? "border-red-300 bg-red-50" : "border-emerald-200 bg-emerald-50"}`}
                 >
                   <div className="mb-2 flex justify-between">
-                    <b>{x.currencyCode}</b>
+                    <b>{currencyLabel(x.currencyCode)}</b>
                     <b>
                       {x.indicativeShortfall > 0
                         ? "Couverture insuffisante"
@@ -776,7 +776,7 @@ export const TreasuryPage: React.FC<{initialTab?:TreasuryLegacyTab;hideTabs?:boo
                 className="grid grid-cols-2 gap-1 border-t py-3 text-xs md:grid-cols-4"
               >
                 <b className="md:col-span-4">
-                  {x.label} · {x.currency_code}
+                  {x.label} · {currencyLabel(x.currency_code)}
                 </b>
                 <span>
                   Enveloppe initiale
@@ -945,7 +945,7 @@ export const TreasuryPage: React.FC<{initialTab?:TreasuryLegacyTab;hideTabs?:boo
                 <b>{a.code}</b> — {a.name}
                 <br />
                 <span className="text-slate-500">
-                  {accountTypeLabel[a.account_type]} · {a.operational_domain==='SAV'?'Caisse SAV · ':a.operational_domain==='PARTS'?'Caisse Magasin · ':''}{a.currency_code} ·{" "}
+                  {accountTypeLabel[a.account_type]} · {a.operational_domain==='SAV'?'Caisse SAV · ':a.operational_domain==='PARTS'?'Caisse Magasin · ':''}{currencyLabel(a.currency_code)} ·{" "}
                   {a.attachment_type==='AGENCY'?`Agence — ${a.agency_name}`:a.attachment_type==='CONCESSION'?`Concession — ${a.concession_name}`:"Rattachement historique non qualifié"} ·{" "}
                   {a.is_active ? "Actif" : "Inactif"}
                 </span>
@@ -1328,7 +1328,7 @@ export const TreasuryPage: React.FC<{initialTab?:TreasuryLegacyTab;hideTabs?:boo
               ?.filter((a) => a.is_active && a.account_type !== "OTHER")
               .map((a) => (
                 <option key={a.id} value={a.id}>
-                  {a.name} · {a.currency_code} ·{" "}
+                  {a.name} · {currencyLabel(a.currency_code)} ·{" "}
                   {formatCurrency(Number(a.balance), a.currency_code)}
                 </option>
               ))}
@@ -1461,7 +1461,7 @@ export const TreasuryPage: React.FC<{initialTab?:TreasuryLegacyTab;hideTabs?:boo
               ?.filter((a) => a.is_active && !a.operational_domain)
               .map((a) => (
                 <option key={a.id} value={a.id}>
-                  {a.name} · {a.currency_code} · solde{" "}
+                  {a.name} · {currencyLabel(a.currency_code)} · solde{" "}
                   {formatCurrency(Number(a.balance), a.currency_code)}
                 </option>
               ))}
@@ -1639,7 +1639,7 @@ export const TreasuryPage: React.FC<{initialTab?:TreasuryLegacyTab;hideTabs?:boo
           {accountModal?.mode === "edit" && accountModal.account && (
             <div className="rounded-md bg-slate-50 p-3 text-xs text-slate-600">
               <p>
-                Devise : <b>{accountModal.account.currency_code}</b>
+                Devise : <b>{currencyLabel(accountModal.account.currency_code)}</b>
               </p>
               <p>
                 Périmètre :{" "}
@@ -1713,7 +1713,7 @@ export const TreasuryPage: React.FC<{initialTab?:TreasuryLegacyTab;hideTabs?:boo
               </p>
               <p>
                 {accountTypeLabel[accountStatusTarget.account_type]} ·{" "}
-                {accountStatusTarget.currency_code}
+                {currencyLabel(accountStatusTarget.currency_code)}
               </p>
               <p>
                 {accountStatusTarget.agency_name ??
@@ -1990,7 +1990,7 @@ export const TreasuryPage: React.FC<{initialTab?:TreasuryLegacyTab;hideTabs?:boo
                 )
                 .map((a) => (
                   <option key={a.id} value={a.id}>
-                    {a.name} · {a.currency_code}
+                    {a.name} · {currencyLabel(a.currency_code)}
                   </option>
                 ))}
             </select>

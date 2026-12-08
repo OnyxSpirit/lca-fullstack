@@ -366,7 +366,7 @@ export const DashboardPage: React.FC = () => {
                 </div>
                 <div className="text-right">
                   <StatusBadge status={order.status} type="or" />
-                  <div className="text-[10px] text-slate-400 mt-1">{order.promisedCompletionDate}</div>
+                  <div className="text-[10px] text-slate-400 mt-1">{order.promisedCompletionDate ? formatDate(order.promisedCompletionDate) : '—'}</div>
                 </div>
               </Link>
             ))}
@@ -408,7 +408,7 @@ export const DashboardPage: React.FC = () => {
                 <div className="text-right">
                   <StatusBadge status={del.status} type="delivery" />
                   <div className="text-[11px] font-bold text-slate-700 mt-1">
-                    {del.deliveryDate} ({del.deliveryTimeSlot})
+                    {formatDate(del.deliveryDate)} ({del.deliveryTimeSlot})
                   </div>
                 </div>
               </Link>

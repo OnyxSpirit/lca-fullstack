@@ -13,18 +13,14 @@ import { Button } from "../../components/ui/Button";
 import { confirmMutationAction } from "../../components/ui/BusinessDialog";
 import { Modal } from "../../components/ui/Modal";
 import { apiDownload } from "../../services/apiClient";
+import { formatCurrency, formatDate } from "../../lib/utils";
 import { useAuthStore } from "../../stores/authStore";
 import type { DocumentRecord } from "../../types/documents";
 import { DocumentPreview } from "../documents/DocumentPreview";
 import { UploadModal } from "../documents/DocumentsGedPage";
 const input =
     "w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-xs",
-  money = (v: number, c = "XAF") =>
-    new Intl.NumberFormat("fr-FR", {
-      style: "currency",
-      currency: c,
-      maximumFractionDigits: 2,
-    }).format(v),
+  money = (v: number, c = "XAF") => formatCurrency(v, c),
   labels = {
     NOT_DISBURSED: "Non décaissée",
     PARTIALLY_DISBURSED: "Partiellement décaissée",
@@ -282,7 +278,7 @@ export function BudgetExpenseDisbursement({
                 className="flex items-center justify-between gap-3 p-3 text-xs"
               >
                 <span>
-                  {x.value_date} · {x.account_name} · {x.beneficiary}
+                  {formatDate(x.value_date)} · {x.account_name} · {x.beneficiary}
                   {x.handed_to ? ` · remis à ${x.handed_to}` : ""}
                   {x.reference ? ` · ${x.reference}` : ""}
                   <br />

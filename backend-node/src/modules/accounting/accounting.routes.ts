@@ -23,7 +23,7 @@ accountingRouter.get('/accounting/journals',permit('accounting.journal.view'),as
 accountingRouter.get('/accounting/journals/:id/history',permit('accounting.journal.view'),asyncHandler(async(r,res)=>res.json(await s.journalHistory(String(r.params.id)))));
 accountingRouter.post('/accounting/journals',permit('accounting.journal.manage'),asyncHandler(async(r,res)=>res.status(201).json(await s.saveJournal(r,null,r.body))));
 accountingRouter.patch('/accounting/journals/:id',permit('accounting.journal.manage'),asyncHandler(async(r,res)=>res.json(await s.saveJournal(r,String(r.params.id),r.body))));
-accountingRouter.get('/accounting/mappings',permit('accounting.mapping.view'),asyncHandler(async(_r,res)=>res.json(await s.mappings())));
-accountingRouter.get('/accounting/mappings/:id/history',permit('accounting.mapping.view'),asyncHandler(async(r,res)=>res.json(await s.mappingHistory(String(r.params.id)))));
+accountingRouter.get('/accounting/mappings',permit('accounting.mapping.view'),asyncHandler(async(r,res)=>res.json(await s.mappings(r))));
+accountingRouter.get('/accounting/mappings/:id/history',permit('accounting.mapping.view'),asyncHandler(async(r,res)=>res.json(await s.mappingHistory(r,String(r.params.id)))));
 accountingRouter.post('/accounting/mappings',permit('accounting.mapping.manage'),asyncHandler(async(r,res)=>res.status(201).json(await s.saveMapping(r,null,r.body))));
 accountingRouter.patch('/accounting/mappings/:id',permit('accounting.mapping.manage'),asyncHandler(async(r,res)=>res.json(await s.saveMapping(r,String(r.params.id),r.body))));

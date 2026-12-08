@@ -4,6 +4,7 @@ import { Badge } from "../../components/ui/Badge";
 import { Button } from "../../components/ui/Button";
 import { Card } from "../../components/ui/Card";
 import { ServerPagination } from "../../components/common/ServerPagination";
+import { formatCurrency, formatDate } from "../../lib/utils";
 const field = "rounded-md border border-slate-300 bg-white px-3 py-2 text-xs",
   labels: Record<string, string> = {
     DRAFT: "Brouillon",
@@ -95,9 +96,9 @@ export function BonusesAdministration({
                     <small>{b.employee_number}</small>
                   </td>
                   <td className="p-4">{b.type_label_snapshot}</td>
-                  <td className="p-4">{b.reference_date.slice(0, 10)}</td>
+                  <td className="p-4">{formatDate(b.reference_date)}</td>
                   <td className="p-4 text-right font-bold">
-                    {b.amount.toLocaleString("fr-FR")} {b.currency_code}
+                    {formatCurrency(b.amount, b.currency_code)}
                   </td>
                   <td className="p-4">
                     <Badge

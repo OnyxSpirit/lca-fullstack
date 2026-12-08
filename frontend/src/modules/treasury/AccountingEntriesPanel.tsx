@@ -11,6 +11,7 @@ import {
 } from "../../api/accountingHooks";
 import {
   useCreateEntry,
+  useUpdateEntry,
   useEntries,
   useEntry,
   useEntryAction,
@@ -22,7 +23,8 @@ import { financialStatusLabel } from "../../lib/userFacingLabels";
 import { promptAction } from "../../components/ui/BusinessDialog";
 import { ServerPagination } from "../../components/common/ServerPagination";
 import type {StockAcquisition} from "../../api/hrHooks";
-const emptyLine = () => ({
+type FormLine={accountId:string;label:string;debit:string;credit:string;accountNumber?:string;accountLabel?:string};
+const emptyLine = ():FormLine => ({
   accountId: "",
   label: "",
   debit: "0.00",
@@ -37,12 +39,14 @@ export function AccountingEntriesPanel({prefill}:{prefill?:StockAcquisition|null
     [pageSize, setPageSize] = useState(10),
     [selected, setSelected] = useState<string | null>(null),
     [creating, setCreating] = useState(Boolean(prefill)),
+    [editing,setEditing]=useState(false),
     [activePrefill,setActivePrefill]=useState(prefill),
     entries = useEntries(search, status, page, pageSize),
     detail = useEntry(selected),
     validate = useEntryAction(selected, "validate"),
     post = useEntryAction(selected, "post"),
-    reverse = useEntryAction(selected, "reverse");
+    reverse = useEntryAction(selected, "reverse"),
+    abandon = useEntryAction(selected, "abandon");
   const download = async (format: "csv" | "xlsx") => {
     const blob = await apiDownload(`/accounting/entries/export/${format}`),
       u = URL.createObjectURL(blob),
@@ -65,18 +69,18 @@ export function AccountingEntriesPanel({prefill}:{prefill?:StockAcquisition|null
         ))}
       </div>
       <Card>
-        <div className="flex flex-wrap gap-2">
-          <input
-            className="rounded-lg border px-3 py-2"
+        <div className="flex flex-wrap items-end gap-3">
+          <label className="block min-w-64 flex-1 text-xs font-semibold">Rechercher une écriture<input
+            className="mt-1 block min-h-10 w-full rounded-lg border px-3 py-2"
             placeholder="Numéro, référence ou libellé"
             value={search}
             onChange={(e) => {
               setSearch(e.target.value);
               setPage(1);
             }}
-          />
-          <select
-            className="rounded-lg border px-3 py-2"
+          /></label>
+          <label className="block min-w-44 text-xs font-semibold">État de l’écriture<select
+            className="mt-1 block min-h-10 w-full rounded-lg border px-3 py-2"
             value={status}
             onChange={(e) => {
               setStatus(e.target.value);
@@ -91,7 +95,7 @@ export function AccountingEntriesPanel({prefill}:{prefill?:StockAcquisition|null
                 </option>
               ),
             )}
-          </select>
+          </select></label>
           {can("accounting.entry.create") && (
             <Button
               icon={<Plus className="h-4 w-4" />}
@@ -117,6 +121,7 @@ export function AccountingEntriesPanel({prefill}:{prefill?:StockAcquisition|null
         </div>
       </Card>
       {creating && <EntryForm prefill={activePrefill} close={() => {setCreating(false);setActivePrefill(null)}} />}
+      {editing&&detail.data&&<EntryForm key={String(detail.data.id)} editing={detail.data} close={()=>setEditing(false)}/>}
       <Card>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[850px] text-sm">
@@ -154,7 +159,9 @@ export function AccountingEntriesPanel({prefill}:{prefill?:StockAcquisition|null
             </tbody>
           </table>
         </div>
-        {!entries.data?.items.length && (
+        {entries.isPending && <p className="py-8 text-center text-sm text-slate-500">Chargement des écritures…</p>}
+        {entries.error && <p role="alert" className="py-8 text-center text-sm text-red-700">{entries.error instanceof Error ? entries.error.message : "Chargement des écritures impossible."}</p>}
+        {!entries.isPending && !entries.error && !entries.data?.items.length && (
           <p className="py-8 text-center text-sm text-slate-500">
             Aucune écriture comptable ne correspond aux filtres.
           </p>
@@ -186,6 +193,13 @@ export function AccountingEntriesPanel({prefill}:{prefill?:StockAcquisition|null
               </p>
             </div>
             <div className="flex gap-2">
+              {detail.data.status === "DRAFT" && detail.data.source_type === "MANUAL" && can("accounting.entry.update") && <>
+                <Button size="xs" variant="outline" onClick={()=>setEditing(true)}>Modifier le brouillon</Button>
+                <Button size="xs" variant="danger" loading={abandon.isPending} onClick={async()=>{
+                  const reason=await promptAction("Motif d’abandon du brouillon");
+                  if(reason)abandon.mutate({reason,version:detail.data.version});
+                }}>Abandonner le brouillon</Button>
+              </>}
               {selected && (
                 <Button
                   size="xs"
@@ -256,25 +270,28 @@ export function AccountingEntriesPanel({prefill}:{prefill?:StockAcquisition|null
     </div>
   );
 }
-function EntryForm({ close,prefill }: { close: () => void;prefill?:StockAcquisition|null }) {
+function EntryForm({ close,prefill,editing }: { close: () => void;prefill?:StockAcquisition|null;editing?:any }) {
   const activeAgency = useAuthStore((s) => s.currentAgency),
     create = useCreateEntry(),
+    update = useUpdateEntry(editing?.id??null),
     journals = useJournals(1, 100),
     years = useFiscalYears(),
     accounts = useAccountingAccounts({ pageSize: "100", status: "active" }),
     periods =
       years.data?.filter((x) => x.periodId && x.periodStatus === "OPEN") ?? [],
     [form, setForm] = useState({
-      journalId: "",
-      periodId: "",
-      agencyId: activeAgency?.id ?? "",
-      accountingDate: new Date().toISOString().slice(0, 10),
-      reference: prefill?`ACQ-${prefill.id}`:"",
-      label: prefill?`Acquisition interne — ${prefill.designation}`:"",
+      journalId: editing?String(editing.journal_id):"",
+      periodId: editing?String(editing.period_id):"",
+      agencyId: editing?String(editing.agency_id):activeAgency?.id ?? "",
+      accountingDate: editing?String(editing.accounting_date).slice(0,10):new Date().toISOString().slice(0, 10),
+      reference: editing?String(editing.draft_reference):prefill?`ACQ-${prefill.id}`:"",
+      label: editing?String(editing.label):prefill?`Acquisition interne — ${prefill.designation}`:"",
       currencyCode: "XAF",
-      thirdPartyType: "",
-      thirdPartyId: "",
-      lines: prefill?.total_acquisition_cost?[{...emptyLine(),debit:String(prefill.total_acquisition_cost),label:prefill.designation},{...emptyLine(),credit:String(prefill.total_acquisition_cost),label:prefill.designation}]:[emptyLine(), emptyLine()],
+      externalReference: editing?.external_reference??"",
+      version: editing?.version,
+      thirdPartyType: editing?.third_party_type??"",
+      thirdPartyId: editing?.third_party_id??"",
+      lines: (editing?.lines?.map((line:any)=>({accountId:String(line.accountId),accountNumber:line.accountNumber,accountLabel:line.accountLabel,label:String(line.label),debit:String(line.debit),credit:String(line.credit)})) as FormLine[]|undefined)??(prefill?.total_acquisition_cost?[{...emptyLine(),debit:String(prefill.total_acquisition_cost),label:prefill.designation},{...emptyLine(),credit:String(prefill.total_acquisition_cost),label:prefill.designation}]:[emptyLine(), emptyLine()]),
     }),
     totals = useMemo(
       () => ({
@@ -288,25 +305,29 @@ function EntryForm({ close,prefill }: { close: () => void;prefill?:StockAcquisit
         ...form,
         lines: form.lines.map((x, n) => (n === i ? { ...x, [key]: value } : x)),
       });
-  const hasThirdPartyAccount=form.lines.some(x=>accounts.data?.items.find(a=>a.id===x.accountId)?.accountClass===4);
+  const hasThirdPartyAccount=Boolean(editing?.third_party_id)||form.lines.some(x=>accounts.data?.items.find(a=>a.id===x.accountId)?.accountClass===4);
   const thirdParties=useQuery({queryKey:['accounting','third-parties',form.thirdPartyType],queryFn:()=>apiRequest<Array<{id:string;code:string;name:string}>>(`/accounting/third-parties?type=${form.thirdPartyType}`),enabled:Boolean(form.thirdPartyType)});
+  const formError=create.error||update.error;
   return (
     <Card>
-      <h3 className="mb-3 font-bold">Nouvelle pièce comptable</h3>
+      <h3 className="mb-3 font-bold">{editing?'Modifier le brouillon':'Nouvelle pièce comptable'}</h3>
       {prefill&&<p className="mb-3 text-xs text-slate-600">Préparation depuis l’acquisition {prefill.designation} · {formatCurrency(prefill.total_acquisition_cost??0,'XAF')}. Choisissez les comptes, le journal et la période selon votre décision comptable. Après création, associez ce brouillon depuis l’acquisition.</p>}
       <form
         className="space-y-3"
         onSubmit={async (e) => {
           e.preventDefault();
-          await create.mutateAsync(form);
-          close();
+          try{
+            if(editing)await update.mutateAsync(form);
+            else await create.mutateAsync(form);
+            close();
+          }catch{/* La notification d’erreur est émise par la mutation ; le formulaire reste ouvert. */}
         }}
       >
-        <div className="grid gap-3 md:grid-cols-5">
-          <label className="text-xs font-semibold">Journal
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          <label className="block min-w-0 text-xs font-semibold">Journal
           <select
             required
-            className="rounded-lg border p-2"
+            className="mt-1 block min-h-10 w-full rounded-lg border px-3 py-2"
             value={form.journalId}
             onChange={(e) => setForm({ ...form, journalId: e.target.value })}
           >
@@ -319,10 +340,10 @@ function EntryForm({ close,prefill }: { close: () => void;prefill?:StockAcquisit
                 </option>
               ))}
           </select></label>
-          <label className="text-xs font-semibold">Période comptable
+          <label className="block min-w-0 text-xs font-semibold">Période comptable
           <select
             required
-            className="rounded-lg border p-2"
+            className="mt-1 block min-h-10 w-full rounded-lg border px-3 py-2"
             value={form.periodId}
             onChange={(e) => setForm({ ...form, periodId: e.target.value })}
           >
@@ -333,47 +354,50 @@ function EntryForm({ close,prefill }: { close: () => void;prefill?:StockAcquisit
               </option>
             ))}
           </select></label>
-          <label className="text-xs font-semibold">Date comptable
+          <label className="block min-w-0 text-xs font-semibold">Date comptable
           <input
             required
             type="date"
-            className="rounded-lg border p-2"
+            className="mt-1 block min-h-10 w-full rounded-lg border px-3 py-2"
             value={form.accountingDate}
             onChange={(e) =>
               setForm({ ...form, accountingDate: e.target.value })
             }
           /></label>
-          <label className="text-xs font-semibold">Référence
+          <label className="block min-w-0 text-xs font-semibold">Référence
           <input
             required
-            className="rounded-lg border p-2"
+            className="mt-1 block min-h-10 w-full rounded-lg border px-3 py-2"
             placeholder="Référence"
             value={form.reference}
             onChange={(e) => setForm({ ...form, reference: e.target.value })}
           /></label>
-          <label className="text-xs font-semibold">Libellé de la pièce
+          <label className="block min-w-0 text-xs font-semibold">Libellé de la pièce
           <input
             required
-            className="rounded-lg border p-2"
+            className="mt-1 block min-h-10 w-full rounded-lg border px-3 py-2"
             placeholder="Libellé de la pièce"
             value={form.label}
             onChange={(e) => setForm({ ...form, label: e.target.value })}
           /></label>
-          {hasThirdPartyAccount&&<><label className="text-xs font-semibold">Type de tiers
-            <select className="rounded-lg border p-2" value={form.thirdPartyType} onChange={e=>setForm({...form,thirdPartyType:e.target.value,thirdPartyId:''})}><option value="">Aucun tiers</option><option value="CUSTOMER">Client</option><option value="SUPPLIER">Fournisseur</option></select>
-          </label><label className="text-xs font-semibold">Tiers associé
-            <select required={Boolean(form.thirdPartyType)} className="rounded-lg border p-2" disabled={!form.thirdPartyType} value={form.thirdPartyId} onChange={e=>setForm({...form,thirdPartyId:e.target.value})}><option value="">Choisir un tiers</option>{thirdParties.data?.map(x=><option key={x.id} value={x.id}>{x.code} — {x.name}</option>)}</select>
+          <label className="block min-w-0 text-xs font-semibold">Référence externe facultative
+            <input className="mt-1 block min-h-10 w-full rounded-lg border px-3 py-2" value={form.externalReference} onChange={e=>setForm({...form,externalReference:e.target.value})}/>
+          </label>
+          {hasThirdPartyAccount&&<><label className="block min-w-0 text-xs font-semibold">Type de tiers
+            <select className="mt-1 block min-h-10 w-full rounded-lg border px-3 py-2" value={form.thirdPartyType} onChange={e=>setForm({...form,thirdPartyType:e.target.value,thirdPartyId:''})}><option value="">Aucun tiers</option><option value="CUSTOMER">Client</option><option value="SUPPLIER">Fournisseur</option></select>
+          </label><label className="block min-w-0 text-xs font-semibold">Tiers associé
+            <select required={Boolean(form.thirdPartyType)} className="mt-1 block min-h-10 w-full rounded-lg border px-3 py-2" disabled={!form.thirdPartyType} value={form.thirdPartyId} onChange={e=>setForm({...form,thirdPartyId:e.target.value})}><option value="">Choisir un tiers</option>{thirdParties.data?.map(x=><option key={x.id} value={x.id}>{x.code} — {x.name}</option>)}</select>
           </label></>}
         </div>
         {form.lines.map((x, i) => (
           <div
             key={i}
-            className="grid gap-2 rounded-xl bg-slate-50 p-2 md:grid-cols-6"
+            className="grid items-end gap-3 rounded-xl bg-slate-50 p-3 sm:grid-cols-2 xl:grid-cols-3"
           >
-            <label className="text-xs font-semibold">Compte imputable
+            <label className="block min-w-0 text-xs font-semibold">Compte imputable
             <select
               required
-              className="rounded-lg border p-2"
+              className="mt-1 block min-h-10 w-full rounded-lg border px-3 py-2"
               value={x.accountId}
               onChange={(e) => line(i, "accountId", e.target.value)}
             >
@@ -385,32 +409,33 @@ function EntryForm({ close,prefill }: { close: () => void;prefill?:StockAcquisit
                     {a.number} — {a.label}
                   </option>
                 ))}
+              {x.accountId&&!accounts.data?.items.some(a=>a.id===x.accountId)&&<option value={x.accountId}>{x.accountNumber??x.accountId} — {x.accountLabel??'Compte existant'}</option>}
             </select></label>
-            <label className="text-xs font-semibold md:col-span-2">Libellé de ligne
+            <label className="block min-w-0 text-xs font-semibold sm:col-span-2">Libellé de ligne
             <input
               required
-              className="rounded-lg border p-2 md:col-span-2"
+              className="mt-1 block min-h-10 w-full rounded-lg border px-3 py-2"
               placeholder="Libellé de ligne"
               value={x.label}
               onChange={(e) => line(i, "label", e.target.value)}
             /></label>
-            <label className="text-xs font-semibold">Débit (FCFA)
+            <label className="block min-w-0 text-xs font-semibold">Débit (FCFA)
             <input
-              className="rounded-lg border p-2"
+              className="mt-1 block min-h-10 w-full rounded-lg border px-3 py-2"
               inputMode="decimal"
               placeholder="Débit"
               value={x.debit}
               onChange={(e) => line(i, "debit", e.target.value)}
             /></label>
-            <label className="text-xs font-semibold">Crédit (FCFA)
+            <label className="block min-w-0 text-xs font-semibold">Crédit (FCFA)
             <input
-              className="rounded-lg border p-2"
+              className="mt-1 block min-h-10 w-full rounded-lg border px-3 py-2"
               inputMode="decimal"
               placeholder="Crédit"
               value={x.credit}
               onChange={(e) => line(i, "credit", e.target.value)}
             /></label>
-            <Button type="button" size="xs" variant="outline" disabled={form.lines.length <= 2} onClick={() => setForm({ ...form, lines: form.lines.filter((_, index) => index !== i) })}>Retirer</Button>
+            <Button className="self-end justify-self-start" type="button" size="xs" variant="outline" disabled={form.lines.length <= 2} onClick={() => setForm({ ...form, lines: form.lines.filter((_, index) => index !== i) })}>Retirer</Button>
           </div>
         ))}
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -437,16 +462,16 @@ function EntryForm({ close,prefill }: { close: () => void;prefill?:StockAcquisit
             <Button
               type="submit"
               disabled={totals.debit !== totals.credit || totals.debit <= 0}
-              loading={create.isPending}
+              loading={create.isPending||update.isPending}
             >
-              Enregistrer le brouillon
+              {editing?'Enregistrer les modifications':'Enregistrer le brouillon'}
             </Button>
           </div>
         </div>
-        {create.error && (
+        {formError && (
           <p className="text-sm text-red-700">
-            {create.error instanceof Error
-              ? create.error?.message
+            {formError instanceof Error
+              ? formError.message
               : "Erreur API"}
           </p>
         )}

@@ -70,13 +70,26 @@ export const useCreateEntry = () => {
         method: "POST",
         body: JSON.stringify(body),
       }),
-    onSuccess: invalidate(q),
+    onSuccess: () => {void invalidate(q)();useUiStore.getState().addToast({type:'success',title:'Brouillon comptable créé'});},
+    onError: fail,
+  });
+};
+export const useUpdateEntry = (id: string | null) => {
+  const q = useQueryClient();
+  return useMutation({
+    mutationFn: (body: any) => apiRequest(`/accounting/entries/${id}`, {
+      method: "PATCH", body: JSON.stringify(body),
+    }),
+    onSuccess: () => {
+      void q.invalidateQueries({queryKey:["accounting","entries"]});
+      useUiStore.getState().addToast({type:"success",title:"Brouillon modifié"});
+    },
     onError: fail,
   });
 };
 export const useEntryAction = (
   id: string | null,
-  action: "validate" | "post" | "reverse",
+  action: "validate" | "post" | "reverse" | "abandon",
 ) => {
   const q = useQueryClient();
   return useMutation({
@@ -85,7 +98,10 @@ export const useEntryAction = (
         method: "POST",
         body: JSON.stringify(body),
       }),
-    onSuccess: invalidate(q),
+    onSuccess: () => {
+      void q.invalidateQueries({queryKey:["accounting","entries"]});
+      useUiStore.getState().addToast({type:"success",title:action==='abandon'?'Brouillon abandonné':action==='validate'?'Écriture validée':action==='post'?'Écriture comptabilisée':'Écriture contrepassée'});
+    },
     onError: fail,
   });
 };

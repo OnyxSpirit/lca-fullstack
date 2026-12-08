@@ -216,3 +216,12 @@ trésorerie. Les quantités et valeurs d'immobilisations sont bornées par la
 source RH lors de leur création ; la référence comptable externe existante
 reste sur le mouvement RH. Les choix de méthode et de périodicité saisis par le
 comptable sont conservés sans déclencher de comptabilisation automatique.
+
+La migration `173_accounting_depreciation_schedule.sql` crée, sans reprise ni
+écriture comptable automatique, les échéanciers prévisionnels d'immobilisation
+et leurs échéances. Chaque immobilisation possède au plus un échéancier, dont
+les paramètres et la convention de départ explicitement choisie sont figés.
+Une échéance possède au plus une écriture liée. Les montants prévus et les
+écritures historiques restent distincts; aucun mouvement de trésorerie n'est
+créé. L'existence d'une table ou contrainte homonyme incompatible doit être
+rejetée par les postconditions du runner existant.

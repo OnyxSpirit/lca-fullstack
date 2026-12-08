@@ -15,7 +15,7 @@ import { Button as BaseButton } from "../../components/ui/Button";
 import { Card } from "../../components/ui/Card";
 import { Modal } from "../../components/ui/Modal";
 import { StatusBadge } from "../../components/common/StatusBadge";
-import { formatCurrency, formatDateTime } from "../../lib/utils";
+import { formatCurrency, formatDate, formatDateTime } from "../../lib/utils";
 import { financialStatusLabel } from "../../lib/userFacingLabels";
 import { generateUuid } from "../../lib/uuid";
 import { apiDownload } from "../../services/apiClient";
@@ -389,8 +389,8 @@ export const InvoiceDetailPage: React.FC = () => {
           <Info l="Client" v={invoice.customerName} />
           <Info l="Type" v={invoiceTypeLabel(invoice.type)} />
           <Info l="Source" v={invoice.relatedDocNumber || "Manuelle"} />
-          <Info l="Émission" v={invoice.issueDate} />
-          <Info l="Échéance" v={invoice.dueDate || "—"} />
+          <Info l="Émission" v={formatDate(invoice.issueDate)} />
+          <Info l="Échéance" v={invoice.dueDate ? formatDate(invoice.dueDate) : "—"} />
         </Card>
         <Card>
           <h2 className="font-bold">Résumé</h2>
@@ -579,7 +579,7 @@ export const InvoiceDetailPage: React.FC = () => {
                       <span>{financialStatusLabel(item.status)}</span>
                     </div>
                     <p>
-                      {item.issueDate} · {item.reason}
+                      {formatDate(item.issueDate)} · {item.reason}
                     </p>
                     <p>
                       Montant {formatCurrency(item.amount)} · utilisé{" "}

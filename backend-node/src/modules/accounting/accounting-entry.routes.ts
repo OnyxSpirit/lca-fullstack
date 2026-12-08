@@ -6,6 +6,7 @@ accountingEntryRouter.get('/accounting/entries/export/:format',permit('accountin
 accountingEntryRouter.get('/accounting/entries/:id',permit('accounting.entry.view'),asyncHandler(async(r,res)=>res.json(await s.detail(r,String(r.params.id)))));
 accountingEntryRouter.post('/accounting/entries',permit('accounting.entry.create'),asyncHandler(async(r,res)=>res.status(201).json(await s.save(r,null,r.body))));
 accountingEntryRouter.patch('/accounting/entries/:id',permit('accounting.entry.update'),asyncHandler(async(r,res)=>res.json(await s.save(r,String(r.params.id),r.body))));
+accountingEntryRouter.post('/accounting/entries/:id/abandon',permit('accounting.entry.update'),asyncHandler(async(r,res)=>res.json(await s.abandonDraft(r,String(r.params.id),r.body))));
 accountingEntryRouter.post('/accounting/entries/:id/validate',permit('accounting.entry.validate'),asyncHandler(async(r,res)=>res.json(await s.validate(r,String(r.params.id)))));
 accountingEntryRouter.post('/accounting/entries/:id/post',permit('accounting.entry.post'),asyncHandler(async(r,res)=>{const id=String(r.params.id),result=await s.post(r,id);await requireBusinessArchive(`accounting-entry:${id}:posted`,()=>archiveAccountingEntry(id,r.user!.sub));res.json(result)}));
 accountingEntryRouter.post('/accounting/entries/:id/reverse',permit('accounting.entry.reverse'),asyncHandler(async(r,res)=>res.status(201).json(await s.reverse(r,String(r.params.id),r.body))));

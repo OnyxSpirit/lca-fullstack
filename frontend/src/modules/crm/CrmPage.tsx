@@ -1013,7 +1013,7 @@ export const CrmPage: React.FC = () => {
           isOpen={Boolean(selectedLead)}
           onClose={() => setSelectedLead(null)}
           title={`Fiche Prospect : ${selectedLead.civility} ${selectedLead.firstName} ${selectedLead.lastName}`}
-          description={`Créé le ${selectedLead.createdAt} • Suivi par ${selectedLead.assignedToName}`}
+          description={`Créé le ${formatDateTime(selectedLead.createdAt)} • Suivi par ${selectedLead.assignedToName}`}
           maxWidth="2xl"
         >
           <div className="space-y-5">

@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { usePaymentMethodsQuery, useRepairOrderActions, useWarrantyClaimPayment } from '../../api/erpHooks';
 import { Button } from '../../components/ui/Button';
 import { Card, CardDescription, CardHeader, CardTitle } from '../../components/ui/Card';
-import { formatCurrency } from '../../lib/utils';
+import { formatCurrency, formatDateTime } from '../../lib/utils';
 import { useAuthStore } from '../../stores/authStore';
 import { useUiStore } from '../../stores/uiStore';
 import type { RepairOrder } from '../../types';
@@ -109,7 +109,7 @@ export function WarrantyCard({ ro }: { ro: RepairOrder }) {
         <span>Code constructeur <b>{warranty.providerCode ?? 'Non renseigné'}</b></span>
         {warranty.coverageMode && <span>Type <b>{warrantyModeLabel[warranty.coverageMode]}</b></span>}
         {warranty.authorizationReference && <span>N° d’autorisation de prise en charge <b>{warranty.authorizationReference}</b></span>}
-        {warranty.decidedAt && <span>Date de décision <b>{warranty.decidedAt}</b></span>}
+        {warranty.decidedAt && <span>Date de décision <b>{formatDateTime(warranty.decidedAt)}</b></span>}
         {warranty.decidedByName && <span>Décision enregistrée par <b>{warranty.decidedByName}</b></span>}
         {warranty.decisionComment && <span className="sm:col-span-2">Motif / notes <b>{warranty.decisionComment}</b></span>}
       </div>}

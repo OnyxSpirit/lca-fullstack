@@ -225,3 +225,17 @@ Une échéance possède au plus une écriture liée. Les montants prévus et les
 écritures historiques restent distincts; aucun mouvement de trésorerie n'est
 créé. L'existence d'une table ou contrainte homonyme incompatible doit être
 rejetée par les postconditions du runner existant.
+
+La migration `174_delivery_service_tax_choice.sql` ajoute au catalogue de services
+la sélection fiscale facultative (`TAXABLE` ou `TAX_EXEMPT`) et le taux affiché
+lors du paramétrage, sans convertir les prix historiques. Les lignes anciennes
+gardent les deux colonnes à `NULL` et continuent à être facturées suivant leur
+comportement TTC antérieur jusqu'à un choix fiscal explicite. Les nouvelles
+factures figent le régime et le taux dans les colonnes déjà présentes sur la
+facture ; aucun document ni règlement émis n'est réécrit. Le runner existant
+vérifie la définition des colonnes et la présence de la contrainte au rejeu.
+
+La migration `175_delivery_service_tax_choice_pair.sql` complète la contrainte
+fiscale de 174 : MySQL considère une expression `CHECK` évaluée à `UNKNOWN`
+comme satisfaite. La seconde contrainte interdit donc explicitement les paires
+partiellement `NULL`, sans modifier les données historiques ni la migration 174.

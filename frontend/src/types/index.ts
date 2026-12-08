@@ -592,7 +592,7 @@ export interface Delivery {
 }
 
 // Billing & Invoices
-export type InvoiceType = 'FACTURE_VENTE_VN_VO' | 'FACTURE_ATELIER_SAV' | 'FACTURE_PIECES' | 'FACTURE_MANUELLE';
+export type InvoiceType = 'FACTURE_VENTE_VN_VO' | 'FACTURE_ATELIER_SAV' | 'FACTURE_PIECES' | 'FACTURE_MANUELLE' | 'FACTURE_COMPLEMENTAIRE_LIVRAISON';
 export type InvoiceStatus =
   | 'BROUILLON'
   | 'EN_ATTENTE'

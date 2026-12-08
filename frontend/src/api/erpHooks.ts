@@ -402,10 +402,10 @@ const mapInvoice = (r: any): Invoice => ({
       ? "FACTURE_VENTE_VN_VO"
       : r.invoice_type === "workshop"
         ? "FACTURE_ATELIER_SAV"
-        : r.invoice_type === "parts" ? "FACTURE_PIECES" : "FACTURE_MANUELLE",
+        : r.invoice_type === "parts" ? "FACTURE_PIECES" : r.delivery_service_delivery_id ? "FACTURE_COMPLEMENTAIRE_LIVRAISON" : "FACTURE_MANUELLE",
   customerId: s(r.customer_id),
   customerName: r.customer_name ?? "",
-  relatedDocNumber: r.part_sale_number ?? (r.sale_id
+  relatedDocNumber: r.delivery_service_delivery_id ? `Livraison ${r.delivery_service_delivery_id} · Vente ${r.sale_id}` : r.part_sale_number ?? (r.sale_id
     ? `Vente ${r.sale_id}`
     : r.repair_order_id
       ? r.repair_order_number ?? `OR ${r.repair_order_id}`
@@ -956,10 +956,10 @@ export function useInvoicePayment() {
         method: "POST",
         body: JSON.stringify(body),
       }),
-    onSettled: (_data,_error,v) => {void qc.invalidateQueries({ queryKey: erpKeys.invoices });void qc.invalidateQueries({queryKey:['invoices',v.invoiceId]});void qc.invalidateQueries({queryKey:erpKeys.repairOrders});void qc.invalidateQueries({queryKey:['part-sales']});void qc.invalidateQueries({queryKey:['sav','transit']});void qc.invalidateQueries({queryKey:['parts','transit']});},
+    onSettled: (_data,_error,v) => {void qc.invalidateQueries({ queryKey: erpKeys.invoices });void qc.invalidateQueries({queryKey:['invoices',v.invoiceId]});void qc.invalidateQueries({queryKey:erpKeys.repairOrders});void qc.invalidateQueries({queryKey:['part-sales']});void qc.invalidateQueries({queryKey:['sav','transit']});void qc.invalidateQueries({queryKey:['parts','transit']});void qc.invalidateQueries({queryKey:erpKeys.deliveries});void qc.invalidateQueries({queryKey:['delivery-services']});},
   });
 }
-export function useBillingAction(){const qc=useQueryClient();return useMutation({mutationFn:({path,method='POST',...body}:any)=>apiRequest(path,{method,body:JSON.stringify(body)}),onSettled:()=>{void qc.invalidateQueries({queryKey:erpKeys.invoices});void qc.invalidateQueries({queryKey:['invoices']});void qc.invalidateQueries({queryKey:erpKeys.sales});void qc.invalidateQueries({queryKey:erpKeys.repairOrders})}})}
+export function useBillingAction(){const qc=useQueryClient();return useMutation({mutationFn:({path,method='POST',...body}:any)=>apiRequest(path,{method,body:JSON.stringify(body)}),onSettled:()=>{void qc.invalidateQueries({queryKey:erpKeys.invoices});void qc.invalidateQueries({queryKey:['invoices']});void qc.invalidateQueries({queryKey:erpKeys.sales});void qc.invalidateQueries({queryKey:erpKeys.repairOrders});void qc.invalidateQueries({queryKey:erpKeys.deliveries});void qc.invalidateQueries({queryKey:['delivery-services']})}})}
 const mapTechnician=(r:any):Technician=>({id:s(r.id),userId:r.user_id==null?null:s(r.user_id),agencyId:s(r.agency_id),name:r.name??'',specialty:r.specialty??'',employeeCode:r.employee_code??'',hourlyRate:n(r.hourly_rate),availableHoursPerDay:n(r.available_hours_per_day),isActive:Boolean(r.is_active)});
 const mapWorkshopBay=(r:any):WorkshopBay=>({id:s(r.id),agencyId:s(r.agency_id),name:r.name??'',bayType:r.bay_type??'',capacity:n(r.capacity),status:r.status,occupiedNow:Boolean(r.occupied_now)});
 const mapWorkshopSchedule=(r:any):WorkshopSchedule=>({id:s(r.id),agencyId:s(r.agency_id),technicianId:s(r.technician_id),bayId:s(r.bay_id),repairOrderId:s(r.repair_order_id),interventionId:s(r.intervention_id),startsAt:r.starts_at,endsAt:r.ends_at,status:r.status,orderNumber:r.order_number??'',customerName:r.customer_name??'',vehicleLabel:r.vehicle_label??'',registrationNumber:r.registration_number??'',technicianName:r.technician_name??'',bayName:r.bay_name??'',bayStatus:r.bay_status??'available',bayOccupiedNow:Boolean(r.bay_occupied_now),interventionDescription:r.intervention_description??''});
@@ -1230,13 +1230,14 @@ export const useDeliveryFinancialAuthorizationActions=()=>{const qc=useQueryClie
   revoke:useMutation({mutationFn:({authorizationId,...body}:any)=>apiRequest(`/delivery/financial-authorizations/${authorizationId}/revoke`,{method:'POST',body:JSON.stringify(body)}),onSuccess:refresh}),
 }};
 export const useDeliveryServiceCatalog=(includeInactive=false,requestEnabled=true)=>useQuery({queryKey:['delivery-service-catalog',includeInactive],queryFn:()=>apiRequest<any[]>(`/delivery-services/catalog${includeInactive?'?includeInactive=true':''}`),enabled:enabled()&&requestEnabled});
+export const useDeliveryServiceCatalogConfig=(requestEnabled=true)=>useQuery({queryKey:['delivery-service-catalog','config'],queryFn:()=>apiRequest<{defaultVatRate:number;currencyCode:string}>('/delivery-services/catalog/config'),enabled:enabled()&&requestEnabled});
 export const useDeliveryServiceCatalogActions=()=>{const qc=useQueryClient(),done=()=>qc.invalidateQueries({queryKey:['delivery-service-catalog']});return{
   create:useMutation({mutationFn:(body:any)=>apiRequest('/delivery-services/catalog',{method:'POST',body:JSON.stringify(body)}),onSuccess:done}),
   update:useMutation({mutationFn:({id,...body}:any)=>apiRequest(`/delivery-services/catalog/${id}`,{method:'PATCH',body:JSON.stringify(body)}),onSuccess:done}),
   status:useMutation({mutationFn:({id,isActive}:any)=>apiRequest(`/delivery-services/catalog/${id}/status`,{method:'PATCH',body:JSON.stringify({isActive})}),onSuccess:done}),
 }};
 export const useDeliveryServices=(deliveryId?:string,requestEnabled=true)=>useQuery({queryKey:['delivery-services',deliveryId],queryFn:()=>apiRequest<any[]>(`/deliveries/${deliveryId}/services`),enabled:enabled()&&requestEnabled&&Boolean(deliveryId)});
-export const useAddDeliveryService=()=>{const qc=useQueryClient();return useMutation({mutationFn:({deliveryId,...body}:any)=>apiRequest(`/deliveries/${deliveryId}/services`,{method:'POST',body:JSON.stringify(body)}),onSuccess:(_,v)=>{void qc.invalidateQueries({queryKey:['delivery-services',v.deliveryId]});void qc.invalidateQueries({queryKey:['deliveries',v.deliveryId]});void qc.invalidateQueries({queryKey:erpKeys.invoices});void qc.invalidateQueries({queryKey:erpKeys.deliveries})}})};
+export const useAddDeliveryService=()=>{const qc=useQueryClient();return useMutation({mutationFn:({deliveryId,...body}:any)=>apiRequest(`/deliveries/${deliveryId}/services`,{method:'POST',body:JSON.stringify(body)}),onSuccess:(_,v)=>{void qc.invalidateQueries({queryKey:['delivery-services',v.deliveryId]});void qc.invalidateQueries({queryKey:['deliveries',v.deliveryId]});void qc.invalidateQueries({queryKey:[...erpKeys.deliveries,'financial-authorizations']});void qc.invalidateQueries({queryKey:erpKeys.invoices});void qc.invalidateQueries({queryKey:erpKeys.deliveries})}})};
 export const useDeliverySpecialistsQuery=(saleId:string,requestEnabled=true)=>useQuery({queryKey:[...erpKeys.deliveries,'candidates',saleId,'specialists'],queryFn:()=>apiRequest<Array<{id:string;name:string;agencyId:string}>>(`/deliveries/candidates/${saleId}/specialists`),enabled:enabled()&&requestEnabled&&Boolean(saleId)});
 export const useDeliveryChecklistConfig=(requestEnabled=true)=>useQuery({queryKey:['delivery-checklist-config'],queryFn:()=>apiRequest<any[]>('/delivery-checklist-config'),enabled:enabled()&&requestEnabled});
 export const useDeliveryChecklistConfigActions=()=>{const qc=useQueryClient(),done=()=>qc.invalidateQueries({queryKey:['delivery-checklist-config']});return{

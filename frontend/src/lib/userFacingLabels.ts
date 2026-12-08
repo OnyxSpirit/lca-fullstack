@@ -84,6 +84,7 @@ const invoiceTypes:Record<string,string>={
   FACTURE_ATELIER_SAV:'Facture Atelier / SAV',
   FACTURE_PIECES:'Facture de pièces',
   FACTURE_MANUELLE:'Facture manuelle',
+  FACTURE_COMPLEMENTAIRE_LIVRAISON:'Facture complémentaire de livraison',
   vehicle:'Facture de vente véhicule',workshop:'Facture Atelier / SAV',parts:'Facture de pièces',manual:'Facture manuelle',
 };
 export const invoiceTypeLabel=(value:string)=>invoiceTypes[value]??'Type non renseigné';

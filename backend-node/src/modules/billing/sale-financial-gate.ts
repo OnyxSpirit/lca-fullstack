@@ -21,7 +21,7 @@ export function assertActiveInvoiceFinancialClearance(invoice:ActiveInvoice|unde
 }
 
 export async function lockActiveSaleInvoice(connection:PoolConnection,saleId:string,gate:FinancialGate){
-  const[rows]=await connection.execute<RowDataPacket[]>("SELECT id,status,total,amount_paid,balance_due,currency_code,invoice_type FROM invoices WHERE sale_id=? AND status<>'cancelled' ORDER BY id FOR UPDATE",[saleId]);
+  const[rows]=await connection.execute<RowDataPacket[]>("SELECT i.id,i.status,i.total,i.amount_paid,i.balance_due,i.currency_code,i.invoice_type FROM invoices i WHERE i.sale_id=? AND i.status<>'cancelled' AND (i.invoice_type='vehicle' OR EXISTS(SELECT 1 FROM delivery_services ds JOIN deliveries d ON d.id=ds.delivery_id AND d.status<>'cancelled' WHERE ds.invoice_id=i.id AND ds.sale_id=i.sale_id)) ORDER BY i.id FOR UPDATE",[saleId]);
   const invoice=(rows.find(row=>row.invoice_type==='vehicle')??rows[0]) as ActiveInvoice|undefined;
   if(!invoice)return assertActiveInvoiceFinancialClearance(invoice,gate);
   if(String(invoice.status)==='draft')return assertActiveInvoiceFinancialClearance(invoice,gate);

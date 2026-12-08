@@ -25,11 +25,12 @@ export async function createSavCashAccount(c:PoolConnection,agencyId:string,acto
   return{id:String(created.insertId),duplicate:false};
 }
 
-async function defaultServiceAccount(c:PoolConnection,domain:OperationalDomain,agencyId:string){
+async function isServiceCashAccount(c:PoolConnection,domain:OperationalDomain,agencyId:string,accountId:string,methodId?:string){
+  const [boxes]=await c.execute<RowDataPacket[]>(`SELECT cb.id FROM operational_cash_boxes cb ${methodId?'JOIN operational_cash_box_methods cbm ON cbm.cash_box_id=cb.id AND cbm.payment_method_id=?':''} WHERE cb.agency_id=? AND cb.domain=? AND cb.treasury_account_id=? AND cb.is_deleted=FALSE LIMIT 1 FOR SHARE`,methodId?[methodId,agencyId,domain,accountId]:[agencyId,domain,accountId]);
+  if(boxes[0])return true;
   const table=domain==='SAV'?'sav_transit_accounts':'parts_transit_accounts';
-  const [rows]=await c.execute<RowDataPacket[]>(`SELECT treasury_account_id FROM ${table} WHERE agency_id=? FOR SHARE`,[agencyId]);
-  if(!rows[0])throw new HttpError(409,`Aucune caisse ${domain==='SAV'?'SAV':'Magasin'} n’est configurée pour cette agence`);
-  return String(rows[0].treasury_account_id);
+  const [rows]=await c.execute<RowDataPacket[]>(`SELECT treasury_account_id FROM ${table} WHERE agency_id=? AND treasury_account_id=? FOR SHARE`,[agencyId,accountId]);
+  return Boolean(rows[0]);
 }
 
 export async function validateOperationalRoute(c:PoolConnection,input:{agencyId:string;domain:OperationalDomain;methodId:string;accountId:string;custody:Custody;fundKind:FundKind}){
@@ -43,9 +44,9 @@ export async function validateOperationalRoute(c:PoolConnection,input:{agencyId:
   const account=accounts[0];
   if(!account||!account.is_active||!account.attachment_type||String(account.concession_id)!==String(agency.concession_id)||String(account.currency_code)!==String(agency.currency_code)||account.agency_id!=null&&String(account.agency_id)!==agencyId)throw new HttpError(409,'Compte financier inactif, hors agence ou de devise incompatible');
   if(fundKind==='CASH'){
-    if(custody!=='SERVICE'||accountId!==await defaultServiceAccount(c,domain,agencyId))throw new HttpError(409,'Les espèces doivent être affectées à la caisse du service');
+    if(custody!=='SERVICE'||!await isServiceCashAccount(c,domain,agencyId,accountId,methodId))throw new HttpError(409,'Les espèces doivent être affectées à une caisse active du service autorisée pour ce moyen');
   }else if(custody==='SERVICE'){
-    if(String(account.agency_id)!==agencyId||accountId===await defaultServiceAccount(c,domain,agencyId))throw new HttpError(409,'Ce moyen nécessite un compte propre au service, distinct de la caisse espèces');
+    if(String(account.agency_id)!==agencyId||await isServiceCashAccount(c,domain,agencyId,accountId))throw new HttpError(409,'Ce moyen nécessite un compte propre au service, distinct de la caisse espèces');
   }
   if(custody==='CENTRAL'){
     const [mapped]=await c.execute<RowDataPacket[]>('SELECT id FROM treasury_account_mappings WHERE agency_id=? AND payment_method_id=? AND treasury_account_id=? AND is_active=TRUE FOR SHARE',[agencyId,methodId,accountId]);

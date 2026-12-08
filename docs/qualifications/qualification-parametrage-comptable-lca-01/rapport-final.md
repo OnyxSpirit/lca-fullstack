@@ -1,0 +1,56 @@
+# QUALIFICATION-PARAMETRAGE-COMPTABLE-LCA-01 — rapport final
+
+8 décembre 2026. Périmètre : CPT-FIN-01 à CPT-FIN-06. Source métier : `Rapport_final_parametrage_comptable_LCA(1).md` remis par le demandeur, lu intégralement. Les chiffres de l'agence principale (197 comptes, 12 périodes, 6 journaux, 3 caisses, 0 schéma) sont ceux déclarés par Work ; ils n'ont pas été revérifiés dans l'ERP réel. Aucune configuration LCA réelle, migration, écriture, activation réelle, recette manuelle, livraison ou opération Git distante n'a été effectuée.
+
+## Reprise et modifications
+
+La vérification de reprise a trouvé uniquement les deux modifications en cours, sans diff incomplet ni erreur de forme. Le correctif ciblé est conservé :
+
+- `backend-node/src/modules/treasury/operational-finance.service.ts` : la validation d'une route d'espèces reconnaît une caisse de `operational_cash_boxes` active, non retirée, de la bonne agence et du bon service, associée au moyen de paiement. La compatibilité avec les anciens comptes SAV/Magasin de transit est conservée. Une caisse de service reste exclue des destinations centrales et des moyens non espèces qui exigent un compte distinct.
+- `frontend/src/modules/service/SavBusinessSections.tsx` : liste des affectations enregistrées dans le service et l'agence actifs, avec moyen, destination, détention et état ; présélection de la route existante au choix du moyen ; confirmation d'enregistrement. Le formulaire et les permissions existants sont conservés.
+- `frontend/src/modules/service/operationalRouteForm.ts` et `frontend/test/operational-route-form.behavior.test.ts` : sélection de route isolée et testée, avec préremplissage d'une affectation persistée et remise à zéro d'un moyen neuf.
+- `backend-node/test/qualification-parametrage-comptable-mysql.integration.test.ts` : vérifications HTTP et MySQL 8.4 de l'exercice, des affectations, de leur unicité, du cloisonnement, de la résolution effective, de l'activation des flux et du circuit des transferts.
+
+Aucune migration n'a été créée ou modifiée.
+
+## Matrice finale des six exigences
+
+| Référence | Constat initial | Cause technique | Action réalisée | Preuve | Verdict |
+|---|---|---|---|---|---|
+| CPT-FIN-01 | Exercice 2026 en brouillon, conséquences de l'ouverture inconnues | `fiscalYearStatus` met à jour le statut et écrit un audit ; les périodes ont déjà été créées ouvertes. Le contrôle de chevauchement est à la création de l'exercice. | Analyse et test isolé, aucune modification fonctionnelle | Test HTTP/MySQL : 12 périodes restent ouvertes ; comptes d'écritures, mouvements et événements identiques avant/après ; exercice chevauchant refusé 409 ; seconde ouverture idempotente. | Qualifié sans modification |
+| CPT-FIN-02 | Caisses SAV/Magasin absentes du sélecteur central et comptes 571102/571103, 58501/58502 non reliés | Séparation centrale/opérationnelle intentionnelle. Le moteur ne résout `TREASURY` qu'au moyen de `accounting_treasury_mappings`, alors que l'interface de liaison centrale exclut les caisses opérationnelles. `domain_code` du schéma ne filtre pas les événements et ne distingue donc pas SAV/Magasin. | Architecture et flux qualifiés ; aucun raccordement arbitraire ni compte LCA codé en dur | `accountFor`, `discover`, `centralAccountSql`, tests de transferts isolés. | Arbitrage métier nécessaire |
+| CPT-FIN-03 | Deux routes d'espèces soumises par Work sans confirmation visible ni présélection | La validation acceptait uniquement les anciens comptes de transit, pas les caisses créées dans `operational_cash_boxes` ; la liste existante était peu visible et le sélecteur ne rechargeait pas la route. | Validation corrigée et affichage/préremplissage ajoutés | Test HTTP/MySQL : SAV et Magasin créés/relus, route SAV changée avec même identifiant et une seule ligne, compte d'autre agence et caisse de l'autre service refusés, destination effectivement résolue. TypeScript et build frontend passent. | Corrigé et qualifié techniquement ; recette utilisateur à réaliser |
+| CPT-FIN-04 | Aucun schéma ; domaine, montants et activation mal connus | Domaine obligatoire mais pure métadonnée ; création directement `ACTIVE` ; sélection par événement/date/agence sans condition métier ou ligne ; aucune validation d'équilibre à l'enregistrement. | Contrat réel documenté, cas TVA nulle/remise/partiel qualifiés ; aucune extension de moteur | `saveScheme`, `processEvent`, tests de schémas et facture client. | Partiellement qualifié |
+| CPT-FIN-05 | 15 déclencheurs visibles, couverture métier incertaine | `discover` n'émet que les familles listées dans le guide. Paie, stock et ventilation par ligne n'ont pas d'événement dédié ; amortissement et acquisitions ont des services distincts. | Inventaire des sources et des chevauchements ; pas de nouveau déclencheur inventé | `discover`, routes fournisseur/RH/acquisition/amortissement ; tests facture fournisseur et facturation. | Partiellement qualifié |
+| CPT-FIN-06 | Flux central inactif ; risque historique inconnu | `setReadiness` change seulement la configuration et l'audit ; le worker comptable lancé au démarrage découvre et traite périodiquement les sources éligibles depuis `accounting_automation_control.started_at`. | Séquence et garde-fous documentés ; activation seulement sur concession fictive | Test HTTP/MySQL : activation centrale sans écriture/mouvement ; lecture du worker, du contrôle historique et des états `PENDING`, `REGULARIZE`, `FAILED`. | Partiellement qualifié |
+
+## Résultats de qualification technique
+
+Base de test : copie restaurée dans `lca_finance_qual_param20261208`, sur `mysql:8.4` (8.4.11), conteneur déjà isolé et identifié par ses labels, volume et réseau. Données créées pour les tests : fictives. Runtime Node.js 22.23.5. Aucune ressource Docker n'a été supprimée, arrêtée ou recréée.
+
+| Objectifs | Résultat et limite |
+|---|---|
+| T01–T02 | Réussis : ouverture, absence d'effets secondaires, refus du chevauchement à la création. |
+| T03 | Mécanisme central confirmé par `accountFor` et le mapping existant ; aucune écriture avec le compte réel 571101 n'a été créée. |
+| T04–T05 | Non satisfaits pour les comptes réels SAV/Magasin : liaison opérationnelle absente de l'interface et sélection par domaine absente du moteur. |
+| T06–T08 | Circuit financier réussi sur données fictives : un débit au départ, crédit central à la confirmation, restitution de la caisse en cas d'annulation, aucune seconde sortie. L'imputation au grand livre 58501/58502 reste en réserve CPT-FIN-02. |
+| T09–T12 | Réussis : persistance, récupération SAV/Magasin, remplacement sans doublon, isolation agence/service et présélection de la destination. Liste examinée dans le code, TypeScript/build validés ; recette visuelle réservée au demandeur. |
+| T13–T17 | TVA présente/nulle : suite LOT4 réussie ; remise et règlements partiels : suite de référence réussie ; annulation avant/après comptabilisation : suite de contrepassation réussie. Le comportement d'un **avoir** est analysé dans le code, mais aucune suite comptable d'avoir n'a été exécutée : T17 n'est que partiellement qualifié. |
+| T18–T19 | Règles de sélection prouvées par le code et tests de chevauchement ; ventilation fine non prise en charge, donc objectif fonctionnel non satisfait. |
+| T20–T21 | Refus d'écriture déséquilibrée dans `processEvent`, source unique `source_key`, exclusions SQL de la découverte, contrepassation liée à l'encaissement d'origine ; suites comptables réussies. Les choix de schémas futurs restent à valider pour éviter deux imputations économiques différentes. |
+| T22 | Réussi sur concession fictive : `flow-readiness` exige un mapping actif valide, change l'état sans créer mouvement ni écriture. |
+| T23 | Comportement confirmé dans le code : schéma créé actif, worker lancé au démarrage, fenêtre historique `started_at` indépendante de la création du schéma. Aucun scénario réel de bascule historique n'a été déclenché. |
+| T24 | Suite de schémas et de facturation réussie pour source unique, rejeu et contrepassation ; test de restitution idempotente réussi. |
+
+Commandes exécutées : test MySQL ajouté **2/2 réussis** ; suites `recette-accounting-integration-reference`, `recette-accounting-schemes`, `recette-accounting-supplier-integration`, `lot4-accounting-automation` et `billing-payment-cancellation-accounting` **5/5 réussies** ; quatre tests frontend ciblés **4/4 réussis** ; TypeScript/lint backend et frontend **réussis** ; build Vite frontend **réussi** ; `git diff --check` **réussi**. La grande suite `operational-finance-mysql.integration.test.ts` a échoué à sa ligne 277 : l'instantané s'arrête au **04/12/2026** tandis que le test crée les mouvements à la date courante (**08/12/2026**). Les assertions de transfert antérieures ont passé ; les assertions indépendantes ajoutées couvrent le circuit sans dépendre de cette date figée. Cette suite complète reste non verte et n'est pas présentée comme réussie.
+
+## Réserves et décisions à prendre
+
+1. **Imputation SAV/Magasin et transit** : définir un mécanisme autorisé pour sélectionner séparément les comptes 571102/571103 et 58501/58502 à partir du service et de la caisse, sans réintroduire les caisses dans les flux centraux. Les valeurs `domain` des événements (`SAV`, `PARTS`) existent dans le JSON, mais le moteur ne les utilise pas pour choisir un schéma. Ne créer aucun schéma de transfert opérationnel sur la seule foi du champ « Domaine ».
+2. **Ventilation des produits, achats et TVA** : une facture fournit total, HT net et taxe agrégés, sans montants par article, activité ou ligne. La subdivision des neuf comptes de produits de Work et les factures mixtes SAV ne peuvent pas être automatisées fidèlement par le schéma générique actuel. Arbitrer l'évolution métier avant activation de ces schémas.
+3. **Activation comptable et historique** : création directement active, découverte depuis `started_at`, traitement automatique des événements en attente, relance explicite des événements `REGULARIZE`. Work doit obtenir la décision de reprise historique et examiner les événements/écritures existants avant création. Une date d'effet filtre par `event_date` ; elle ne remplace pas l'examen du stock d'événements.
+4. **Couverture métier** : paie et cotisations n'ont pas de déclencheur comptable propre ; le règlement fournisseur utilise le décaissement budgétaire générique ; les amortissements sont préparés via le module dédié et restent soumis au cycle de validation. Les achats, stock et immobilisations exigent une qualification/imputation métier. Les comptes et journaux proposés par Work restent à approuver par le comptable.
+
+Le document compagnon `guide-parametrage-comptable-work.md` donne les champs, événements, possibilités réelles et ordre de reprise. Work peut ouvrir l'exercice 2026 après vérification de sa période et de ses droits : cette action seule ne lance ni report ni écriture historique. Il peut vérifier les routes SAV/Magasin dans chaque agence. La création de schémas opérationnels et la mise en service comptable générale doivent attendre les arbitrages ci-dessus. Les moyens hors espèces nécessitent toujours des comptes et circuits LCA confirmés ; aucun établissement n'a été choisi ici.
+
+**QUALIFICATION-PARAMETRAGE-COMPTABLE-LCA-01 — QUALIFICATION PARTIELLE — RÉSERVES RESTANTES EXPLICITEMENT DOCUMENTÉES.**

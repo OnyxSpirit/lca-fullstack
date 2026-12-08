@@ -1,3 +1,4 @@
+import { FrenchNativeDateField } from '../../components/common/FrenchNativeDateField';
 import React, { useState } from "react";
 import {
   ArrowDownLeft,
@@ -719,6 +720,9 @@ export const TreasuryPage: React.FC<{initialTab?:TreasuryLegacyTab;hideTabs?:boo
             {coverage.isError && (
               <p className="text-xs text-red-700">Couverture indisponible.</p>
             )}
+            {coverage.isSuccess && coverage.data.length === 0 && (
+              <p className="text-xs text-slate-500">Aucune donnée de couverture éligible dans ce périmètre.</p>
+            )}
             <div className="grid gap-3 lg:grid-cols-2">
               {coverage.data?.map((x) => (
                 <div
@@ -765,6 +769,8 @@ export const TreasuryPage: React.FC<{initialTab?:TreasuryLegacyTab;hideTabs?:boo
           </Card>
           <Card>
             <h2 className="mb-3 font-bold">Budgets approuvés</h2>
+            {budgetIndicators.isLoading && <p className="text-xs text-slate-500">Chargement des budgets…</p>}
+            {budgetIndicators.isError && <p role="alert" className="text-xs text-red-700">Chargement des budgets approuvés impossible.</p>}
             {budgetIndicators.data?.length === 0 && (
               <p className="text-xs text-slate-500">
                 Aucun budget approuvé dans ce périmètre.
@@ -827,6 +833,8 @@ export const TreasuryPage: React.FC<{initialTab?:TreasuryLegacyTab;hideTabs?:boo
           {canViewReservations && (
             <Card>
               <h2 className="mb-3 font-bold">Réservations de liquidités</h2>
+              {reservations.isLoading && <p className="text-xs text-slate-500">Chargement des réservations…</p>}
+              {reservations.isError && <p role="alert" className="text-xs text-red-700">Chargement des réservations impossible.</p>}
               {reservations.data?.length === 0 && (
                 <p className="text-xs text-slate-500">
                   Aucune réservation dans ce périmètre.
@@ -1018,9 +1026,10 @@ export const TreasuryPage: React.FC<{initialTab?:TreasuryLegacyTab;hideTabs?:boo
             <select
               className={input}
               value={filters.direction}
-              onChange={(e) =>
-                setFilters({ ...filters, direction: e.target.value })
-              }
+              onChange={(e) => {
+                setPage(1);
+                setFilters({ ...filters, direction: e.target.value });
+              }}
             >
               <option value="">Tous sens</option>
               <option value="IN">Entrées</option>
@@ -1029,9 +1038,10 @@ export const TreasuryPage: React.FC<{initialTab?:TreasuryLegacyTab;hideTabs?:boo
             <select
               className={input}
               value={filters.categoryId}
-              onChange={(e) =>
-                setFilters({ ...filters, categoryId: e.target.value })
-              }
+              onChange={(e) => {
+                setPage(1);
+                setFilters({ ...filters, categoryId: e.target.value });
+              }}
             >
               <option value="">Toutes catégories</option>
               {categories.data?.map((c) => (
@@ -1040,21 +1050,28 @@ export const TreasuryPage: React.FC<{initialTab?:TreasuryLegacyTab;hideTabs?:boo
                 </option>
               ))}
             </select>
-            <input
+            <FrenchNativeDateField
               aria-label="Du"
-              type="date"
               className={input}
               value={filters.from}
-              onChange={(e) => setFilters({ ...filters, from: e.target.value })}
+              onChange={(event) => {
+                setPage(1);
+                setFilters({ ...filters, from: event.target.value });
+              }}
             />
-            <input
+            <FrenchNativeDateField
               aria-label="Au"
-              type="date"
               className={input}
               value={filters.to}
-              onChange={(e) => setFilters({ ...filters, to: e.target.value })}
+              onChange={(event) => {
+                setPage(1);
+                setFilters({ ...filters, to: event.target.value });
+              }}
             />
           </div>
+          {journal.isLoading && <p className="py-3 text-xs text-slate-500">Chargement du journal…</p>}
+          {journal.isError && <p role="alert" className="rounded-md bg-red-50 p-3 text-xs text-red-700">Chargement du journal financier impossible.</p>}
+          {journal.isSuccess && !journal.data.items.length && <p className="py-3 text-xs text-slate-500">Aucun mouvement pour les filtres sélectionnés.</p>}
           {journal.data?.items.map((m) => (
             <div
               key={m.id}
@@ -1369,7 +1386,7 @@ export const TreasuryPage: React.FC<{initialTab?:TreasuryLegacyTab;hideTabs?:boo
             }
           />
           <input required maxLength={255} className={input} placeholder="Bénéficiaire" value={reservationForm.beneficiary} onChange={e=>setReservationForm({...reservationForm,beneficiary:e.target.value})}/>
-          <label className="text-xs">Échéance<input required type="date" min={today} className={`${input} w-full`} value={reservationForm.dueDate} onChange={e=>setReservationForm({...reservationForm,dueDate:e.target.value})}/></label>
+          <label className="text-xs">Échéance<FrenchNativeDateField required min={today} className={`${input} w-full`} value={reservationForm.dueDate} onChange={e=>setReservationForm({...reservationForm,dueDate:e.target.value})}/></label>
           <input
             maxLength={150}
             className={input}
@@ -1503,10 +1520,9 @@ export const TreasuryPage: React.FC<{initialTab?:TreasuryLegacyTab;hideTabs?:boo
             value={form.description}
             onChange={(e) => setForm({ ...form, description: e.target.value })}
           />
-          <input
+          <FrenchNativeDateField
             required
             className={input}
-            type="date"
             max={today}
             value={form.valueDate}
             onChange={(e) => setForm({ ...form, valueDate: e.target.value })}

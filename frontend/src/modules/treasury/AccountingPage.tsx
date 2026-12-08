@@ -1,3 +1,4 @@
+import { FrenchNativeDateField } from '../../components/common/FrenchNativeDateField';
 import { useEffect, useMemo, useState } from "react";
 import {
   BookOpen,
@@ -324,17 +325,15 @@ export function Fiscal() {
               onChange={(e) => setForm({ ...form, name: e.target.value })}
             /></label>
             <label className="block min-w-0 text-xs font-semibold">Date de début
-            <input
+            <FrenchNativeDateField
               required
-              type="date"
               className="mt-1 block min-h-10 w-full rounded-lg border px-3 py-2"
               value={form.startDate}
               onChange={(e) => setForm({ ...form, startDate: e.target.value })}
             /></label>
             <label className="block min-w-0 text-xs font-semibold">Date de fin
-            <input
+            <FrenchNativeDateField
               required
-              type="date"
               className="mt-1 block min-h-10 w-full rounded-lg border px-3 py-2"
               value={form.endDate}
               onChange={(e) => setForm({ ...form, endDate: e.target.value })}
@@ -581,9 +580,8 @@ function Mappings() {
                 ))}
             </select></label>
             <label className="block min-w-0 text-xs font-semibold">Date de prise d’effet
-            <input
+            <FrenchNativeDateField
               required
-              type="date"
               className="mt-1 block min-h-10 w-full rounded-lg border px-3 py-2"
               value={f.effectiveFrom}
               onChange={(e) => setF({ ...f, effectiveFrom: e.target.value })}

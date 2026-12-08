@@ -1,3 +1,4 @@
+import { FrenchNativeDateField } from '../../components/common/FrenchNativeDateField';
 import { useState } from "react";
 import { Card } from "../../components/ui/Card";
 import { Button } from "../../components/ui/Button";
@@ -352,14 +353,15 @@ export function MappingManagement() {
         onClose={() => setEditing(null)}
         title="Modifier la liaison"
       >
-        <form className="grid gap-3" onSubmit={save}>
+        <form key={editing?.id} className="grid gap-3" onSubmit={save}>
           <label className="text-xs font-semibold">Compte de trésorerie
           <select
             name="treasuryAccountId"
             className={field}
             defaultValue={editing?.treasuryAccountId}
           >
-            {treasury.data?.map((x) => (
+            {editing && <option value={editing.treasuryAccountId}>{editing.treasuryAccountName} · {currencyLabel(editing.currencyCode)}{treasury.data?.some(x => x.id === editing.treasuryAccountId) ? "" : " (compte existant)"}</option>}
+            {treasury.data?.filter(x => x.id !== editing?.treasuryAccountId).map((x) => (
               <option key={x.id} value={x.id}>
                 {x.name} · {currencyLabel(x.currency_code)}
               </option>
@@ -371,8 +373,9 @@ export function MappingManagement() {
             className={field}
             defaultValue={editing?.accountingAccountId}
           >
+            {editing && <option value={editing.accountingAccountId}>{editing.accountingNumber} — {editing.accountingLabel}</option>}
             {accounts.data?.items
-              .filter((x) => x.isPostable)
+              .filter((x) => x.isPostable && x.id !== editing?.accountingAccountId)
               .map((x) => (
                 <option key={x.id} value={x.id}>
                   {x.number} — {x.label}
@@ -380,9 +383,8 @@ export function MappingManagement() {
               ))}
           </select></label>
           <label className="text-xs font-semibold">Date de prise d’effet
-          <input
+          <FrenchNativeDateField
             name="effectiveFrom"
-            type="date"
             required
             className={field}
             defaultValue={editing?.effectiveFrom?.slice(0, 10)}

@@ -1,3 +1,4 @@
+import { formatDate } from '../../lib/utils';
 import type { ReactNode } from 'react';
 import { Badge, type BadgeProps } from '../../components/ui/Badge';
 import { Card } from '../../components/ui/Card';
@@ -104,7 +105,7 @@ export function ProviderRemunerationsTable<T extends ProviderRemunerationTableRo
         <td className={cell}>{row.agency_name}</td>
         <td className={cell}>{labels[row.source_kind]}</td>
         <td className={`${cell} whitespace-nowrap`}>{row.period_start ?? '—'}{row.period_end && row.period_end !== row.period_start ? ` au ${row.period_end}` : ''}</td>
-        <td className={`${cell} whitespace-nowrap`}>{new Date(row.prepared_at).toLocaleDateString('fr-FR')}</td>
+        <td className={`${cell} whitespace-nowrap`}>{formatDate(row.prepared_at)}</td>
         <td className={amountCell}>{amount(row.gross_amount)}</td>
         <td className={amountCell}>−{amount(row.withholding_amount)}</td>
         <td className={`${amountCell} font-semibold`}>{amount(row.net_amount)}</td>

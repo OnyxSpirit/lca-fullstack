@@ -1,3 +1,4 @@
+import { FrenchNativeDateField } from '../../components/common/FrenchNativeDateField';
 import React, { useEffect, useState } from "react";
 import {
   useBillingAction,
@@ -163,9 +164,8 @@ export const InvoicePaymentForm: React.FC<{
           </label>
           <label className="text-xs font-semibold">
             Date du règlement
-            <input
+            <FrenchNativeDateField
               required
-              type="date"
               max={today}
               className="mt-1 w-full rounded border p-2"
               value={form.paymentDate}

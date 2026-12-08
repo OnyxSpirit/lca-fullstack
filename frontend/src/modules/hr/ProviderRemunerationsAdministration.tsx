@@ -1,3 +1,4 @@
+import { FrenchNativeDateField } from '../../components/common/FrenchNativeDateField';
 import{useState}from'react';import{useMutation,useQuery,useQueryClient}from'@tanstack/react-query';import{Button}from'../../components/ui/Button';import{Card}from'../../components/ui/Card';import{Modal}from'../../components/ui/Modal';import{apiRequest}from'../../services/apiClient';import{useAuthStore}from'../../stores/authStore';import{ProviderFinanceAdministration}from'./ProviderFinanceAdministration';import{formatDate}from'../../lib/utils';
 import{useClientPagination}from'../../components/common/ClientPagination';
 import{ProviderRemunerationsTable}from'./RemunerationTables';
@@ -24,8 +25,8 @@ export function ProviderRemunerationsAdministration(){const can=useAuthStore(s=>
 <select required className={input} value={contractId} onChange={e=>setContractId(e.target.value)}>
 <option value="">Contrat actif éligible…</option>{contracts.data?.map(c=>
 <option key={c.id} value={c.id}>{c.provider_code} · {c.reference} · {c.agency_name}</option>)}</select>{selected?.compensation_mode==='PERIODIC'&&<>
-<input required name="periodStart" type="date" className={input}/>
-<input required name="periodEnd" type="date" className={input}/>
+<FrenchNativeDateField required name="periodStart" className={input}/>
+<FrenchNativeDateField required name="periodEnd" className={input}/>
 <p className="text-xs text-amber-700">Seules les périodes mensuelles complètes sont autorisées sans règle de prorata validée.</p>
 </>}{selected?.compensation_mode==='FIXED'&&<>
 <input required name="grossAmount" type="number" step="0.01" min="0.01" defaultValue={selected.contractual_amount} className={input}/>

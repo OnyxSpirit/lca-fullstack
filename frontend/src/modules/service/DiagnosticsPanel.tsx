@@ -1,3 +1,4 @@
+import { formatDate } from '../../lib/utils';
 import { useEffect, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
@@ -391,7 +392,7 @@ export function DiagnosticsPanel({ mode = 'diagnostics', selectedId }: { mode?: 
               <Card><b>Véhicule</b><p>{detail.data.vehicle_label}</p></Card>
               <Card><b>Statut</b><p>{detail.data.no_repair_closed_at ? 'Clôturé sans réparation' : diagnosticStatusLabel(detail.data.status)}</p></Card>
             </div>
-            <Card><div className="grid gap-2 text-sm sm:grid-cols-4"><p>Immatriculation : <b>{detail.data.registration_number || 'Non renseignée'}</b></p><p>VIN : <b>{detail.data.vin || 'Non renseigné'}</b></p><p>Kilométrage de réception : <b>{detail.data.mileage_in == null ? 'Non renseigné' : `${Number(detail.data.mileage_in).toLocaleString('fr-CG')} km`}</b></p><p>Date de réception : <b>{detail.data.created_at ? new Date(detail.data.created_at).toLocaleDateString('fr-CG') : 'Non renseignée'}</b></p></div></Card>
+            <Card><div className="grid gap-2 text-sm sm:grid-cols-4"><p>Immatriculation : <b>{detail.data.registration_number || 'Non renseignée'}</b></p><p>VIN : <b>{detail.data.vin || 'Non renseigné'}</b></p><p>Kilométrage de réception : <b>{detail.data.mileage_in == null ? 'Non renseigné' : `${Number(detail.data.mileage_in).toLocaleString('fr-CG')} km`}</b></p><p>Date de réception : <b>{detail.data.created_at ? formatDate(detail.data.created_at) : 'Non renseignée'}</b></p></div></Card>
             <Card>
               <h2 className="font-semibold">D01 — Réception du véhicule</h2>
               <p className="mt-2 text-sm"><b>Problème signalé par le client :</b> {detail.data.complaint || 'Non renseigné'}</p>

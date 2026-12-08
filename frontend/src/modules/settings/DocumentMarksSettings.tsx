@@ -1,3 +1,4 @@
+import { formatDateTime } from '../../lib/utils';
 import{useEffect,useRef,useState}from'react';import{Upload}from'lucide-react';import{useDocumentMarkAdministration,useDocumentMarkPolicies,useDocumentMarkTypes,useMySignature,useServiceStamps,useSignatureActions,useStampActions,useStampAgencies,useStampCategories,type DocumentMarkType,type ServiceStamp,type StampAgency}from'../../api/documentMarkHooks';import{apiDownload}from'../../services/apiClient';import{useAuthStore}from'../../stores/authStore';import{useUiStore}from'../../stores/uiStore';import{Badge}from'../../components/ui/Badge';import{Button}from'../../components/ui/Button';import{Card,CardDescription,CardHeader,CardTitle}from'../../components/ui/Card';import{Modal}from'../../components/ui/Modal';import{DocumentFileDropField}from'../documents/DocumentFileDropField';import{SignaturePad}from'./SignaturePad';
 import{ClientPagination}from'../../components/common/ClientPagination';
 import{DocumentPolicyForm}from'./DocumentPolicyForm';
@@ -64,7 +65,7 @@ return <div className="space-y-4">
 <div className="flex justify-between gap-3">
 <span>
 <b>{s.name}</b>
-<small className="block text-slate-500">{s.documentContexts.map(code=>types.data?.find(t=>t.code===code)?.label??code).join(' · ')} · {categories.data?.find(c=>c.id===s.categoryId)?.name??'Sans catégorie'}</small><small className="block text-slate-500">Propriétaire : {s.ownerAgencyName} · Autorisé dans {s.allowedAgencyIds.length} agence(s)</small>{s.revokedAt&&<small className="block font-medium text-red-700">Révoqué le {new Intl.DateTimeFormat('fr-FR',{dateStyle:'medium',timeStyle:'short'}).format(new Date(s.revokedAt))} · {s.revocationReason}</small>}</span>
+<small className="block text-slate-500">{s.documentContexts.map(code=>types.data?.find(t=>t.code===code)?.label??code).join(' · ')} · {categories.data?.find(c=>c.id===s.categoryId)?.name??'Sans catégorie'}</small><small className="block text-slate-500">Propriétaire : {s.ownerAgencyName} · Autorisé dans {s.allowedAgencyIds.length} agence(s)</small>{s.revokedAt&&<small className="block font-medium text-red-700">Révoqué le {formatDateTime(s.revokedAt)} · {s.revocationReason}</small>}</span>
 <Badge variant={s.revokedAt?'danger':s.isActive?'success':'default'}>{s.revokedAt?'Révoqué':s.isActive?'Actif':'Inactif'}</Badge>
 </div>{s.activeVersion&&<div className="my-2 flex justify-center bg-slate-50 p-2">
 <PrivateImage path={`/document-marks/stamps/${s.id}/versions/${s.activeVersion.id}/image`} alt={`Cachet ${s.name}`}/>

@@ -1,3 +1,4 @@
+import { FrenchNativeDateField } from '../../components/common/FrenchNativeDateField';
 import React, { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import {
@@ -234,18 +235,16 @@ export const ActivityPage: React.FC = () => {
                 </option>
               ))}
           </select>
-          <input
+          <FrenchNativeDateField
             aria-label="Date de début"
             className={input}
-            type="date"
             value={filters.from}
             max={filters.to || undefined}
             onChange={(e) => update("from", e.target.value)}
           />
-          <input
+          <FrenchNativeDateField
             aria-label="Date de fin"
             className={input}
-            type="date"
             value={filters.to}
             min={filters.from || undefined}
             onChange={(e) => update("to", e.target.value)}

@@ -1,3 +1,5 @@
+import { formatDate } from '../../lib/utils';
+import { FrenchNativeDateField } from '../../components/common/FrenchNativeDateField';
 import { useMemo, useState } from "react";
 import { useLeaveTypesQuery, useLeavesQuery } from "../../api/hrHooks";
 import { Badge } from "../../components/ui/Badge";
@@ -7,9 +9,7 @@ import { ServerPagination } from "../../components/common/ServerPagination";
 const field = "rounded-md border border-slate-300 bg-white px-3 py-2 text-xs";
 const statusLabels: Record<string, string> = { DRAFT: 'Brouillon', PENDING: 'En attente', APPROVED: 'Approuvée', REJECTED: 'Refusée', CANCELLED: 'Annulée' };
 const dateLabel = (value: string) =>
-  new Intl.DateTimeFormat("fr-FR").format(
-    new Date(`${value.slice(0, 10)}T00:00:00Z`),
-  );
+  formatDate(value);
 export function LeavesAdministration({
   agencies,
 }: {
@@ -101,8 +101,7 @@ export function LeavesAdministration({
         </label>
         <label className="text-xs">
           Du
-          <input
-            type="date"
+          <FrenchNativeDateField
             className={`${field} block`}
             value={from}
             onChange={(e) => change(setFrom)(e.target.value)}
@@ -110,8 +109,7 @@ export function LeavesAdministration({
         </label>
         <label className="text-xs">
           Au
-          <input
-            type="date"
+          <FrenchNativeDateField
             className={`${field} block`}
             value={to}
             onChange={(e) => change(setTo)(e.target.value)}

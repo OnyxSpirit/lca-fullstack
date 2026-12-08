@@ -32,11 +32,11 @@ test('formulaire d’exercice : erreur conserve la saisie, succès réinitialise
   const start=screen.getByLabelText('Date de début') as HTMLInputElement;
   const end=screen.getByLabelText('Date de fin') as HTMLInputElement;
   fireEvent.change(code,{target:{value:'EX2027'}});fireEvent.change(name,{target:{value:'Exercice 2027'}});
-  fireEvent.change(start,{target:{value:'2027-01-01'}});fireEvent.change(end,{target:{value:'2027-12-31'}});
+  fireEvent.change(start,{target:{value:'01/01/2027'}});fireEvent.change(end,{target:{value:'31/12/2027'}});
   fireEvent.submit(code.closest('form')!);
   await waitFor(()=>assert.equal(posts,1));
   await waitFor(()=>assert.equal(useUiStore.getState().toasts.at(-1)?.description,'Exercice en conflit'));
-  assert.equal(code.value,'EX2027');assert.equal(name.value,'Exercice 2027');assert.equal(start.value,'2027-01-01');assert.equal(end.value,'2027-12-31');
+  assert.equal(code.value,'EX2027');assert.equal(name.value,'Exercice 2027');assert.equal(start.value,'01/01/2027');assert.equal(end.value,'31/12/2027');
   fireEvent.submit(code.closest('form')!);
   await waitFor(()=>assert.equal(useUiStore.getState().toasts.at(-1)?.title,'Exercice comptable créé'));
   assert.equal(posts,2);assert.equal(code.value,'');assert.equal(name.value,'');assert.equal(start.value,'');assert.equal(end.value,'');

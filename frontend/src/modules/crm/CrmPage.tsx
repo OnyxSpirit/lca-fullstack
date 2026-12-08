@@ -1,3 +1,4 @@
+import { FrenchNativeDateField } from '../../components/common/FrenchNativeDateField';
 import {
   confirmAction,
   promptAction,
@@ -1717,8 +1718,8 @@ export const CrmPage: React.FC = () => {
         <div className="space-y-3">
           <label className="block text-xs font-semibold">
             Date et heure *
-            <input
-              type="datetime-local"
+            <FrenchNativeDateField
+              kind="datetime-local"
               value={scheduledAt}
               onChange={(e) => setScheduledAt(e.target.value)}
               className="mt-1 w-full rounded border p-2.5"
@@ -1868,8 +1869,7 @@ export const CrmPage: React.FC = () => {
                 </label>
                 <label className="text-xs font-semibold">
                   Clôture prévue
-                  <input
-                    type="date"
+                  <FrenchNativeDateField
                     value={editLead.estimatedCloseDate ?? ""}
                     onChange={(e) =>
                       setEditLead({

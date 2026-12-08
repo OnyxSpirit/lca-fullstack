@@ -1,3 +1,4 @@
+import { formatDate } from '../../lib/utils';
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
@@ -40,9 +41,7 @@ import { EmployeeBonusesSection } from "./EmployeeBonusesSection";
 const input =
   "w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-xs";
 const dateLabel = (value: string) =>
-  new Intl.DateTimeFormat("fr-FR").format(
-    new Date(`${value.slice(0, 10)}T00:00:00`),
-  );
+  formatDate(value);
 
 function EmployeeAvatar({ employee }: { employee: Employee }) {
   const [failed, setFailed] = useState(false),

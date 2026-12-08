@@ -1,3 +1,4 @@
+import { FrenchNativeDateField } from '../../components/common/FrenchNativeDateField';
 import React,{useEffect,useState}from'react';
 import{useCreateDelivery,useDeliveryCandidatesQuery,useDeliverySpecialistsQuery}from'../../api/erpHooks';
 import{Button}from'../../components/ui/Button';
@@ -16,7 +17,7 @@ export const NewDeliveryModal:React.FC<{isOpen:boolean;onClose:()=>void;initialS
   return <Modal isOpen={isOpen} onClose={onClose} title="Planifier une livraison" description="Seules les ventes prêtes à livrer sont proposées." maxWidth="md"><form onSubmit={submit} className="space-y-4">
     <label className="block text-xs font-semibold text-slate-700">Vente prête<select required value={saleId} onChange={e=>setSaleId(e.target.value)} className="mt-1 w-full rounded-md border border-slate-300 p-2.5 text-sm"><option value="">Sélectionner…</option>{sales.map(s=><option key={s.id} value={s.id}>{s.saleNumber} — {s.customerName} — {s.vehicleLabel}</option>)}</select></label>
     <label className="block text-xs font-semibold text-slate-700">Responsable livraison<select required value={deliverySpecialistId} onChange={e=>setDeliverySpecialistId(e.target.value)} className="mt-1 w-full rounded-md border border-slate-300 p-2.5 text-sm"><option value="">Sélectionner…</option>{specialists.map(user=><option key={user.id} value={user.id}>{user.name}</option>)}</select></label>
-    <label className="block text-xs font-semibold text-slate-700">Date et heure<input required type="datetime-local" value={scheduledAt} onChange={e=>setScheduledAt(e.target.value)} className="mt-1 w-full rounded-md border border-slate-300 p-2.5 text-sm"/></label>
+    <label className="block text-xs font-semibold text-slate-700">Date et heure<FrenchNativeDateField required kind="datetime-local" value={scheduledAt} onChange={e=>setScheduledAt(e.target.value)} className="mt-1 w-full rounded-md border border-slate-300 p-2.5 text-sm"/></label>
     <label className="block text-xs font-semibold text-slate-700">Notes client<textarea value={notes} onChange={e=>setNotes(e.target.value)} className="mt-1 w-full rounded-md border border-slate-300 p-2.5 text-sm" rows={3}/></label>
     {!sales.length&&<p className="text-xs text-amber-700">Aucune vente n’est actuellement prête à livrer.</p>}{!specialists.length&&<p className="text-xs text-amber-700">Aucun Responsable livraison actif n’est disponible dans cette agence.</p>}
     <div className="flex justify-end gap-2"><Button type="button" variant="outline" onClick={onClose}>Annuler</Button><Button type="submit" disabled={!saleId||!selectedSpecialist||!scheduledAt} loading={create.isPending}>Planifier</Button></div>

@@ -1,3 +1,4 @@
+import { FrenchNativeDateField } from '../../components/common/FrenchNativeDateField';
 import { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { type ContributionType, type Employee, type EmployeeContributionAssignment, useContributionTypesQuery, useEmployeeContributionsQuery } from '../../api/hrHooks';
@@ -99,8 +100,8 @@ export function ContributionsManager({ employee }: { employee?: Employee }) {
         <label className="text-xs">Cotisation *<select className={field} value={selectedTypeId} onChange={event => choose(event.target.value)}><option value="">Sélectionner une cotisation active</option>{active.map(type => <option key={type.id} value={type.id}>{type.code} · {type.label}</option>)}</select></label>
         {selected && <p className="rounded border p-2 text-xs sm:col-span-2"><b>{selected.label}</b> · {amountLabel(selected)} · {periodicityLabel(selected.periodicity)} · défaut : {modeLabel(selected.default_allocation_mode)}{selected.description && <span className="block">{selected.description}</span>}</p>}
         {selected && <><SplitFields split={assignmentSplit} onChange={value => { setAssignmentSplit(value); setCustomized(true); }} />{selected.default_allocation_mode && customized && <div className="self-end"><Button size="xs" variant="outline" onClick={() => { setAssignmentSplit(defaultSplit(selected)); setCustomized(false); }}>Rétablir la répartition par défaut</Button></div>}<p className="text-xs sm:col-span-2">{customized || !selected.default_allocation_mode ? 'Configuration personnalisée pour cet employé' : 'Configuration par défaut du référentiel'}</p>{assignmentPreview && <p className="rounded border bg-white p-2 text-xs sm:col-span-2">Aperçu : part salariale {money(assignmentPreview.employee)} FCFA · part patronale {money(assignmentPreview.employer)} FCFA · total {money(assignmentPreview.total)} FCFA</p>}</>}
-        <label className="text-xs">Début d’application *<input type="date" className={field} value={effectiveStart} onChange={event => setEffectiveStart(event.target.value)} /></label>
-        <label className="text-xs">Fin d’application facultative<input type="date" min={effectiveStart} className={field} value={effectiveEnd} onChange={event => setEffectiveEnd(event.target.value)} /></label>
+        <label className="text-xs">Début d’application *<FrenchNativeDateField className={field} value={effectiveStart} onChange={event => setEffectiveStart(event.target.value)} /></label>
+        <label className="text-xs">Fin d’application facultative<FrenchNativeDateField min={effectiveStart} className={field} value={effectiveEnd} onChange={event => setEffectiveEnd(event.target.value)} /></label>
         <div className="flex justify-end sm:col-span-2"><Button size="xs" loading={saving} disabled={!selectedTypeId || !validSplit(assignmentSplit) || !effectiveStart || Boolean(effectiveEnd && effectiveEnd < effectiveStart)} onClick={() => void assign()}>Affecter la cotisation</Button></div>
       </div>}
       {assigned.isError && <p role="alert" className="text-xs text-red-700">Chargement des affectations impossible.</p>}

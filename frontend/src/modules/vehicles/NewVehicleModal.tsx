@@ -1,3 +1,4 @@
+import { FrenchNativeDateField } from '../../components/common/FrenchNativeDateField';
 import React, { useEffect, useRef, useState } from "react";
 import { ImagePlus, Star, Trash2 } from "lucide-react";
 import {
@@ -398,8 +399,7 @@ export const NewVehicleModal: React.FC<Props> = ({ isOpen, onClose }) => {
           </label>
           <label className="text-xs font-semibold">
             1ère mise en circulation
-            <input
-              type="date"
+            <FrenchNativeDateField
               value={form.firstRegistrationDate}
               onChange={field("firstRegistrationDate")}
               className="mt-1 w-full p-2.5 border rounded-lg"

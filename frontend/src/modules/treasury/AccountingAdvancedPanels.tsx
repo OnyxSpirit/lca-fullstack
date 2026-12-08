@@ -1,3 +1,4 @@
+import { FrenchNativeDateField } from '../../components/common/FrenchNativeDateField';
 import{useState}from'react';
 import{useQuery}from'@tanstack/react-query';
 import{Download,PlayCircle,LockKeyhole,LockOpen,Eye}from'lucide-react';
@@ -40,8 +41,8 @@ export function AccountingAnalysisPanel(){
   const views=[['ledger','Grand livre'],['balance','Balance générale'],['aux','Auxiliaires'],['journals','Journaux']] as const;
   const report:AnalysisReport=view==='aux'?'auxiliaries':view;
   return <div className="space-y-4"><Card><div className="flex flex-wrap items-end gap-2">
-    <label className="text-sm">Date de début<input type="date" className="block rounded-lg border p-2" value={from} onChange={e=>setFrom(e.target.value)}/></label>
-    <label className="text-sm">Date de fin<input type="date" className="block rounded-lg border p-2" value={to} onChange={e=>setTo(e.target.value)}/></label>
+    <label className="text-sm">Date de début<FrenchNativeDateField className="block rounded-lg border p-2" value={from} onChange={e=>setFrom(e.target.value)}/></label>
+    <label className="text-sm">Date de fin<FrenchNativeDateField className="block rounded-lg border p-2" value={to} onChange={e=>setTo(e.target.value)}/></label>
     {views.map(([key,label])=><Button key={key} variant={view===key?'primary':'outline'} onClick={()=>setView(key)}>{label}</Button>)}
     {can('accounting.advanced.export')&&<Export report={report} from={from} to={to}/>}
   </div></Card>

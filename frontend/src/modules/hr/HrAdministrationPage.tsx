@@ -1,3 +1,5 @@
+import { formatDate } from '../../lib/utils';
+import { FrenchNativeDateField } from '../../components/common/FrenchNativeDateField';
 import React, { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { Tabs } from "../../components/ui/Tabs";
 import { useQuery } from "@tanstack/react-query";
@@ -98,9 +100,7 @@ const input =
 const money = (v: number | undefined) =>
   new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 2 }).format(v ?? 0);
 const dateLabel = (v: string) =>
-  new Intl.DateTimeFormat("fr-FR").format(
-    new Date(`${v.slice(0, 10)}T00:00:00`),
-  );
+  formatDate(v);
 const statusLabel: Record<string, string> = {
   active: "Approuvé",
   inactive: "Inactif",
@@ -862,8 +862,7 @@ export const HrAdministrationPage: React.FC = () => {
             </div>
             <label className="text-xs">
               Du
-              <input
-                type="date"
+              <FrenchNativeDateField
                 className={input}
                 value={reportFrom}
                 onChange={(e) => setReportFrom(e.target.value)}
@@ -871,8 +870,7 @@ export const HrAdministrationPage: React.FC = () => {
             </label>
             <label className="text-xs">
               Au
-              <input
-                type="date"
+              <FrenchNativeDateField
                 className={input}
                 value={reportTo}
                 onChange={(e) => setReportTo(e.target.value)}
@@ -920,7 +918,7 @@ export const HrAdministrationPage: React.FC = () => {
           </label>
           <label className="text-xs">
             Date d’embauche *
-            <input name="hireDate" type="date" required className={input} />
+            <FrenchNativeDateField name="hireDate" required className={input} />
           </label>
           <label className="text-xs">
             Agence *
@@ -1001,9 +999,8 @@ export const HrAdministrationPage: React.FC = () => {
           </label>
           <label className="text-xs">
             Date d’embauche *
-            <input
+            <FrenchNativeDateField
               name="hireDate"
-              type="date"
               required
               className={input}
               defaultValue={selectedEmployee?.hire_date?.slice(0, 10)}
@@ -1066,9 +1063,8 @@ export const HrAdministrationPage: React.FC = () => {
                 className={input}
                 placeholder="Saisir le salaire"
               />
-              <input
+              <FrenchNativeDateField
                 name="effectiveDate"
-                type="date"
                 required
                 className={input}
               />
@@ -2142,11 +2138,11 @@ const BudgetCreationForm = ({
         </label>
         <label className="text-xs">
           Début
-          <input name="startDate" type="date" required className={input} />
+          <FrenchNativeDateField name="startDate" required className={input} />
         </label>
         <label className="text-xs">
           Fin
-          <input name="endDate" type="date" required className={input} />
+          <FrenchNativeDateField name="endDate" required className={input} />
         </label>
       </div>
       <QueryState
@@ -2181,7 +2177,7 @@ const ExpensesWorkspace = ({budgets,can,notify,onOpen,onCancel,approvalOnly=fals
   const filters={search,budgetId,status:approvalOnly?"submitted":status,from,to,page,pageSize},expenses=useAllExpensesQuery(filters,true),pages=Math.max(1,Math.ceil((expenses.data?.total??0)/pageSize));
   useEffect(()=>{if(page>pages)setPage(pages)},[page,pages]);
   const decide=(promise:Promise<unknown>,message:string)=>notify(promise,message);
-  return <section className="space-y-3"><div><h2 className="text-base font-bold">{approvalOnly?"Approbations":"Dépenses"}</h2><p className="text-xs text-slate-500">{approvalOnly?"Demandes de dépenses soumises à décision.":"Liste accessible sans sélectionner préalablement un budget."}</p></div><Card className="grid gap-2 sm:grid-cols-2 lg:grid-cols-5"><input className={input} placeholder="Rechercher" value={search} onChange={e=>{setSearch(e.target.value);setPage(1)}}/><select className={input} value={budgetId} onChange={e=>{setBudgetId(e.target.value);setPage(1)}}><option value="">Tous les budgets</option>{budgets.map(b=><option key={b.id} value={b.id}>{b.label}</option>)}</select>{!approvalOnly&&<select className={input} value={status} onChange={e=>{setStatus(e.target.value);setPage(1)}}><option value="">Tous les statuts</option>{["draft","submitted","approved","rejected","cancelled"].map(s=><option key={s} value={s}>{statusLabel[s]??s}</option>)}</select>}<input aria-label="Dépenses depuis" type="date" className={input} value={from} onChange={e=>{setFrom(e.target.value);setPage(1)}}/><input aria-label="Dépenses jusqu’à" type="date" className={input} value={to} onChange={e=>{setTo(e.target.value);setPage(1)}}/></Card><Card padding="none"><div className="overflow-x-auto"><table className="w-full min-w-[850px] text-left text-xs"><thead><tr className="bg-slate-50"><th className="p-3">Date</th><th>Budget</th><th>Dépense</th><th>Montant</th><th>Statut</th><th>Décaissé / reste</th><th>Actions</th></tr></thead><tbody>{expenses.data?.items.map(x=><tr key={x.id} className="border-t"><td className="p-3">{dateLabel(x.expense_date)}</td><td>{x.budget_label}</td><td>{x.label}<small className="block text-slate-500">{x.reference??"Sans référence"}</small></td><td>{money(x.amount)}</td><td><Badge variant={x.approval_status==="approved"?"success":"default"}>{statusLabel[x.approval_status]??x.approval_status}</Badge></td><td>{money(x.disbursed_amount)} / {money(x.remaining_to_disburse)}</td><td><div className="flex flex-wrap gap-1"><Button size="xs" variant="outline" onClick={()=>onOpen(x)}>Détails</Button>{x.approval_status!=="cancelled"&&can("hr.expense.cancel")&&<Button size="xs" variant="outline" onClick={()=>onCancel(x)}>Annuler</Button>}{(x.approval_status==="draft"||x.approval_status==="rejected")&&can("hr.expense.submit")&&<Button size="xs" onClick={()=>void decide(actions.expenseSubmit.mutateAsync(x.id),"Dépense soumise")}>Soumettre</Button>}{x.approval_status==="submitted"&&can("hr.expense.approve")&&<><Button size="xs" onClick={()=>void decide(actions.expenseApprove.mutateAsync(x.id),"Dépense approuvée")}>Approuver</Button><Button size="xs" variant="outline" onClick={()=>void decide(actions.expenseReject.mutateAsync({id:x.id,reason:"Rejet après contrôle"}),"Dépense rejetée")}>Rejeter</Button></>}</div></td></tr>)}</tbody></table>{expenses.isLoading&&<Empty text="Chargement des dépenses…"/>}{expenses.isError&&<p className="p-4 text-xs text-red-700">Impossible de charger les dépenses : {expenses.error.message}</p>}{expenses.isSuccess&&!expenses.data.items.length&&<Empty text="Aucune dépense pour ces filtres."/>}</div><ServerPagination page={page} pageSize={pageSize} total={expenses.data?.total??0} totalPages={pages} loading={expenses.isFetching} label="résultat(s)" onPageChange={setPage} onPageSizeChange={size=>{setPageSize(size);setPage(1)}}/></Card></section>;
+  return <section className="space-y-3"><div><h2 className="text-base font-bold">{approvalOnly?"Approbations":"Dépenses"}</h2><p className="text-xs text-slate-500">{approvalOnly?"Demandes de dépenses soumises à décision.":"Liste accessible sans sélectionner préalablement un budget."}</p></div><Card className="grid gap-2 sm:grid-cols-2 lg:grid-cols-5"><input className={input} placeholder="Rechercher" value={search} onChange={e=>{setSearch(e.target.value);setPage(1)}}/><select className={input} value={budgetId} onChange={e=>{setBudgetId(e.target.value);setPage(1)}}><option value="">Tous les budgets</option>{budgets.map(b=><option key={b.id} value={b.id}>{b.label}</option>)}</select>{!approvalOnly&&<select className={input} value={status} onChange={e=>{setStatus(e.target.value);setPage(1)}}><option value="">Tous les statuts</option>{["draft","submitted","approved","rejected","cancelled"].map(s=><option key={s} value={s}>{statusLabel[s]??s}</option>)}</select>}<FrenchNativeDateField aria-label="Dépenses depuis" className={input} value={from} onChange={e=>{setFrom(e.target.value);setPage(1)}}/><FrenchNativeDateField aria-label="Dépenses jusqu’à" className={input} value={to} onChange={e=>{setTo(e.target.value);setPage(1)}}/></Card><Card padding="none"><div className="overflow-x-auto"><table className="w-full min-w-[850px] text-left text-xs"><thead><tr className="bg-slate-50"><th className="p-3">Date</th><th>Budget</th><th>Dépense</th><th>Montant</th><th>Statut</th><th>Décaissé / reste</th><th>Actions</th></tr></thead><tbody>{expenses.data?.items.map(x=><tr key={x.id} className="border-t"><td className="p-3">{dateLabel(x.expense_date)}</td><td>{x.budget_label}</td><td>{x.label}<small className="block text-slate-500">{x.reference??"Sans référence"}</small></td><td>{money(x.amount)}</td><td><Badge variant={x.approval_status==="approved"?"success":"default"}>{statusLabel[x.approval_status]??x.approval_status}</Badge></td><td>{money(x.disbursed_amount)} / {money(x.remaining_to_disburse)}</td><td><div className="flex flex-wrap gap-1"><Button size="xs" variant="outline" onClick={()=>onOpen(x)}>Détails</Button>{x.approval_status!=="cancelled"&&can("hr.expense.cancel")&&<Button size="xs" variant="outline" onClick={()=>onCancel(x)}>Annuler</Button>}{(x.approval_status==="draft"||x.approval_status==="rejected")&&can("hr.expense.submit")&&<Button size="xs" onClick={()=>void decide(actions.expenseSubmit.mutateAsync(x.id),"Dépense soumise")}>Soumettre</Button>}{x.approval_status==="submitted"&&can("hr.expense.approve")&&<><Button size="xs" onClick={()=>void decide(actions.expenseApprove.mutateAsync(x.id),"Dépense approuvée")}>Approuver</Button><Button size="xs" variant="outline" onClick={()=>void decide(actions.expenseReject.mutateAsync({id:x.id,reason:"Rejet après contrôle"}),"Dépense rejetée")}>Rejeter</Button></>}</div></td></tr>)}</tbody></table>{expenses.isLoading&&<Empty text="Chargement des dépenses…"/>}{expenses.isError&&<p className="p-4 text-xs text-red-700">Impossible de charger les dépenses : {expenses.error.message}</p>}{expenses.isSuccess&&!expenses.data.items.length&&<Empty text="Aucune dépense pour ces filtres."/>}</div><ServerPagination page={page} pageSize={pageSize} total={expenses.data?.total??0} totalPages={pages} loading={expenses.isFetching} label="résultat(s)" onPageChange={setPage} onPageSizeChange={size=>{setPageSize(size);setPage(1)}}/></Card></section>;
 };
 
 const ExpenseCreationForm = ({
@@ -2232,9 +2228,8 @@ const ExpenseCreationForm = ({
       </label>
       <label className="text-xs">
         Date de dépense
-        <input
+        <FrenchNativeDateField
           name="expenseDate"
-          type="date"
           min={budget.start_date.slice(0, 10)}
           max={budget.end_date.slice(0, 10)}
           required
@@ -2289,7 +2284,7 @@ const ExpenseEditForm = ({budget,expense,notify,actions}:{budget:Budget;expense:
 
 const BudgetEditForm=({budget,notify,actions}:{budget:Budget;notify:Notify;actions:HrActions})=>{
   const categories=useBudgetCategoriesQuery("budget",budget.target_concession_id,true,true);
-  return <form className="grid gap-3 sm:grid-cols-2" onSubmit={e=>{e.preventDefault();notify(actions.budgetUpdate.mutateAsync({id:budget.id,body:Object.fromEntries(new FormData(e.currentTarget).entries())}),"Budget modifié")}}><input name="label" required className={input} defaultValue={budget.label}/><input name="initialAmount" type="number" min="0.01" step="0.01" required className={input} defaultValue={budget.initial_amount}/><input name="startDate" type="date" required className={input} defaultValue={budget.start_date.slice(0,10)}/><input name="endDate" type="date" required className={input} defaultValue={budget.end_date.slice(0,10)}/><select name="categoryId" className={input} defaultValue={budget.category_id??""}><option value="">Aucune catégorie</option>{categories.data?.filter(c=>c.is_active||c.id===budget.category_id).map(c=><option key={c.id} value={c.id}>{c.name}{c.is_active?"":" (inactif)"}</option>)}</select><Button type="submit" loading={actions.budgetUpdate.isPending}>Enregistrer</Button></form>;
+  return <form className="grid gap-3 sm:grid-cols-2" onSubmit={e=>{e.preventDefault();notify(actions.budgetUpdate.mutateAsync({id:budget.id,body:Object.fromEntries(new FormData(e.currentTarget).entries())}),"Budget modifié")}}><input name="label" required className={input} defaultValue={budget.label}/><input name="initialAmount" type="number" min="0.01" step="0.01" required className={input} defaultValue={budget.initial_amount}/><FrenchNativeDateField name="startDate" required className={input} defaultValue={budget.start_date.slice(0,10)}/><FrenchNativeDateField name="endDate" required className={input} defaultValue={budget.end_date.slice(0,10)}/><select name="categoryId" className={input} defaultValue={budget.category_id??""}><option value="">Aucune catégorie</option>{categories.data?.filter(c=>c.is_active||c.id===budget.category_id).map(c=><option key={c.id} value={c.id}>{c.name}{c.is_active?"":" (inactif)"}</option>)}</select><Button type="submit" loading={actions.budgetUpdate.isPending}>Enregistrer</Button></form>;
 };
 
 const BudgetFundForm = ({

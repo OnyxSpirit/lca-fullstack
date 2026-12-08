@@ -1,3 +1,4 @@
+import { FrenchNativeDateField } from '../../components/common/FrenchNativeDateField';
 import { useMemo, useState } from "react";
 import {useQuery} from '@tanstack/react-query';
 import { Download, Plus, RotateCcw } from "lucide-react";
@@ -355,9 +356,8 @@ function EntryForm({ close,prefill,editing }: { close: () => void;prefill?:Stock
             ))}
           </select></label>
           <label className="block min-w-0 text-xs font-semibold">Date comptable
-          <input
+          <FrenchNativeDateField
             required
-            type="date"
             className="mt-1 block min-h-10 w-full rounded-lg border px-3 py-2"
             value={form.accountingDate}
             onChange={(e) =>

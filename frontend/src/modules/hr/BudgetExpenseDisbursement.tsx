@@ -1,3 +1,4 @@
+import { FrenchNativeDateField } from '../../components/common/FrenchNativeDateField';
 import { useState } from "react";
 import { Download, Eye, UploadCloud } from "lucide-react";
 import type { Expense } from "../../api/hrHooks";
@@ -181,10 +182,9 @@ export function BudgetExpenseDisbursement({
               </label>
               <label className="text-xs">
                 Date de valeur
-                <input
+                <FrenchNativeDateField
                   required
                   className={input}
-                  type="date"
                   max={new Date().toISOString().slice(0, 10)}
                   value={form.valueDate}
                   onChange={(e) =>
@@ -251,7 +251,7 @@ export function BudgetExpenseDisbursement({
                   }
                 />
               </label>
-              <label className="text-xs sm:col-span-2">Réservation approuvée (facultative)<select className={input} value={form.reservationId} onChange={e=>setForm({...form,reservationId:e.target.value})}><option value="">Décaisser uniquement sur la liquidité non réservée</option>{reservations.data?.filter(x=>x.status==="ACTIVE"&&x.budget_expense_id===expense?.id&&(!form.accountId||x.account_id===form.accountId)).map(x=><option key={x.id} value={x.id}>#{x.id} · {money(x.active_amount,x.currency_code)} · échéance {x.due_date}</option>)}</select></label>
+              <label className="text-xs sm:col-span-2">Réservation approuvée (facultative)<select className={input} value={form.reservationId} onChange={e=>setForm({...form,reservationId:e.target.value})}><option value="">Décaisser uniquement sur la liquidité non réservée</option>{reservations.data?.filter(x=>x.status==="ACTIVE"&&x.budget_expense_id===expense?.id&&(!form.accountId||x.account_id===form.accountId)).map(x=><option key={x.id} value={x.id}>#{x.id} · {money(x.active_amount,x.currency_code)} · échéance {formatDate(x.due_date)}</option>)}</select></label>
               {error && (
                 <p className="rounded bg-red-50 p-3 text-xs text-red-700 sm:col-span-2">
                   {error}

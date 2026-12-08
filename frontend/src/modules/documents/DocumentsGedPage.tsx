@@ -1,3 +1,5 @@
+import { formatDate } from '../../lib/utils';
+import { FrenchNativeDateField } from '../../components/common/FrenchNativeDateField';
 import React, { useEffect, useState } from "react";
 import {
   Archive,
@@ -242,15 +244,13 @@ export const DocumentsGedPage: React.FC = () => {
             </>
           )}
         </select>
-        <input
-          type="date"
+        <FrenchNativeDateField
           aria-label="Date début"
           className={field}
           value={from}
           onChange={(e) => setFrom(e.target.value)}
         />
-        <input
-          type="date"
+        <FrenchNativeDateField
           aria-label="Date fin"
           className={field}
           value={to}
@@ -312,7 +312,7 @@ export const DocumentsGedPage: React.FC = () => {
                   <td className="p-3">
                     {d.uploadedBy.name || "Système"}
                     <div>
-                      {new Date(d.createdAt).toLocaleDateString("fr-CG")}
+                      {formatDate(d.createdAt)}
                     </div>
                   </td>
                   <td className="p-3">
@@ -431,7 +431,7 @@ export const DocumentsGedPage: React.FC = () => {
             <dt>Référence</dt>
             <dd>{detail.reference ?? "—"}</dd>
             <dt>Date</dt>
-            <dd>{detail.documentDate ?? "—"}</dd>
+            <dd>{detail.documentDate ? formatDate(detail.documentDate) : "—"}</dd>
             <dt>Description</dt>
             <dd>{detail.description ?? "—"}</dd>
             <dt>Rattachement</dt>
@@ -610,8 +610,7 @@ export function UploadModal({
           </label>
           <label className="text-xs font-semibold">
             Date du document
-            <input
-              type="date"
+            <FrenchNativeDateField
               className={`${field} mt-1`}
               value={documentDate}
               onChange={(e) => setDocumentDate(e.target.value)}
@@ -619,8 +618,7 @@ export function UploadModal({
           </label>
           <label className="text-xs font-semibold">
             Date d’expiration
-            <input
-              type="date"
+            <FrenchNativeDateField
               className={`${field} mt-1`}
               value={expiresAt}
               onChange={(e) => setExpiresAt(e.target.value)}

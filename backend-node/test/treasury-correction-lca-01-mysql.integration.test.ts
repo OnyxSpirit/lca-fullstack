@@ -56,7 +56,10 @@ test('CPT-01..07 rattachement, codes, flux centraux et contrepassation sur MySQL
   await assert.rejects(updateMapping(request,mapping.id,{treasuryAccountId:operational.id}),rejected(409));
   const configuration=await getFlowConfiguration(request);
   assert.ok(configuration.accounts.some(account=>String(account.id)===second.id));
+  assert.ok(configuration.accounts.some(account=>String(account.id)===historical));
   assert.ok(!configuration.accounts.some(account=>[operational.id,operationalParts.id].includes(String(account.id))));
+  const centralMapping=await saveMapping(request,{agencyId:agency,paymentMethodId:methodBank,treasuryAccountId:historical});
+  await updateMapping(request,centralMapping.id,{treasuryAccountId:historical});
   await setReadiness(request,true);
   const automatic={agencyId:agency,paymentMethodId:method,direction:'IN' as const,amount:10,currencyCode:'XAF',valueDate:'2026-10-06',description:'Flux central fictif',sourceType:'PAYMENT' as const,sourceId:`central-${suffix}`,eventType:'CONFIRMED' as const,createdBy:actor.userId};
   await transaction(c=>postAutomaticMovement(c,automatic));

@@ -1,3 +1,4 @@
+import { formatDate } from '../../lib/utils';
 import React,{useMemo,useState}from'react';import{Download,TrendingDown,TrendingUp}from'lucide-react';import{Bar,BarChart,CartesianGrid,Cell,Line,LineChart,Pie,PieChart,ResponsiveContainer,Tooltip,XAxis,YAxis}from'recharts';import{useAgencyReportQuery,useFinanceReportQuery,usePartsReportQuery,useReportsOverviewQuery,useRevenueReportQuery,useSalespeopleReportQuery,useSalesReportQuery,useVehicleReportQuery,useWorkshopReportQuery}from'../../api/reportHooks';import{PageHeader}from'../../components/common/PageHeader';import{Button}from'../../components/ui/Button';import{Card,CardDescription,CardHeader,CardTitle}from'../../components/ui/Card';import{apiDownload}from'../../services/apiClient';import{useAuthStore}from'../../stores/authStore';import{useUiStore}from'../../stores/uiStore';import type{ReportComparison,ReportFilters,WorkshopCommercialOrigin}from'../../types/reports';
 import{useMarginProvenanceQuery,useWarrantyReportQuery}from'../../api/reportHooks';
 import{useWarrantyProvidersQuery}from'../../api/erpHooks';
@@ -9,7 +10,7 @@ type Preset='month'|'quarter'|'year';const ymd=(d:Date)=>`${d.getFullYear()}-${S
 const COLORS=['#2563eb','#0891b2','#059669','#d97706','#7c3aed','#dc2626'];
 const reportMoney=(value:number)=>`${new Intl.NumberFormat('fr-FR',{maximumFractionDigits:0}).format(value)} FCFA`;
 const percent=(value:number)=>`${new Intl.NumberFormat('fr-FR',{minimumFractionDigits:1,maximumFractionDigits:1}).format(value)} %`;
-const frenchDate=(value:string)=>new Intl.DateTimeFormat('fr-FR').format(new Date(`${value}T12:00:00`));
+const frenchDate=(value:string)=>formatDate(value);
 const chartDate=(value:string)=>/^\d{4}-\d{2}-\d{2}$/.test(value)?frenchDate(value):/^\d{4}-\d{2}$/.test(value)?new Intl.DateTimeFormat('fr-FR',{month:'short',year:'numeric'}).format(new Date(`${value}-01T12:00:00`)):value;
 const chartAxisDate=(value:string)=>/^\d{4}-\d{2}-\d{2}$/.test(value)?`${value.slice(8,10)}/${value.slice(5,7)}`:chartDate(value);
 const chartMoneyTick=(value:number)=>new Intl.NumberFormat('fr-FR',{notation:'compact',maximumFractionDigits:1}).format(value);

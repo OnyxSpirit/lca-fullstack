@@ -8,6 +8,7 @@ import*as s from'./accounting.service.js';
 import*as advanced from'./accounting-advanced.service.js';
 export const accountingRouter=Router();
 accountingRouter.get('/accounting/accounts',permit('accounting.chart.view'),asyncHandler(async(r,res)=>res.json(await s.accounts(r))));
+accountingRouter.get('/accounting/accounts/:id',permit('accounting.chart.view'),asyncHandler(async(r,res)=>{const account=await s.accountById(String(r.params.id));if(!account)return res.status(404).json({message:'Compte comptable introuvable'});res.json(account)}));
 accountingRouter.get('/accounting/accounts/:id/history',permit('accounting.chart.view'),asyncHandler(async(r,res)=>res.json(await s.accountHistory(String(r.params.id)))));
 accountingRouter.post('/accounting/accounts',permit('accounting.chart.manage'),asyncHandler(async(r,res)=>res.status(201).json(await s.createAccount(r,r.body))));
 accountingRouter.patch('/accounting/accounts/:id',permit('accounting.chart.manage'),asyncHandler(async(r,res)=>res.json(await s.updateAccount(r,String(r.params.id),r.body))));

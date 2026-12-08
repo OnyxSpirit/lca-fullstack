@@ -1,10 +1,11 @@
 import { FrenchNativeDateField } from '../../components/common/FrenchNativeDateField';
+import { AccountingAccountSelect } from './AccountingAccountSelect';
 import {useState} from 'react';
 import {useQuery,useQueryClient} from '@tanstack/react-query';
 import {Button} from '../../components/ui/Button';
 import {Modal} from '../../components/ui/Modal';
 import {apiRequest} from '../../services/apiClient';
-import {useAccountingAccounts,useFiscalYears,useJournals} from '../../api/accountingHooks';
+import {useFiscalYears,useJournals} from '../../api/accountingHooks';
 import {ClientPagination} from '../../components/common/ClientPagination';
 import type {StockAcquisition} from '../../api/hrHooks';
 import {useAuthStore} from '../../stores/authStore';
@@ -19,17 +20,13 @@ export function AcquisitionAccountingActions({acquisition,onPrepareEntry}:{acqui
  const[mode,setMode]=useState<''|'classify'|'link'|'asset'>(''),[treatment,setTreatment]=useState(acquisition.accounting_treatment??''),[entryId,setEntryId]=useState(''),[saving,setSaving]=useState(false);
  const[scheduleAssetId,setScheduleAssetId]=useState(''),[startConvention,setStartConvention]=useState(''),[journalId,setJournalId]=useState(''),[periodId,setPeriodId]=useState('');
  const[selectedEntryId,setSelectedEntryId]=useState('');
- const[accountSearch,setAccountSearch]=useState({assetAccountId:'',depreciationAccountId:'',expenseAccountId:''});
  const[asset,setAsset]=useState(()=>freshAsset(acquisition));
  const entries=useQuery({queryKey:['accounting','acquisition',acquisition.id,'entries'],queryFn:()=>apiRequest<any[]>(`/accounting/acquisitions/${acquisition.id}/entries`),enabled:mode==='link'});
  const assets=useQuery({queryKey:['accounting','acquisition',acquisition.id,'assets'],queryFn:()=>apiRequest<any[]>(`/accounting/acquisitions/${acquisition.id}/assets`),enabled:mode==='asset'});
  const schedule=useQuery({queryKey:['accounting','asset',scheduleAssetId,'depreciation'],queryFn:()=>apiRequest<any>(`/accounting/assets/${scheduleAssetId}/depreciation`),enabled:mode==='asset'&&Boolean(scheduleAssetId)});
  const selectedEntry=useQuery({queryKey:['accounting','entry',selectedEntryId],queryFn:()=>apiRequest<any>(`/accounting/entries/${selectedEntryId}`),enabled:mode==='asset'&&Boolean(selectedEntryId)});
- const assetAccounts=useAccountingAccounts({pageSize:'100',status:'active',class:'2',search:accountSearch.assetAccountId});
- const depreciationAccounts=useAccountingAccounts({pageSize:'100',status:'active',class:'2',search:accountSearch.depreciationAccountId});
- const expenseAccounts=useAccountingAccounts({pageSize:'100',status:'active',class:'6',search:accountSearch.expenseAccountId});
  const years=useFiscalYears(),journals=useJournals(1,100);
- const act=async(path:string,method:'PATCH'|'POST',body:unknown,success:string)=>{setSaving(true);try{await apiRequest(path,{method,body:JSON.stringify(body)});await Promise.all([queryClient.invalidateQueries({queryKey:['hr','stock']}),queryClient.invalidateQueries({queryKey:['accounting','acquisition',acquisition.id]})]);toast({type:'success',title:success});if(mode==='asset'){setAsset(freshAsset(acquisition));setAccountSearch({assetAccountId:'',depreciationAccountId:'',expenseAccountId:''})}if(mode==='link')setEntryId('');setMode('')}catch(error){toast({type:'error',title:'Action comptable impossible',description:error instanceof Error?error.message:'Erreur API'})}finally{setSaving(false)}};
+ const act=async(path:string,method:'PATCH'|'POST',body:unknown,success:string)=>{setSaving(true);try{await apiRequest(path,{method,body:JSON.stringify(body)});await Promise.all([queryClient.invalidateQueries({queryKey:['hr','stock']}),queryClient.invalidateQueries({queryKey:['accounting','acquisition',acquisition.id]})]);toast({type:'success',title:success});if(mode==='asset'){setAsset(freshAsset(acquisition))}if(mode==='link')setEntryId('');setMode('')}catch(error){toast({type:'error',title:'Action comptable impossible',description:error instanceof Error?error.message:'Erreur API'})}finally{setSaving(false)}};
  const depreciationAction=async(path:string,body:unknown,success:string)=>{setSaving(true);try{await apiRequest(path,{method:'POST',body:JSON.stringify(body)});await Promise.all([queryClient.invalidateQueries({queryKey:['accounting','asset',scheduleAssetId,'depreciation']}),queryClient.invalidateQueries({queryKey:['accounting','entries']})]);toast({type:'success',title:success})}catch(error){toast({type:'error',title:'Amortissement impossible',description:error instanceof Error?error.message:'Erreur API'})}finally{setSaving(false)}};
  if(!can('accounting.entry.create'))return null;
  return <><div className="flex flex-wrap gap-1">
@@ -57,7 +54,7 @@ export function AcquisitionAccountingActions({acquisition,onPrepareEntry}:{acqui
    <label>Base amortissable (FCFA)<input required type="number" min="0" step="0.01" className={field} value={asset.depreciableBase} onChange={event=>setAsset({...asset,depreciableBase:event.target.value})}/></label>
    <label>Valeur résiduelle (FCFA)<input required type="number" min="0" step="0.01" className={field} value={asset.residualValue} onChange={event=>setAsset({...asset,residualValue:event.target.value})}/></label>
    <label>Date de mise en service<FrenchNativeDateField className={field} value={asset.inServiceDate} onChange={event=>setAsset({...asset,inServiceDate:event.target.value})}/></label>
-   {([['assetAccountId','Compte d’immobilisation',assetAccounts],['depreciationAccountId','Compte d’amortissement',depreciationAccounts],['expenseAccountId','Compte de dotation',expenseAccounts]] as const).map(([key,label,options])=><div key={key}><label htmlFor={`search-${key}`}>Rechercher {label.toLowerCase()}</label><input id={`search-${key}`} className={field} placeholder="Rechercher un numéro ou intitulé" value={accountSearch[key]} onChange={event=>setAccountSearch({...accountSearch,[key]:event.target.value})}/><label htmlFor={`select-${key}`}>{label}</label><select id={`select-${key}`} className={field} value={asset[key]} onChange={event=>setAsset({...asset,[key]:event.target.value})}><option value="">À définir</option>{options.data?.items.filter(account=>account.isPostable&&account.isActive).map(account=><option key={account.id} value={account.id}>{account.number} — {account.label}</option>)}{asset[key]&&!options.data?.items.some(account=>account.id===asset[key])&&<option value={asset[key]}>Compte sélectionné n° {asset[key]}</option>}</select></div>)}
+   {([['assetAccountId','Compte d’immobilisation','2'],['depreciationAccountId','Compte d’amortissement','2'],['expenseAccountId','Compte de dotation','6']] as const).map(([key,label,accountClass])=><div key={key}><label htmlFor={`select-${key}`}>{label}</label><AccountingAccountSelect id={`select-${key}`} postableOnly classFilter={accountClass} className={field} placeholder="À définir" value={asset[key]} onChange={accountId=>setAsset({...asset,[key]:accountId})}/></div>)}
    <label>Durée (mois)<input type="number" min="1" max="1200" step="1" className={field} value={asset.usefulLifeMonths} onChange={event=>setAsset({...asset,usefulLifeMonths:event.target.value})}/></label>
    <label>Méthode choisie par le comptable<select className={field} value={asset.depreciationMethod} onChange={event=>setAsset({...asset,depreciationMethod:event.target.value})}><option value="">À définir</option><option value="LINEAR">Linéaire</option></select></label>
    <label>Périodicité choisie<select className={field} value={asset.depreciationFrequency} onChange={event=>setAsset({...asset,depreciationFrequency:event.target.value})}><option value="">À définir</option><option value="MONTHLY">Mensuelle</option><option value="QUARTERLY">Trimestrielle</option><option value="YEARLY">Annuelle</option></select></label>

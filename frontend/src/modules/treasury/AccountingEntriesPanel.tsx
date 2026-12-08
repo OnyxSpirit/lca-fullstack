@@ -1,4 +1,5 @@
 import { FrenchNativeDateField } from '../../components/common/FrenchNativeDateField';
+import { AccountingAccountSelect } from './AccountingAccountSelect';
 import { useMemo, useState } from "react";
 import {useQuery} from '@tanstack/react-query';
 import { Download, Plus, RotateCcw } from "lucide-react";
@@ -6,7 +7,6 @@ import { Card } from "../../components/ui/Card";
 import { Button } from "../../components/ui/Button";
 import { useAuthStore } from "../../stores/authStore";
 import {
-  useAccountingAccounts,
   useFiscalYears,
   useJournals,
 } from "../../api/accountingHooks";
@@ -24,7 +24,7 @@ import { financialStatusLabel } from "../../lib/userFacingLabels";
 import { promptAction } from "../../components/ui/BusinessDialog";
 import { ServerPagination } from "../../components/common/ServerPagination";
 import type {StockAcquisition} from "../../api/hrHooks";
-type FormLine={accountId:string;label:string;debit:string;credit:string;accountNumber?:string;accountLabel?:string};
+type FormLine={accountId:string;label:string;debit:string;credit:string;accountNumber?:string;accountLabel?:string;accountClass?:number};
 const emptyLine = ():FormLine => ({
   accountId: "",
   label: "",
@@ -277,7 +277,6 @@ function EntryForm({ close,prefill,editing }: { close: () => void;prefill?:Stock
     update = useUpdateEntry(editing?.id??null),
     journals = useJournals(1, 100),
     years = useFiscalYears(),
-    accounts = useAccountingAccounts({ pageSize: "100", status: "active" }),
     periods =
       years.data?.filter((x) => x.periodId && x.periodStatus === "OPEN") ?? [],
     [form, setForm] = useState({
@@ -306,7 +305,7 @@ function EntryForm({ close,prefill,editing }: { close: () => void;prefill?:Stock
         ...form,
         lines: form.lines.map((x, n) => (n === i ? { ...x, [key]: value } : x)),
       });
-  const hasThirdPartyAccount=Boolean(editing?.third_party_id)||form.lines.some(x=>accounts.data?.items.find(a=>a.id===x.accountId)?.accountClass===4);
+  const hasThirdPartyAccount=Boolean(editing?.third_party_id)||form.lines.some(x=>x.accountClass===4||x.accountNumber?.startsWith('4'));
   const thirdParties=useQuery({queryKey:['accounting','third-parties',form.thirdPartyType],queryFn:()=>apiRequest<Array<{id:string;code:string;name:string}>>(`/accounting/third-parties?type=${form.thirdPartyType}`),enabled:Boolean(form.thirdPartyType)});
   const formError=create.error||update.error;
   return (
@@ -395,22 +394,7 @@ function EntryForm({ close,prefill,editing }: { close: () => void;prefill?:Stock
             className="grid items-end gap-3 rounded-xl bg-slate-50 p-3 sm:grid-cols-2 xl:grid-cols-3"
           >
             <label className="block min-w-0 text-xs font-semibold">Compte imputable
-            <select
-              required
-              className="mt-1 block min-h-10 w-full rounded-lg border px-3 py-2"
-              value={x.accountId}
-              onChange={(e) => line(i, "accountId", e.target.value)}
-            >
-              <option value="">Compte imputable</option>
-              {accounts.data?.items
-                .filter((a) => a.isPostable)
-                .map((a) => (
-                  <option key={a.id} value={a.id}>
-                    {a.number} — {a.label}
-                  </option>
-                ))}
-              {x.accountId&&!accounts.data?.items.some(a=>a.id===x.accountId)&&<option value={x.accountId}>{x.accountNumber??x.accountId} — {x.accountLabel??'Compte existant'}</option>}
-            </select></label>
+            <AccountingAccountSelect required postableOnly className="mt-1 block min-h-10 w-full rounded-lg border px-3 py-2" placeholder="Compte imputable" value={x.accountId} selectedLabel={x.accountNumber?`${x.accountNumber} — ${x.accountLabel??''}`:undefined} onChange={(accountId,account)=>setForm(previous=>({...previous,lines:previous.lines.map((item,index)=>index===i?{...item,accountId,accountNumber:account?.number,accountLabel:account?.label,accountClass:account?.accountClass}:item)}))}/></label>
             <label className="block min-w-0 text-xs font-semibold sm:col-span-2">Libellé de ligne
             <input
               required

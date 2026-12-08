@@ -78,6 +78,7 @@ export async function accounts(r: Request) {
     where.push("a.is_active=?");
     params.push(r.query.status === "active" ? 1 : 0);
   }
+  if (r.query.postable === "true") where.push("a.is_postable=TRUE");
   const w = where.join(" AND "),
     [items, total] = await Promise.all([
       query<RowDataPacket[]>(
@@ -95,6 +96,12 @@ export async function accounts(r: Request) {
     pageSize: size,
     total: Number(total[0]?.total ?? 0),
   };
+}
+export async function accountById(accountId: string) {
+  return (await query<RowDataPacket[]>(
+    "SELECT a.id,a.number,a.label,a.account_class accountClass,a.account_type accountType,a.is_reference isReference,a.is_postable isPostable,a.is_active isActive,a.parent_id parentId,p.number parentNumber FROM accounting_accounts a LEFT JOIN accounting_accounts p ON p.id=a.parent_id WHERE a.id=?",
+    [id(accountId)],
+  ))[0] ?? null;
 }
 export async function exportAccounts(r: Request) {
   const where = ["TRUE"],
@@ -133,6 +140,9 @@ export async function createAccount(r: Request, b: any) {
     throw new HttpError(400, "Le numéro doit contenir entre 2 et 20 chiffres");
   const label = text(b.label, "Intitulé");
   const parentId = id(b.parentId);
+  if (b.isPostable != null && typeof b.isPostable !== "boolean")
+    throw new HttpError(400, "Choisissez Compte imputable ou Compte de regroupement");
+  const postable = b.isPostable ?? true;
   try {
     return await transaction(async (c) => {
       const [parents] = await c.execute<RowDataPacket[]>(
@@ -151,7 +161,7 @@ export async function createAccount(r: Request, b: any) {
           "Le numéro de subdivision doit prolonger le numéro du compte parent",
         );
       const [result] = await c.execute<any>(
-        "INSERT INTO accounting_accounts(reference_version_id,parent_id,number,label,account_class,account_type,is_reference,is_postable,created_by) VALUES(?,?,?,?,?,IF(?<=5,'BALANCE_SHEET',IF(?<=8,'MANAGEMENT','SPECIAL')),FALSE,TRUE,?)",
+        "INSERT INTO accounting_accounts(reference_version_id,parent_id,number,label,account_class,account_type,is_reference,is_postable,created_by) VALUES(?,?,?,?,?,IF(?<=5,'BALANCE_SHEET',IF(?<=8,'MANAGEMENT','SPECIAL')),FALSE,?,?)",
         [
           parent.reference_version_id,
           parentId,
@@ -160,6 +170,7 @@ export async function createAccount(r: Request, b: any) {
           parent.account_class,
           parent.account_class,
           parent.account_class,
+          postable,
           r.user!.sub,
         ],
       );
@@ -170,9 +181,9 @@ export async function createAccount(r: Request, b: any) {
         String(result.insertId),
         "CREATE",
         null,
-        { number, label, parentId },
+        { number, label, parentId, isPostable: postable },
       );
-      return { id: String(result.insertId), number, label };
+      return { id: String(result.insertId), number, label, isPostable: postable };
     });
   } catch (e) {
     return duplicate(e, "Un compte porte déjà ce numéro dans cette version");
@@ -192,17 +203,35 @@ export async function updateAccount(r: Request, accountId: string, b: any) {
         409,
         "L’intitulé d’un compte de référence est protégé",
       );
+    if (b.isPostable != null && typeof b.isPostable !== "boolean")
+      throw new HttpError(400, "Le caractère imputable doit être choisi explicitement");
     const label = b.label == null ? old.label : text(b.label, "Intitulé"),
-      active = b.isActive == null ? Boolean(old.is_active) : bool(b.isActive);
+      active = b.isActive == null ? Boolean(old.is_active) : bool(b.isActive),
+      postable = b.isPostable == null ? Boolean(old.is_postable) : b.isPostable;
+    if (old.is_reference && postable !== Boolean(old.is_postable))
+      throw new HttpError(409, "Le caractère imputable d’un compte de référence est protégé");
+    if (old.is_postable && !postable) {
+      const dependencies: Array<[string,string]> = [
+        ["SELECT 1 FROM accounting_entry_lines WHERE account_id=? LIMIT 1", "des écritures comptables"],
+        ["SELECT 1 FROM accounting_scheme_lines l JOIN accounting_schemes s ON s.id=l.scheme_id WHERE l.account_id=? AND s.status='ACTIVE' LIMIT 1", "un schéma comptable actif"],
+        ["SELECT 1 FROM accounting_treasury_mappings WHERE accounting_account_id=? AND is_active=TRUE LIMIT 1", "une liaison comptable active"],
+        ["SELECT 1 FROM accounting_fixed_assets WHERE asset_account_id=? OR depreciation_account_id=? OR expense_account_id=? LIMIT 1", "une immobilisation comptable"],
+      ];
+      for (const [sql, description] of dependencies) {
+        const [linked] = await c.execute<RowDataPacket[]>(sql, sql.includes("accounting_fixed_assets") ? [accountId,accountId,accountId] : [accountId]);
+        if (linked.length) throw new HttpError(409, `Ce compte reste imputable car il est utilisé par ${description}.`);
+      }
+    }
     await c.execute(
-      "UPDATE accounting_accounts SET label=?,is_active=?,updated_by=? WHERE id=?",
-      [label, active, r.user!.sub, accountId],
+      "UPDATE accounting_accounts SET label=?,is_active=?,is_postable=?,updated_by=? WHERE id=?",
+      [label, active, postable, r.user!.sub, accountId],
     );
     await globalAudit(c, r, "accounting_account", accountId, "UPDATE", old, {
       label,
       isActive: active,
+      isPostable: postable,
     });
-    return { id: accountId, label, isActive: active };
+    return { id: accountId, label, isActive: active, isPostable: postable };
   });
 }
 export async function importAccounts(r: Request, rows: any[]) {
@@ -535,7 +564,7 @@ export async function saveMapping(
         [treasuryId],
       ),
       c.execute<RowDataPacket[]>(
-        "SELECT id,number,is_active,is_postable FROM accounting_accounts WHERE id=?",
+        "SELECT id,number,is_active,is_postable FROM accounting_accounts WHERE id=? FOR UPDATE",
         [accountId],
       ),
       c.execute<RowDataPacket[]>('SELECT concession_id FROM agencies WHERE id=?',[agencyId]),

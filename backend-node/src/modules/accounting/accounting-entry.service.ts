@@ -157,7 +157,7 @@ async function assertContext(
     );
   const ids = [...new Set(lines.map((x) => x.accountId))],
     [accounts] = await c.query<RowDataPacket[]>(
-      `SELECT id,is_active,is_postable FROM accounting_accounts WHERE id IN(${ids.map(() => "?").join(",")})`,
+      `SELECT id,is_active,is_postable FROM accounting_accounts WHERE id IN(${ids.map(() => "?").join(",")}) FOR UPDATE`,
       ids,
     );
   if (

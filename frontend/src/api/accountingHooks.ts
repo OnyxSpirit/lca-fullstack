@@ -72,6 +72,12 @@ export const useAccountingAccounts = (filters: Record<string, string>) =>
         `/accounting/accounts?${new URLSearchParams(filters)}`,
       ),
   });
+export const useAccountingAccount = (id: string) =>
+  useQuery({
+    queryKey: ["accounting", "accounts", id],
+    queryFn: () => apiRequest<AccountingAccount>(`/accounting/accounts/${id}`),
+    enabled: Boolean(id),
+  });
 export const useCreateAccountingAccount = () =>
   useWrite("/accounting/accounts");
 export const useUpdateAccountingAccount = (id: string) =>

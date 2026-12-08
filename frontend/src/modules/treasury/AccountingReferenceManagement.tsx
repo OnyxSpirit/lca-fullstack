@@ -1,4 +1,5 @@
 import { FrenchNativeDateField } from '../../components/common/FrenchNativeDateField';
+import { AccountingAccountSelect } from './AccountingAccountSelect';
 import { useState } from "react";
 import { Card } from "../../components/ui/Card";
 import { Button } from "../../components/ui/Button";
@@ -42,6 +43,7 @@ export function AccountManagement() {
       await update.mutateAsync({
         label: b.label,
         isActive: b.isActive === "true",
+        ...(b.isPostable == null ? {} : {isPostable:b.isPostable === "true"}),
       });
       setEditing(null);
       toast({ type: "success", title: "Compte modifié" });
@@ -137,6 +139,11 @@ export function AccountManagement() {
             <option value="true">Actif</option>
             <option value="false">Inactif</option>
           </select></label>
+          <label className="text-xs font-semibold">Nature du compte
+            <select name="isPostable" className={field} defaultValue={String(editing?.isPostable)} disabled={editing?.isReference}>
+              <option value="true">Compte imputable</option><option value="false">Compte de regroupement</option>
+            </select>
+          </label>
           <Button type="submit" loading={update.isPending}>
             Enregistrer
           </Button>
@@ -291,12 +298,8 @@ export function MappingManagement() {
     toast = useUiStore((s) => s.addToast),
     mappings = useMappings(),
     treasury = useTreasuryAccounts(),
-    accounts = useAccountingAccounts({
-      pageSize: "100",
-      class: "5",
-      status: "active",
-    }),
     [editing, setEditing] = useState<any>(null),
+    [mappingAccountId,setMappingAccountId]=useState(''),
     [historyId, setHistoryId] = useState(""),
     history = useAccountingMappingHistory(historyId),
     [search, setSearch] = useState(""),
@@ -333,7 +336,7 @@ export function MappingManagement() {
           <div className="flex gap-1">
             <Button size="xs" variant="outline" onClick={() => setHistoryId(x.id)}>Historique</Button>
             {can("accounting.mapping.manage") && (
-              <Button size="xs" variant="outline" onClick={() => setEditing(x)}>
+              <Button size="xs" variant="outline" onClick={() => {setEditing(x);setMappingAccountId(x.accountingAccountId)}}>
                 Modifier
               </Button>
             )}
@@ -368,20 +371,8 @@ export function MappingManagement() {
             ))}
           </select></label>
           <label className="text-xs font-semibold">Compte comptable
-          <select
-            name="accountingAccountId"
-            className={field}
-            defaultValue={editing?.accountingAccountId}
-          >
-            {editing && <option value={editing.accountingAccountId}>{editing.accountingNumber} — {editing.accountingLabel}</option>}
-            {accounts.data?.items
-              .filter((x) => x.isPostable && x.id !== editing?.accountingAccountId)
-              .map((x) => (
-                <option key={x.id} value={x.id}>
-                  {x.number} — {x.label}
-                </option>
-              ))}
-          </select></label>
+            <AccountingAccountSelect name="accountingAccountId" required postableOnly classFilter="5" className={field} placeholder="Compte comptable de classe 5" value={mappingAccountId} selectedLabel={editing?`${editing.accountingNumber} — ${editing.accountingLabel}`:undefined} onChange={setMappingAccountId}/>
+          </label>
           <label className="text-xs font-semibold">Date de prise d’effet
           <FrenchNativeDateField
             name="effectiveFrom"

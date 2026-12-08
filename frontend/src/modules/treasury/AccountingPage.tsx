@@ -1,4 +1,5 @@
 import { FrenchNativeDateField } from '../../components/common/FrenchNativeDateField';
+import { AccountingAccountSelect } from './AccountingAccountSelect';
 import { useEffect, useMemo, useState } from "react";
 import {
   BookOpen,
@@ -87,10 +88,9 @@ function Plan() {
     [page, setPage] = useState(1),
     [pageSize, setPageSize] = useState(10),
     data = useAccountingAccounts({ page:String(page), pageSize:String(pageSize), search, class: klass }),
-    parentAccounts = useAccountingAccounts({ pageSize: "100" }),
     create = useCreateAccountingAccount(),
     imp = useImportAccountingAccounts(),
-    [form, setForm] = useState({ number: "", label: "", parentId: "" });
+    [form, setForm] = useState({ number: "", label: "", parentId: "", isPostable:true });
   const download = async (format: "csv" | "xlsx") => {
     const blob = await apiDownload(`/accounting/accounts/export/${format}`),
       url = URL.createObjectURL(blob),
@@ -190,7 +190,7 @@ function Plan() {
             className="grid items-end gap-3 sm:grid-cols-2 xl:grid-cols-[repeat(3,minmax(0,1fr))_auto]"
             onSubmit={async (e) => {
               e.preventDefault();
-              try { await create.mutateAsync(form); setForm({number:"",label:"",parentId:""}); toast({type:"success",title:"Compte comptable créé"}); } catch { /* La mutation affiche l’erreur et conserve la saisie. */ }
+              try { await create.mutateAsync(form); setForm({number:"",label:"",parentId:"",isPostable:true}); toast({type:"success",title:"Compte comptable créé"}); } catch { /* La mutation affiche l’erreur et conserve la saisie. */ }
             }}
           >
             <label className="block min-w-0 text-xs font-semibold">Numéro du compte
@@ -209,20 +209,16 @@ function Plan() {
               value={form.label}
               onChange={(e) => setForm({ ...form, label: e.target.value })}
             /></label>
-            <label className="block min-w-0 text-xs font-semibold">Compte parent
-            <select
-              required
-              className="mt-1 block min-h-10 w-full rounded-lg border px-3 py-2"
-              value={form.parentId}
-              onChange={(e) => setForm({ ...form, parentId: e.target.value })}
-            >
-              <option value="">Compte parent</option>
-              {parentAccounts.data?.items.map((x) => (
-                <option key={x.id} value={x.id}>
-                  {x.number} — {x.label}
-                </option>
-              ))}
-            </select></label>
+            <div className="min-w-0 space-y-2">
+              <label className="block min-w-0 text-xs font-semibold">Compte parent
+                <AccountingAccountSelect required className="mt-1 block min-h-10 w-full rounded-lg border px-3 py-2" placeholder="Compte parent" value={form.parentId} onChange={parentId=>setForm({...form,parentId})}/>
+              </label>
+              <label className="block min-w-0 text-xs font-semibold">Nature du compte
+                <select className="mt-1 block min-h-10 w-full rounded-lg border px-3 py-2" value={String(form.isPostable)} onChange={event=>setForm({...form,isPostable:event.target.value==='true'})}>
+                  <option value="true">Compte imputable</option><option value="false">Compte de regroupement</option>
+                </select>
+              </label>
+            </div>
             <Button className="self-end justify-self-start" type="submit" loading={create.isPending}>
               Créer
             </Button>
@@ -517,11 +513,6 @@ function Mappings() {
     can = useAuthStore((s) => s.can),
     data = useMappings(),
     treasury = useTreasuryAccounts(),
-    accounts = useAccountingAccounts({
-      pageSize: "100",
-      class: "5",
-      status: "active",
-    }),
     create = useCreateMapping(),
     [f, setF] = useState({
       treasuryAccountId: "",
@@ -562,23 +553,7 @@ function Mappings() {
               ))}
             </select></label>
             <label className="block min-w-0 text-xs font-semibold">Compte comptable
-            <select
-              required
-              className="mt-1 block min-h-10 w-full rounded-lg border px-3 py-2"
-              value={f.accountingAccountId}
-              onChange={(e) =>
-                setF({ ...f, accountingAccountId: e.target.value })
-              }
-            >
-              <option value="">Compte comptable de classe 5</option>
-              {accounts.data?.items
-                .filter((x) => x.isPostable)
-                .map((x) => (
-                  <option key={x.id} value={x.id}>
-                    {x.number} — {x.label}
-                  </option>
-                ))}
-            </select></label>
+            <AccountingAccountSelect required postableOnly classFilter="5" className="mt-1 block min-h-10 w-full rounded-lg border px-3 py-2" placeholder="Compte comptable de classe 5" value={f.accountingAccountId} onChange={accountingAccountId=>setF({...f,accountingAccountId})}/></label>
             <label className="block min-w-0 text-xs font-semibold">Date de prise d’effet
             <FrenchNativeDateField
               required

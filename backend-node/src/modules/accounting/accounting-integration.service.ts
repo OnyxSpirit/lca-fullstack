@@ -177,6 +177,11 @@ export async function saveScheme(r:Request,b:any){
   const[duplicates]=await c.execute<RowDataPacket[]>('SELECT id FROM accounting_schemes WHERE LOWER(TRIM(name))=LOWER(?) AND agency_id <=> ? LIMIT 1 FOR UPDATE',[name,agencyId]);
   if(duplicates[0])throw new HttpError(409,'Un schéma porte déjà cet intitulé dans ce périmètre');
   await assertNoSchemeOverlap(c,String(b.eventType),agencyId,from,to);
+  for (const accountId of new Set<string>(b.lines.filter((line:any)=>(line.accountSource??'FIXED')==='FIXED').map((line:any)=>String(line.accountId??'')))) {
+    const [accounts] = await c.execute<RowDataPacket[]>('SELECT id,is_active,is_postable FROM accounting_accounts WHERE id=? FOR UPDATE',[accountId]);
+    if (!accounts[0]?.is_active || !accounts[0]?.is_postable)
+      throw new HttpError(409,'Un schéma comptable exige un compte actif et imputable pour chaque ligne à compte fixe');
+  }
   const[result]=await c.execute<any>("INSERT INTO accounting_schemes(code,domain_code,event_type,name,journal_id,agency_id,effective_from,effective_to,status,created_by) VALUES(?,?,?,?,?,?,?,?,'ACTIVE',?)",[code,domain,String(b.eventType),name,String(b.journalId),agencyId,from,to,r.user!.sub]);
   const id=String(result.insertId);
   for(let i=0;i<b.lines.length;i++){const x=b.lines[i];await c.execute('INSERT INTO accounting_scheme_lines(scheme_id,line_order,side,amount_component,account_source,account_id,label) VALUES(?,?,?,?,?,?,?)',[id,i+1,x.side,x.amountComponent,x.accountSource??'FIXED',x.accountId||null,String(x.label)])}
@@ -191,7 +196,11 @@ export async function toggleScheme(r:Request,id:string,active:boolean){
   const[rows]=await c.execute<RowDataPacket[]>(`SELECT * FROM accounting_schemes WHERE id=? AND (agency_id=? OR (agency_id IS NULL AND ?)) FOR UPDATE`,[id,agencyId,r.agencyRbac?.isSuperAdmin?1:0]);
   const current=rows[0];if(!current)throw new HttpError(404,'Schéma comptable introuvable dans ce périmètre');
   const next=active?'ACTIVE':'INACTIVE';if(current.status===next)return{success:true,changed:false};
-  if(active)await assertNoSchemeOverlap(c,String(current.event_type),current.agency_id==null?null:String(current.agency_id),storedDate(current.effective_from),current.effective_to?storedDate(current.effective_to):null,id);
+  if(active){
+    await assertNoSchemeOverlap(c,String(current.event_type),current.agency_id==null?null:String(current.agency_id),storedDate(current.effective_from),current.effective_to?storedDate(current.effective_to):null,id);
+    const [fixedAccounts]=await c.execute<RowDataPacket[]>('SELECT a.id,a.is_active,a.is_postable FROM accounting_scheme_lines l JOIN accounting_accounts a ON a.id=l.account_id WHERE l.scheme_id=? AND l.account_source=\'FIXED\' FOR UPDATE',[id]);
+    if(fixedAccounts.some(account=>!account.is_active||!account.is_postable))throw new HttpError(409,'Un schéma comptable exige un compte actif et imputable pour chaque ligne à compte fixe');
+  }
   await c.execute('UPDATE accounting_schemes SET status=?,version=version+1,updated_by=? WHERE id=?',[next,r.user!.sub,id]);
   await auditScheme(c,r,id,current.agency_id==null?null:String(current.agency_id),active?'ACTIVATE':'DEACTIVATE',{status:current.status},{status:next});
   return{success:true,changed:true};

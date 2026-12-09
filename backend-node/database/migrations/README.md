@@ -239,3 +239,14 @@ La migration `175_delivery_service_tax_choice_pair.sql` complète la contrainte
 fiscale de 174 : MySQL considère une expression `CHECK` évaluée à `UNKNOWN`
 comme satisfaite. La seconde contrainte interdit donc explicitement les paires
 partiellement `NULL`, sans modifier les données historiques ni la migration 174.
+
+La migration `177_accounting_transit_line_constraint.sql` a connu une reprise
+historique ciblée : son étape 1 était `APPLIED`, mais son étape 2 était
+`FAILED_SAFE` sur une base persistante car une ligne `TREASURY` historique
+portait un `account_id`. La contrainte antérieure autorisait cette valeur.
+L'étape 2, dont aucune postcondition n'avait été appliquée, conserve donc cette
+compatibilité et impose `account_id IS NULL` uniquement à
+`OPERATIONAL_TRANSIT`. Le runner garde le checksum de l'étape 1 et recalcule
+celui de l'étape 2 lors de sa reprise `FAILED_SAFE` ; aucun journal ni aucune
+donnée historique n'est réécrit manuellement. Les environnements où 177 est
+déjà achevée ne rejouent pas cette migration.

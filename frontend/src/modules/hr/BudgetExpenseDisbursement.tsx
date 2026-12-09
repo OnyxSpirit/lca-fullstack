@@ -122,7 +122,7 @@ export function BudgetExpenseDisbursement({
           {canDisburse && (
             <form className="grid gap-3 sm:grid-cols-2" onSubmit={submit}>
               <label className="text-xs">
-                Compte Treasury
+                Compte de trésorerie
                 <select
                   required
                   className={input}
@@ -156,7 +156,7 @@ export function BudgetExpenseDisbursement({
                 />
               </label>
               <label className="text-xs">
-                Catégorie Treasury
+                Catégorie financière
                 <select
                   required
                   className={input}
@@ -267,7 +267,7 @@ export function BudgetExpenseDisbursement({
           )}
           {!canDisburse && remaining > 0 && (
             <p className="rounded bg-slate-50 p-3 text-xs text-slate-600">
-              Le décaissement exige les permissions Budget et Treasury sur des
+              Le décaissement exige les permissions Budget et Trésorerie sur des
               périmètres compatibles.
             </p>
           )}
@@ -298,7 +298,7 @@ export function BudgetExpenseDisbursement({
             {summary.isSuccess && !summary.data.items.length && (
               <p className="p-4 text-center text-xs text-slate-500">
                 Aucun décaissement : la dépense consomme le budget, mais la
-                Treasury est inchangée.
+                trésorerie reste inchangée.
               </p>
             )}
           </div>

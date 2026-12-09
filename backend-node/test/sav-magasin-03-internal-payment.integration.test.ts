@@ -12,12 +12,14 @@ import {pool,query} from '../src/config/database.js';
 import {ensureMysqlHttpAdministrator} from './helpers/mysql-auth-session-fixture.js';
 import {createOperationalCashBox} from '../src/modules/treasury/operational-cash-boxes.service.js';
 import {createSavPartsInternalDraft} from '../src/modules/workshop/sav-parts-internal-invoice.service.js';
+import {discover} from '../src/modules/accounting/accounting-integration.service.js';
 import {postMovement} from '../src/modules/treasury/treasury.service.js';
 import {documentHash,storeDocument} from '../src/modules/documents/document-storage.js';
 
 if(process.env.LCA_INTERNAL_PAYMENT_QUALIFICATION==='1')test.after(async()=>pool.end());
 test('facture interne SAV–Magasin : brouillon, prix accepté et paiements atomiques',{skip:process.env.LCA_INTERNAL_PAYMENT_QUALIFICATION!=='1',timeout:120000},async()=>{
   const admin=await ensureMysqlHttpAdministrator(['service.transit.view','service.transit.internal_pay','service.transit.configure','service.transit.expense','parts.transit.view','parts.transit.initiate','parts.transit.confirm','parts.transit.resolve','document.signature.apply','stamp.use']);
+  const [started]=await query<RowDataPacket[]>('SELECT NOW() started_at');
   const api=supertest(createApp()),auth=(request:supertest.Test)=>request.set('Authorization',`Bearer ${admin.accessToken}`),suffix=randomUUID().replaceAll('-','').slice(0,10),insert=async(sql:string,params:unknown[])=>String((await pool.execute<ResultSetHeader>(sql,params))[0].insertId);
   const [agencyIdentity]=await query<RowDataPacket[]>('SELECT concession_id FROM agencies WHERE id=?',[admin.agencyId]);
   const stamp=await insert("INSERT INTO service_stamps(concession_id,agency_id,name,document_context,created_by) VALUES(?,?,'Cachet interne fictif','INVOICE',?)",[agencyIdentity.concession_id,admin.agencyId,admin.userId]);
@@ -58,6 +60,11 @@ test('facture interne SAV–Magasin : brouillon, prix accepté et paiements atom
   const second=await auth(api.post(`/api/sav/internal-invoices/${invoiceId!}/payments`)).send({...body,requestKey:`second-${suffix}`,amount:86.67});assert.equal(second.status,201,second.text);
   const [paid]=await query<RowDataPacket[]>('SELECT status,amount_paid,balance_due FROM sav_parts_internal_invoices WHERE id=?',[invoiceId!]);assert.deepEqual([paid.status,Number(paid.amount_paid),Number(paid.balance_due)],['PAID',186.67,0]);
   const [counts]=await query<RowDataPacket[]>('SELECT COUNT(*) payments,COUNT(DISTINCT treasury_transfer_id) transfers FROM sav_parts_internal_invoice_payments WHERE invoice_id=?',[invoiceId!]);assert.deepEqual([Number(counts.payments),Number(counts.transfers)],[2,2]);
+  const accounting=await pool.getConnection();
+  try{await accounting.beginTransaction();await accounting.execute('UPDATE accounting_automation_control SET enabled=TRUE,started_at=? WHERE id=1',[started.started_at]);await discover(accounting);
+    const [external]=await accounting.execute<RowDataPacket[]>("SELECT COUNT(*) total FROM accounting_integration_events WHERE source_type='INVOICE' AND event_type='INVOICE_ISSUED' AND source_id=? AND agency_id=?",[invoiceId!,admin.agencyId]);
+    assert.equal(Number(external[0].total),0,'Une facture interne ne doit pas créer une recette client externe');
+  }finally{await accounting.rollback();accounting.release()}
   const [balance]=await query<RowDataPacket[]>("SELECT account_id,SUM(CASE WHEN direction='IN' THEN amount ELSE -amount END) amount FROM treasury_movements WHERE account_id IN (?,?) AND status='POSTED' GROUP BY account_id",[sourceAccountId!,destinationAccountId!]);
   const all=await query<RowDataPacket[]>("SELECT account_id,SUM(CASE WHEN direction='IN' THEN amount ELSE -amount END) amount FROM treasury_movements WHERE account_id IN (?,?) AND status='POSTED' GROUP BY account_id",[sourceAccountId!,destinationAccountId!]);
   assert.ok(balance);assert.equal(Number(all.find(row=>String(row.account_id)===sourceAccountId)!.amount),313.33);assert.equal(Number(all.find(row=>String(row.account_id)===destinationAccountId)!.amount),186.67);

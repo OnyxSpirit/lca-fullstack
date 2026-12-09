@@ -10,7 +10,7 @@ import request from 'supertest';
 import {createApp} from '../src/app.js';
 import {createRealtimeServer} from '../src/realtime/socket.js';
 import {execute,pool,query,transaction} from '../src/config/database.js';
-import {discover} from '../src/modules/accounting/accounting-integration.service.js';
+import {discover,processEvent} from '../src/modules/accounting/accounting-integration.service.js';
 import {postMovement} from '../src/modules/treasury/treasury.service.js';
 import {archiveInvoice} from '../src/modules/documents/business-document.service.js';
 import {documentHash,storeDocument} from '../src/modules/documents/document-storage.js';
@@ -156,7 +156,7 @@ test('Transit Magasin : réservation concurrente, confirmation comptable unique 
   assert.equal(Number(departure.total),1);
   const [pending]=await query<RowDataPacket[]>('SELECT COUNT(*) total FROM treasury_movements WHERE account_id=?',[destination]);
   assert.equal(Number(pending.total),0);
-  assert.equal((await auth(api.post(`/api/parts/transit/${reserved}/confirm`),other.accessToken)).status,409);
+  assert.equal((await auth(api.post(`/api/parts/transit/${reserved}/confirm`),other.accessToken)).status,404);
   assert.equal((await auth(api.post(`/api/parts/transit/${reserved}/reject`)).send({reason:'Refus fictif'})).status,200);
   const returnedRejected=await auth(api.post(`/api/parts/transit/${reserved}/cancel`)).send({reason:'Restitution des fonds refusés fictifs'});
   assert.equal(returnedRejected.status,200,returnedRejected.text);
@@ -275,6 +275,32 @@ test('Transit Magasin : réservation concurrente, confirmation comptable unique 
     await accounting.rollback();
     accounting.release();
   }
+  const fiscalYear=await insert("INSERT INTO accounting_fiscal_years(code,name,start_date,end_date,status,created_by) VALUES(?,?,MAKEDATE(YEAR(CURRENT_DATE),1),LAST_DAY(CONCAT(YEAR(CURRENT_DATE),'-12-01')),'OPEN',?)",[`FY${suffix}`,`Exercice transit ${suffix}`,actor.userId]);
+  await execute("INSERT INTO accounting_periods(fiscal_year_id,period_number,name,start_date,end_date,status) VALUES(?,1,?,MAKEDATE(YEAR(CURRENT_DATE),1),LAST_DAY(CONCAT(YEAR(CURRENT_DATE),'-12-01')),'OPEN')",[fiscalYear,`Période transit ${suffix}`]);
+  const journal=await insert("INSERT INTO accounting_journals(code,name,journal_type,is_active,created_by) VALUES(?,?,'MISCELLANEOUS',TRUE,?)",[`JT${suffix}`,`Journal transit ${suffix}`,actor.userId]);
+  const accountFor=async(prefix:string,label:string)=>insert("INSERT INTO accounting_accounts(reference_version_id,number,label,account_class,account_type,is_postable,is_active,created_by) SELECT id,?,?,'5','BALANCE_SHEET',TRUE,TRUE,? FROM accounting_reference_versions ORDER BY id LIMIT 1",[`${prefix}${suffix}`,label,actor.userId]);
+  const sourceAccount=await accountFor('571','Caisse Magasin fictive'),centralAccount=await accountFor('572','Caisse centrale fictive'),transitAccount=await accountFor('573','Transit Magasin fictif');
+  for(const [treasury,accountId] of [[source,sourceAccount],[destination,centralAccount]])await execute("INSERT INTO accounting_treasury_mappings(treasury_account_id,accounting_account_id,agency_id,effective_from,created_by) VALUES(?,?,?,MAKEDATE(YEAR(CURRENT_DATE),1),?)",[treasury,accountId,agency,actor.userId]);
+  await execute("INSERT INTO accounting_operational_transit_mappings(agency_id,domain,accounting_account_id,effective_from,created_by) VALUES(?,'PARTS',?,MAKEDATE(YEAR(CURRENT_DATE),1),?)",[agency,transitAccount,actor.userId]);
+  const schemeEvents=['OPERATIONAL_TRANSFER_DEPARTED','OPERATIONAL_TRANSFER_RECEIVED','OPERATIONAL_RECOVERY_OUT','OPERATIONAL_RECOVERY_IN'];
+  for(const eventType of schemeEvents){
+    const scheme=await insert("INSERT INTO accounting_schemes(domain_code,condition_domain,event_type,name,journal_id,agency_id,effective_from,status,created_by) VALUES('TRESORERIE','PARTS',?,?,?,?,MAKEDATE(YEAR(CURRENT_DATE),1),'ACTIVE',?)",[eventType,`Schéma ${eventType} ${suffix}`,journal,agency,actor.userId]);
+    const debitTransit=eventType==='OPERATIONAL_TRANSFER_DEPARTED'||eventType==='OPERATIONAL_RECOVERY_OUT';
+    await execute("INSERT INTO accounting_scheme_lines(scheme_id,line_order,side,amount_component,account_source,account_id,label) VALUES(?,1,'DEBIT','AMOUNT',?,NULL,'Débit'),(?,2,'CREDIT','AMOUNT',?,NULL,'Crédit')",[scheme,debitTransit?'OPERATIONAL_TRANSIT':'TREASURY',scheme,debitTransit?'TREASURY':'OPERATIONAL_TRANSIT']);
+  }
+  await execute('UPDATE accounting_automation_control SET enabled=TRUE,started_at=(SELECT created_at FROM invoices WHERE id=?) WHERE id=1',[invoice]);
+  await discover();
+  const transferMovementIds=await query<RowDataPacket[]>("SELECT id FROM treasury_movements WHERE source_type='OPERATIONAL_TRANSFER' AND source_id=? AND event_type IN('DEPARTED','RECEIVED') ORDER BY id",[`PARTS:${transfer.body.id}`]);
+  const recoveryMovementIds=await query<RowDataPacket[]>('SELECT id FROM treasury_movements WHERE transfer_id=? ORDER BY id',[recoveries[0].treasury_transfer_id]);
+  const movementIds=[...transferMovementIds,...recoveryMovementIds];
+  assert.equal(movementIds.length,4);
+  const postingEvents=await query<RowDataPacket[]>(`SELECT e.id,e.event_type FROM accounting_integration_events e WHERE e.agency_id=? AND e.event_type IN('OPERATIONAL_TRANSFER_DEPARTED','OPERATIONAL_TRANSFER_RECEIVED','OPERATIONAL_RECOVERY_OUT','OPERATIONAL_RECOVERY_IN') AND e.source_id IN(${movementIds.map(()=>'?').join(',')}) ORDER BY e.id`,[agency,...movementIds.map(row=>String(row.id))]);
+  assert.equal(postingEvents.length,4);
+  assert.deepEqual(new Set(postingEvents.map(row=>row.event_type)),new Set(schemeEvents));
+  const entryIds:string[]=[];
+  for(const event of postingEvents){const posted=await processEvent(String(event.id),actor.userId);assert.equal(posted.status,'POSTED',JSON.stringify(posted));entryIds.push(String(posted.entryId));assert.equal((await processEvent(String(event.id),actor.userId)).duplicate,true)}
+  const netLines=await query<RowDataPacket[]>(`SELECT account_id,ROUND(SUM(debit-credit),2) balance FROM accounting_entry_lines WHERE entry_id IN(${entryIds.map(()=>'?').join(',')}) GROUP BY account_id ORDER BY account_id`,entryIds);
+  assert.deepEqual(netLines.map(row=>[String(row.account_id),Number(row.balance)]).sort((a,b)=>String(a[0]).localeCompare(String(b[0]))),[[sourceAccount,0],[centralAccount,0],[transitAccount,0]].sort((a,b)=>String(a[0]).localeCompare(String(b[0]))));
 
   const vehicle=await insert("INSERT INTO vehicles(agency_id,stock_number,identity_brand,identity_model,is_commercial_stock) VALUES(?,?,?, ?,FALSE)",
     [agency,`TSA${suffix}`,'Véhicule','Fictif']);

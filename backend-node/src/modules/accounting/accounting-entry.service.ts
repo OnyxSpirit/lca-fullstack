@@ -29,6 +29,7 @@ const day = (v: unknown) => {
     throw new HttpError(400, "La date comptable est invalide");
   return x;
 };
+const storedDay=(v:unknown)=>v instanceof Date?v.toISOString().slice(0,10):String(v).slice(0,10);
 export const cents = (v: unknown) => {
   const x = String(v ?? "0").trim();
   if (!/^\d{1,17}(\.\d{1,2})?$/.test(x))
@@ -150,11 +151,13 @@ async function assertContext(
   if (!journals[0]?.is_active)
     throw new HttpError(422, "Le journal comptable est introuvable ou inactif");
   const p = periods[0];
-  if (!p || date < p.start_date || date > p.end_date)
+  if (!p || date < storedDay(p.start_date) || date > storedDay(p.end_date))
     throw new HttpError(
       422,
       "La date comptable n’appartient pas à la période sélectionnée",
     );
+  if (p.status !== "OPEN" || p.year_status === "CLOSED")
+    throw new HttpError(409, "Un brouillon exige une période ouverte et un exercice non clôturé");
   const ids = [...new Set(lines.map((x) => x.accountId))],
     [accounts] = await c.query<RowDataPacket[]>(
       `SELECT id,is_active,is_postable FROM accounting_accounts WHERE id IN(${ids.map(() => "?").join(",")}) FOR UPDATE`,
@@ -492,11 +495,11 @@ export async function post(r: Request, entryId: string) {
         "L’écriture doit être validée avant comptabilisation",
       );
     const [periods] = await c.execute<RowDataPacket[]>(
-      "SELECT status FROM accounting_periods WHERE id=? FOR UPDATE",
-      [e.period_id],
+      "SELECT p.status,y.status year_status FROM accounting_periods p JOIN accounting_fiscal_years y ON y.id=p.fiscal_year_id WHERE p.id=? AND ? BETWEEN p.start_date AND p.end_date AND ? BETWEEN y.start_date AND y.end_date FOR UPDATE",
+      [e.period_id,e.accounting_date,e.accounting_date],
     );
-    if (periods[0]?.status !== "OPEN")
-      throw new HttpError(409, "La période comptable est clôturée");
+    if (periods[0]?.status !== "OPEN" || periods[0]?.year_status !== "OPEN")
+      throw new HttpError(409, "L’exercice et la période comptables doivent être ouverts à la date de l’écriture");
     await lockedBalanced(c, entryId);
     const number = await nextNumber(c, e);
     await c.execute(
@@ -539,8 +542,8 @@ export async function reverse(r: Request, entryId: string, b: any) {
     if (existing[0])
       throw new HttpError(409, "Cette écriture a déjà été contrepassée");
     const [periods] = await c.execute<RowDataPacket[]>(
-        "SELECT p.*,y.code fiscal_year_code FROM accounting_periods p JOIN accounting_fiscal_years y ON y.id=p.fiscal_year_id WHERE ? BETWEEN p.start_date AND p.end_date AND p.status='OPEN' ORDER BY p.start_date LIMIT 1 FOR UPDATE",
-        [date],
+        "SELECT p.*,y.code fiscal_year_code FROM accounting_periods p JOIN accounting_fiscal_years y ON y.id=p.fiscal_year_id WHERE ? BETWEEN p.start_date AND p.end_date AND ? BETWEEN y.start_date AND y.end_date AND p.status='OPEN' AND y.status='OPEN' ORDER BY p.start_date LIMIT 1 FOR UPDATE",
+        [date,date],
       ),
       p = periods[0];
     if (!p)

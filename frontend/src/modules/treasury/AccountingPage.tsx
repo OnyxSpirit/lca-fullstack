@@ -1,5 +1,6 @@
 import { FrenchNativeDateField } from '../../components/common/FrenchNativeDateField';
 import { AccountingAccountSelect } from './AccountingAccountSelect';
+import { OperationalAccountingMappings } from './OperationalAccountingMappings';
 import { useEffect, useMemo, useState } from "react";
 import {
   BookOpen,
@@ -591,6 +592,7 @@ function Mappings() {
         )}
         {mappingPage.controls}
       </Card>
+      <OperationalAccountingMappings />
     </div>
   );
 }

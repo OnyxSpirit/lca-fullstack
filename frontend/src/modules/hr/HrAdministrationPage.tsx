@@ -298,7 +298,7 @@ export const HrAdministrationPage: React.FC = () => {
     ),
     budgetHistory = useBudgetApprovalHistoryQuery(selectedBudget?.id,modal === "budget-history" && can("hr.approval.history.view"));
   const stockPage = useClientPagination(stock.data ?? [], undefined, "article(s)");
-  const budgetPage = useClientPagination(budgets.data ?? [], 4, "budget(s)");
+  const budgetPage = useClientPagination(budgets.data ?? [], undefined, "budget(s)");
   const salaryPage = useClientPagination(salaries.data ?? [], undefined, "rémunération(s)");
   const movementPage = useClientPagination(movements.data ?? [], undefined, "mouvement(s)");
   const notify = (promise: Promise<unknown>, success: string) =>

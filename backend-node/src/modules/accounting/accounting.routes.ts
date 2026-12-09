@@ -6,6 +6,7 @@ import{financialCsv,type CsvValue}from'../reports/report.csv.js';
 import{accountingAccountTypeLabel}from'../../shared/business-labels.js';
 import*as s from'./accounting.service.js';
 import*as advanced from'./accounting-advanced.service.js';
+import*as operationalMapping from'./accounting-operational-mapping.service.js';
 export const accountingRouter=Router();
 accountingRouter.get('/accounting/accounts',permit('accounting.chart.view'),asyncHandler(async(r,res)=>res.json(await s.accounts(r))));
 accountingRouter.get('/accounting/accounts/:id',permit('accounting.chart.view'),asyncHandler(async(r,res)=>{const account=await s.accountById(String(r.params.id));if(!account)return res.status(404).json({message:'Compte comptable introuvable'});res.json(account)}));
@@ -27,4 +28,8 @@ accountingRouter.patch('/accounting/journals/:id',permit('accounting.journal.man
 accountingRouter.get('/accounting/mappings',permit('accounting.mapping.view'),asyncHandler(async(r,res)=>res.json(await s.mappings(r))));
 accountingRouter.get('/accounting/mappings/:id/history',permit('accounting.mapping.view'),asyncHandler(async(r,res)=>res.json(await s.mappingHistory(r,String(r.params.id)))));
 accountingRouter.post('/accounting/mappings',permit('accounting.mapping.manage'),asyncHandler(async(r,res)=>res.status(201).json(await s.saveMapping(r,null,r.body))));
+accountingRouter.get('/accounting/mappings/operational-options',permit('accounting.mapping.view'),asyncHandler(async(r,res)=>res.json(await operationalMapping.operationalMappingOptions(r))));
+accountingRouter.get('/accounting/mappings/transit',permit('accounting.mapping.view'),asyncHandler(async(r,res)=>res.json(await operationalMapping.transitMappings(r))));
+accountingRouter.post('/accounting/mappings/transit',permit('accounting.mapping.manage'),asyncHandler(async(r,res)=>res.status(201).json(await operationalMapping.saveTransitMapping(r,r.body))));
+accountingRouter.patch('/accounting/mappings/transit/:id/close',permit('accounting.mapping.manage'),asyncHandler(async(r,res)=>res.json(await operationalMapping.closeTransitMapping(r,String(r.params.id),r.body))));
 accountingRouter.patch('/accounting/mappings/:id',permit('accounting.mapping.manage'),asyncHandler(async(r,res)=>res.json(await s.saveMapping(r,String(r.params.id),r.body))));

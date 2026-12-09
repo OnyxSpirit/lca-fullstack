@@ -69,6 +69,7 @@ test('sélecteurs et imputabilité : qualification MySQL 8.4 sur copie isolée',
       ]};
       await assert.rejects(()=>saveScheme(request(),{...body,lines:[{...body.lines[0],accountId:group.id},body.lines[1]]}),/actif et imputable/);
       const saved=await saveScheme(request(),body);assert.ok(saved.id);
+      await toggleScheme(request(),saved.id,true,'2099-01-01');
       await assert.rejects(()=>updateAccount(request(),String(late.id),{isPostable:false}),/schéma comptable actif/);
     });
     await t.test('T-IMP-05 : liaison comptable active protégée',async()=>{
@@ -81,14 +82,14 @@ test('sélecteurs et imputabilité : qualification MySQL 8.4 sur copie isolée',
       const [counterpart]=await query<RowDataPacket[]>('SELECT id FROM accounting_accounts WHERE number=?',[number(501)]);
       assert.ok(candidate&&counterpart);
       const scheme=await saveScheme(request(),{code:`QACT_${randomUUID().slice(0,8)}`.toUpperCase(),domainCode:'VENTES',eventType:'PAYMENT_CONFIRMED',name:`Réactivation fictive ${stamp}`,journalId:String(journal.id),effectiveFrom:'2099-01-01',lines:[
-        {side:'DEBIT',amountComponent:'TOTAL',accountSource:'FIXED',accountId:String(candidate.id),label:'Débit fictif'},
-        {side:'CREDIT',amountComponent:'TOTAL',accountSource:'FIXED',accountId:String(counterpart.id),label:'Crédit fictif'},
+        {side:'DEBIT',amountComponent:'AMOUNT',accountSource:'FIXED',accountId:String(candidate.id),label:'Débit fictif'},
+        {side:'CREDIT',amountComponent:'AMOUNT',accountSource:'FIXED',accountId:String(counterpart.id),label:'Crédit fictif'},
       ]});
       await toggleScheme(request(),scheme.id,false);
       await updateAccount(request(),String(candidate.id),{isPostable:false});
-      await assert.rejects(()=>toggleScheme(request(),scheme.id,true),/actif et imputable/);
+      await assert.rejects(()=>toggleScheme(request(),scheme.id,true,'2099-01-01'),/actif et imputable/);
       await updateAccount(request(),String(candidate.id),{isPostable:true});
-      assert.equal((await toggleScheme(request(),scheme.id,true)).changed,true);
+      assert.equal((await toggleScheme(request(),scheme.id,true,'2099-01-01')).changed,true);
     });
     await t.test('T-SEL-09 et T-IMP-07, 08 : exclusion et refus du non-imputable, brouillon admissible',async()=>{
       const eligible=await accounts(request({page:'1',pageSize:'100',search:`Regroupement ${stamp}`,status:'active',postable:'true'}));

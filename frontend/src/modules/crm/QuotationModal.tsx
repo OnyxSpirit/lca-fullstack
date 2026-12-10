@@ -1,5 +1,5 @@
 import { FrenchNativeDateField } from '../../components/common/FrenchNativeDateField';
-import React,{useEffect,useMemo,useState}from'react';
+import React,{useEffect,useMemo,useRef,useState}from'react';
 import{useCommercialModelsQuery,useCreateQuotation,useQuotationConfig,useVehiclesQuery,type QuotationCreateLine}from'../../api/erpHooks';
 import{Modal}from'../../components/ui/Modal';
 import{Button}from'../../components/ui/Button';
@@ -15,12 +15,14 @@ export const QuotationModal:React.FC<{lead:Lead|null;testDriveId?:string;onClose
  const agencyId=useAuthStore(s=>s.currentAgency?.id),canManageDiscount=useAuthStore(s=>s.can('quotations.discount.manage')),canOverrideTax=useAuthStore(s=>s.can('sales.tax.override')),vehiclesQuery=useVehiclesQuery({status:'available'}),modelsQuery=useCommercialModelsQuery(Boolean(lead)),config=useQuotationConfig(),create=useCreateQuotation(),toast=useUiStore(s=>s.addToast);
  const vehicles=useMemo(()=>vehiclesQuery.data?.filter(v=>v.agencyId===agencyId&&v.status==='DISPONIBLE')??[],[vehiclesQuery.data,agencyId]),models=modelsQuery.data??[];
  const[lines,setLines]=useState<DraftLine[]>([blank()]),[validUntil,setValidUntil]=useState(''),[notes,setNotes]=useState(''),[taxMode,setTaxMode]=useState<'TAXABLE'|'TAX_EXEMPT'>('TAXABLE'),[priceInputMode,setPriceInputMode]=useState<'HT'|'TTC'>('HT'),[requestId,setRequestId]=useState(crypto.randomUUID());
- useEffect(()=>{if(lead){setLines([blank()]);setValidUntil('');setNotes('');setTaxMode('TAXABLE');setPriceInputMode('HT');setRequestId(crypto.randomUUID())}},[lead]);
+ const appliedNeeds=useRef('');
+ useEffect(()=>{if(lead){appliedNeeds.current='';setLines([blank()]);setValidUntil('');setNotes('');setTaxMode('TAXABLE');setPriceInputMode('HT');setRequestId(crypto.randomUUID())}},[lead]);
+ useEffect(()=>{if(!lead?.vehicleNeeds?.length||!models.length||appliedNeeds.current===lead.id)return;const draft=lead.vehicleNeeds.map(need=>{const model=models.find(row=>row.id===need.commercialModelId);return model?{key:crypto.randomUUID(),reference:`model:${model.id}`,quantity:String(need.quantity),unitPrice:String(model.catalogPrice),discount:'0'}:null}).filter(Boolean) as DraftLine[];if(draft.length===lead.vehicleNeeds.length){setLines(draft);appliedNeeds.current=lead.id}},[lead,models]);
  const setLine=(key:string,patch:Partial<DraftLine>)=>setLines(current=>current.map(line=>line.key===key?{...line,...patch}:line));
  const choose=(line:DraftLine,reference:string)=>{const vehicle=vehicles.find(item=>`vehicle:${item.id}`===reference),model=models.find(item=>`model:${item.id}`===reference);setLine(line.key,{reference,quantity:vehicle?'1':line.quantity,unitPrice:String(vehicle?.sellingPriceHT??model?.catalogPrice??'')})};
  const rate=config.data?.defaultVatRate??0,currency=config.data?.currencyCode??'XAF';
  const items:QuotationCreateLine[]=lines.filter(line=>line.reference).map(line=>{const[type,id]=line.reference.split(':');return{...(type==='vehicle'?{vehicleId:id}:{commercialModelId:id}),quantity:Number(line.quantity),unitPrice:Number(line.unitPrice),discount:Number(line.discount||0)}});
- const valid=Boolean(lead?.opportunityId&&config.data&&items.length===lines.length&&items.every(item=>item.quantity>0&&item.unitPrice>=0&&item.discount>=0));
+ const valid=Boolean(lead?.opportunityId&&config.data&&items.length===lines.length&&items.every(item=>Number.isInteger(item.quantity)&&item.quantity>0&&item.unitPrice>=0&&item.discount>=0));
  const total=items.reduce((sum,item)=>{const net=Math.max(0,item.quantity*item.unitPrice-item.discount);return sum+net*(taxMode==='TAXABLE'?1+rate/100:1)},0);
  const submit=async()=>{if(!lead?.opportunityId||!valid)return;try{const quotation=await create.mutateAsync({opportunityId:lead.opportunityId,items,clientRequestId:requestId,validUntil:validUntil||undefined,notes:notes.trim()||undefined,taxMode,priceInputMode,taxRate:rate});toast({type:'success',title:'Devis créé',description:`${quotation.quotationNumber} — ${items.length} véhicule(s).`});onCreated(quotation);onClose()}catch(error){toast({type:'error',title:'Création du devis impossible',description:error instanceof Error?error.message:'Erreur API'})}};
  return <Modal isOpen={Boolean(lead)} onClose={onClose} title="Créer un devis multivéhicule" description={lead?`${lead.company||`${lead.firstName} ${lead.lastName}`} — opportunité ${lead.opportunityId}`:undefined} maxWidth="xl"><div className="space-y-4">

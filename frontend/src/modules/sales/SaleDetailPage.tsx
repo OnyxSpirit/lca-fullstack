@@ -15,7 +15,7 @@ import {
   ArrowRight,
   AlertTriangle,
 } from 'lucide-react';
-import { useDeliveryFinancialAuthorizations, useInvoiceQuery, useRetrySaleArchive, useSaleDetailQuery, useSaleStatusMutation, useUpdateSale, useUpdateSaleWarranty } from '../../api/erpHooks';
+import { useCreateProformaFromSale, useDeliveryFinancialAuthorizations, useInvoiceQuery, useProformaQuery, useRetrySaleArchive, useSaleDetailQuery, useSaleStatusMutation, useUpdateSale, useUpdateSaleWarranty } from '../../api/erpHooks';
 import { saleStatusToDb } from '../../services/mysqlStatusMap';
 import { useUiStore } from '../../stores/uiStore';
 import { PageHeader } from '../../components/common/PageHeader';
@@ -28,15 +28,18 @@ import { openBusinessPdf, openOfficialPdf } from '../../services/businessPdf';
 import { useAuthStore } from '../../stores/authStore';
 import{businessArchiveStatusLabel}from'../../services/businessArchiveStatus';
 import {DeliveryFinancialAuthorizationPanel} from '../deliveries/DeliveryFinancialAuthorizationPanel';
+import {EditSaleVehiclesModal} from './EditSaleVehiclesModal';
 
 export const SaleDetailPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const salesQuery = useSaleDetailQuery(id); const saleStatus = useSaleStatusMutation(); const retrySaleArchive=useRetrySaleArchive(); const updateSale=useUpdateSale(); const updateWarranty=useUpdateSaleWarranty();
+  const salesQuery = useSaleDetailQuery(id); const saleStatus = useSaleStatusMutation(); const retrySaleArchive=useRetrySaleArchive(); const updateSale=useUpdateSale(); const updateWarranty=useUpdateSaleWarranty(); const createProforma=useCreateProformaFromSale();
   const agencyId=useAuthStore(s=>s.currentAgency?.id),can=useAuthStore(s=>s.can),canViewInvoice=can('billing.invoice.view'),canViewPayments=can('billing.payment.view'),canPay=can('billing.payment.collect'),canCreateInvoice=can('billing.invoice.create'),canUpdateSale=can('sales.update'),canCancelSale=can('sales.cancel'),canViewDelivery=can('delivery.view'),canPlanDelivery=can('delivery.prepare'),canConfirm=can('sales.confirm');
   const { addToast } = useUiStore();
+  const[editingVehicles,setEditingVehicles]=React.useState(false);
 
   const sale = salesQuery.data;
+  const sourceProforma=useProformaQuery(sale?.sourceProformaId);
   const invoiceQuery=useInvoiceQuery(sale?.invoiceId,agencyId,canViewInvoice),invoice=invoiceQuery.data,authorizationQuery=useDeliveryFinancialAuthorizations(id,canViewDelivery||can('delivery.financial_override.authorize'));
 
   if (salesQuery.isLoading) return <div className="p-8 text-sm text-slate-500">Chargement du dossier de vente…</div>;
@@ -72,7 +75,7 @@ export const SaleDetailPage: React.FC = () => {
   const financialBlockReason=invoice?`Préparation impossible — solde restant : ${formatCurrency(invoice.remainingAmountTTC)}`:'Une facture émise et intégralement réglée est requise.';
   const netCollected=Number(invoice?.paidAmountTTC??0),financialRegularizationRequired=netCollected>0,refundedAmount=(invoice?.payments??[]).reduce((sum,payment)=>sum+payment.refundedAmount,0),cancellationBlocked=financialRegularizationRequired||['PRET_LIVRAISON','LIVRE'].includes(sale.status);
   const warrantyLabel={UNDETERMINED:'Décision à renseigner',NOT_APPLICABLE:'Garantie non applicable',APPLICABLE:'Garantie applicable'}[sale.warranty.decision];
-  const editWarranty=async()=>{const applicable=await choiceAction('Décision de garantie','Choisissez explicitement si la garantie contractuelle est applicable. Fermer cette fenêtre ne modifie rien.','Garantie applicable','Non applicable');if(applicable===null)return;try{if(!applicable){await updateWarranty.mutateAsync({id:sale.id,decision:'NOT_APPLICABLE'});return}const months=Number(await promptAction('Durée contractuelle en mois',String(sale.warranty.durationMonths??24)));if(!Number.isInteger(months)||months<1||months>240)return;const mileageText=await promptAction('Plafond kilométrique (vide si aucun)',sale.warranty.mileageLimit==null?'':String(sale.warranty.mileageLimit));await updateWarranty.mutateAsync({id:sale.id,decision:'APPLICABLE',durationMonths:months,mileageLimit:mileageText?Number(mileageText):null})}catch(error){addToast({type:'error',title:'Garantie non modifiée',description:error instanceof Error?error.message:'Erreur API'})}};
+  const editWarranty=async(vehicleId?:string)=>{const applicable=await choiceAction('Décision de garantie','Choisissez explicitement si la garantie contractuelle est applicable. Fermer cette fenêtre ne modifie rien.','Garantie applicable','Non applicable');if(applicable===null)return;try{if(!applicable){await updateWarranty.mutateAsync({id:sale.id,vehicleId,decision:'NOT_APPLICABLE'});return}const months=Number(await promptAction('Durée contractuelle en mois',String(sale.warranty.durationMonths??24)));if(!Number.isInteger(months)||months<1||months>240)return;const mileageText=await promptAction('Plafond kilométrique (vide si aucun)',sale.warranty.mileageLimit==null?'':String(sale.warranty.mileageLimit));await updateWarranty.mutateAsync({id:sale.id,vehicleId,decision:'APPLICABLE',durationMonths:months,mileageLimit:mileageText?Number(mileageText):null})}catch(error){addToast({type:'error',title:'Garantie non modifiée',description:error instanceof Error?error.message:'Erreur API'})}};
 
   return (
     <div className="space-y-6">
@@ -87,6 +90,8 @@ export const SaleDetailPage: React.FC = () => {
         badge={<StatusBadge status={sale.status} type="sale" />}
         actions={
           <div className="flex items-center gap-2">
+            {canUpdateSale&&!sale.invoiceId&&['DEVIS','RESERVATION'].includes(sale.status)&&<Button variant="outline" size="sm" onClick={()=>setEditingVehicles(true)}>Ajuster les véhicules</Button>}
+            {can('proformas.create')&&['DEVIS','RESERVATION'].includes(sale.status)&&<Button variant="outline" size="sm" loading={createProforma.isPending} onClick={()=>createProforma.mutateAsync(sale.id).then(proforma=>{addToast({type:'success',title:'Pro forma préparée',description:`Brouillon n° ${proforma.id} créé à partir des véhicules de la vente.`});navigate('/proformas')}).catch(error=>addToast({type:'error',title:'Pro forma impossible',description:error instanceof Error?error.message:'Erreur API'}))}>Créer une pro forma</Button>}
             {canUpdateSale&&['DEVIS','RESERVATION'].includes(sale.status)&&<Button variant="outline" size="sm" onClick={async()=>{const notes=await promptAction('Notes de la vente',sale.notes??'');if(notes!==null)void updateSale.mutateAsync({id:sale.id,notes}).catch(error=>addToast({type:'error',title:'Modification impossible',description:error instanceof Error?error.message:'Erreur API'}))}}>Modifier les notes</Button>}
             <Button
               variant="outline"
@@ -107,6 +112,10 @@ export const SaleDetailPage: React.FC = () => {
         }
       />
       {sale.status==='FINANCEMENT_VALIDE'&&<div className={sale.archiveAvailable?'rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800':'rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900'}>{retrySaleArchive.isPending?'Archivage en cours…':retrySaleArchive.isError?'Archivage en échec — vous pouvez relancer la finalisation.':businessArchiveStatusLabel(sale.archiveStatus)}</div>}
+      {sale.sourceProformaId&&<div className="rounded-lg border bg-slate-50 p-3 text-xs">Pro forma d’origine : <b>{sourceProforma.data?.proforma_number??`n° ${sale.sourceProformaId}`}</b>. Le document émis reste conservé dans son état historique.</div>}
+
+      {(sale.commercialGroups?.length??0)>0&&<Card><CardHeader><CardTitle>Lignes commerciales</CardTitle></CardHeader><div className="overflow-x-auto"><table className="w-full text-left text-xs"><thead><tr className="border-b"><th className="p-2">Modèle et version</th><th className="p-2">Quantité</th><th className="p-2">Prix unitaire HT</th><th className="p-2">Remise</th><th className="p-2">TVA</th><th className="p-2">Total TTC</th></tr></thead><tbody>{sale.commercialGroups?.map((group,index)=><tr key={index} className="border-b"><td className="p-2">{group.description}<div className="font-mono text-[10px] text-slate-500">VIN : {group.vins.join(', ')}</div></td><td className="p-2">{group.quantity}</td><td className="p-2">{formatCurrency(group.unitPrice)}</td><td className="p-2">{formatCurrency(group.discount)}</td><td className="p-2">{group.taxRate} %</td><td className="p-2">{formatCurrency(group.lineTotal)}</td></tr>)}</tbody></table></div></Card>}
+      {(sale.vehicleCount??1)>1&&<Card><CardHeader><CardTitle>Véhicules de la vente</CardTitle><span className="text-xs text-slate-600">{sale.deliveredCount??0}/{sale.vehicleCount} livré(s) · {(sale.deliveredCount??0)>0&&(sale.deliveredCount??0)<(sale.vehicleCount??0)?'Partiellement livrée':sale.status==='LIVRE'?'Entièrement livrée':'En attente de livraison'}</span></CardHeader><div className="overflow-x-auto"><table className="w-full text-left text-xs"><thead><tr className="border-b"><th className="p-2">Véhicule</th><th className="p-2">VIN</th><th className="p-2">Prix TTC</th><th className="p-2">État</th><th className="p-2">Garantie</th></tr></thead><tbody>{sale.vehicleItems?.map(item=><tr key={item.id} className="border-b"><td className="p-2">{item.vehicleLabel}</td><td className="p-2 font-mono">{item.vin}</td><td className="p-2">{formatCurrency(item.lineTotal)}</td><td className="p-2">{item.status==='delivered'?'Livré':item.status==='sold'?'À livrer':'Réservé'}</td><td className="p-2">{item.warrantyDecision==='APPLICABLE'?'Applicable':item.warrantyDecision==='NOT_APPLICABLE'?'Non applicable':'À renseigner'} {canUpdateSale&&item.status!=='delivered'&&<Button size="xs" variant="outline" loading={updateWarranty.isPending} onClick={()=>void editWarranty(item.vehicleId)}>Modifier</Button>}</td></tr>)}</tbody></table></div></Card>}
 
       {canCancelSale&&financialRegularizationRequired&&<Card><div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between"><div className="flex gap-3"><AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-600"/><div><h2 className="font-bold text-amber-900">Régularisation financière requise</h2><p className="mt-1 text-sm text-slate-700">Cette vente a reçu des encaissements et ne peut pas être annulée tant que les sommes encaissées n’ont pas été remboursées.</p><dl className="mt-3 grid gap-x-6 gap-y-2 text-xs sm:grid-cols-2"><div><dt className="text-slate-500">Total facture</dt><dd className="font-semibold">{formatCurrency(invoice?.amountTTC??sale.totalSaleTTC)}</dd></div><div><dt className="text-slate-500">Encaissement net</dt><dd className="font-semibold">{formatCurrency(netCollected)}</dd></div><div><dt className="text-slate-500">Reste dû</dt><dd className="font-semibold">{formatCurrency(invoice?.remainingAmountTTC??sale.remainingBalanceTTC)}</dd></div>{canViewPayments&&<div><dt className="text-slate-500">Déjà remboursé</dt><dd className="font-semibold">{formatCurrency(refundedAmount)}</dd></div>}<div><dt className="text-slate-500">Reste à régulariser</dt><dd className="font-semibold text-amber-800">{formatCurrency(netCollected)}</dd></div></dl><ol className="mt-3 list-decimal space-y-1 pl-4 text-xs text-slate-600"><li>Créer l’avoir nécessaire sur la facture.</li><li>Rembourser les sommes encaissées.</li><li>Revenir sur cette vente et relancer l’annulation.</li></ol></div></div>{canViewInvoice&&invoice&&<Button variant="outline" size="sm" onClick={()=>navigate(`/billing/${invoice.id}`)}>Accéder à la facture</Button>}</div></Card>}
 
@@ -218,7 +227,7 @@ export const SaleDetailPage: React.FC = () => {
 
         {/* Right Column: Financing & Payment Status */}
         <div className="space-y-6">
-          <Card><CardHeader><CardTitle>Garantie contractuelle</CardTitle>{canUpdateSale&&sale.warranty.status!=='ACTIVE'&&!['LIVRE','ANNULE'].includes(sale.status)&&<Button size="xs" variant="outline" loading={updateWarranty.isPending} onClick={()=>void editWarranty()}>Modifier</Button>}</CardHeader><div className="space-y-2 text-xs"><p className="font-bold">{warrantyLabel}</p>{sale.warranty.decision==='APPLICABLE'&&<><p>Constructeur : <b>{sale.warranty.providerName}</b></p><p>Durée : <b>{sale.warranty.durationMonths} mois</b></p><p>Plafond : <b>{sale.warranty.mileageLimit==null?'Sans plafond contractuel':`${sale.warranty.mileageLimit.toLocaleString('fr-FR')} km`}</b></p><p>État : <b>{sale.warranty.status==='ACTIVE'?'Active':'En attente de livraison'}</b></p>{sale.warranty.status==='ACTIVE'&&<p>Validité : <b>{formatDate(sale.warranty.startDate)} au {formatDate(sale.warranty.expiryDate)}</b></p>}</>}</div></Card>
+          {(sale.vehicleCount??1)<=1&&<Card><CardHeader><CardTitle>Garantie contractuelle</CardTitle>{canUpdateSale&&sale.warranty.status!=='ACTIVE'&&!['LIVRE','ANNULE'].includes(sale.status)&&<Button size="xs" variant="outline" loading={updateWarranty.isPending} onClick={()=>void editWarranty(sale.vehicleId)}>Modifier</Button>}</CardHeader><div className="space-y-2 text-xs"><p className="font-bold">{warrantyLabel}</p>{sale.warranty.decision==='APPLICABLE'&&<><p>Constructeur : <b>{sale.warranty.providerName}</b></p><p>Durée : <b>{sale.warranty.durationMonths} mois</b></p><p>Plafond : <b>{sale.warranty.mileageLimit==null?'Sans plafond contractuel':`${sale.warranty.mileageLimit.toLocaleString('fr-FR')} km`}</b></p><p>État : <b>{sale.warranty.status==='ACTIVE'?'Active':'En attente de livraison'}</b></p>{sale.warranty.status==='ACTIVE'&&<p>Validité : <b>{formatDate(sale.warranty.startDate)} au {formatDate(sale.warranty.expiryDate)}</b></p>}</>}</div></Card>}
           <Card>
             <CardHeader>
               <CardTitle>Financement & Encaissements</CardTitle>
@@ -283,6 +292,7 @@ export const SaleDetailPage: React.FC = () => {
           </Card>
         </div>
       </div>
+      <EditSaleVehiclesModal sale={sale} isOpen={editingVehicles} onClose={()=>setEditingVehicles(false)}/>
     </div>
   );
 };

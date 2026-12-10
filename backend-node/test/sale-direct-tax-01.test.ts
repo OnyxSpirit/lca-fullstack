@@ -51,7 +51,11 @@ test('INVOICE-VEH-05/06/07/08 la facture relit le snapshot fiscal de la vente',(
   assert.match(billing,/taxMode=sales\[0\]\.tax_mode;priceInputMode=sales\[0\]\.price_input_mode;taxRate=Number\(sales\[0\]\.tax_rate_snapshot\)/);
 });
 
-test('INVOICE-VEH-01/09 impose quantity 1 seulement aux factures liées à une vente',()=>{
-  assert.match(billing,/if\(items\.length!==1\|\|items\[0\]\?\.quantity!==1\)throw new HttpError\(409/);
-  assert.doesNotMatch(billing,/function lines[\s\S]*quantity:1/);
+test('INVOICE-VEH-01/09 impose un VIN par ligne physique et une facture principale par vente',()=>{
+  assert.match(billing,/saleItems\.some\(row=>Number\(row\.quantity\)!==1\)/);
+  assert.match(billing,/items=linesFromSaleSnapshots\(saleItems,taxMode,priceInputMode\)/);
+  assert.match(billing,/vehicleId:String\(row\.vehicle_id\),partId:null/);
+  assert.match(billing,/\['subtotal','discount','tax','total'\]\.some\(key=>Math\.round\(Number\(sales\[0\]!\[key==='discount'\?'discount_total':key==='tax'\?'tax_total':key\]\)\*100\)!==Math\.round\(Number\(sum\[key as keyof typeof sum\]\)\*100\)\)/);
+  assert.match(billing,/SELECT id FROM invoices WHERE sale_id=\? AND status<>'cancelled' FOR UPDATE/);
+  assert.match(billing.slice(billing.indexOf('function lines'),billing.indexOf('const totals=')),/quantity:x\.quantity/);
 });

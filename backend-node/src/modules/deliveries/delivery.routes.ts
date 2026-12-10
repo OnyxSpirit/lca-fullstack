@@ -248,8 +248,22 @@ deliveryRouter.get(
 );
 deliveryRouter.get('/deliveries/candidates',requirePermission('delivery.schedule'),asyncHandler(async(request,response)=>{
   const scoped=scope(request,'delivery.schedule','s');
-  const rows=await query<RowDataPacket[]>(`SELECT s.id sale_id,s.sale_number,s.customer_id,s.salesperson_id,s.agency_id,s.status,s.total,i.balance_due,COALESCE(c.company_name,CONCAT_WS(' ',c.first_name,c.last_name)) customer_name,si.vehicle_id,CONCAT_WS(' ',COALESCE(b.name,v.identity_brand),COALESCE(m.name,v.identity_model),COALESCE(ve.name,v.identity_version)) vehicle_label,CONCAT_WS(' ',u.first_name,u.last_name) salesperson_name FROM sales s JOIN customers c ON c.id=s.customer_id JOIN sale_items si ON si.sale_id=s.id AND si.vehicle_id IS NOT NULL JOIN vehicles v ON v.id=si.vehicle_id LEFT JOIN versions ve ON ve.id=v.version_id LEFT JOIN models m ON m.id=ve.model_id LEFT JOIN brands b ON b.id=m.brand_id LEFT JOIN users u ON u.id=s.salesperson_id JOIN invoices i ON i.id=(SELECT i2.id FROM invoices i2 WHERE i2.sale_id=s.id AND i2.status<>'cancelled' ORDER BY i2.id DESC LIMIT 1) WHERE ${scoped.sql} AND s.status='ready_for_delivery' AND i.status<>'draft' AND (i.balance_due<=0.001 OR EXISTS(SELECT 1 FROM delivery_financial_authorizations fa WHERE fa.sale_id=s.id AND fa.invoice_id=i.id AND fa.status='AUTHORIZED' AND i.balance_due<=fa.balance_due_snapshot+0.001)) AND NOT EXISTS(SELECT 1 FROM deliveries d WHERE d.sale_id=s.id AND d.status<>'cancelled') ORDER BY s.updated_at,s.id`,scoped.params);
+  const rows=await query<RowDataPacket[]>(`SELECT s.id sale_id,s.sale_number,s.customer_id,s.salesperson_id,s.agency_id,s.status,s.total,i.balance_due,COALESCE(c.company_name,CONCAT_WS(' ',c.first_name,c.last_name)) customer_name,si.vehicle_id,v.vin,CONCAT_WS(' ',COALESCE(b.name,v.identity_brand),COALESCE(m.name,v.identity_model),COALESCE(ve.name,v.identity_version)) vehicle_label,CONCAT_WS(' ',u.first_name,u.last_name) salesperson_name FROM sales s JOIN customers c ON c.id=s.customer_id JOIN sale_items si ON si.sale_id=s.id AND si.vehicle_id IS NOT NULL JOIN vehicles v ON v.id=si.vehicle_id LEFT JOIN versions ve ON ve.id=v.version_id LEFT JOIN models m ON m.id=ve.model_id LEFT JOIN brands b ON b.id=m.brand_id LEFT JOIN users u ON u.id=s.salesperson_id JOIN invoices i ON i.id=(SELECT i2.id FROM invoices i2 WHERE i2.sale_id=s.id AND i2.invoice_type='vehicle' AND i2.status<>'cancelled' ORDER BY i2.id DESC LIMIT 1) WHERE ${scoped.sql} AND s.status='ready_for_delivery' AND i.status<>'draft' AND (i.balance_due<=0.001 OR EXISTS(SELECT 1 FROM delivery_financial_authorizations fa WHERE fa.sale_id=s.id AND fa.invoice_id=i.id AND fa.status='AUTHORIZED' AND i.balance_due<=fa.balance_due_snapshot+0.001)) AND NOT EXISTS(SELECT 1 FROM deliveries d WHERE d.sale_id=s.id AND d.vehicle_id=si.vehicle_id AND d.status<>'cancelled') ORDER BY s.updated_at,s.id,si.id`,scoped.params);
   response.json(await Promise.all(rows.map(async row=>({...row,financially_cleared:Number(row.balance_due)<=.001,balance_due:await canViewFinancials(request,row.agency_id)?row.balance_due:null}))));
+}));
+
+deliveryRouter.get('/deliveries/sale/:saleId/vehicles',requirePermission('delivery.schedule'),asyncHandler(async(request,response)=>{
+  const saleId=idOf(request.params.saleId),scoped=scope(request,'delivery.schedule','s');
+  const[sale]=await query<RowDataPacket[]>(`SELECT s.id FROM sales s WHERE s.id=? AND ${scoped.sql}`,[saleId,...scoped.params]);
+  if(!sale)throw new HttpError(404,'Vente introuvable dans votre périmètre');
+  const rows=await query<RowDataPacket[]>(`SELECT s.id sale_id,s.sale_number,si.vehicle_id,v.vin,v.status vehicle_status,CONCAT_WS(' ',COALESCE(b.name,v.identity_brand),COALESCE(m.name,v.identity_model),COALESCE(ve.name,v.identity_version)) vehicle_label,d.id delivery_id,d.status delivery_status FROM sales s JOIN sale_items si ON si.sale_id=s.id AND si.vehicle_id IS NOT NULL JOIN vehicles v ON v.id=si.vehicle_id LEFT JOIN versions ve ON ve.id=v.version_id LEFT JOIN models m ON m.id=ve.model_id LEFT JOIN brands b ON b.id=m.brand_id LEFT JOIN deliveries d ON d.id=(SELECT d2.id FROM deliveries d2 WHERE d2.sale_id=s.id AND d2.vehicle_id=si.vehicle_id AND d2.status<>'cancelled' ORDER BY d2.id DESC LIMIT 1) WHERE s.id=? ORDER BY si.id`,[saleId]);
+  response.json(rows);
+}));
+
+deliveryRouter.get('/deliveries/group-ready',requirePermission('delivery.signature.capture'),requirePermission('delivery.complete'),asyncHandler(async(request,response)=>{
+  const scoped=scope(request,'delivery.complete','d');
+  const rows=await query<RowDataPacket[]>(`SELECT d.id,d.delivery_number,d.sale_id,s.sale_number,d.vehicle_id,v.vin,v.mileage,CONCAT_WS(' ',COALESCE(b.name,v.identity_brand),COALESCE(m.name,v.identity_model),COALESCE(ve.name,v.identity_version)) vehicle_label FROM deliveries d JOIN sales s ON s.id=d.sale_id JOIN vehicles v ON v.id=d.vehicle_id LEFT JOIN versions ve ON ve.id=v.version_id LEFT JOIN models m ON m.id=ve.model_id LEFT JOIN brands b ON b.id=m.brand_id WHERE d.status='ready' AND s.status='ready_for_delivery' AND ${scoped.sql} ORDER BY d.sale_id,d.id`,scoped.params);
+  response.json(rows);
 }));
 
 deliveryRouter.get('/deliveries/candidates/:saleId/specialists',requirePermission('delivery.schedule'),asyncHandler(async(request,response)=>{
@@ -348,13 +362,14 @@ deliveryRouter.post(
     if (!request.body.deliverySpecialistId)
       throw new HttpError(400, "Le Responsable livraison est obligatoire");
     const saleId = idOf(String(request.body.saleId)),
+      requestedVehicleId = request.body.vehicleId==null?null:idOf(String(request.body.vehicleId)),
       scheduledAt = mysqlDateTime(request.body.scheduledAt, "Date de livraison"),
       location = text(request.body.deliveryLocation, "Lieu", 255),
       notes = text(request.body.customerNotes, "Notes", 5000),
       specialist = idOf(String(request.body.deliverySpecialistId));
     const [sale] = await query<RowDataPacket[]>(
-      "SELECT s.customer_id,s.agency_id,s.status,s.balance_due,si.vehicle_id FROM sales s JOIN sale_items si ON si.sale_id=s.id AND si.vehicle_id IS NOT NULL WHERE s.id=?",
-      [saleId],
+      "SELECT s.customer_id,s.agency_id,s.status,s.balance_due,si.vehicle_id FROM sales s JOIN sale_items si ON si.sale_id=s.id AND si.vehicle_id IS NOT NULL WHERE s.id=? AND (? IS NULL OR si.vehicle_id=?)",
+      [saleId,requestedVehicleId,requestedVehicleId],
     );
     if (!sale) throw new HttpError(404, "Vente ou véhicule introuvable");
     const agencyId = agency(request,'delivery.schedule', sale.agency_id);
@@ -369,7 +384,7 @@ deliveryRouter.post(
     if (!u) throw new HttpError(400, "Responsable livraison invalide pour cette agence");
     const deliveryNumber = `LIV-${new Date().toISOString().slice(0, 10).replaceAll("-", "")}-${Date.now().toString().slice(-6)}`;
     const id = await withCurrentAgencyBusinessAuthorization(request,'delivery.schedule',async (connection) => {
-      const[lockedSales]=await connection.execute<RowDataPacket[]>(`SELECT s.customer_id,s.agency_id,s.status,si.vehicle_id FROM sales s JOIN sale_items si ON si.sale_id=s.id AND si.vehicle_id IS NOT NULL WHERE s.id=? FOR UPDATE`,[saleId]),lockedSale=lockedSales[0];
+      const[lockedSales]=await connection.execute<RowDataPacket[]>(`SELECT s.customer_id,s.agency_id,s.status,si.vehicle_id FROM sales s JOIN sale_items si ON si.sale_id=s.id AND si.vehicle_id IS NOT NULL WHERE s.id=? AND (? IS NULL OR si.vehicle_id=?) FOR UPDATE`,[saleId,requestedVehicleId,requestedVehicleId]),lockedSale=lockedSales[0];if(!requestedVehicleId&&lockedSales.length!==1)throw new HttpError(400,'Sélectionnez le VIN à livrer');
       if(!lockedSale)throw new HttpError(404,'Vente ou véhicule introuvable');
       if(String(lockedSale.agency_id)!==agencyId)throw new HttpError(403,'Vente rattachée à une autre agence');
       if(lockedSale.status!=='ready_for_delivery')throw new HttpError(409,'La vente doit être prête à livrer');
@@ -377,8 +392,8 @@ deliveryRouter.post(
       const[lockedUsers]=await connection.execute<RowDataPacket[]>(`SELECT u.id FROM users u JOIN user_agencies ua ON ua.user_id=u.id AND ua.agency_id=? AND ua.status='ACTIVE' JOIN user_agency_roles uar ON uar.user_agency_id=ua.id JOIN roles r ON r.id=uar.role_id AND r.is_active=TRUE AND r.is_system=FALSE JOIN role_permissions rp ON rp.role_id=r.id AND rp.scope IN('OWN','AGENCY') JOIN permissions p ON p.id=rp.permission_id AND p.code='delivery.prepare' AND p.is_active=TRUE WHERE u.id=? AND u.is_active=TRUE AND ${operationalCandidateSql('u')} FOR UPDATE`,[agencyId,specialist]);
       if(!lockedUsers[0])throw new HttpError(400,'Responsable livraison invalide pour cette agence');
       const [existing] = await connection.execute<RowDataPacket[]>(
-        `SELECT id FROM deliveries WHERE sale_id=? AND status<>'cancelled' FOR UPDATE`,
-        [saleId],
+        `SELECT id FROM deliveries WHERE sale_id=? AND vehicle_id=? AND status<>'cancelled' FOR UPDATE`,
+        [saleId,lockedSale.vehicle_id],
       );
       if (existing[0])
         throw new HttpError(
@@ -700,7 +715,7 @@ deliveryRouter.post(
       const hash=deliverySignatureHash({deliveryId:id,saleId:String(delivery.sale_id),vehicleId:String(delivery.vehicle_id),signer,mileage,signedAt:signedAt.toISOString(),signature:signature??''});
       await connection.execute('INSERT INTO delivery_signatures(delivery_id,signer_name,signed_by,user_signature_version_id,service_stamp_version_id,signature_data,consent_text,document_hash,signed_at,ip_address) VALUES(?,?,?,?,?,?,?,?,?,?)',[id,signer,request.user!.sub,userSignatureVersionId,serviceStampVersionId,signature,consent,hash,signedAtSql,request.ip??null]);
       await connection.execute("UPDATE deliveries SET status='delivered',delivered_at=?,mileage_at_delivery=? WHERE id=?",[signedAtSql,mileage,id]);
-      await connection.execute("UPDATE sales SET status='delivered',sold_at=COALESCE(sold_at,?) WHERE id=?",[signedAtSql,delivery.sale_id]);
+      await connection.execute("UPDATE sales SET status=CASE WHEN NOT EXISTS(SELECT 1 FROM sale_items si JOIN vehicles v ON v.id=si.vehicle_id WHERE si.sale_id=? AND si.vehicle_id IS NOT NULL AND v.id<>? AND v.status<>'delivered') THEN 'delivered' ELSE status END,sold_at=COALESCE(sold_at,?) WHERE id=?",[delivery.sale_id,delivery.vehicle_id,signedAtSql,delivery.sale_id]);
       await freezeVehicleTechnicalSnapshot(connection,String(delivery.vehicle_id));
       await connection.execute("UPDATE vehicles SET status='delivered',mileage=? WHERE id=?",[mileage,delivery.vehicle_id]);
       await connection.execute("INSERT INTO vehicle_status_history(vehicle_id,old_status,new_status,changed_by,reason) VALUES(?,?,'delivered',?,'Livraison client signée')",[delivery.vehicle_id,vehicle.status,request.user!.sub]);

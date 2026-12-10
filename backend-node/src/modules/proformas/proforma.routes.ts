@@ -21,7 +21,7 @@ const scope=(request:Request,permission:string,alias='p')=>{const grant=request.
 const base=`SELECT p.*,COALESCE(c.company_name,CONCAT_WS(' ',c.first_name,c.last_name)) customer_name,c.customer_code,c.customer_type,c.phone customer_phone,c.email customer_email,c.address customer_address,CONCAT_WS(' ',u.first_name,u.last_name) responsible_name FROM proformas p JOIN customers c ON c.id=p.customer_id LEFT JOIN users u ON u.id=p.responsible_user_id`;
 
 // Keep the sortable list projection bounded. Financial/identity snapshots are loaded by the detail and PDF paths.
-const listProjection=`SELECT p.id,p.proforma_number,p.customer_id,p.source_quotation_id,p.agency_id,p.responsible_user_id,
+const listProjection=`SELECT p.id,p.proforma_number,p.customer_id,p.source_quotation_id,p.source_sale_id,p.agency_id,p.responsible_user_id,
  p.status,p.valid_until,p.subtotal,p.discount_total,p.tax_total,p.total,p.currency_code,p.created_at,p.cancellation_reason,
  COALESCE(c.company_name,CONCAT_WS(' ',c.first_name,c.last_name)) customer_name
  FROM proformas p JOIN customers c ON c.id=p.customer_id`;
@@ -53,8 +53,10 @@ async function insertItems(connection:PoolConnection,proformaId:string,rawItems:
   const calculated=[];
   for(const sourceItem of rawItems){
     const item={...sourceItem};
+    if(!Number.isInteger(Number(item.quantity??1))||Number(item.quantity??1)<=0)throw new HttpError(400,'La quantité automobile doit être un entier strictement positif');
     const vehicleId=item.vehicleId?id(item.vehicleId,'Véhicule'):null,modelId=item.commercialModelId?id(item.commercialModelId,'Modèle'):null;
     if(Boolean(vehicleId)===Boolean(modelId))throw new HttpError(400,'Chaque ligne doit référencer un véhicule ou un modèle commercial');
+    if(vehicleId&&Number(item.quantity??1)!==1)throw new HttpError(400,'Un VIN physique ne peut représenter qu’un véhicule');
     let snapshot:any=null,images:any=[],availability:any=null,description=String(item.description??'Véhicule');
     if(vehicleId){
       const resolved=await resolveVehicleCommercialSnapshot(connection,vehicleId);
@@ -80,6 +82,26 @@ async function insertItems(connection:PoolConnection,proformaId:string,rawItems:
 }
 
 proformaRouter.get('/proformas/config',requireAgencyBusinessPermission('proformas.create'),asyncHandler(async(request,response)=>{const config=await getEffectiveBusinessSettings(request.agencyRbac!.activeAgencyId!);response.json({defaultVatRate:config.vatRate,currencyCode:config.currencyCode,defaultTaxMode:'TAXABLE',defaultPriceInputMode:'HT'})}));
+
+proformaRouter.post('/proformas/from-sale/:saleId',requireAgencyBusinessPermission('proformas.create'),asyncHandler(async(request,response)=>{
+ const saleId=id(request.params.saleId,'Vente');
+ const proformaId=await withCurrentAgencyBusinessAuthorization(request,'proformas.create',async(connection,context,level)=>{
+  const[sales]=await connection.execute<RowDataPacket[]>('SELECT * FROM sales WHERE id=? FOR UPDATE',[saleId]),sale=sales[0];
+  if(!sale||String(sale.agency_id)!==context.activeAgencyId||level==='OWN'&&String(sale.salesperson_id)!==context.userId)throw new HttpError(404,'Vente introuvable');
+  if(!['draft','reserved'].includes(String(sale.status)))throw new HttpError(409,'La pro forma doit être préparée avant confirmation de la vente');
+  const[existing]=await connection.execute<RowDataPacket[]>('SELECT id FROM proformas WHERE source_sale_id=? FOR UPDATE',[saleId]);if(existing[0])return String(existing[0].id);
+  const[items]=await connection.execute<RowDataPacket[]>('SELECT vehicle_id,unit_price,discount,tax_rate,line_total,commercial_group_ref,commercial_unit_price FROM sale_items WHERE sale_id=? AND vehicle_id IS NOT NULL ORDER BY id FOR UPDATE',[saleId]);if(!items.length)throw new HttpError(409,'La vente ne contient aucun véhicule');
+  const[created]=await connection.execute<ResultSetHeader>(`INSERT INTO proformas(source_sale_id,customer_id,opportunity_id,agency_id,responsible_user_id,created_by,status,tax_mode,price_input_mode,tax_rate_snapshot,currency_code,notes) VALUES(?,?,?,?,?,?,'draft',?,?,?,?,?)`,[saleId,sale.customer_id,sale.opportunity_id,sale.agency_id,sale.salesperson_id,context.userId,sale.tax_mode,sale.price_input_mode,sale.tax_rate_snapshot,sale.currency_code,sale.notes]);
+  const factor=sale.tax_mode==='TAXABLE'&&sale.price_input_mode==='TTC'?1+Number(sale.tax_rate_snapshot)/100:1;
+  await insertItems(connection,String(created.insertId),items.map(item=>({vehicleId:String(item.vehicle_id),quantity:1,unitPrice:Number(item.unit_price)*factor,discount:Number(item.discount)*factor})),{taxMode:sale.tax_mode,priceInputMode:sale.price_input_mode,taxRate:Number(sale.tax_rate_snapshot)},request);
+  const[createdItems]=await connection.execute<RowDataPacket[]>('SELECT id FROM proforma_items WHERE proforma_id=? ORDER BY id FOR UPDATE',[created.insertId]);
+  if(createdItems.length!==items.length)throw new HttpError(409,'Lignes de pro forma incomplètes');
+  for(let index=0;index<items.length;index++){const item=items[index]!;await connection.execute('UPDATE proforma_items SET unit_price=?,discount=?,tax_rate=?,line_total=?,commercial_group_ref=?,commercial_unit_price=? WHERE id=?',[item.unit_price,item.discount,item.tax_rate,item.line_total,item.commercial_group_ref,item.commercial_unit_price,createdItems[index]!.id]);}
+  await connection.execute('UPDATE proformas SET subtotal=?,discount_total=?,tax_total=?,total=? WHERE id=?',[sale.subtotal,sale.discount_total,sale.tax_total,sale.total,created.insertId]);
+  return String(created.insertId);
+ });
+ const saved=await one(proformaId,request,'proformas.create');emitToAgency(String(saved.agency_id),'proformas:changed',{});response.status(201).json(saved);
+}));
 
 proformaRouter.get('/proformas',requireAgencyBusinessPermission('proformas.view'),asyncHandler(async(request,response)=>{
  const s=scope(request,'proformas.view');

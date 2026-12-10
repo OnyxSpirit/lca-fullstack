@@ -88,6 +88,7 @@ export interface Lead {
   source: 'Web' | 'Passage Showroom' | 'Téléphone' | 'Parrainage' | 'Campagne Marketing' | 'LeBonCoin';
   stage: LeadStage;
   targetVehicle: string;
+  vehicleNeeds?: Array<{commercialModelId:string;quantity:number}>;
   targetBudget: number;
   assignedToId: string;
   assignedToName: string;
@@ -261,10 +262,15 @@ export type SaleStatus =
 export interface Sale {
   id: string;
   saleNumber: string;
+  sourceProformaId?:string;
   customerId: string;
   customerName: string;
   vehicleId: string;
   vehicleLabel: string;
+  commercialGroups?:Array<{description:string;quantity:number;unitPrice:number;discount:number;taxRate:number;lineTotal:number;vins:string[]}>;
+  vehicleItems?:Array<{id:string;vehicleId:string;vehicleLabel:string;vin:string;stockNumber:string;status:string;unitPrice:number;discount:number;lineTotal:number;warrantyDecision:string}>;
+  vehicleCount?:number;
+  deliveredCount?:number;
   salesRepId: string;
   salesRepName: string;
   agencyId: string;

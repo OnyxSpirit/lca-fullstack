@@ -36,8 +36,8 @@ test('COM-SALE-BUDGET le montant du wizard dépend du véhicule, du devis et de 
   assert.doesNotMatch(source,/lead\.budget|prospect.*budget/i);
   assert.match(source,/vehicle\?\.sellingPriceHT/);
   assert.match(source,/initialDiscount/);
-  assert.match(source,/quotationId:initialQuotationId/);
-  assert.match(source,/opportunityId:initialOpportunityId/);
+  assert.match(source,/quotationId:sourceProformaId\?undefined:\(sourceQuotation\?\.id\?\?initialQuotationId\)/);
+  assert.match(source,/sourceProformaId\?\(sourceProforma\.data\?\.opportunity_id\?\?undefined\):initialOpportunityId/);
   assert.match(source,/depositAmount:0/);
 });
 

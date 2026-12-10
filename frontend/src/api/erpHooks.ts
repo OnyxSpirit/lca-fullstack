@@ -184,6 +184,7 @@ const mapLead = (r: any): Lead => ({
     opportunityStageFromDb[r.stage as keyof typeof opportunityStageFromDb] ??
     "NOUVEAU",
   targetVehicle: r.title ?? "",
+  vehicleNeeds: Array.isArray(r.vehicleNeeds)?r.vehicleNeeds.map((item:any)=>({commercialModelId:s(item.commercialModelId),quantity:n(item.quantity)})):[],
   targetBudget: n(r.expectedValue),
   assignedToId: s(r.assignedUserId),
   assignedToName: r.assignedUserName?.trim() || "À affecter",
@@ -216,10 +217,15 @@ const mapLead = (r: any): Lead => ({
 const mapSale = (r: any): Sale => ({
   id: s(r.id),
   saleNumber: r.sale_number,
+  sourceProformaId:r.source_proforma_id==null?undefined:s(r.source_proforma_id),
   customerId: s(r.customer_id),
   customerName: r.customer_name ?? "",
   vehicleId: s(r.vehicle_id),
   vehicleLabel: r.vehicle_label ?? "",
+  commercialGroups: Array.isArray(r.commercial_groups)?r.commercial_groups.map((group:any)=>({description:String(group.description),quantity:n(group.quantity),unitPrice:n(group.unit_price),discount:n(group.discount),taxRate:n(group.tax_rate),lineTotal:n(group.line_total),vins:Array.isArray(group.vins)?group.vins.map(String):[]})):undefined,
+  vehicleItems: Array.isArray(r.items)?r.items.map((item:any)=>({id:s(item.id),vehicleId:s(item.vehicle_id),vehicleLabel:String(item.vehicle_label??''),vin:String(item.vin??''),stockNumber:String(item.stock_number??''),status:String(item.vehicle_status??''),unitPrice:n(item.unit_price),discount:n(item.discount),lineTotal:n(item.line_total),warrantyDecision:String(item.warranty_decision??'UNDETERMINED')})):undefined,
+  vehicleCount: r.vehicle_count==null?undefined:n(r.vehicle_count),
+  deliveredCount: r.delivered_count==null?undefined:n(r.delivered_count),
   salesRepId: s(r.salesperson_id),
   salesRepName: r.salesperson_name ?? "",
   agencyId: s(r.agency_id),
@@ -538,13 +544,14 @@ export const useVehicleOrderActions=()=>{const qc=useQueryClient(),done=async()=
 export type QuotationCreateLine={vehicleId?:string;commercialModelId?:string;quantity:number;unitPrice:number;discount:number;description?:string};
 export const useCreateQuotation=()=>{const qc=useQueryClient();return useMutation({mutationFn:(body:{opportunityId?:string;customerId?:string;items:QuotationCreateLine[];clientRequestId:string;validUntil?:string;notes?:string;taxMode:'TAXABLE'|'TAX_EXEMPT';priceInputMode:'HT'|'TTC';taxRate:number})=>apiRequest<Quotation>('/quotations',{method:'POST',body:JSON.stringify(body)}),onSuccess:quote=>{void qc.invalidateQueries({queryKey:erpKeys.quotations});void qc.invalidateQueries({queryKey:erpKeys.leads});if(quote.opportunityId)void qc.invalidateQueries({queryKey:[...erpKeys.leads,quote.opportunityId,'activities']});void qc.invalidateQueries({queryKey:erpKeys.customers})}})};
 export interface ProformaItem{id:string;vehicleId:string|null;commercialModelId:string|null;description:string;quantity:number;unit_price:number;discount:number;tax_rate:number;line_total:number;availability_snapshot?:string|null;selected_images_snapshot?:string|null;selectedImageIds:string[]}
-export interface Proforma{id:string;proforma_number?:string|null;customer_id:string;customer_name:string;source_quotation_id?:string|null;status:'draft'|'issued'|'expired'|'cancelled';valid_until?:string|null;subtotal:number;discount_total:number;tax_total:number;total:number;currency_code:string;created_at:string;cancellation_reason?:string|null;items?:ProformaItem[]}
+export interface Proforma{id:string;proforma_number?:string|null;customer_id:string;customer_name:string;source_quotation_id?:string|null;opportunity_id?:string|null;source_sale_id?:string|null;status:'draft'|'issued'|'expired'|'cancelled';valid_until?:string|null;subtotal:number;discount_total:number;tax_total:number;total:number;currency_code:string;created_at:string;cancellation_reason?:string|null;items?:ProformaItem[]}
 export const useProformasQuery=(filters:{search?:string;status?:string;customerId?:string;sortBy?:string;sortOrder?:'asc'|'desc';page:number;pageSize:number},requestEnabled=true)=>{
  const params=pageParams({...filters,status:filters.status==='all'?undefined:filters.status}).toString();
  return useQuery({queryKey:['proformas',params],queryFn:({signal})=>apiRequest<PagedResult<Proforma>>(`/proformas?${params}`,{signal}),enabled:enabled()&&requestEnabled});
 };
 export const useProformaQuery=(id?:string)=>useQuery({queryKey:['proformas',id],queryFn:()=>apiRequest<Proforma>(`/proformas/${id}`),enabled:enabled()&&Boolean(id)});
 export const useCreateProforma=()=>{const qc=useQueryClient();return useMutation({mutationFn:(body:Record<string,unknown>)=>apiRequest<Proforma>('/proformas',{method:'POST',body:JSON.stringify(body)}),onSuccess:()=>void qc.invalidateQueries({queryKey:['proformas']})})};
+export const useCreateProformaFromSale=()=>{const qc=useQueryClient();return useMutation({mutationFn:(saleId:string)=>apiRequest<Proforma>(`/proformas/from-sale/${saleId}`,{method:'POST'}),onSuccess:()=>void qc.invalidateQueries({queryKey:['proformas']})})};
 export const useUpdateProforma=()=>{const qc=useQueryClient();return useMutation({mutationFn:({id,...body}:{id:string}&Record<string,unknown>)=>apiRequest<Proforma>(`/proformas/${id}`,{method:'PATCH',body:JSON.stringify(body)}),onSuccess:data=>{void qc.invalidateQueries({queryKey:['proformas']});void qc.invalidateQueries({queryKey:['proformas',data.id]})}})};
 export const useIssueProforma=()=>{const qc=useQueryClient();return useMutation({mutationFn:(id:string)=>apiRequest<Proforma>(`/proformas/${id}/issue`,{method:'POST'}),onSuccess:data=>{qc.setQueryData(['proformas',data.id],data);void qc.invalidateQueries({queryKey:['documents']})},onSettled:()=>qc.invalidateQueries({queryKey:['proformas']})})};
 export const useCancelProforma=()=>{const qc=useQueryClient();return useMutation({mutationFn:({id,reason}:{id:string;reason:string})=>apiRequest<Proforma>(`/proformas/${id}/cancel`,{method:'POST',body:JSON.stringify({reason})}),onSuccess:data=>{void qc.invalidateQueries({queryKey:['proformas']});void qc.invalidateQueries({queryKey:['proformas',data.id]})}})};
@@ -817,17 +824,21 @@ export const useCreateLead = () =>
   mutation<any>(() => "/leads", "POST", erpKeys.leads);
 export interface WarrantySelectionPayload{decision:'UNDETERMINED'|'APPLICABLE'|'NOT_APPLICABLE';durationMonths?:number;mileageLimit?:number|null}
 export interface WarrantyProposal{applicable:boolean;explicitlyNotApplicable?:boolean;providerId:string|null;providerCode:string|null;providerName:string|null;durationMonths:number|null;mileageLimit:number|null}
-export interface CreateSalePayload { customerId:string;vehicleId:string;agencyId:string;salespersonId?:string;discount:number;depositAmount:number;taxMode:'TAXABLE'|'TAX_EXEMPT';priceInputMode:'HT'|'TTC';notes:string;idempotencyKey:string;opportunityId?:string;quotationId?:string;warranty:WarrantySelectionPayload }
+export type CreateSalePayload = { customerId:string;agencyId:string;salespersonId?:string;depositAmount:number;taxMode:'TAXABLE'|'TAX_EXEMPT';priceInputMode:'HT'|'TTC';notes:string;idempotencyKey:string;opportunityId?:string;quotationId?:string } & (
+  {vehicleId:string;discount:number;warranty:WarrantySelectionPayload;items?:never} |
+  {items:Array<{vehicleId:string;discount:number;warranty:WarrantySelectionPayload}>;vehicleId?:never;discount?:never;warranty?:never;sourceProformaId?:string}
+);
 export const useCreateSale = () => { const qc=useQueryClient();return useMutation({mutationFn:(body:CreateSalePayload)=>apiRequest('/sales',{method:'POST',body:JSON.stringify(body)}),onSuccess:()=>{void qc.invalidateQueries({queryKey:erpKeys.sales});void qc.invalidateQueries({queryKey:erpKeys.vehicles});void qc.invalidateQueries({queryKey:erpKeys.customers});void qc.invalidateQueries({queryKey:erpKeys.leads});void qc.invalidateQueries({queryKey:erpKeys.quotations})}}); };
+export const useUpdateSaleItems=()=>{const qc=useQueryClient();return useMutation({mutationFn:({id,items}:{id:string;items:Array<{vehicleId:string;discount:number;warranty?:WarrantySelectionPayload}>})=>apiRequest(`/sales/${id}`,{method:'PATCH',body:JSON.stringify({items})}),onSuccess:(_,input)=>{void qc.invalidateQueries({queryKey:erpKeys.sales});void qc.invalidateQueries({queryKey:[...erpKeys.sales,input.id]});void qc.invalidateQueries({queryKey:erpKeys.vehicles})}})};
 export const useSaleSalespersonCandidatesQuery=(agencyId:string,requestEnabled:boolean)=>useQuery({queryKey:['sales','salesperson-candidates',agencyId],queryFn:()=>apiRequest<Array<{id:string;name:string}>>('/sales/salesperson-candidates'),enabled:enabled()&&requestEnabled&&Boolean(agencyId)});
 export const useSaleDirectTaxConfigQuery=(agencyId?:string)=>useQuery({queryKey:['sales','direct-tax-config',agencyId],queryFn:()=>apiRequest<{defaultVatRate:number;currencyCode:string;defaultTaxMode:'TAXABLE';defaultPriceInputMode:'HT'}>(`/sales/config/direct-tax?agencyId=${encodeURIComponent(agencyId!)}`),enabled:enabled()&&Boolean(agencyId),staleTime:300_000});
 export const useLeadSaleVehiclesQuery=(leadId?:string,agencyId?:string)=>
   useQuery({queryKey:[...erpKeys.leads,'sale-vehicles',leadId,agencyId],
-    queryFn:()=>apiRequest<{vehicleIds:string[]}>(`/leads/${leadId}/sale-vehicles`),
+    queryFn:()=>apiRequest<{vehicleIds:string[];vehicleNeeds:Array<{commercialModelId:string;quantity:number}>}>(`/leads/${leadId}/sale-vehicles`),
     enabled:enabled()&&Boolean(leadId&&agencyId)});
 export const useVehicleWarrantyProposalQuery=(vehicleId?:string)=>useQuery({queryKey:['vehicle-warranty-proposal',vehicleId],queryFn:()=>apiRequest<WarrantyProposal>(`/vehicles/${vehicleId}/warranty-proposal`),enabled:enabled()&&Boolean(vehicleId)});
 export const useSaleVehiclePricingGuardQuery=(vehicleId?:string)=>useQuery({queryKey:['sales','vehicle-pricing-guard',vehicleId],queryFn:()=>apiRequest<{salePrice:number;maxDiscount:number}>(`/sales/vehicles/${vehicleId}/pricing-guard`),enabled:enabled()&&Boolean(vehicleId)});
-export const useUpdateSaleWarranty=()=>{const qc=useQueryClient();return useMutation({mutationFn:({id,...body}:{id:string}&WarrantySelectionPayload)=>apiRequest(`/sales/${id}/warranty`,{method:'PATCH',body:JSON.stringify(body)}),onSuccess:(_,input)=>{void qc.invalidateQueries({queryKey:erpKeys.sales});void qc.invalidateQueries({queryKey:[...erpKeys.sales,input.id]})}})};
+export const useUpdateSaleWarranty=()=>{const qc=useQueryClient();return useMutation({mutationFn:({id,...body}:{id:string;vehicleId?:string}&WarrantySelectionPayload)=>apiRequest(`/sales/${id}/warranty`,{method:'PATCH',body:JSON.stringify(body)}),onSuccess:(_,input)=>{void qc.invalidateQueries({queryKey:erpKeys.sales});void qc.invalidateQueries({queryKey:[...erpKeys.sales,input.id]})}})};
 export type CommercialOrigin='CONCESSION'|'EXTERNAL'|'UNKNOWN';
 export type VehicleRelationType='OWNER'|'DRIVER'|'RESPONSIBLE';
 export interface ServiceVehicleOption {id:string;vin:string|null;registrationNumber:string|null;label:string;commercialOrigin:CommercialOrigin}
@@ -1224,6 +1235,8 @@ export const useDeliveryStatsQuery = (requestEnabled=true) =>
 export const useCreateDelivery = () =>
   mutation<any>(() => "/deliveries", "POST", erpKeys.deliveries);
 export const useDeliveryCandidatesQuery = (requestEnabled=true) => useQuery({queryKey:[...erpKeys.deliveries,'candidates'],queryFn:()=>apiRequest<any[]>('/deliveries/candidates'),enabled:enabled()&&requestEnabled});
+export const useSaleDeliveryVehiclesQuery=(saleId:string,requestEnabled=true)=>useQuery({queryKey:[...erpKeys.deliveries,'sale-vehicles',saleId],queryFn:()=>apiRequest<Array<{sale_id:string;sale_number:string;vehicle_id:string;vin:string;vehicle_label:string;vehicle_status:string;delivery_id:string|null;delivery_status:string|null}>>(`/deliveries/sale/${saleId}/vehicles`),enabled:enabled()&&requestEnabled&&Boolean(saleId)});
+export const useGroupReadyDeliveriesQuery=(requestEnabled=true)=>useQuery({queryKey:[...erpKeys.deliveries,'group-ready'],queryFn:()=>apiRequest<Array<{id:string;delivery_number:string;sale_id:string;sale_number:string;vehicle_id:string;vin:string;mileage:number;vehicle_label:string}>>('/deliveries/group-ready'),enabled:enabled()&&requestEnabled});
 export const useDeliveryFinancialAuthorizations=(saleId?:string,requestEnabled=true)=>useQuery({queryKey:[...erpKeys.deliveries,'financial-authorizations',saleId],queryFn:()=>apiRequest<any[]>(`/delivery/financial-authorizations/${saleId}`),enabled:enabled()&&requestEnabled&&Boolean(saleId)});
 export const useDeliveryFinancialAuthorizationActions=()=>{const qc=useQueryClient(),refresh=(_:unknown,variables:any)=>{void qc.invalidateQueries({queryKey:erpKeys.deliveries});void qc.invalidateQueries({queryKey:erpKeys.sales});if(variables.saleId)void qc.invalidateQueries({queryKey:[...erpKeys.deliveries,'financial-authorizations',variables.saleId]})};return{
   authorize:useMutation({mutationFn:(body:any)=>apiRequest('/delivery/financial-authorizations',{method:'POST',body:JSON.stringify(body)}),onSuccess:refresh}),

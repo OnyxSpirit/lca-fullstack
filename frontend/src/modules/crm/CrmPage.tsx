@@ -54,6 +54,7 @@ import { StatusBadge } from "../../components/common/StatusBadge";
 import { Lead, LeadStage } from "../../types";
 import { formatCurrency, formatDate, formatDateTime } from "../../lib/utils";
 import { NewLeadModal } from "./NewLeadModal";
+import {LeadVehicleNeedsFields,LeadVehicleNeedsSummary} from './LeadVehicleNeedsFields';
 import { Modal } from "../../components/ui/Modal";
 import { TableEmptyState } from "../../components/common/TableEmptyState";
 import { useAuthStore } from "../../stores/authStore";
@@ -382,6 +383,7 @@ export const CrmPage: React.FC = () => {
               phone: editLead.phone,
               title: editLead.targetVehicle,
               expectedValue: editLead.targetBudget,
+              vehicleNeeds: editLead.vehicleNeeds??[],
               priority: {
                 Basse: "low",
                 Moyenne: "medium",
@@ -1181,6 +1183,7 @@ export const CrmPage: React.FC = () => {
                 <div className="font-bold text-slate-900 text-sm">
                   {selectedLead.targetVehicle}
                 </div>
+                <LeadVehicleNeedsSummary needs={selectedLead.vehicleNeeds??[]}/>
                 <div className="text-slate-500 mt-1">
                   Source : {selectedLead.source}
                 </div>
@@ -1849,6 +1852,7 @@ export const CrmPage: React.FC = () => {
                     className="mt-1 w-full rounded border p-2"
                   />
                 </label>
+                <LeadVehicleNeedsFields needs={editLead.vehicleNeeds??[]} onChange={vehicleNeeds=>setEditLead({...editLead,vehicleNeeds})}/>
                 <label className="text-xs font-semibold">
                   Priorité
                   <select
@@ -1946,6 +1950,7 @@ export const CrmPage: React.FC = () => {
           setSelectedLead(null);
         }}
         initialCustomerId={saleQuotation?.customerId ?? saleLead?.customerId}
+        initialLeadName={saleLead?.company || [saleLead?.firstName, saleLead?.lastName].filter(Boolean).join(' ')}
         initialVehicleId={saleQuotation?.vehicleId}
         initialLeadId={saleLead?.id}
         initialOpportunityId={saleQuotation?.opportunityId ?? saleLead?.opportunityId}

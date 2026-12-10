@@ -61,6 +61,7 @@ export const InvoiceDetailPage: React.FC = () => {
   const [modal, setModal] = useState<"credit" | "cancel" | "">(""),
     [operationKey, setOperationKey] = useState(generateUuid()),
     [form, setForm] = useState({ amount: "", reason: "" }),
+    [creditAllocations,setCreditAllocations]=useState<Record<string,{grossHt:string;discountAmount:string;taxAmount:string}>>({}),
     [refundPayment, setRefundPayment] = useState<InvoicePayment | null>(null),
     [refundKey, setRefundKey] = useState(generateUuid()),
     [refundForm, setRefundForm] = useState({
@@ -204,14 +205,17 @@ export const InvoiceDetailPage: React.FC = () => {
       invoice.amountTTC,
       invoice.creditNotes,
     ),
+    correctedLines=(invoice.items??[]).map(item=>({invoiceItemId:item.id,...creditAllocations[item.id]})).filter(item=>Number(item.grossHt)>0),
+    allocatedAmount=Math.round(correctedLines.reduce((total,item)=>total+Number(item.grossHt)-Number(item.discountAmount||0)+Number(item.taxAmount||0),0)*100)/100,
+    creditAmount=invoice.items?.length?String(allocatedAmount):form.amount,
     creditAmountValid = isCreditNoteAmountValid(
-      form.amount,
+      creditAmount,
       maximumCreditAmount,
     ),
     creditAmountExcessive =
-      form.amount.trim() !== "" &&
-      Number.isFinite(Number(form.amount)) &&
-      Number(form.amount) > maximumCreditAmount;
+      creditAmount.trim() !== "" &&
+      Number.isFinite(Number(creditAmount)) &&
+      Number(creditAmount) > maximumCreditAmount;
   async function submit(event: React.FormEvent) {
     event.preventDefault();
     if (pending) return;
@@ -221,7 +225,8 @@ export const InvoiceDetailPage: React.FC = () => {
         await action.mutateAsync({
           path: `/invoices/${id}/credit-notes`,
           agencyId,
-          amount: Number(form.amount),
+          amount: Number(creditAmount),
+          ...(invoice.items?.length?{allocations:correctedLines.map(item=>({invoiceItemId:item.invoiceItemId,grossHt:Number(item.grossHt),discountAmount:Number(item.discountAmount||0),taxAmount:Number(item.taxAmount||0)}))}:{}),
           reason: form.reason,
           issueDate: new Date().toISOString().slice(0, 10),
           idempotencyKey: operationKey,
@@ -434,7 +439,7 @@ export const InvoiceDetailPage: React.FC = () => {
                 <Button
                   size="sm"
                   variant="outline"
-                  onClick={() => setModal("credit")}
+                  onClick={() => {setCreditAllocations({});setModal("credit")}}
                 >
                   Créer avoir
                 </Button>
@@ -638,9 +643,20 @@ export const InvoiceDetailPage: React.FC = () => {
         title={modal === "credit" ? "Créer un avoir" : "Annuler la facture"}
       >
         <form onSubmit={submit} className="space-y-3">
+          {modal === "credit" && Boolean(invoice.items?.length) && <div className="space-y-2">
+            <p className="text-sm font-semibold">Lignes corrigées</p>
+            <p className="text-xs text-slate-600">Renseignez les montants de chaque ligne d’origine. Le total de l’avoir est calculé automatiquement.</p>
+            <Button type="button" size="sm" variant="outline" onClick={()=>setCreditAllocations(Object.fromEntries((invoice.items??[]).filter(item=>item.quantity*item.unitPrice-item.discount+item.taxAmount>0).map(item=>[item.id,{grossHt:(Math.round(item.quantity*item.unitPrice*100)/100).toFixed(2),discountAmount:item.discount.toFixed(2),taxAmount:item.taxAmount.toFixed(2)}])))}>Créditer les lignes positives en totalité</Button>
+            {invoice.items?.map(item=><div key={item.id} className="rounded border p-2">
+              <p className="mb-1 text-xs font-semibold">{item.description}</p>
+              <div className="grid grid-cols-3 gap-2">
+                {([['grossHt','Brut HT'],['discountAmount','Remise'],['taxAmount','TVA']] as const).map(([field,label])=><label key={field} className="text-xs">{label}<input type="number" min="0" max={field==='grossHt'?Math.max(0,item.quantity*item.unitPrice):field==='discountAmount'?Math.max(0,item.discount):Math.max(0,item.taxAmount)} step="0.01" value={creditAllocations[item.id]?.[field]??''} onChange={event=>setCreditAllocations(current=>({...current,[item.id]:{grossHt:current[item.id]?.grossHt??'',discountAmount:current[item.id]?.discountAmount??'',taxAmount:current[item.id]?.taxAmount??'',[field]:event.target.value}}))} className="mt-1 w-full rounded border p-2" /></label>)}
+              </div>
+            </div>)}
+          </div>}
           {modal === "credit" && (
             <label className="text-xs font-semibold">
-              Montant
+              Montant de l’avoir
               <input
                 required
                 type="number"
@@ -649,7 +665,8 @@ export const InvoiceDetailPage: React.FC = () => {
                 step="0.01"
                 placeholder="Saisir le montant de l’avoir"
                 className="mt-1 w-full rounded border p-2"
-                value={form.amount}
+                value={creditAmount}
+                readOnly={Boolean(invoice.items?.length)}
                 onChange={(event) =>
                   setForm({ ...form, amount: event.target.value })
                 }

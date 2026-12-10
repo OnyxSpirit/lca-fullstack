@@ -14,6 +14,7 @@ import {
 import { writeAudit } from "../activity/audit-writer.js";
 import { consumeReservation } from "./treasury-coverage.service.js";
 import{withCurrentAgencyAuthorization}from'../rbac/agency-authorization.js';
+import{formatDocumentAmount}from'../documents/document-money.js';
 import {insertWithStableCode} from '../../shared/stable-code.js';
 const treasuryTransaction=<T>(request:Request,work:(connection:PoolConnection)=>Promise<T>)=>withCurrentAgencyAuthorization(request,(connection)=>work(connection));
 
@@ -1320,7 +1321,7 @@ export async function postTreasuryTransfer(
   );
   const available = Number(balanceRows[0]?.available ?? 0);
   if (value > available)
-    throw new HttpError(409, `Montant supérieur aux liquidités librement disponibles (${available.toFixed(2)} ${source.currency_code})`);
+    throw new HttpError(409, `Montant supérieur aux liquidités librement disponibles (${formatDocumentAmount(available,String(source.currency_code))})`);
 
   const [created] = await c.execute<ResultSetHeader>(
     "INSERT INTO treasury_transfers(source_account_id,destination_account_id,amount,currency_code,value_date,reference,description,created_by) VALUES(?,?,?,?,?,?,?,?)",

@@ -239,7 +239,7 @@ export const DashboardPage: React.FC = () => {
                   <YAxis
                     tickLine={false}
                     axisLine={false}
-                    tickFormatter={(v) => `${(v / 1000).toFixed(0)}kXAF`}
+                    tickFormatter={(v) => `${new Intl.NumberFormat('fr-FR', { notation: 'compact', maximumFractionDigits: 0 }).format(Number(v))} FCFA`}
                     tick={{ fontSize: 11, fill: '#64748b' }}
                   />
                   <Tooltip

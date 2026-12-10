@@ -30,6 +30,10 @@ test('SAV-OR-04 à 09 : techniciens, stock et main-d’œuvre sur MySQL 8.4',{sk
 	  const roleAgency=await makeRole('Polyvalent',[capability],'AGENCY'),roleNamed=await makeRole('Technicien',[],'AGENCY'),roleConcession=await makeRole('AgenceSecondaire',[capability],'AGENCY'),roleGlobal=await makeRole('AgenceLocaleBis',[capability],'AGENCY'),roleInactive=await makeRole('Inactif',[capability],'AGENCY'),roleAdvisor=await makeRole('Conseiller',['service.order.receive'],'AGENCY');
   const techA=await makeUser('A',roleAgency),techNoPermission=await makeUser('NomTechnicien',roleNamed),techInactive=await makeUser('Inactif',roleAgency,agencyA,false),techRoleInactive=await makeUser('RoleInactif',roleInactive),techB=await makeUser('B',roleAgency,agencyB),techConcession=await makeUser('C',roleConcession),techGlobal=await makeUser('G',roleGlobal),techOther=await makeUser('X',roleGlobal,agencyC);
   const advisor=await makeUser('Conseiller',roleAdvisor);
+  for(const linkedUser of [techA,techConcession,techGlobal]){
+    const employee=await insert("INSERT INTO employee_profiles(concession_id,agency_id,user_id,first_name,last_name,employee_number,hire_date,employment_status,is_workshop_technician,created_by) VALUES(?,?,?,'Tech','SAV',?,CURDATE(),'active',TRUE,?)",[home.concession_id,agencyA,linkedUser,`SAV0409-${suffix}-${linkedUser}`,admin.id]);
+    await insert('INSERT INTO employee_agency_assignments(employee_profile_id,agency_id,created_by) VALUES(?,?,?)',[employee,agencyA,admin.id]);
+  }
   await pool.execute('UPDATE roles SET is_active=FALSE WHERE id=?',[roleInactive]);
   const brand=await insert('INSERT INTO brands(name,code) VALUES(?,?)',[`Marque ${suffix}`,`SAV_BR_${suffix}`]);
   const model=await insert('INSERT INTO models(brand_id,name) VALUES(?,?)',[brand,`Modèle ${suffix}`]);
@@ -58,7 +62,7 @@ test('SAV-OR-04 à 09 : techniciens, stock et main-d’œuvre sur MySQL 8.4',{sk
   for(const forged of [`u:${techNoPermission}`,`u:${techInactive}`,`u:${techRoleInactive}`,`u:${techB}`])assert.equal((await badDiagnostic(forged)).status,400,forged);
   const diagnostic=await badDiagnostic(virtual(techA));assert.equal(diagnostic.status,201,JSON.stringify(diagnostic.body));
   const savedTech=String(diagnostic.body.diagnostics[0].technician_id);
-  const [materialized]=await rows('SELECT user_id,agency_id FROM technicians WHERE id=?',[savedTech]);assert.equal(String(materialized.user_id),techA);assert.equal(String(materialized.agency_id),agencyA);
+  const [materialized]=await rows('SELECT employee_profile_id,agency_id FROM technicians WHERE id=?',[savedTech]),[linkedEmployee]=await rows('SELECT id FROM employee_profiles WHERE user_id=?',[techA]);assert.equal(String(materialized.employee_profile_id),String(linkedEmployee.id));assert.equal(String(materialized.agency_id),agencyA);
   const nextCandidates=await auth(api.get(route('/technician-candidates')));assert.ok(nextCandidates.body.some((x:{id:string})=>x.id===savedTech));
 	  status=await auth(api.patch(route('/status'))).send({status:'diagnosis'});assert.equal(status.status,409,JSON.stringify(status.body));
   const workBody={technicianId:savedTech,description:'Remplacement filtre',plannedHours:1.5,rateCode,requestKey:randomUUID()};
@@ -152,7 +156,7 @@ test('SAV-OR-04 à 09 : techniciens, stock et main-d’œuvre sur MySQL 8.4',{sk
   assert.ok(reloaded.body.items.some((x:{item_type:string;intervention_id:unknown})=>x.item_type==='labor'&&x.intervention_id==null));
   const [balance]=await rows('SELECT current_stock,reserved_stock FROM part_stocks WHERE id=?',[stockA]);assert.equal(Number(balance.current_stock),2);assert.equal(Number(balance.reserved_stock),0);
   const [entry]=await rows('SELECT COUNT(*) total FROM time_entries WHERE work_session_id=?',[session]);assert.equal(Number(entry.total),1);
-  await pool.execute('UPDATE users SET is_active=FALSE WHERE id=?',[techA]);
+  await pool.execute("UPDATE employee_profiles SET employment_status='inactive' WHERE user_id=?",[techA]);
   const afterRevocation=await auth(api.get(route('/technician-candidates')));assert.ok(!afterRevocation.body.some((x:{userId:string})=>x.userId===techA));
   const revokedAssign=await auth(api.post(route('/assign'))).send({technicianId:savedTech,interventionId:intervention,startsAt:'2026-09-21 09:00:00',endsAt:'2026-09-21 10:00:00'});assert.equal(revokedAssign.status,400);
 });

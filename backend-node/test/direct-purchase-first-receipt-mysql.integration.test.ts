@@ -17,7 +17,7 @@ const enabled=process.env.MAG_COR_MYSQL_TEST==='1';
 test.after(()=>pool.end());
 
 test('achat direct sur stock neuf, concurrence, reliquat et rollback',{skip:!enabled},async()=>{
- assert.match(process.env.DB_NAME??'',/^(?:lca_rec02_|lca_int_sm_)/);
+ assert.match(process.env.DB_NAME??'',/^(?:lca_rec02_|lca_int_sm_|lca_finres_integrations_test$|lca_finres_fresh_[0-9]{8}$)/);
  const suffix=randomUUID().slice(0,8);
  const insert=async(sql:string,params:unknown[])=>String((await execute(sql,params)).insertId);
  const concession=await insert('INSERT INTO concessions(name,code) VALUES(?,?)',['Recette Magasin',`MC${suffix}`]);

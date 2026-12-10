@@ -21,7 +21,7 @@ const cases=[
 ] as const;
 
 for(const scenario of cases)test(`SAV de la réception à la restitution — ${scenario.title}`,{skip:!enabled},async()=>{
-  assert.match(process.env.DB_NAME??'',/^lca_int_sm_/);
+  assert.match(process.env.DB_NAME??'',/^(?:lca_int_sm_|lca_finres_integrations_test$|lca_finres_fresh_20261209$)/);
   const suffix=randomUUID().slice(0,8);
   const insert=async(sql:string,params:unknown[])=>String((await execute(sql,params)).insertId);
   const concession=await insert('INSERT INTO concessions(code,name) VALUES(?,?)',[`RS${suffix}`,'Concession fictive']);

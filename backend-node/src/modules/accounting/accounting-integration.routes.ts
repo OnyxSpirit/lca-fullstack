@@ -1,4 +1,4 @@
-import{Router}from'express';import{asyncHandler}from'../../middleware/error-handler.js';import{requireAgencyPermission as permit}from'../rbac/agency-authorization.js';import*as s from'./accounting-integration.service.js';
+import{Router}from'express';import{asyncHandler}from'../../middleware/error-handler.js';import{requireCollectiveAccountingPermission as permit}from'./accounting-authorization.js';import*as s from'./accounting-integration.service.js';
 export const accountingIntegrationRouter=Router();
 accountingIntegrationRouter.get('/accounting/integrations',permit('accounting.integration.view'),asyncHandler(async(r,res)=>res.json({...await s.listEvents(r),labels:s.integrationEventLabels})));
 accountingIntegrationRouter.get('/accounting/integrations/historical-preview',permit('accounting.integration.view'),asyncHandler(async(r,res)=>res.json(await s.historicalPreview(r))));

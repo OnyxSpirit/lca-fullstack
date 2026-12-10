@@ -46,6 +46,10 @@ const amount = (v: unknown) => {
 };
 const centsAmount = (c: bigint) =>
   `${c / 100n}.${String(c % 100n).padStart(2, "0")}`;
+const displayCents = (value: bigint) => {
+  const [whole, fraction] = centsAmount(value).split(".");
+  return `${whole!.replace(/\B(?=(\d{3})+(?!\d))/g, " ")}${fraction === "00" ? "" : `,${fraction}`} FCFA`;
+};
 async function selectedThirdParty(c:PoolConnection,agencyId:string,typeRaw:unknown,idRaw:unknown){
   if(!typeRaw&&!idRaw)return null;
   const type=String(typeRaw??''),partyId=rid(idRaw);
@@ -85,7 +89,7 @@ export function validateLines(raw: unknown): Line[] {
   if (debits !== credits)
     throw new HttpError(
       422,
-      `L’écriture est déséquilibrée : écart de ${centsAmount(debits > credits ? debits - credits : credits - debits)} XAF`,
+      `L’écriture est déséquilibrée : écart de ${displayCents(debits > credits ? debits - credits : credits - debits)}`,
     );
   return lines;
 }

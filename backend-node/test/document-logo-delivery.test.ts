@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
+import {execFileSync} from 'node:child_process';
 import {readFile} from 'node:fs/promises';
 import {test} from 'node:test';
 import {documentLogoCandidates,renderCommercialDocument,renderDeliveryDocumentData} from '../src/modules/documents/commercial-document.js';
@@ -58,4 +59,13 @@ test('PV-DESIGN-02 réserves et contrôles longs conservent pagination et signat
   const pdf=await renderDeliveryDocumentData({...delivery,checklist:Array.from({length:45},(_,index)=>({item_name:`Contrôle de remise ${index+1}`,is_completed:index%2===0,notes:index%7===0?'Observation spécifique. '.repeat(8):''})),customer_notes:'Observation longue du client. '.repeat(120),quality_notes:'Réserve consignée. '.repeat(100)},identity(await testLogo()));
   assert.match(pdf.toString('latin1'),/\/Count\s+[3-9]/);
   assert.match(pdf.toString('latin1'),/\/MediaBox\s*\[0\s+0\s+595\.28\s+841\.89\]/);
+});
+
+test('PV financier : montants et services en français dans le PDF réel',async()=>{
+  const pdf=await renderDeliveryDocumentData({...delivery,checklist:[],documents:[],signatures:[],financialAuthorization:{id:5,current_balance_due:1234567.5,currency_code:'XAF',balance_due_date:'2026-12-31'},services:[{name_snapshot:'Pose de film',quantity:1.5,unit_price_snapshot:2500.5,currency_code:'XAF'}]},identity(null));
+  const content=execFileSync('pdftotext',['-','-'],{input:pdf,encoding:'utf8'});
+  assert.match(content,/1 234 567,50 FCFA/);
+  assert.match(content,/1,5 × 2 500,50 FCFA/);
+  assert.match(content,/31\/12\/2026/);
+  assert.doesNotMatch(content,/\bXAF\b/);
 });

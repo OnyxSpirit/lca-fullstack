@@ -1,4 +1,5 @@
 import{ensureMysqlHttpAdministrator,legacyHttpIntegrationPermissions}from'./helpers/mysql-auth-session-fixture.js';
+import{installFictitiousDocumentMarks}from'./helpers/mandatory-document-mark-fixture.js';
 import assert from'node:assert/strict';
 import{randomUUID}from'node:crypto';
 import{after,test}from'node:test';
@@ -14,9 +15,10 @@ const insert=async(sql:string,params:unknown[]=[])=>String((await pool.execute<R
 
 test('SAV-OR-UX-03 persiste et isole les actions one-shot par OR',{skip:!enabled},async()=>{
   const api=supertest(createApp()),suffix=randomUUID().slice(0,8);
-  const administrator=await ensureMysqlHttpAdministrator(legacyHttpIntegrationPermissions);
+  const administrator=await ensureMysqlHttpAdministrator([...legacyHttpIntegrationPermissions,'document.signature.apply','stamp.use']);
   const auth=(request:supertest.Test)=>request.set('Authorization',`Bearer ${administrator.accessToken}`);
   const[admin]=await rows('SELECT id,agency_id FROM users WHERE email=?',[process.env.ADMIN_EMAIL]),agency=String(admin.agency_id);
+  await installFictitiousDocumentMarks({agencyId:agency,actorId:String(admin.id),roleId:administrator.roleId,types:[['WORKSHOP_QUALITY_CONTROL','confirmed'],['INVOICE','issued']]});
   const brand=await insert('INSERT INTO brands(name,code)VALUES(?,?)',[`UX03 ${suffix}`,`UX03_${suffix}`]);
   const model=await insert('INSERT INTO models(brand_id,name)VALUES(?,?)',[brand,'M']);
   const version=await insert('INSERT INTO versions(model_id,name)VALUES(?,?)',[model,'V']);
@@ -45,7 +47,7 @@ test('SAV-OR-UX-03 persiste et isole les actions one-shot par OR',{skip:!enabled
   await pool.execute("INSERT INTO repair_order_items(repair_order_id,item_type,description,quantity,unit_price,discount,tax_rate,line_total) VALUES(?,'labor','Reprise contrôle qualité',1,1000,0,0,1000)",[qualityOrder]);
   const qualityRetry=await auth(api.patch(`/api/repair-orders/${qualityOrder}/status`)).send({status:'quality_control'});assert.equal(qualityRetry.status,200,JSON.stringify(qualityRetry.body));
   const passed={plannedWorkCompleted:true,defectCorrected:true,roadTestPerformed:true,noLeaks:true,levelsChecked:true,cleanlinessChecked:true,result:'passed'};
-  assert.equal((await auth(api.post(`/api/repair-orders/${qualityOrder}/quality-control`)).send(passed)).status,201);
+  const qualityPassed=await auth(api.post(`/api/repair-orders/${qualityOrder}/quality-control`)).send(passed);assert.equal(qualityPassed.status,201,JSON.stringify(qualityPassed.body));
   const[proof]=await rows('SELECT COUNT(*) total FROM repair_quality_controls WHERE repair_order_id=?',[qualityOrder]);assert.equal(Number(proof.total),2);
   console.log('SAV_OR_UX03_EVIDENCE',JSON.stringify({inspection:[200,409],otherOrderIndependent:true,diagnostic:[201,409],diagnosticHours:2.25,qualityCycle:[201,409,201],qualityRows:Number(proof.total)}));
 });

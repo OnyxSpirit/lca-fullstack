@@ -2,9 +2,11 @@ import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
 import {after,test} from 'node:test';
 import supertest from 'supertest';
+import{PNG}from'pngjs';
 import type {ResultSetHeader,RowDataPacket} from 'mysql2/promise';
 import {createApp} from '../src/app.js';
 import {pool,query} from '../src/config/database.js';
+import{documentHash,storeDocument}from'../src/modules/documents/document-storage.js';
 import{assignMysqlAgencyRole,ensureMysqlHttpAdministrator,issueMysqlAccessToken,legacyHttpIntegrationPermissions}from'./helpers/mysql-auth-session-fixture.js';
 
 const enabled=process.env.LCA_PR06_DB_TEST==='1';
@@ -13,9 +15,19 @@ const rows=(sql:string,params:unknown[]=[])=>query<RowDataPacket[]>(sql,params);
 const insert=async(sql:string,params:unknown[]=[])=>String((await pool.execute<ResultSetHeader>(sql,params))[0].insertId);
 
 test('PR-06 annule sûrement commandes et reliquats sans inverser le stock',{skip:!enabled},async()=>{
-  const api=supertest(createApp()),suffix=randomUUID().slice(0,8),administrator=await ensureMysqlHttpAdministrator(legacyHttpIntegrationPermissions),adminToken=administrator.accessToken;
+  const api=supertest(createApp()),suffix=randomUUID().slice(0,8),administrator=await ensureMysqlHttpAdministrator([...legacyHttpIntegrationPermissions,'document.signature.apply','stamp.use']),adminToken=administrator.accessToken;
   const [admin]=await rows('SELECT id,password_hash,agency_id FROM users WHERE email=?',[process.env.ADMIN_EMAIL]),agencyA=String(admin.agency_id),[home]=await rows('SELECT concession_id FROM agencies WHERE id=?',[agencyA]);
   const agencyB=await insert('INSERT INTO agencies(concession_id,name,code) VALUES(?,?,?)',[home.concession_id,`Agence B ${suffix}`,`PR06_B_${suffix}`]),concessionC=await insert('INSERT INTO concessions(name,code) VALUES(?,?)',[`Concession C ${suffix}`,`PR06_C_${suffix}`]),agencyC=await insert('INSERT INTO agencies(concession_id,name,code) VALUES(?,?,?)',[concessionC,`Agence C ${suffix}`,`PR06_AC_${suffix}`]);
+  const stamp=await insert("INSERT INTO service_stamps(concession_id,agency_id,name,document_context,created_by) VALUES(?,?,'Cachet PR06 fictif','PARTS_MOVEMENT',?)",[home.concession_id,agencyA,admin.id]);
+  await pool.execute('INSERT INTO service_stamp_agencies(stamp_id,agency_id,created_by) VALUES(?,?,?)',[stamp,agencyA,admin.id]);
+  await pool.execute('INSERT INTO service_stamp_role_authorizations(stamp_id,role_id,created_by) VALUES(?,?,?)',[stamp,administrator.roleId,admin.id]);
+  for(const [documentType,trigger] of [['PARTS_MOVEMENT','posted'],['PARTS_PURCHASE_RECEIPT','received']] as const){
+    await pool.execute('INSERT INTO service_stamp_document_types(stamp_id,document_type,created_by) VALUES(?,?,?)',[stamp,documentType,admin.id]);
+    await pool.execute('INSERT INTO document_mark_policies(concession_id,agency_id,document_type,trigger_status,signature_required,stamp_required,default_stamp_id,created_by) VALUES(?,?,?,?,TRUE,TRUE,?,?) ON DUPLICATE KEY UPDATE default_stamp_id=VALUES(default_stamp_id),is_active=TRUE',[home.concession_id,agencyA,documentType,trigger,stamp,admin.id]);
+  }
+  const mark=async(name:string,color:number)=>{const png=new PNG({width:72,height:36});for(let y=7;y<29;y++)for(let x=8;x<64;x++){const offset=(y*png.width+x)*4;png.data[offset+color]=170;png.data[offset+3]=255}const buffer=PNG.sync.write(png),stored=await storeDocument({originalName:name,mimeType:'image/png',buffer},agencyA);return[`ged:${stored.storageKey}`,buffer.length,documentHash(buffer)] as const};
+  await pool.execute("INSERT INTO user_signature_versions(user_id,version,file_url,mime_type,file_size,file_hash,created_by) VALUES(?,1,?,'image/png',?,?,?)",[admin.id,...await mark(`signature-pr06-${suffix}.png`,2),admin.id]);
+  await pool.execute("INSERT INTO service_stamp_versions(stamp_id,version,file_url,mime_type,file_size,file_hash,created_by) VALUES(?,1,?,'image/png',?,?,?)",[stamp,...await mark(`cachet-pr06-${suffix}.png`,0),admin.id]);
   const supplier=await insert('INSERT INTO suppliers(name,code,is_active) VALUES(?,?,TRUE)',[`Fournisseur ${suffix}`,`F06_${suffix}`]),part=await insert('INSERT INTO parts(reference,name,is_active) VALUES(?,?,TRUE)',[`PR06-${suffix}`,'Filtre PR06']),location=await insert("INSERT INTO locations(agency_id,name,type,is_active) VALUES(?,'Magasin PR06','warehouse',TRUE)",[agencyA]);
   const auth=(token:string,request:supertest.Test)=>request.set('Authorization',`Bearer ${token}`),cancel=(token:string,id:string,agency:string,body:Record<string,unknown>={})=>auth(token,api.patch(`/api/purchase-orders/${id}/status`).send({agencyId:agency,status:'cancelled',reason:'Annulation recette',...body}));
   const makeOrder=async(status:string,agency=agencyA,quantity=20)=>{const id=await insert('INSERT INTO purchase_orders(order_number,supplier_id,agency_id,created_by,status,subtotal,total) VALUES(?,?,?,?,?,?,?)',[`BC-${status}-${suffix}-${randomUUID().slice(0,4)}`,supplier,agency,admin.id,status,quantity*1000,quantity*1000]);const item=await insert('INSERT INTO purchase_order_items(purchase_order_id,part_id,quantity_ordered,unit_price,line_total) VALUES(?,?,?,?,?)',[id,part,quantity,1000,quantity*1000]);return{id,item}};

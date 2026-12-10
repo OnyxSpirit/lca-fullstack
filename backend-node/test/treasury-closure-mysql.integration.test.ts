@@ -6,7 +6,7 @@ import type{RowDataPacket}from'mysql2/promise';
 import{pool,query,transaction}from'../src/config/database.js';
 import{bootstrapDatabase}from'../src/scripts/database-bootstrap.js';
 import{accountStatus,categoryStatus,createAccount,createCategory,listAccounts,postMovement,reverse,transfer}from'../src/modules/treasury/treasury.service.js';
-import{resolveAgencyRbacContext}from'../src/modules/rbac/agency-rbac.service.js';
+import{resolveAgencyRbacContext,selectActiveAgency}from'../src/modules/rbac/agency-rbac.service.js';
 import{legacyRbacContextFromAgency}from'../src/modules/rbac/rbac.service.js';
 import{assignMysqlAgencyRole,ensureMysqlSystemAdministrator}from'./helpers/mysql-auth-session-fixture.js';
 
@@ -24,7 +24,7 @@ test('CLOSE-TREAS-01..11 invariants financiers réels MySQL 8.4',{skip:!enabled,
     await pool.execute("INSERT INTO role_permissions(role_id,permission_id,scope) SELECT ?,id,'AGENCY' FROM permissions WHERE code IN('treasury.view','treasury.account.manage','treasury.category.manage','treasury.transfer.create','treasury.reverse')",[r.insertId]);
     const localSid=randomUUID();await pool.execute('INSERT INTO refresh_tokens(id,user_id,token_hash,expires_at,active_agency_id) VALUES(?,?,?,DATE_ADD(NOW(),INTERVAL 1 HOUR),?)',[localSid,userId,`close-${suffix}`,agencyId]);
     const localContext=await resolveAgencyRbacContext(userId,localSid),agency={user:{sub:userId,sid:localSid,agencyId},agencyRbac:localContext,rbac:legacyRbacContextFromAgency(localContext),ip:'127.0.0.1',get:()=>undefined}as unknown as Request;
-    const system=await ensureMysqlSystemAdministrator(),context=await resolveAgencyRbacContext(system.userId,system.sid),centralRequest={user:{sub:system.userId,sid:system.sid,agencyId:context.activeAgencyId},agencyRbac:context,rbac:legacyRbacContextFromAgency(context),ip:'127.0.0.1',get:()=>undefined}as unknown as Request,concessionRequest=centralRequest;
+    const system=await ensureMysqlSystemAdministrator();await selectActiveAgency(system.userId,system.sid,agencyId);const context=await resolveAgencyRbacContext(system.userId,system.sid),centralRequest={user:{sub:system.userId,sid:system.sid,agencyId:context.activeAgencyId},agencyRbac:context,rbac:legacyRbacContextFromAgency(context),ip:'127.0.0.1',get:()=>undefined}as unknown as Request,concessionRequest=centralRequest;
     let sequence=0;
     const account=async(type:'CASH'|'BANK'|'OTHER',opening=100000,central=false)=>String((await createAccount(concessionRequest,{attachmentType:central?'CONCESSION':'AGENCY',concessionId,agencyId:central?null:agencyId,code:`CLOSE_${suffix}_${++sequence}`,name:`Compte ${sequence}`,accountType:type,currencyCode:'XAF',openingBalance:opening,openingDate:'2026-10-06',openingJustification:'Solde audit clôture'})).id);
     const balance=async(accountId:string)=>Number((await query<RowDataPacket[]>("SELECT COALESCE(SUM(CASE WHEN status='POSTED' AND direction='IN' THEN amount WHEN status='POSTED' THEN -amount ELSE 0 END),0) balance FROM treasury_movements WHERE account_id=?",[accountId]))[0]!.balance);
@@ -47,7 +47,7 @@ test('CLOSE-TREAS-01..11 invariants financiers réels MySQL 8.4',{skip:!enabled,
 
     const categoryAccount=await account('OTHER'),category=await createCategory(concessionRequest,{concessionId,code:`CLOSE_CAT_${suffix}`,name:'Catégorie clôture',allowedDirection:'IN'});await transaction(c=>postMovement(c,{accountId:categoryAccount,direction:'IN',amount:10,currencyCode:'XAF',categoryId:category.id,valueDate:'2026-10-06',description:'Historique catégorie',sourceType:'CLOSE_TEST',sourceId:`category-active-${suffix}`,eventType:'IN',createdBy:userId}));await categoryStatus(concessionRequest,category.id,false);await assert.rejects(transaction(c=>postMovement(c,{accountId:categoryAccount,direction:'IN',amount:10,currencyCode:'XAF',categoryId:category.id,valueDate:'2026-10-06',description:'Catégorie inactive',sourceType:'CLOSE_TEST',sourceId:`category-inactive-${suffix}`,eventType:'IN',createdBy:userId})),error=>(error as any).status===409);assert.equal(Number((await query<RowDataPacket[]>('SELECT COUNT(*) total FROM treasury_movements WHERE category_id=?',[category.id]))[0]!.total),1);
 
-    const central=await account('BANK',1,true),agencySource=await account('BANK');assert.equal((await listAccounts(agency)).some(row=>String(row.id)===central),false);await assert.rejects(transfer(agency,{sourceAccountId:agencySource,destinationAccountId:central,amount:1,valueDate:'2026-10-06',description:'Agence vers central interdite'}),error=>(error as any).status===404);await assert.rejects(transfer(concessionRequest,{sourceAccountId:agencySource,destinationAccountId:central,amount:1,valueDate:'2026-10-06',description:'Session système bornée à l’agence'}),error=>(error as any).status===404);assert.equal((await listAccounts(concessionRequest)).some(row=>String(row.id)===central),false);
+    await assert.rejects(account('BANK',1,true),error=>(error as any).status===400);assert.ok((await listAccounts(agency)).every(row=>String(row.attachment_type)==='AGENCY'));
 
     assert.ok((await bootstrapDatabase()).version>=60);
   }finally{await pool.end()}

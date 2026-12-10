@@ -13,6 +13,7 @@ import {
 import { writeAudit } from "../activity/audit-writer.js";
 import { emitToDomainAgenciesAndGlobals } from "../../realtime/socket.js";
 import{withCurrentAgencyAuthorization}from'../rbac/agency-authorization.js';
+import{formatDocumentAmount}from'../documents/document-money.js';
 const treasuryTransaction=<T>(request:Request,work:(connection:PoolConnection)=>Promise<T>)=>withCurrentAgencyAuthorization(request,(connection)=>work(connection));
 
 type RP =
@@ -264,10 +265,10 @@ export async function createReservation(r: Request, b: any) {
       throw new HttpError(409, "Devise incompatible");
     const expenseRemaining = await expenseAvailable(c, expenseId);
     if (sum > expenseRemaining)
-      throw new HttpError(409, `Montant supérieur au reste réservable (${expenseRemaining.toFixed(2)} ${expense.currency_code})`);
+      throw new HttpError(409, `Montant supérieur au reste réservable (${formatDocumentAmount(expenseRemaining,String(expense.currency_code))})`);
     const cashAvailable = await accountAvailable(c, accountId);
     if (sum > cashAvailable)
-      throw new HttpError(409, `Liquidités librement disponibles insuffisantes (${cashAvailable.toFixed(2)} ${account.currency_code})`);
+      throw new HttpError(409, `Liquidités librement disponibles insuffisantes (${formatDocumentAmount(cashAvailable,String(account.currency_code))})`);
     const [existing] = await c.execute<RowDataPacket[]>(
       "SELECT * FROM treasury_reservations WHERE created_by=? AND client_request_id=? FOR UPDATE",
       [r.user!.sub, clientRequestId],

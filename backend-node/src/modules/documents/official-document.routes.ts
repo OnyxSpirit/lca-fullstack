@@ -258,4 +258,4 @@ officialDocumentRouter.get('/accounting/entries/:id/pdf',permit('accounting.entr
   send(response,await renderOfficialRecord({identity:await identity(request),title:'PIÈCE COMPTABLE',reference:entry.entry_number??entry.draft_reference,fields,columns,rows,wrapRows:true,signatureLabels:['Préparé par','Validé par']}),`piece-comptable-${entry.entry_number??entry.id}.pdf`);
 }));
 
-officialDocumentRouter.get('/treasury/bank-statements/:id/pdf',permit('treasury.reconciliation.export'),asyncHandler(async(request,response)=>{const id=rid(request.params.id);await bankReconciliation.detail(request,id);send(response,await renderBankReconciliationPdf(id),`rapprochement-${id}.pdf`)}));
+officialDocumentRouter.get('/treasury/bank-statements/:id/pdf',permit('treasury.reconciliation.export'),asyncHandler(async(request,response)=>{const id=rid(request.params.id);await bankReconciliation.detail(request,id);const archived=await historicalBusinessPdf(`bank-statement:${id}:validated:v1`);send(response,archived??await renderBankReconciliationPdf(id),`rapprochement-${id}.pdf`)}));

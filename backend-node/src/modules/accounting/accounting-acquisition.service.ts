@@ -42,9 +42,21 @@ export async function linkAcquisitionEntry(r:Request,movementIdRaw:string,entryI
   const decision=decisions[0];if(!decision)throw new HttpError(409,'Qualifier d’abord le traitement comptable de cette acquisition');
   if(movement.accounting_reference)throw new HttpError(409,'Une référence comptable externe est déjà associée à cette acquisition');
   if(decision.accounting_entry_id){if(String(decision.accounting_entry_id)===entryId)return{movementId,entryId,changed:false};throw new HttpError(409,'Une autre écriture est déjà associée à cette acquisition')}
-  const[entries]=await c.execute<RowDataPacket[]>('SELECT id,agency_id,status,entry_number,draft_reference,source_type FROM accounting_entries WHERE id=? FOR UPDATE',[entryId]),entry=entries[0];
+  const[entries]=await c.execute<RowDataPacket[]>('SELECT id,agency_id,status,entry_number,draft_reference,source_type,source_id,currency_code FROM accounting_entries WHERE id=? FOR UPDATE',[entryId]),entry=entries[0];
   if(!entry||String(entry.agency_id)!==String(movement.agency_id)||entry.status==='CANCELLED'||entry.status==='REVERSED')throw new HttpError(404,'Écriture comptable éligible introuvable dans cette agence');
-  if(entry.source_type!=='MANUAL')throw new HttpError(409,'Associer uniquement une écriture préparée manuellement pour cette acquisition');
+  if(entry.source_type==='SUPPLIER_INVOICE'){
+   const[invoices]=await c.execute<RowDataPacket[]>(`SELECT invoice.id,invoice.supplier_reference,invoice.total,invoice.currency_code FROM supplier_invoices invoice
+     WHERE invoice.id=? AND invoice.agency_id=? AND invoice.status='VALIDATED' FOR SHARE`,[entry.source_id,movement.agency_id]);
+   const invoice=invoices[0];
+   if(!invoice||entry.status!=='POSTED'||String(invoice.supplier_reference)!==String(movement.supporting_document_reference??'')||cents(invoice.total)!==cents(movement.total_acquisition_cost)||String(invoice.currency_code)!==String(entry.currency_code))
+    throw new HttpError(409,'La facture fournisseur comptabilisée ne correspond pas à la référence et au coût de cette acquisition');
+   const expectedClass={FIXED_ASSET:'2',STOCK:'3',EXPENSE:'6'}[String(decision.treatment)];
+   const[lines]=await c.execute<RowDataPacket[]>(`SELECT COALESCE(SUM(CASE WHEN account.account_class=? THEN line.debit-line.credit ELSE 0 END),0) qualifying,
+     COALESCE(SUM(line.debit),0) debit,COALESCE(SUM(line.credit),0) credit
+     FROM accounting_entry_lines line JOIN accounting_accounts account ON account.id=line.account_id WHERE line.entry_id=?`,[expectedClass??'',entryId]);
+   if(cents(lines[0]?.qualifying??0)!==cents(movement.total_acquisition_cost)||cents(lines[0]?.debit??0)!==cents(lines[0]?.credit??0))
+    throw new HttpError(409,'La facture fournisseur ne porte pas le coût dans la classe comptable de cette acquisition');
+  }else if(entry.source_type!=='MANUAL')throw new HttpError(409,'Écriture source incompatible avec cette acquisition');
   const[otherLinks]=await c.execute<RowDataPacket[]>('SELECT movement_id FROM accounting_acquisition_decisions WHERE accounting_entry_id=? LIMIT 1 FOR UPDATE',[entryId]);
   if(otherLinks[0])throw new HttpError(409,'Cette écriture est déjà associée à une autre acquisition');
   await c.execute('UPDATE accounting_acquisition_decisions SET accounting_entry_id=?,linked_by=?,linked_at=NOW() WHERE movement_id=?',[entryId,r.user!.sub,movementId]);
@@ -56,7 +68,7 @@ export async function availableAcquisitionEntries(r:Request,movementIdRaw:string
  const movementId=id(movementIdRaw),agencyId=String(r.agencyRbac?.activeAgencyId??'');
  const[rows]=await pool.execute<RowDataPacket[]>(`SELECT m.id FROM internal_stock_movements m WHERE m.id=? AND m.agency_id=? AND m.movement_type='entry' AND m.total_acquisition_cost IS NOT NULL`,[movementId,agencyId]);
  if(!rows[0])throw new HttpError(404,'Acquisition valorisée introuvable');
- const[entries]=await pool.execute<RowDataPacket[]>(`SELECT e.id,e.entry_number entryNumber,e.draft_reference draftReference,e.label,e.accounting_date accountingDate,e.status,j.code journalCode,(SELECT SUM(l.debit) FROM accounting_entry_lines l WHERE l.entry_id=e.id) totalDebit FROM accounting_entries e JOIN accounting_journals j ON j.id=e.journal_id WHERE e.agency_id=? AND e.source_type='MANUAL' AND e.status IN('DRAFT','VALIDATED','POSTED') AND NOT EXISTS(SELECT 1 FROM accounting_acquisition_decisions d WHERE d.accounting_entry_id=e.id) ORDER BY e.accounting_date DESC,e.id DESC LIMIT 100`,[agencyId]);
+ const[entries]=await pool.execute<RowDataPacket[]>(`SELECT e.id,e.entry_number entryNumber,e.draft_reference draftReference,e.label,e.accounting_date accountingDate,e.status,j.code journalCode,(SELECT SUM(l.debit) FROM accounting_entry_lines l WHERE l.entry_id=e.id) totalDebit FROM accounting_entries e JOIN accounting_journals j ON j.id=e.journal_id WHERE e.agency_id=? AND (e.source_type='MANUAL' OR (e.source_type='SUPPLIER_INVOICE' AND e.status='POSTED' AND EXISTS(SELECT 1 FROM supplier_invoices invoice JOIN internal_stock_movements movement ON movement.id=? WHERE invoice.id=e.source_id AND invoice.agency_id=e.agency_id AND invoice.status='VALIDATED' AND invoice.supplier_reference=movement.supporting_document_reference AND invoice.total=movement.total_acquisition_cost))) AND e.status IN('DRAFT','VALIDATED','POSTED') AND NOT EXISTS(SELECT 1 FROM accounting_acquisition_decisions d WHERE d.accounting_entry_id=e.id) ORDER BY e.accounting_date DESC,e.id DESC LIMIT 100`,[agencyId,movementId]);
  return entries;
 }
 export async function createFixedAsset(r:Request,movementIdRaw:string,body:any){

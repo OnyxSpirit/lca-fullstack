@@ -1362,7 +1362,7 @@ export const TreasuryPage: React.FC<{initialTab?:TreasuryLegacyTab;hideTabs?:boo
             }
           ><option value="">{reservableExpenses.isLoading ? "Chargement des dépenses éligibles…" : "Dépense approuvée à réserver"}</option>{compatibleReservableExpenses.map(x=><option key={x.id} value={x.id}>{x.budget_label} · {x.label} · {formatCurrency(x.available_amount,x.currency_code)} disponible · {x.territory_name}</option>)}</select>
           {reservableExpenses.isError && <p role="alert" className="rounded bg-red-50 p-2 text-xs text-red-700">Impossible de charger les dépenses éligibles : {reservableExpenses.error.message}</p>}
-          {reservationForm.accountId && reservableExpenses.isSuccess && !reservableExpenses.data.length && <p role="status" className="rounded bg-amber-50 p-2 text-xs text-amber-800">Aucune dépense approuvée avec un reste à payer non réservé n’est disponible pour {selectedReservationAccount?.agency_name ?? selectedReservationAccount?.concession_name}, en {selectedReservationAccount?.currency_code}. Les dépenses entièrement décaissées ou déjà réservées sont exclues.</p>}
+          {reservationForm.accountId && reservableExpenses.isSuccess && !reservableExpenses.data.length && <p role="status" className="rounded bg-amber-50 p-2 text-xs text-amber-800">Aucune dépense approuvée avec un reste à payer non réservé n’est disponible pour {selectedReservationAccount?.agency_name ?? selectedReservationAccount?.concession_name}, en {currencyLabel(selectedReservationAccount?.currency_code??'XAF')}. Les dépenses entièrement décaissées ou déjà réservées sont exclues.</p>}
           <input
             required
             className={input}

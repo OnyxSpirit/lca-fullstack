@@ -73,7 +73,12 @@ test('sélecteurs et imputabilité : qualification MySQL 8.4 sur copie isolée',
       await assert.rejects(()=>updateAccount(request(),String(late.id),{isPostable:false}),/schéma comptable actif/);
     });
     await t.test('T-IMP-05 : liaison comptable active protégée',async()=>{
-      const [linked]=await query<RowDataPacket[]>("SELECT a.id FROM accounting_accounts a JOIN accounting_treasury_mappings m ON m.accounting_account_id=a.id WHERE m.is_active=TRUE AND a.is_reference=FALSE AND NOT EXISTS(SELECT 1 FROM accounting_entry_lines l WHERE l.account_id=a.id) AND NOT EXISTS(SELECT 1 FROM accounting_scheme_lines l JOIN accounting_schemes s ON s.id=l.scheme_id WHERE l.account_id=a.id AND s.status='ACTIVE') LIMIT 1");
+      const [cashRoot]=await query<RowDataPacket[]>("SELECT id FROM accounting_accounts WHERE number='5' AND is_reference=TRUE LIMIT 1");
+      assert.ok(cashRoot);
+      const mapped=await createAccount(request(),{parentId:String(cashRoot.id),number:`5${stamp}0000`,label:`Compte de trésorerie fictif ${stamp}`,isPostable:true});
+      const [treasury]=await pool.execute<any>("INSERT INTO treasury_accounts(concession_id,agency_id,code,name,account_type,currency_code,created_by) VALUES(?,?,?,?,'CASH','XAF',?)",[concession.id,agencyId,`MAP${stamp}`,`Caisse fictive ${stamp}`,userId]);
+      await pool.execute('INSERT INTO accounting_treasury_mappings(treasury_account_id,accounting_account_id,agency_id,effective_from,created_by) VALUES(?,?,?,?,?)',[treasury.insertId,mapped.id,agencyId,'2026-01-01',userId]);
+      const [linked]=await query<RowDataPacket[]>("SELECT a.id FROM accounting_accounts a JOIN accounting_treasury_mappings m ON m.accounting_account_id=a.id WHERE a.id=? AND m.is_active=TRUE AND a.is_reference=FALSE AND NOT EXISTS(SELECT 1 FROM accounting_entry_lines l WHERE l.account_id=a.id) AND NOT EXISTS(SELECT 1 FROM accounting_scheme_lines l JOIN accounting_schemes s ON s.id=l.scheme_id WHERE l.account_id=a.id AND s.status='ACTIVE') LIMIT 1",[mapped.id]);
       assert.ok(linked,'Une liaison fictive active est requise dans la copie isolée');
       await assert.rejects(()=>updateAccount(request(),String(linked.id),{isPostable:false}),/liaison comptable active/);
     });

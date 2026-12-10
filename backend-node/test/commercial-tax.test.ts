@@ -1,4 +1,4 @@
-import assert from'node:assert/strict';import test from'node:test';import{readFileSync}from'node:fs';import{allocateCommercialDiscount,calculateCommercialDiscount,calculateTaxLine}from'../src/shared/tax-calculation.js';
+import assert from'node:assert/strict';import test from'node:test';import{readFileSync}from'node:fs';import{allocateCommercialDiscount,calculateCommercialDiscount,calculateTaxLine,aggregateTaxLines}from'../src/shared/tax-calculation.js';import{cents}from'../src/modules/accounting/accounting-entry.service.js';
 test('TAX-01 taxable HT',()=>{const x=calculateTaxLine({quantity:1,unitPrice:10000,discount:0,taxMode:'TAXABLE',priceInputMode:'HT',taxRate:20});assert.deepEqual([x.netHt,x.tax,x.totalTtc],[10000,2000,12000])});
 test('TAX-02 taxable TTC',()=>{const x=calculateTaxLine({quantity:1,unitPrice:12000,discount:0,taxMode:'TAXABLE',priceInputMode:'TTC',taxRate:20});assert.deepEqual([x.netHt,x.tax,x.totalTtc],[10000,2000,12000])});
 test('TAX-03 sans TVA',()=>{const x=calculateTaxLine({quantity:1,unitPrice:10000,discount:0,taxMode:'TAX_EXEMPT',priceInputMode:'HT',taxRate:20});assert.deepEqual([x.netHt,x.tax,x.totalTtc],[10000,0,10000])});
@@ -28,4 +28,19 @@ test('la remise globale est ventilée après remise de ligne et avant chaque TVA
     quantity:1,unitPrice:gross,discount:shares[index],taxMode:'TAXABLE',priceInputMode:'HT',taxRate:[20,5][index],
   }));
   assert.deepEqual(lines.map(line=>[line.netHt,line.tax]),[[90000,18000],[180000,9000]]);
+});
+
+test('T-STAB-21 centimes, remises réparties, TVA et limites gardent un total exact',()=>{
+  const shares=allocateCommercialDiscount([0.01,0.01,0.01],0.02,undefined);
+  assert.equal(shares.reduce((sum,value)=>sum+Math.round(value*100),0),2);
+  const lines=[0.01,0.01,0.01].map((gross,index)=>calculateTaxLine({quantity:1,unitPrice:gross,discount:shares[index],taxMode:'TAXABLE',priceInputMode:'HT',taxRate:18}));
+  const total=aggregateTaxLines(lines);
+  assert.equal(cents(total.total),cents(total.subtotal)-cents(total.discount)+cents(total.tax));
+  assert.deepEqual([total.subtotal,total.discount,total.tax,total.total],[0.03,0.02,0,0.01]);
+  const fractional=calculateTaxLine({quantity:0.5,unitPrice:0.03,discount:0,taxMode:'TAXABLE',priceInputMode:'HT',taxRate:20});
+  assert.deepEqual([fractional.netHt,fractional.tax,fractional.totalTtc],[0.02,0,0.02]);
+  assert.equal(cents('9999999999999999.99'),999999999999999999n);
+  assert.throws(()=>cents('100000000000000000.00'),/limité à deux décimales/);
+  const zero=calculateTaxLine({quantity:1,unitPrice:0,discount:0,taxMode:'TAX_EXEMPT',priceInputMode:'HT',taxRate:0});
+  assert.deepEqual([zero.netHt,zero.tax,zero.totalTtc],[0,0,0]);
 });

@@ -27,7 +27,11 @@ test('LOT3 refuse les lignes ambiguës et les écritures déséquilibrées',()=>
   assert.throws(()=>validateLines([
     {accountId:'1',label:'A',debit:'2',credit:'0'},
     {accountId:'2',label:'B',debit:'0',credit:'1'},
-  ]),/déséquilibrée/);
+  ]),/déséquilibrée.*1 FCFA/);
+  assert.throws(()=>validateLines([
+    {accountId:'1',label:'A',debit:'12345678901234567.89',credit:'0'},
+    {accountId:'2',label:'B',debit:'0',credit:'1'},
+  ]),/12 345 678 901 234 566,89 FCFA/);
 });
 
 test('LOT3 impose les invariants SQL et une séquence verrouillée',()=>{

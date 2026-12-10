@@ -33,6 +33,10 @@ test('MySQL 8.4 : reprise historique, concurrence et unicité des références R
     const [provider] = await pool.execute<ResultSetHeader>(
       "INSERT INTO provider_profiles(personnel_identity_id,provider_code,service_nature) VALUES(?,?,'Qualification')",
       [identity.insertId, legacyProvider]);
+    const [counters] = await pool.execute<RowDataPacket[]>(
+      "SELECT reference_type,last_number FROM hr_reference_sequences WHERE reference_type IN ('EMPLOYEE','PROVIDER')",
+    );
+    const counter = (kind: string) => Number(counters.find(row => row.reference_type === kind)?.last_number ?? 0);
     async function assign(kind: 'EMPLOYEE' | 'PROVIDER', index: number): Promise<string> {
       const connection = await pool.getConnection();
       try {
@@ -62,8 +66,8 @@ test('MySQL 8.4 : reprise historique, concurrence et unicité des références R
     const providers = await Promise.all(Array.from({ length: 8 }, (_, index) => assign('PROVIDER', index)));
     assert.equal(new Set(employees).size, 8);
     assert.equal(new Set(providers).size, 8);
-    assert.equal(employees[0], `RH-${String(Number(current[0]!.employee_max) + 101).padStart(6, '0')}`);
-    assert.equal(providers[0], `RH-PRE-${String(Number(current[0]!.provider_max) + 101).padStart(6, '0')}`);
+    assert.equal(employees[0], `RH-${String(Math.max(Number(current[0]!.employee_max) + 100, counter('EMPLOYEE')) + 1).padStart(6, '0')}`);
+    assert.equal(providers[0], `RH-PRE-${String(Math.max(Number(current[0]!.provider_max) + 100, counter('PROVIDER')) + 1).padStart(6, '0')}`);
     const [history] = await pool.execute<RowDataPacket[]>(
       'SELECT (SELECT employee_number FROM employee_profiles WHERE id=?) employee_number,(SELECT provider_code FROM provider_profiles WHERE id=?) provider_code',
       [employee.insertId, provider.insertId]);

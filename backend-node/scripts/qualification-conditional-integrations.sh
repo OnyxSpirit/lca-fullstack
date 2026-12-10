@@ -13,7 +13,7 @@ test "${DB_NAME:-}" != "" || { echo "DB_NAME requis" >&2; exit 2; }
 echo "$DB_NAME" | grep -Eq 'test|isolated|isolee|integrations' || { echo "Base isolée de test requise" >&2; exit 2; }
 
 inventory_count="$(node --import tsx scripts/inventory-conditional-integrations.ts | node -e 'let s="";process.stdin.on("data",c=>s+=c).on("end",()=>process.stdout.write(String(JSON.parse(s).count)))')"
-test "$inventory_count" = "110" || { echo "110 intégrations attendues, inventaire=$inventory_count" >&2; exit 3; }
+test "$inventory_count" = "158" || { echo "158 intégrations attendues, inventaire=$inventory_count" >&2; exit 3; }
 
 export NODE_ENV=test DATABASE_ROOT="$PWD/database"
 export GED_STORAGE_DIR="$proof_root/runtime/ged" UPLOAD_DIR="$proof_root/runtime/uploads"

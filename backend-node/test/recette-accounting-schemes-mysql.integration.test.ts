@@ -4,6 +4,10 @@ import type {Request} from 'express';
 import {pool} from '../src/config/database.ts';
 import {saveScheme,toggleScheme,schemeDetail,schemeHistory,processEvent,historicalPreview} from '../src/modules/accounting/accounting-integration.service.ts';
 import {closeTransitMapping,saveTransitMapping,transitMappings} from '../src/modules/accounting/accounting-operational-mapping.service.ts';
+import {recordCustomerCreditAllocations} from '../src/modules/accounting/credit-allocation.service.ts';
+import {createApp} from '../src/app.js';
+import supertest from 'supertest';
+import {createMysqlActor,assignMysqlAgencyRole,issueMysqlAccessToken} from './helpers/mysql-auth-session-fixture.js';
 
 test('les schémas rejettent doublons et chevauchements et conservent leur historique',{skip:process.env.RUN_ACCOUNTING_RECETTE_MYSQL!=='1'},async()=>{
  const stamp=Date.now().toString(36).toUpperCase(),c=await pool.getConnection();
@@ -112,10 +116,66 @@ test('les schémas rejettent doublons et chevauchements et conservent leur histo
  await toggleScheme(request,vehicleScheme.id,true,'2099-07-01');
  await pool.execute('UPDATE accounting_schemes SET activation_date=? WHERE id=?',[today,vehicleScheme.id]);
  const[vehicleInvoice]:any=await pool.execute("INSERT INTO invoices(invoice_number,customer_id,agency_id,invoice_type,status,issue_date,subtotal,discount_total,tax_total,total,balance_due,currency_code,created_by) VALUES(?,?,?,'vehicle','issued','2099-08-01',500,0,0,500,500,'XAF',?)",[`VEH-${stamp}`,customer.insertId,agencyId,userId]);
- await pool.execute('INSERT INTO invoice_items(invoice_id,vehicle_id,description,quantity,unit_price,discount,tax_rate,tax_amount,line_total) VALUES(?,?,?,1,500,0,0,0,500)',[vehicleInvoice.insertId,vehicle.insertId,'Véhicule fictif']);
+ await pool.execute("INSERT INTO invoice_items(invoice_id,vehicle_id,vehicle_nature_snapshot,description,quantity,unit_price,discount,tax_rate,tax_amount,line_total) VALUES(?,?,'NEW',?,1,500,0,0,0,500)",[vehicleInvoice.insertId,vehicle.insertId,'Véhicule fictif']);
  const[vehicleEvent]:any=await pool.execute("INSERT INTO accounting_integration_events(source_type,source_id,event_type,source_key,agency_id,event_date,currency_code,reference,label,payload,created_by) VALUES('INVOICE',?,'INVOICE_ISSUED',?,?,'2099-08-01','XAF',?,?,?,?)",[vehicleInvoice.insertId,`VEH-EVENT-${stamp}`,agencyId,`VEH-${stamp}`,'Facture véhicule fictive',JSON.stringify({total:500}),userId]);
  const vehiclePosted=await processEvent(String(vehicleEvent.insertId),userId);assert.equal(vehiclePosted.status,'POSTED',JSON.stringify(vehiclePosted));
  const[vehicleLines]:any=await pool.execute('SELECT account_id FROM accounting_entry_lines WHERE entry_id=? ORDER BY line_order',[vehiclePosted.entryId]);assert.equal(String(vehicleLines[1].account_id),creditId);
+ const[historicalInvoice]:any=await pool.execute("INSERT INTO invoices(invoice_number,customer_id,agency_id,invoice_type,status,issue_date,subtotal,tax_total,total,balance_due,currency_code,created_by) VALUES(?,?,?,'vehicle','issued','2099-08-01',500,0,500,500,'XAF',?)",[`VEH-HIST-${stamp}`,customer.insertId,agencyId,userId]);
+ await pool.execute('INSERT INTO invoice_items(invoice_id,vehicle_id,description,quantity,unit_price,discount,tax_rate,tax_amount,line_total) VALUES(?,?,?,1,500,0,0,0,500)',[historicalInvoice.insertId,vehicle.insertId,'Véhicule historique fictif']);
+ const[historicalEvent]:any=await pool.execute("INSERT INTO accounting_integration_events(source_type,source_id,event_type,source_key,agency_id,event_date,currency_code,reference,label,payload,created_by) VALUES('INVOICE',?,'INVOICE_ISSUED',?,?,'2099-08-01','XAF',?,?,?,?)",[historicalInvoice.insertId,`VEH-HIST-EVENT-${stamp}`,agencyId,`VEH-HIST-${stamp}`,'Facture véhicule historique fictive',JSON.stringify({total:500}),userId]);
+ const historicalResult=await processEvent(String(historicalEvent.insertId),userId);assert.equal(historicalResult.status,'REGULARIZE');assert.match(String(historicalResult.error),/Nature VN\/VO absente/);
+ await toggleScheme(request,vehicleScheme.id,false);
+ const[newRevenue]:any=await pool.execute("INSERT INTO accounting_accounts(reference_version_id,number,label,account_class,account_type,is_postable,is_active,created_by) SELECT id,?,?,'7','MANAGEMENT',TRUE,TRUE,? FROM accounting_reference_versions ORDER BY id LIMIT 1",[`74${stamp}`.slice(0,20),`Produit VN ${stamp}`,userId]);
+ const[usedRevenue]:any=await pool.execute("INSERT INTO accounting_accounts(reference_version_id,number,label,account_class,account_type,is_postable,is_active,created_by) SELECT id,?,?,'7','MANAGEMENT',TRUE,TRUE,? FROM accounting_reference_versions ORDER BY id LIMIT 1",[`75${stamp}`.slice(0,20),`Produit VO ${stamp}`,userId]);
+ for(const nature of ['NEW','USED'] as const){
+  const revenue=nature==='NEW'?newRevenue:usedRevenue;
+  const scheme=await saveScheme(request,{...body(`${nature}${stamp}`,`Vente ${nature} ${stamp}`,'2099-07-01'),conditionInvoiceType:'vehicle',conditionVehicleNature:nature,lines:[
+   {side:'DEBIT',amountComponent:'TOTAL',accountSource:'FIXED',accountId:debitId,label:'Client'},
+   {side:'CREDIT',amountComponent:nature==='NEW'?'VEHICLE_NEW_HT':'VEHICLE_USED_HT',accountSource:'FIXED',accountId:String(revenue.insertId),label:'Véhicule'},
+  ]});
+  await toggleScheme(request,scheme.id,true,'2099-07-01');
+  await pool.execute('UPDATE accounting_schemes SET activation_date=? WHERE id=?',[today,scheme.id]);
+  const[inv]:any=await pool.execute("INSERT INTO invoices(invoice_number,customer_id,agency_id,invoice_type,status,issue_date,subtotal,tax_total,total,balance_due,currency_code,created_by) VALUES(?,?,?,'vehicle','issued','2099-08-01',500,0,500,500,'XAF',?)",[`VEH-${nature}-${stamp}`,customer.insertId,agencyId,userId]);
+  await pool.execute('INSERT INTO invoice_items(invoice_id,vehicle_id,vehicle_nature_snapshot,description,quantity,unit_price,discount,tax_rate,tax_amount,line_total) VALUES(?,?,?,?,1,500,0,0,0,500)',[inv.insertId,vehicle.insertId,nature,`Véhicule ${nature}`]);
+  const[ev]:any=await pool.execute("INSERT INTO accounting_integration_events(source_type,source_id,event_type,source_key,agency_id,event_date,currency_code,reference,label,payload,created_by) VALUES('INVOICE',?,'INVOICE_ISSUED',?,?,'2099-08-01','XAF',?,?,?,?)",[inv.insertId,`VEH-${nature}-EVENT-${stamp}`,agencyId,`VEH-${nature}-${stamp}`,`Facture ${nature}`,JSON.stringify({total:500}),userId]);
+  const posted=await processEvent(String(ev.insertId),userId);assert.equal(posted.status,'POSTED',JSON.stringify(posted));
+  const[entryLines]:any=await pool.execute('SELECT account_id,debit,credit FROM accounting_entry_lines WHERE entry_id=? ORDER BY line_order',[posted.entryId]);
+  assert.equal(String(entryLines[1].account_id),String(revenue.insertId));assert.equal(Number(entryLines[0].debit),500);assert.equal(Number(entryLines[1].credit),500);
+ }
+ const deliveryScheme=await saveScheme(request,{...body(`L${stamp}`,`Complément livraison ${stamp}`,'2099-07-01'),conditionInvoiceType:'other',conditionInvoiceOrigin:'DELIVERY_COMPLEMENT',lines:[
+  {side:'DEBIT',amountComponent:'TOTAL',accountSource:'FIXED',accountId:debitId,label:'Client'},
+  {side:'CREDIT',amountComponent:'DELIVERY_HT',accountSource:'FIXED',accountId:creditId,label:'Service livraison'},
+ ]});
+ await toggleScheme(request,deliveryScheme.id,true,'2099-07-01');
+ await pool.execute('UPDATE accounting_schemes SET activation_date=? WHERE id=?',[today,deliveryScheme.id]);
+ const[deliveryInvoice]:any=await pool.execute("INSERT INTO invoices(invoice_number,customer_id,agency_id,invoice_type,status,issue_date,subtotal,tax_total,total,balance_due,currency_code,created_by) VALUES(?,?,?,'other','issued','2099-08-01',500,0,500,500,'XAF',?)",[`DEL-${stamp}`,customer.insertId,agencyId,userId]);
+ await pool.execute("INSERT INTO invoice_items(invoice_id,description,quantity,unit_price,discount,tax_rate,tax_amount,line_total,source_type,source_id) VALUES(?,'Service livraison fictif',1,500,0,0,0,500,'DELIVERY_SERVICE',?)",[deliveryInvoice.insertId,deliveryInvoice.insertId]);
+ const[deliveryEvent]:any=await pool.execute("INSERT INTO accounting_integration_events(source_type,source_id,event_type,source_key,agency_id,event_date,currency_code,reference,label,payload,created_by) VALUES('INVOICE',?,'INVOICE_ISSUED',?,?,'2099-08-01','XAF',?,?,?,?)",[deliveryInvoice.insertId,`DEL-EVENT-${stamp}`,agencyId,`DEL-${stamp}`,'Complément livraison fictif',JSON.stringify({total:500}),userId]);
+ const deliveryPosted=await processEvent(String(deliveryEvent.insertId),userId);assert.equal(deliveryPosted.status,'POSTED',JSON.stringify(deliveryPosted));
+ const[deliveryLines]:any=await pool.execute('SELECT account_id,debit,credit FROM accounting_entry_lines WHERE entry_id=? ORDER BY line_order',[deliveryPosted.entryId]);
+ assert.equal(String(deliveryLines[1].account_id),creditId);assert.equal(Number(deliveryLines[1].credit),500);
+ const creditScheme=await saveScheme(request,{...body(`CR${stamp}`,`Avoir pièces ${stamp}`,'2099-07-01'),eventType:'CREDIT_NOTE_ISSUED',lines:[
+  {side:'DEBIT',amountComponent:'PART_HT',accountSource:'FIXED',accountId:String(partRevenue.insertId),label:'Correction pièces'},
+  {side:'DEBIT',amountComponent:'TAX',accountSource:'FIXED',accountId:String(taxAccount.insertId),label:'Correction TVA'},
+  {side:'CREDIT',amountComponent:'TOTAL',accountSource:'FIXED',accountId:debitId,label:'Avoir client'},
+ ]});
+ await toggleScheme(request,creditScheme.id,true,'2099-07-01');await pool.execute('UPDATE accounting_schemes SET activation_date=? WHERE id=?',[today,creditScheme.id]);
+ const[creditedInvoice]:any=await pool.execute("INSERT INTO invoices(invoice_number,customer_id,agency_id,invoice_type,status,issue_date,subtotal,tax_total,total,balance_due,currency_code,created_by) VALUES(?,?,?,'parts','issued','2099-08-01',100000,18000,118000,118000,'XAF',?)",[`CR-INV-${stamp}`,customer.insertId,agencyId,userId]);
+ const[creditedLine]:any=await pool.execute('INSERT INTO invoice_items(invoice_id,part_id,description,quantity,unit_price,discount,tax_rate,tax_amount,line_total) VALUES(?,?,?,1,100000,0,18,18000,100000)',[creditedInvoice.insertId,part.insertId,'Pièces créditées']);
+ for(let index=1;index<=2;index++){
+  const[note]:any=await pool.execute("INSERT INTO credit_notes(credit_note_number,invoice_id,customer_id,created_by,status,reason,amount,issue_date) VALUES(?,?,?,?,'applied','Correction fictive',59000,'2099-08-02')",[`CR-${index}-${stamp}`,creditedInvoice.insertId,customer.insertId,userId]);
+  const connection=await pool.getConnection();try{await connection.beginTransaction();await recordCustomerCreditAllocations(connection,String(note.insertId),String(creditedInvoice.insertId),59000,[{invoiceItemId:String(creditedLine.insertId),grossHt:50000,discountAmount:0,taxAmount:9000}]);await connection.commit()}catch(error){await connection.rollback();throw error}finally{connection.release()}
+  const[creditEvent]:any=await pool.execute("INSERT INTO accounting_integration_events(source_type,source_id,event_type,source_key,agency_id,event_date,currency_code,reference,label,payload,created_by) VALUES('CREDIT_NOTE',?,'CREDIT_NOTE_ISSUED',?,?,'2099-08-02','XAF',?,?,?,?)",[note.insertId,`CREDIT-${index}-${stamp}`,agencyId,`CR-${index}-${stamp}`,'Avoir fictif',JSON.stringify({amount:59000,total:59000}),userId]);
+  const corrected=await processEvent(String(creditEvent.insertId),userId);assert.equal(corrected.status,'POSTED',JSON.stringify(corrected));assert.equal((await processEvent(String(creditEvent.insertId),userId)).duplicate,true);
+  const[creditLines]:any=await pool.execute('SELECT account_id,debit,credit FROM accounting_entry_lines WHERE entry_id=? ORDER BY line_order',[corrected.entryId]);
+  assert.deepEqual(creditLines.map((row:any)=>[String(row.account_id),Number(row.debit),Number(row.credit)]),[[String(partRevenue.insertId),50000,0],[String(taxAccount.insertId),9000,0],[debitId,0,59000]]);
+ }
+ const overAllocation=await pool.getConnection();try{await overAllocation.beginTransaction();
+  const[invoice]:any=await overAllocation.execute("INSERT INTO invoices(invoice_number,customer_id,agency_id,invoice_type,status,issue_date,subtotal,discount_total,tax_total,total,balance_due,currency_code,created_by) VALUES(?,?,?,'parts','issued','2099-08-01',100000,10000,0,90000,90000,'XAF',?)",[`CR-LIMIT-${stamp}`,customer.insertId,agencyId,userId]);
+  const[item]:any=await overAllocation.execute('INSERT INTO invoice_items(invoice_id,part_id,description,quantity,unit_price,discount,tax_rate,tax_amount,line_total) VALUES(?,?,?,1,100000,10000,0,0,90000)',[invoice.insertId,part.insertId,'Pièce avec remise']);
+  const[note]:any=await overAllocation.execute("INSERT INTO credit_notes(credit_note_number,invoice_id,customer_id,created_by,status,reason,amount,issue_date) VALUES(?,?,?,?,'applied','Contrôle limite',90000,'2099-08-02')",[`CR-LIMIT-${stamp}`,invoice.insertId,customer.insertId,userId]);
+  await assert.rejects(()=>recordCustomerCreditAllocations(overAllocation,String(note.insertId),String(invoice.insertId),100000,[{invoiceItemId:String(item.insertId),grossHt:100000,discountAmount:0,taxAmount:0}]),/dépasse les montants disponibles/);
+ }finally{await overAllocation.rollback();overAllocation.release()}
  for(const [index,discount,tax,total] of [[0,0,0,170000],[1,10000,28800,188800]] as const){
   const[inv]:any=await pool.execute("INSERT INTO invoices(invoice_number,customer_id,agency_id,invoice_type,status,issue_date,subtotal,discount_total,tax_total,total,balance_due,currency_code,created_by) VALUES(?,?,?,'workshop','issued','2099-08-01',170000,?,?,?,?, 'XAF',?)",[`MIX-${index}-${stamp}`,customer.insertId,agencyId,discount,tax,total,total,userId]);
   await pool.execute('INSERT INTO invoice_items(invoice_id,part_id,description,quantity,unit_price,discount,tax_rate,tax_amount,line_total) VALUES(?,?,?,1,100000,?,?,?,?)',[inv.insertId,part.insertId,'Pièce fictive',discount,index?18:0,index?16200:0,100000-discount]);
@@ -173,5 +233,77 @@ test('les schémas rejettent doublons et chevauchements et conservent leur histo
  assert.equal((await processEvent(paidEvent,userId)).duplicate,true);
  const[net]:any=await pool.execute('SELECT account_id,SUM(debit-credit) balance FROM accounting_entry_lines WHERE entry_id IN (?,?) GROUP BY account_id ORDER BY account_id',[paidEntry.entryId,inverseEntry.entryId]);
  assert.equal(net.length,2);assert.ok(net.every((row:any)=>Number(row.balance)===0));
+ const permissions=['accounting.mapping.view','accounting.mapping.manage','accounting.scheme.view','accounting.scheme.manage','accounting.integration.view','accounting.integration.retry','accounting.entry.view','billing.invoice.create','billing.invoice.issue','billing.invoice.view'];
+ const actor=await createMysqlActor({label:'Comptabilité habilitée',agencyId,permissions:permissions.map(code=>({code,scope:'AGENCY' as const}))});
+ const ownActor=await createMysqlActor({label:'Comptabilité OWN',agencyId,permissions:permissions.map(code=>({code,scope:'OWN' as const}))});
+ const noAccess=await createMysqlActor({label:'Sans comptabilité',agencyId,permissions:[]});
+ const foreignActor=await createMysqlActor({label:'Comptabilité autre agence',agencyId:String(foreignAgency.insertId),permissions:permissions.map(code=>({code,scope:'AGENCY' as const}))});
+ const api=supertest(createApp()),call=(method:'get'|'post'|'patch',path:string,token:string)=>api[method](`/api${path}`).set('Authorization',`Bearer ${token}`);
+ const scopes=[
+  ['/accounting/mappings',actor.accessToken,200],['/accounting/mappings/transit',actor.accessToken,200],['/accounting/mappings/operational-options',actor.accessToken,200],
+  ['/accounting/schemes',actor.accessToken,200],['/accounting/integrations',actor.accessToken,200],
+  ['/accounting/mappings',ownActor.accessToken,403],['/accounting/schemes',ownActor.accessToken,403],['/accounting/integrations',ownActor.accessToken,403],
+  ['/accounting/mappings',noAccess.accessToken,403],['/accounting/schemes',noAccess.accessToken,403],['/accounting/integrations',noAccess.accessToken,403],
+ ] as const;
+ for(const[path,token,status]of scopes){const response=await call('get',path,token);assert.equal(response.status,status,`${path}: ${response.text}`)}
+ const previewPath='/accounting/integrations/historical-preview?from=2099-09-03&to=2099-09-03';
+ assert.equal((await call('get',previewPath,actor.accessToken)).status,200);
+ assert.equal((await call('get',previewPath,ownActor.accessToken)).status,403);
+ assert.equal((await call('get',`/accounting/schemes/${first.id}`,foreignActor.accessToken)).status,404);
+ assert.equal((await call('get',`/accounting/schemes/${first.id}/history`,foreignActor.accessToken)).status,404);
+ assert.equal((await call('patch',`/accounting/schemes/${first.id}/status`,foreignActor.accessToken).send({active:false})).status,404);
+ assert.equal((await call('patch',`/accounting/mappings/transit/${mapping.id}/close`,foreignActor.accessToken).send({effectiveTo:'2099-12-31'})).status,404);
+ assert.equal((await call('post',`/accounting/integrations/${paidEvent}/retry`,foreignActor.accessToken).send({})).status,404);
+ assert.equal((await call('post',`/accounting/integrations/${paidEvent}/retry`,ownActor.accessToken).send({})).status,403);
+ const foreignSchemes=await call('get','/accounting/schemes',foreignActor.accessToken);assert.equal(foreignSchemes.status,200);assert.ok(!foreignSchemes.body.items.some((item:{id:string})=>String(item.id)===first.id));
+ const foreignEvents=await call('get','/accounting/integrations',foreignActor.accessToken);assert.equal(foreignEvents.status,200);assert.ok(!foreignEvents.body.items.some((item:{id:string})=>String(item.id)===paidEvent));
+ await assignMysqlAgencyRole({userId:actor.userId,agencyId:String(foreignAgency.insertId),roleId:actor.roleId,primary:false});
+ const switched=await issueMysqlAccessToken({userId:actor.userId,email:actor.email,agencyId:String(foreignAgency.insertId)});
+ assert.equal((await call('get',`/accounting/schemes/${first.id}`,switched.accessToken)).status,404);
+ assert.equal((await call('get','/accounting/mappings/transit',switched.accessToken)).body.some((row:{id:string})=>String(row.id)===mapping.id),false);
+ const pageValues:any[]=[];
+ const pageRows=Array.from({length:125},(_,index)=>{
+  const key=`PAG-${stamp}-${String(index).padStart(3,'0')}`;
+  pageValues.push(key,key,agencyId,'2099-09-01',key,`Pagination ${key}`,JSON.stringify({amount:'1.00',domain:'SAV'}),userId);
+  return "('OPERATIONAL_TRANSFER',?,'OPERATIONAL_TRANSFER_DEPARTED',?,?,?,'XAF',?,?,?,?)";
+ });
+ await pool.execute(`INSERT INTO accounting_integration_events(source_type,source_id,event_type,source_key,agency_id,event_date,currency_code,reference,label,payload,created_by) VALUES ${pageRows.join(',')}`,pageValues);
+ const foreignPageKey=`PAG-${stamp}-FOREIGN`;
+ await pool.execute("INSERT INTO accounting_integration_events(source_type,source_id,event_type,source_key,agency_id,event_date,currency_code,reference,label,payload,created_by) VALUES('OPERATIONAL_TRANSFER',?,'OPERATIONAL_TRANSFER_DEPARTED',?,?,'2099-09-01','XAF',?,?,?,?)",[foreignPageKey,foreignPageKey,String(foreignAgency.insertId),foreignPageKey,'Pagination autre agence',JSON.stringify({amount:'1.00',domain:'SAV'}),userId]);
+ for(const size of [10,20,50,100]){
+  const ids:string[]=[];
+  for(let page=1;page<=Math.ceil(125/size);page++){
+   const result=await call('get',`/accounting/integrations?search=PAG-${stamp}&status=PENDING&eventType=OPERATIONAL_TRANSFER_DEPARTED&page=${page}&pageSize=${size}`,actor.accessToken);
+   assert.equal(result.status,200,result.text);assert.equal(result.body.total,125);assert.equal(result.body.page,page);assert.equal(result.body.pageSize,size);
+   ids.push(...result.body.items.map((item:{id:string})=>String(item.id)));
+  }
+  assert.equal(ids.length,125);assert.equal(new Set(ids).size,125);
+  assert.deepEqual(ids,[...ids].sort((a,b)=>Number(b)-Number(a)));
+ }
+ const noMatch=await call('get',`/accounting/integrations?search=PAG-${stamp}&status=FAILED`,actor.accessToken);
+ assert.equal(noMatch.body.total,0);assert.equal(noMatch.body.items.length,0);
+ const foreignPage=await call('get',`/accounting/integrations?search=PAG-${stamp}`,foreignActor.accessToken);
+ assert.equal(foreignPage.body.total,1);assert.equal(foreignPage.body.items[0].reference,foreignPageKey);
+ const switchedPage=await call('get',`/accounting/integrations?search=PAG-${stamp}`,switched.accessToken);
+ assert.equal(switchedPage.body.total,1);assert.equal(switchedPage.body.items[0].reference,foreignPageKey);
+ await pool.execute("UPDATE vehicles SET vehicle_type='new' WHERE id=?",[vehicle.insertId]);
+ const newInvoice=await call('post','/invoices',actor.accessToken).send({agencyId,customerId:String(customer.insertId),invoiceType:'vehicle',issueDate:today,dueDate:today,idempotencyKey:`VN-${stamp}`,items:[{vehicleId:String(vehicle.insertId),description:'Véhicule neuf fictif',quantity:1,unitPrice:500,discount:0}]});assert.equal(newInvoice.status,201,newInvoice.text);
+ const issuedInvoice=await call('patch',`/invoices/${newInvoice.body.id}/status`,actor.accessToken).send({status:'issued'});assert.equal(issuedInvoice.status,200,issuedInvoice.text);
+ const[snapshots]:any=await pool.execute('SELECT vehicle_nature_snapshot FROM invoice_items WHERE invoice_id=?',[newInvoice.body.id]);assert.equal(snapshots[0]?.vehicle_nature_snapshot,'NEW');
+ await pool.execute("UPDATE vehicles SET vehicle_type='used' WHERE id=?",[vehicle.insertId]);
+ const[unchanged]:any=await pool.execute('SELECT vehicle_nature_snapshot FROM invoice_items WHERE invoice_id=?',[newInvoice.body.id]);assert.equal(unchanged[0]?.vehicle_nature_snapshot,'NEW');
+ const centimes=await pool.getConnection();
+ try{
+  await centimes.beginTransaction();
+  const[invoice]:any=await centimes.execute("INSERT INTO invoices(invoice_number,customer_id,agency_id,invoice_type,status,issue_date,subtotal,discount_total,tax_total,total,balance_due,currency_code,created_by) VALUES(?,?,?,'parts','issued','2099-08-01',0.03,0.01,0,0.02,0.02,'XAF',?)",[`CENTS-${stamp}`,customer.insertId,agencyId,userId]);
+  const[item]:any=await centimes.execute('INSERT INTO invoice_items(invoice_id,part_id,description,quantity,unit_price,discount,tax_rate,tax_amount,line_total) VALUES(?,?,?,1,0.03,0.01,0,0,0.02)',[invoice.insertId,part.insertId,'Pièce centimes']);
+  for(const [index,gross,discount]of [[1,0.02,0.01],[2,0.01,0]] as const){
+   const[note]:any=await centimes.execute("INSERT INTO credit_notes(credit_note_number,invoice_id,customer_id,created_by,status,reason,amount,issue_date) VALUES(?,?,?,?,'applied','Allocation en centimes',0.01,'2099-08-02')",[`CENTS-${stamp}-${index}`,invoice.insertId,customer.insertId,userId]);
+   assert.equal(await recordCustomerCreditAllocations(centimes,String(note.insertId),String(invoice.insertId),'0.01',[{invoiceItemId:String(item.insertId),grossHt:gross,discountAmount:discount,taxAmount:0}]),true);
+  }
+  const[allocated]:any=await centimes.execute('SELECT SUM(gross_ht) gross,SUM(discount_amount) discount,SUM(net_ht) net,SUM(total_amount) total FROM customer_credit_allocations WHERE invoice_item_id=?',[item.insertId]);
+  assert.deepEqual([Number(allocated[0].gross),Number(allocated[0].discount),Number(allocated[0].net),Number(allocated[0].total)],[0.03,0.01,0.02,0.02]);
+  await assert.rejects(()=>recordCustomerCreditAllocations(centimes,'999999',String(invoice.insertId),'0.01',[{invoiceItemId:String(item.insertId),grossHt:'0.01',discountAmount:0,taxAmount:0}]),/dépasse les montants disponibles/);
+ }finally{await centimes.rollback();centimes.release()}
  await pool.end();
 });

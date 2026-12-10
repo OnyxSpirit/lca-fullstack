@@ -51,7 +51,7 @@ test('LOT3 sérialise numérotation et contrepassation sur MySQL 8', {skip:!enab
   const blocked=await save(request,null,body(`C-${stamp}`));
   await validate(request,blocked.id);
   await pool.execute("UPDATE accounting_periods SET status='CLOSED' WHERE id=?",[periodId]);
-  await assert.rejects(()=>post(request,blocked.id),/période comptable est clôturée/);
+  await assert.rejects(()=>post(request,blocked.id),/exercice et la période comptables doivent être ouverts/);
   await pool.execute("UPDATE accounting_periods SET status='OPEN' WHERE id=?",[periodId]);
   await pool.execute('UPDATE accounting_accounts SET is_active=FALSE WHERE id=?',[debitId]);
   await assert.rejects(()=>post(request,blocked.id),/comptes actifs et imputables/);

@@ -22,7 +22,7 @@ const enabled=process.env.PARTS_TRANSIT_MYSQL_TEST==='1';
 test.after(()=>pool.end());
 
 test('Transit Magasin : réservation concurrente, confirmation comptable unique et isolation', {skip:!enabled}, async(t)=>{
-  assert.match(process.env.DB_NAME??'',/^lca_int_sm_/);
+  assert.match(process.env.DB_NAME??'',/^(?:lca_int_sm_|lca_finres_integrations_test$|lca_finres_fresh_20261209$)/);
   const suffix=randomUUID().slice(0,8);
   const insert=async(sql:string,params:unknown[])=>String((await execute(sql,params)).insertId);
   const concession=await insert('INSERT INTO concessions(code,name) VALUES(?,?)',[`TS${suffix}`,'Transit fictif']);

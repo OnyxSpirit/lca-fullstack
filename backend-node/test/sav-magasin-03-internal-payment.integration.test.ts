@@ -12,13 +12,13 @@ import {pool,query} from '../src/config/database.js';
 import {ensureMysqlHttpAdministrator} from './helpers/mysql-auth-session-fixture.js';
 import {createOperationalCashBox} from '../src/modules/treasury/operational-cash-boxes.service.js';
 import {createSavPartsInternalDraft} from '../src/modules/workshop/sav-parts-internal-invoice.service.js';
-import {discover} from '../src/modules/accounting/accounting-integration.service.js';
+import {discover,processEvent} from '../src/modules/accounting/accounting-integration.service.js';
 import {postMovement} from '../src/modules/treasury/treasury.service.js';
 import {documentHash,storeDocument} from '../src/modules/documents/document-storage.js';
 
 if(process.env.LCA_INTERNAL_PAYMENT_QUALIFICATION==='1')test.after(async()=>pool.end());
 test('facture interne SAV–Magasin : brouillon, prix accepté et paiements atomiques',{skip:process.env.LCA_INTERNAL_PAYMENT_QUALIFICATION!=='1',timeout:120000},async()=>{
-  const admin=await ensureMysqlHttpAdministrator(['service.transit.view','service.transit.internal_pay','service.transit.configure','service.transit.expense','parts.transit.view','parts.transit.initiate','parts.transit.confirm','parts.transit.resolve','document.signature.apply','stamp.use']);
+  const admin=await ensureMysqlHttpAdministrator(['service.transit.view','service.transit.internal_pay','service.transit.configure','service.transit.expense','service.order.invoice','billing.invoice.create','billing.invoice.issue','billing.invoice.view','parts.transit.view','parts.transit.initiate','parts.transit.confirm','parts.transit.resolve','document.signature.apply','stamp.use']);
   const [started]=await query<RowDataPacket[]>('SELECT NOW() started_at');
   const api=supertest(createApp()),auth=(request:supertest.Test)=>request.set('Authorization',`Bearer ${admin.accessToken}`),suffix=randomUUID().replaceAll('-','').slice(0,10),insert=async(sql:string,params:unknown[])=>String((await pool.execute<ResultSetHeader>(sql,params))[0].insertId);
   const [agencyIdentity]=await query<RowDataPacket[]>('SELECT concession_id FROM agencies WHERE id=?',[admin.agencyId]);
@@ -27,7 +27,7 @@ test('facture interne SAV–Magasin : brouillon, prix accepté et paiements atom
   await pool.execute('INSERT INTO service_stamp_role_authorizations(stamp_id,role_id,created_by) VALUES(?,?,?)',[stamp,admin.roleId,admin.userId]);
   for(const [type,status] of [['INVOICE','issued'],['PAYMENT_RECEIPT','confirmed']] as const){
     await pool.execute('INSERT INTO service_stamp_document_types(stamp_id,document_type,created_by) VALUES(?,?,?)',[stamp,type,admin.userId]);
-    await pool.execute('INSERT INTO document_mark_policies(concession_id,agency_id,document_type,trigger_status,signature_required,stamp_required,default_stamp_id,created_by) VALUES(?,?,?,?,TRUE,TRUE,?,?)',[agencyIdentity.concession_id,admin.agencyId,type,status,stamp,admin.userId]);
+    await pool.execute('INSERT INTO document_mark_policies(concession_id,agency_id,document_type,trigger_status,signature_required,stamp_required,default_stamp_id,created_by) VALUES(?,?,?,?,TRUE,TRUE,?,?) ON DUPLICATE KEY UPDATE default_stamp_id=VALUES(default_stamp_id),signature_required=TRUE,stamp_required=TRUE',[agencyIdentity.concession_id,admin.agencyId,type,status,stamp,admin.userId]);
   }
   const mark=async(name:string,channel:number,width:number,height:number)=>{const image=new PNG({width,height});for(let y=0;y<height;y++)for(let x=0;x<width;x++){const offset=(y*width+x)*4;image.data[offset+channel]=150;image.data[offset+3]=255}const buffer=PNG.sync.write(image),stored=await storeDocument({originalName:name,mimeType:'image/png',buffer},admin.agencyId);return[`ged:${stored.storageKey}`,buffer.length,documentHash(buffer)] as const};
   await pool.execute("INSERT INTO user_signature_versions(user_id,version,file_url,mime_type,file_size,file_hash,created_by) VALUES(?,1,?,'image/png',?,?,?)",[admin.userId,...await mark('signature-interne-fictive.png',2,240,60),admin.userId]);
@@ -51,7 +51,7 @@ test('facture interne SAV–Magasin : brouillon, prix accepté et paiements atom
     await postMovement(c,{accountId:sourceAccountId,direction:'IN',amount:500,currencyCode:String(accounts[0].currency_code),valueDate:new Date().toISOString().slice(0,10),description:'Fonds fictifs de qualification',sourceType:'QUALIFICATION',sourceId:order,eventType:'CREDIT',createdBy:admin.userId,operationalTransit:true,paymentMethodId:String(method.id)});
     await c.commit();
   }catch(error){await c.rollback();throw error}finally{c.release()}
-  const [draft]=await query<RowDataPacket[]>('SELECT status,total_ht,amount_paid,balance_due FROM sav_parts_internal_invoices WHERE id=?',[invoiceId!]);
+  const [draft]=await query<RowDataPacket[]>('SELECT invoice_number,status,total_ht,amount_paid,balance_due FROM sav_parts_internal_invoices WHERE id=?',[invoiceId!]);
   assert.deepEqual([draft.status,Number(draft.total_ht),Number(draft.amount_paid),Number(draft.balance_due)],['DRAFT',186.67,0,186.67]);
   const body={sourceCashBoxId:sourceBoxId!,destinationCashBoxId:destinationBoxId!,paymentMethodId:String(method.id),amount:100,requestKey:`first-${suffix}`,reference:`REF-${suffix}`};
   const first=await auth(api.post(`/api/sav/internal-invoices/${invoiceId!}/payments`)).send(body);assert.equal(first.status,201,first.text);
@@ -60,10 +60,20 @@ test('facture interne SAV–Magasin : brouillon, prix accepté et paiements atom
   const second=await auth(api.post(`/api/sav/internal-invoices/${invoiceId!}/payments`)).send({...body,requestKey:`second-${suffix}`,amount:86.67});assert.equal(second.status,201,second.text);
   const [paid]=await query<RowDataPacket[]>('SELECT status,amount_paid,balance_due FROM sav_parts_internal_invoices WHERE id=?',[invoiceId!]);assert.deepEqual([paid.status,Number(paid.amount_paid),Number(paid.balance_due)],['PAID',186.67,0]);
   const [counts]=await query<RowDataPacket[]>('SELECT COUNT(*) payments,COUNT(DISTINCT treasury_transfer_id) transfers FROM sav_parts_internal_invoice_payments WHERE invoice_id=?',[invoiceId!]);assert.deepEqual([Number(counts.payments),Number(counts.transfers)],[2,2]);
+  await pool.execute("UPDATE repair_orders SET tax_mode='TAX_EXEMPT',tax_rate_snapshot=0,tax_justification='Hypothèse fiscale fictive de qualification',tax_selected_by=?,tax_selected_at=NOW() WHERE id=?",[admin.userId,order]);
+  await pool.execute("INSERT INTO repair_order_items(repair_order_id,part_id,item_type,description,quantity,unit_price,discount,tax_rate,line_total) VALUES(?,?,'part','Pièces réellement consommées',1,100000,0,0,100000)",[order,part]);
+  await pool.execute("INSERT INTO repair_order_items(repair_order_id,item_type,description,quantity,unit_price,discount,tax_rate,line_total) VALUES(?,'labor','Main-d’œuvre réellement fournie',1,50000,0,0,50000)",[order]);
+  const finalInvoice=await auth(api.post(`/api/repair-orders/${order}/invoice`)).send({});assert.equal(finalInvoice.status,201,finalInvoice.text);
+  const [finalRow]=await query<RowDataPacket[]>('SELECT id,total,subtotal,tax_total FROM invoices WHERE repair_order_id=? AND status<>\'cancelled\'',[order]);
+  assert.equal(String(finalRow.id),String(finalInvoice.body.id));assert.deepEqual([Number(finalRow.subtotal),Number(finalRow.tax_total),Number(finalRow.total)],[150000,0,150000]);
+  const finalLines=await query<RowDataPacket[]>('SELECT repair_order_items.item_type,invoice_items.part_id,invoice_items.line_total FROM invoice_items LEFT JOIN repair_order_items ON repair_order_items.id=invoice_items.repair_order_item_id WHERE invoice_items.invoice_id=? ORDER BY invoice_items.id',[finalRow.id]);
+  assert.deepEqual(finalLines.map(row=>Number(row.line_total)),[100000,50000]);
   const accounting=await pool.getConnection();
   try{await accounting.beginTransaction();await accounting.execute('UPDATE accounting_automation_control SET enabled=TRUE,started_at=? WHERE id=1',[started.started_at]);await discover(accounting);
-    const [external]=await accounting.execute<RowDataPacket[]>("SELECT COUNT(*) total FROM accounting_integration_events WHERE source_type='INVOICE' AND event_type='INVOICE_ISSUED' AND source_id=? AND agency_id=?",[invoiceId!,admin.agencyId]);
+    const [external]=await accounting.execute<RowDataPacket[]>("SELECT COUNT(*) total FROM accounting_integration_events WHERE source_type='INVOICE' AND event_type='INVOICE_ISSUED' AND reference=? AND agency_id=?",[draft.invoice_number,admin.agencyId]);
     assert.equal(Number(external[0].total),0,'Une facture interne ne doit pas créer une recette client externe');
+    const [issued]=await accounting.execute<RowDataPacket[]>("SELECT COUNT(*) total,MAX(JSON_EXTRACT(payload,'$.total')) amount FROM accounting_integration_events WHERE source_type='INVOICE' AND event_type='INVOICE_ISSUED' AND source_id=? AND agency_id=?",[finalRow.id,admin.agencyId]);
+    assert.equal(Number(issued[0].total),1);assert.equal(Number(issued[0].amount),150000);
   }finally{await accounting.rollback();accounting.release()}
   const [balance]=await query<RowDataPacket[]>("SELECT account_id,SUM(CASE WHEN direction='IN' THEN amount ELSE -amount END) amount FROM treasury_movements WHERE account_id IN (?,?) AND status='POSTED' GROUP BY account_id",[sourceAccountId!,destinationAccountId!]);
   const all=await query<RowDataPacket[]>("SELECT account_id,SUM(CASE WHEN direction='IN' THEN amount ELSE -amount END) amount FROM treasury_movements WHERE account_id IN (?,?) AND status='POSTED' GROUP BY account_id",[sourceAccountId!,destinationAccountId!]);

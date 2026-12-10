@@ -1,9 +1,10 @@
 import PDFDocument from'pdfkit';
 import{createDocument,documentStyle,documentText,drawDocumentFooter,drawDocumentHeader,drawSection}from'../documents/document-layout.js';
+import{formatDocumentAmount}from'../documents/document-money.js';
 
 const value=(v:unknown)=>documentText(v)||'—';
 const date=(v:unknown)=>{if(!v)return'—';const parsed=new Date(String(v));return Number.isNaN(parsed.getTime())?value(v):new Intl.DateTimeFormat('fr-CG',{dateStyle:'long',timeZone:'Africa/Brazzaville'}).format(parsed)};
-const money=(v:unknown,currency='XAF')=>new Intl.NumberFormat('fr-CG',{style:'currency',currency,maximumFractionDigits:0}).format(Number(v)||0);
+const money=(v:unknown,currency='XAF')=>formatDocumentAmount(v,currency);
 const employeeStatus:Record<string,string>={active:'Actif',inactive:'Inactif',departed:'Sorti',DRAFT:'Brouillon',SCHEDULED:'Planifié',ACTIVE:'Actif',EXPIRED:'Échu',ENDED:'Terminé',CANCELLED:'Annulé'};
 
 export async function renderEmployeeDocument(input:{identity:any;employee:any;contracts:any[];salaryHistory?:any[];avatar?:Buffer|null;complete:boolean}){

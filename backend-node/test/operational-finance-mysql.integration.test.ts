@@ -14,17 +14,18 @@ import {discover,processEvent} from '../src/modules/accounting/accounting-integr
 import {documentHash,readDocumentFile,storeDocument} from '../src/modules/documents/document-storage.js';
 import {createSavCashAccount,departOperationalTransfer,decideOperationalTransfer,operationalMethodBalance,saveOperationalRoute} from '../src/modules/treasury/operational-finance.service.js';
 import {configurePartsTransit} from '../src/modules/parts/parts-transit.service.js';
+import {postMovement} from '../src/modules/treasury/treasury.service.js';
 
 const enabled=process.env.OPERATIONAL_FINANCE_MYSQL_TEST==='1';
 test.after(()=>pool.end());
 
 test('Caisses SAV et Magasin : départ, réception, restitution et isolation financière', {skip:!enabled},async()=>{
- assert.match(process.env.DB_NAME??'',/^lca_finance_qual_/);
+ assert.match(process.env.DB_NAME??'',/^(?:lca_finance_qual_|lca_finres_integrations_test$|lca_finres_fresh_20261209$)/);
  const suffix=randomUUID().slice(0,8);
  const insert=async(sql:string,params:unknown[])=>String((await execute(sql,params)).insertId);
  const concession=await insert('INSERT INTO concessions(code,name) VALUES(?,?)',[`F${suffix}`,'Qualification financière fictive']);
  const agency=await insert('INSERT INTO agencies(concession_id,code,name) VALUES(?,?,?)',[concession,`A${suffix}`,'Agence financière fictive']);
- const actor=await createMysqlActor({label:'Qualification financière',agencyId:agency,permissions:[{code:'service.transit.configure',scope:'AGENCY'},{code:'service.billing.collect',scope:'AGENCY'},{code:'service.transit.view',scope:'AGENCY'},{code:'service.transit.initiate',scope:'AGENCY'},{code:'service.transit.resolve',scope:'AGENCY'},{code:'service.transit.expense',scope:'AGENCY'},{code:'parts.sale.collect',scope:'AGENCY'},{code:'billing.payment.cancel',scope:'AGENCY'},{code:'billing.payment.refund',scope:'AGENCY'},{code:'billing.invoice.cancel',scope:'AGENCY'},{code:'parts.transit.view',scope:'AGENCY'},{code:'parts.transit.initiate',scope:'AGENCY'},{code:'parts.transit.resolve',scope:'AGENCY'},{code:'parts.transit.expense',scope:'AGENCY'},{code:'document.signature.apply',scope:'AGENCY'},{code:'stamp.use',scope:'AGENCY'},{code:'ged.view',scope:'AGENCY'},...['supplier.invoice.view','supplier.invoice.create','supplier.invoice.update','supplier.invoice.submit','supplier.invoice.validate','supplier.payment.create','hr.expense.create','hr.expense.submit','hr.expense.disburse','treasury.disbursement.create','reporting.view','reporting.export','treasury.view'].map(code=>({code,scope:'AGENCY' as const}))]});
+ const actor=await createMysqlActor({label:'Qualification financière',agencyId:agency,permissions:[{code:'service.transit.configure',scope:'AGENCY'},{code:'service.billing.collect',scope:'AGENCY'},{code:'service.transit.view',scope:'AGENCY'},{code:'service.transit.initiate',scope:'AGENCY'},{code:'service.transit.confirm',scope:'AGENCY'},{code:'service.transit.resolve',scope:'AGENCY'},{code:'service.transit.expense',scope:'AGENCY'},{code:'parts.sale.collect',scope:'AGENCY'},{code:'billing.payment.cancel',scope:'AGENCY'},{code:'billing.payment.refund',scope:'AGENCY'},{code:'billing.invoice.cancel',scope:'AGENCY'},{code:'parts.transit.view',scope:'AGENCY'},{code:'parts.transit.initiate',scope:'AGENCY'},{code:'parts.transit.resolve',scope:'AGENCY'},{code:'parts.transit.expense',scope:'AGENCY'},{code:'document.signature.apply',scope:'AGENCY'},{code:'stamp.use',scope:'AGENCY'},{code:'ged.view',scope:'AGENCY'},...['supplier.invoice.view','supplier.invoice.create','supplier.invoice.update','supplier.invoice.submit','supplier.invoice.validate','supplier.payment.create','hr.expense.create','hr.expense.submit','hr.expense.disburse','treasury.disbursement.create','reporting.view','reporting.export','treasury.view'].map(code=>({code,scope:'AGENCY' as const}))]});
  const stamp=await insert("INSERT INTO service_stamps(concession_id,agency_id,name,document_context,created_by) VALUES(?,?,'Cachet fictif','INVOICE',?)",[concession,agency,actor.userId]);
  await execute('INSERT INTO service_stamp_agencies(stamp_id,agency_id,created_by) VALUES(?,?,?)',[stamp,agency,actor.userId]);
  await execute('INSERT INTO service_stamp_role_authorizations(stamp_id,role_id,created_by) VALUES(?,?,?)',[stamp,actor.roleId,actor.userId]);
@@ -175,6 +176,8 @@ test('Caisses SAV et Magasin : départ, réception, restitution et isolation fin
  assert.equal(await balance(sav.id),325000);assert.equal(await balance(destination),100000);
  const foreignCancel=await api.post(`/api/sav/transit/${savPending.body.id}/cancel`).set('Authorization',`Bearer ${otherAgencyActor.accessToken}`).send({reason:'Action hors agence fictive'});assert.equal(foreignCancel.status,403,foreignCancel.text);
  const foreignTransfer=await api.post('/api/sav/transit').set('Authorization',`Bearer ${otherAgencyActor.accessToken}`).send({agencyId:agency,paymentMethodId:method,destinationAccountId:destination,amount:10000,idempotencyKey:randomUUID()});assert.equal(foreignTransfer.status,403,foreignTransfer.text);
+ const refused=await auth(api.post(`/api/sav/transit/${savPending.body.id}/decision`)).send({decision:'REFUSE',reason:'Réception refusée avant restitution fictive'});assert.equal(refused.status,200,refused.text);
+ assert.equal(await balance(sav.id),325000,'Le refus seul ne restitue aucun fonds');assert.equal(await balance(destination),100000);
  const savCancel=()=>auth(api.post(`/api/sav/transit/${savPending.body.id}/cancel`)).send({reason:'Restitution fictive'});
  assert.equal((await savCancel()).status,200);assert.equal((await savCancel()).status,200);assert.equal(await balance(sav.id),375000);assert.equal(await balance(destination),100000);
  const partsRequest=()=>auth(api.post('/api/parts/transit')).send({paymentMethodId:method,destinationAccountId:destination,amount:50000,idempotencyKey:`TRP-${suffix}`});
@@ -238,12 +241,14 @@ test('Caisses SAV et Magasin : départ, réception, restitution et isolation fin
  assert.equal(Number(replayed.total),Number(accounting.total));
  const year=await insert("INSERT INTO accounting_fiscal_years(code,name,start_date,end_date,status,created_by) VALUES(?,?,'2026-01-01','2026-12-31','OPEN',?)",[`FY${suffix}`,`Exercice fictif ${suffix}`,actor.userId]);
  await execute("INSERT INTO accounting_periods(fiscal_year_id,period_number,name,start_date,end_date,status) VALUES(?,1,?,'2026-01-01','2026-12-31','OPEN')",[year,'Période fictive']);
- const journal=await insert("INSERT INTO accounting_journals(code,name,journal_type,is_active,created_by) VALUES(?,?,'MISCELLANEOUS',TRUE,?)",[`JF${suffix}`,'Journal fictif',actor.userId]);
+ const journal=await insert("INSERT INTO accounting_journals(code,name,journal_type,is_active,created_by) VALUES(?,?,'MISCELLANEOUS',TRUE,?)",[`JF${suffix}`,`Journal fictif ${suffix}`,actor.userId]);
  const account=async(number:string,label:string,accountClass='5',accountType='BALANCE_SHEET')=>insert("INSERT INTO accounting_accounts(reference_version_id,number,label,account_class,account_type,is_postable,is_active,created_by) SELECT id,?,?,?,?,TRUE,TRUE,? FROM accounting_reference_versions ORDER BY id LIMIT 1",[number,label,accountClass,accountType,actor.userId]);
  const cashAccount=await account(`CA${suffix}`,'Caisse opérationnelle fictive');
  const clearingAccount=await account(`TR${suffix}`,'Fonds en transit fictifs');
  const centralAccount=await account(`CE${suffix}`,'Destination centrale fictive');
  const expenseAccount=await account(`CH${suffix}`,'Charge opérationnelle fictive','6','MANAGEMENT');
+ await execute("INSERT INTO accounting_treasury_mappings(treasury_account_id,accounting_account_id,agency_id,effective_from,created_by) VALUES(?,?,?,'2026-01-01',?),(?,?,?,'2026-01-01',?)",[sav.id,cashAccount,agency,actor.userId,destination,centralAccount,agency,actor.userId]);
+ await execute("INSERT INTO accounting_operational_transit_mappings(agency_id,domain,accounting_account_id,effective_from,created_by) VALUES(?,'SAV',?,'2026-01-01',?)",[agency,clearingAccount,actor.userId]);
  const accountingCases=[
   {event:'OPERATIONAL_TRANSFER_DEPARTED',debit:clearingAccount,credit:cashAccount},
   {event:'OPERATIONAL_TRANSFER_RECEIVED',debit:centralAccount,credit:clearingAccount},
@@ -251,7 +256,7 @@ test('Caisses SAV et Magasin : départ, réception, restitution et isolation fin
   {event:'OPERATIONAL_EXPENSE_POSTED',debit:expenseAccount,credit:cashAccount},
  ];
  for(const item of accountingCases){
-  const scheme=await insert("INSERT INTO accounting_schemes(domain_code,event_type,name,journal_id,agency_id,effective_from,status,created_by) VALUES('TRESORERIE',?,?,?,?,'2026-01-01','ACTIVE',?)",[item.event,`Schéma fictif ${item.event}`,journal,agency,actor.userId]);
+  const scheme=await insert("INSERT INTO accounting_schemes(domain_code,event_type,name,journal_id,agency_id,effective_from,status,created_by) VALUES('TRESORERIE',?,?,?,?,'2026-01-01','ACTIVE',?)",[item.event,`Schéma fictif ${item.event} ${suffix}`,journal,agency,actor.userId]);
   await execute("INSERT INTO accounting_scheme_lines(scheme_id,line_order,side,amount_component,account_source,account_id,label) VALUES(?,1,'DEBIT','AMOUNT','FIXED',?,'Débit'),(?,2,'CREDIT','AMOUNT','FIXED',?,'Crédit')",[scheme,item.debit,scheme,item.credit]);
   const [event]=await query<RowDataPacket[]>("SELECT id FROM accounting_integration_events WHERE agency_id=? AND event_type=? ORDER BY id LIMIT 1",[agency,item.event]);assert.ok(event,`Événement absent : ${item.event}`);
   const posted=await processEvent(String(event.id),actor.userId);assert.equal(posted.status,'POSTED',JSON.stringify(posted));
@@ -292,4 +297,21 @@ test('Caisses SAV et Magasin : départ, réception, restitution et isolation fin
  assert.equal(await balance(sav.id),racePosting.status==='ANNULE'?370000:360000);
  const duplicateDecision=await Promise.all([0,1].map(()=>transaction(c=>decideOperationalTransfer(c,{domain:'SAV',transferId:racingTransfer,agencyId:agency,decision:racePosting.status,actorId:actor.userId,reference:`QUAL-${racingTransfer}`}))));
  assert.ok(duplicateDecision.every(result=>result.duplicate));
+ const sourceBefore=await balance(sav.id);await transaction(c=>postMovement(c,{accountId:sav.id,direction:'IN',amount:495000-sourceBefore,currencyCode:'XAF',valueDate:String(clock.today),description:'Fonds fictifs de qualification du retour',sourceType:'QUALIFICATION',sourceId:`FINRES-${suffix}`,eventType:'CREDIT',createdBy:actor.userId,operationalTransit:true,paymentMethodId:method}));assert.equal(await balance(sav.id),495000);
+ const returnTransfer=await auth(api.post('/api/sav/transit')).send({agencyId:agency,paymentMethodId:method,destinationAccountId:destination,amount:100000,idempotencyKey:`FINRES-RET-${suffix}`});assert.equal(returnTransfer.status,201,returnTransfer.text);
+ assert.equal(await balance(sav.id),395000);
+ const returnPosting=await query<RowDataPacket[]>("SELECT departure_movement_id FROM operational_transfer_postings WHERE domain='SAV' AND transfer_id=?",[returnTransfer.body.id]);assert.equal(returnPosting.length,1);
+ assert.equal((await auth(api.post(`/api/sav/transit/${returnTransfer.body.id}/decision`)).send({decision:'CONFIRME'})).status,200);
+ const returnCredit=await auth(api.post(`/api/invoices/${savInvoice}/credit-notes`)).send({amount:495000,reason:'Retour de fonds SAV fictif',issueDate:String(clock.today),idempotencyKey:`FINRES-AV-${suffix}`});assert.equal(returnCredit.status,201,returnCredit.text);
+ const returnRefund=await auth(api.post(`/api/payments/${savPaid.body.id}/refund`)).send({creditNoteId:returnCredit.body.id,amount:495000,reason:'Restitution client fictive',idempotencyKey:`FINRES-RMB-${suffix}`});assert.equal(returnRefund.status,201,returnRefund.text);assert.equal(await balance(sav.id),0);
+ const recoveries=await query<RowDataPacket[]>('SELECT treasury_transfer_id,amount FROM sav_transit_recoveries WHERE payment_id=? AND transfer_id=?',[savPaid.body.id,returnTransfer.body.id]);assert.equal(recoveries.length,1);assert.equal(Number(recoveries[0].amount),100000);
+ const returnLegs=await query<RowDataPacket[]>('SELECT id,account_id,direction,amount FROM treasury_movements WHERE transfer_id=? ORDER BY id',[recoveries[0].treasury_transfer_id]);assert.deepEqual(returnLegs.map(row=>[String(row.account_id),String(row.direction),Number(row.amount)]),[[destination,'OUT',100000],[sav.id,'IN',100000]]);
+ await discover();
+ const recoveryCases=[{event:'OPERATIONAL_RECOVERY_OUT',debit:clearingAccount,credit:centralAccount},{event:'OPERATIONAL_RECOVERY_IN',debit:cashAccount,credit:clearingAccount}];
+ for(const item of recoveryCases){const scheme=await insert("INSERT INTO accounting_schemes(domain_code,condition_domain,event_type,name,journal_id,agency_id,effective_from,status,created_by) VALUES('TRESORERIE','SAV',?,?,?,?,'2026-01-01','ACTIVE',?)",[item.event,`Retour SAV ${item.event}`,journal,agency,actor.userId]);await execute("INSERT INTO accounting_scheme_lines(scheme_id,line_order,side,amount_component,account_source,account_id,label) VALUES(?,1,'DEBIT','AMOUNT','FIXED',?,'Débit'),(?,2,'CREDIT','AMOUNT','FIXED',?,'Crédit')",[scheme,item.debit,scheme,item.credit]);}
+ const transitIds=await query<RowDataPacket[]>("SELECT departure_movement_id id FROM operational_transfer_postings WHERE domain='SAV' AND transfer_id=? UNION ALL SELECT receipt_movement_id id FROM operational_transfer_postings WHERE domain='SAV' AND transfer_id=? UNION ALL SELECT id FROM treasury_movements WHERE transfer_id=?",[returnTransfer.body.id,returnTransfer.body.id,recoveries[0].treasury_transfer_id]);
+ const eventRows=await query<RowDataPacket[]>(`SELECT id,event_type FROM accounting_integration_events WHERE agency_id=? AND source_id IN (${transitIds.map(()=>'?').join(',')}) AND event_type IN ('OPERATIONAL_TRANSFER_DEPARTED','OPERATIONAL_TRANSFER_RECEIVED','OPERATIONAL_RECOVERY_OUT','OPERATIONAL_RECOVERY_IN') ORDER BY id`,[agency,...transitIds.map(row=>String(row.id))]);assert.equal(eventRows.length,4);
+ const postedIds:string[]=[];for(const event of eventRows){const result=await processEvent(String(event.id),actor.userId);assert.equal(result.status,'POSTED',JSON.stringify(result));postedIds.push(String(result.entryId));assert.equal((await processEvent(String(event.id),actor.userId)).duplicate,true)}
+ const ledger=await query<RowDataPacket[]>(`SELECT account_id,ROUND(SUM(debit-credit),2) balance FROM accounting_entry_lines WHERE entry_id IN (${postedIds.map(()=>'?').join(',')}) GROUP BY account_id`,postedIds);assert.deepEqual(ledger.map(row=>[String(row.account_id),Number(row.balance)]).sort((a,b)=>String(a[0]).localeCompare(String(b[0]))),[[cashAccount,0],[centralAccount,0],[clearingAccount,0]].sort((a,b)=>String(a[0]).localeCompare(String(b[0]))));
+ const [trial]=await query<RowDataPacket[]>(`SELECT ROUND(SUM(debit),2) debit,ROUND(SUM(credit),2) credit FROM accounting_entry_lines WHERE entry_id IN (${postedIds.map(()=>'?').join(',')})`,postedIds);assert.equal(Number(trial.debit),400000);assert.equal(Number(trial.credit),400000);
 });

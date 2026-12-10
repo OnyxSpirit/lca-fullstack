@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import ExcelJS from 'exceljs';
 import { financialCsv } from '../src/modules/reports/report.csv.js';
 import { savJournalEventLabel } from '../src/modules/workshop/sav-operations.routes.js';
 import { accountingAccountTypeLabel, financialDirectionLabel, financialEventLabel, financialReportColumnLabel, financialStatusLabel } from '../src/shared/business-labels.js';
@@ -32,10 +33,12 @@ test('FR-EXP-003 les codes financiers observés ont des libellés français exac
 });
 
 test('FR-EXP-004 le classeur conserve les cellules numériques et les formules',async()=>{
-  const {book,sheet}=financialWorkbook({sheetName:'État français',rows:[['Libellé','Montant','Total'],['Écriture équilibrée',1250.5,{formula:'B2*2',result:2501} as any]],numericColumns:[2,3],currencyColumns:[2,3]});
+  const {book}=financialWorkbook({sheetName:'État français',rows:[['Libellé','Montant','Total'],['Écriture équilibrée',1250.5,{formula:'B2*2',result:2501} as any]],numericColumns:[2,3],currencyColumns:[2,3]});
   const bytes=await book.xlsx.writeBuffer();
   assert.ok(bytes.byteLength>0);
-  assert.equal(sheet.getCell('B2').value,1250.5);
-  assert.deepEqual(sheet.getCell('C2').value,{formula:'B2*2',result:2501});
-  assert.equal(sheet.getCell('B2').numFmt,'#,##0.00 "XAF"');
+  const reopened=new ExcelJS.Workbook();await reopened.xlsx.load(bytes as any);
+  const saved=reopened.getWorksheet('État français');assert.ok(saved);
+  assert.equal(saved.getCell('B2').value,1250.5);
+  assert.deepEqual(saved.getCell('C2').value,{formula:'B2*2',result:2501});
+  assert.equal(saved.getCell('B2').numFmt,'#,##0.00 "FCFA"');
 });

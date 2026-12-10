@@ -250,3 +250,29 @@ compatibilité et impose `account_id IS NULL` uniquement à
 celui de l'étape 2 lors de sa reprise `FAILED_SAFE` ; aucun journal ni aucune
 donnée historique n'est réécrit manuellement. Les environnements où 177 est
 déjà achevée ne rejouent pas cette migration.
+
+La migration `181_accounting_invoice_vehicle_nature.sql` ajoute un instantané
+facultatif de la nature neuf/occasion par ligne de facture, deux critères
+facultatifs de sélection des schémas et deux montants HT de ventilation VN/VO.
+Seules les nouvelles factures photographient la nature lors de l'émission ;
+les factures antérieures gardent `NULL` et sont orientées vers la régularisation
+si cette nature est nécessaire. La source structurée
+`invoice_items.source_type='DELIVERY_SERVICE'` identifie les factures
+complémentaires de livraison sans lire leur libellé.
+
+La migration `182_accounting_credit_allocations.sql` conserve les références
+des lignes corrigées et les montants HT, remises, taxes et TTC des nouveaux
+avoirs clients ou fournisseurs qui fournissent une allocation explicite. Les
+avoirs historiques et ceux dont la ventilation manque ne reçoivent aucune
+allocation déduite : leur intégration comptable exige une régularisation. La
+nature économique des allocations est figée lors de leur création. Le critère
+facultatif de nature fournisseur distingue achats de biens et prestations.
+
+La migration `183_accounting_hr_social_obligations.sql` sépare la dette sociale
+du salaire net dans un engagement budgétaire propre, créé uniquement sur une
+rémunération définitive validée et sur décision d'un acteur habilité. Elle
+ajoute les cinq sources de montants figés nécessaires à la constatation
+comptable équilibrée, sans modifier le calcul RH ni reprendre les dossiers
+antérieurs. Les paiements du salaire et des cotisations réutilisent les
+décaissements budgétaires ; le moteur comptable distingue leurs dettes et
+refuse un apurement sans constatation comptable préalable.

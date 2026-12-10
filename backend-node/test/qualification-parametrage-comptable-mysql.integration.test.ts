@@ -13,7 +13,7 @@ const enabled=process.env.PARAMETRAGE_COMPTABLE_MYSQL_TEST==='1';
 test.after(()=>pool.end());
 
 test('CPT-FIN-01 : ouverture isolée sans écriture ni mouvement et refus du chevauchement',{skip:!enabled},async()=>{
-  assert.match(process.env.DB_NAME??'',/^lca_finance_qual_/);
+  assert.match(process.env.DB_NAME??'',/^(?:lca_finance_qual_|lca_finres_integrations_test$|lca_finres_fresh_20261209$)/);
   const suffix=randomUUID().slice(0,8);
   const year=3000+Number.parseInt(suffix.slice(0,4),16)%5000;
   const concession=String((await execute('INSERT INTO concessions(code,name) VALUES(?,?)',[`FC${suffix}`,'Concession fictive de qualification'])).insertId);
@@ -40,7 +40,7 @@ test('CPT-FIN-01 : ouverture isolée sans écriture ni mouvement et refus du che
 });
 
 test('CPT-FIN-03 : affectations SAV et Magasin enregistrées, relues, modifiées et isolées',{skip:!enabled},async()=>{
-  assert.match(process.env.DB_NAME??'',/^lca_finance_qual_/);
+  assert.match(process.env.DB_NAME??'',/^(?:lca_finance_qual_|lca_finres_integrations_test$|lca_finres_fresh_20261209$)/);
   const suffix=randomUUID().slice(0,8);
   const concession=String((await execute('INSERT INTO concessions(code,name) VALUES(?,?)',[`RC${suffix}`,'Concession fictive de routage'])).insertId);
   const agency=String((await execute('INSERT INTO agencies(concession_id,code,name) VALUES(?,?,?)',[concession,`RA${suffix}`,'Agence fictive de routage'])).insertId);

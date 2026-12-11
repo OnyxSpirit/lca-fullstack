@@ -15,7 +15,7 @@ if(enabled)after(()=>pool.end());
 const add=async(sql:string,params:unknown[]=[])=>String((await pool.execute<ResultSetHeader>(sql,params))[0].insertId);
 
 test('LCA-05 — devis SAV global de trois véhicules puis trois OR distincts',{skip:!enabled,timeout:60000},async()=>{
- assert.match(process.env.DB_NAME??'',/isolated|test|multi_api_/i);
+ assert.match(process.env.DB_NAME??'',/isolated|test|multi_api_|lca_doc_/i);
  const suffix=randomUUID().replaceAll('-','').slice(0,10),concession=await add('INSERT INTO concessions(code,name) VALUES(?,?)',[`G3${suffix}`,'Concession fictive']),agency=await add('INSERT INTO agencies(concession_id,code,name) VALUES(?,?,?)',[concession,`A3${suffix}`,'Agence fictive']);
  const actor=await createMysqlActor({label:'Devis SAV global fictif',agencyId:agency,permissions:['service.diagnostic.create','service.diagnostic.view','service.diagnostic.prepare','service.diagnostic.decide','service.order.receive','document.signature.apply','stamp.use'].map(code=>({code,scope:'AGENCY' as const}))});
  const stamp=await add("INSERT INTO service_stamps(concession_id,agency_id,name,document_context,created_by) VALUES(?,?,?,'WORKSHOP_ESTIMATE',?)",[concession,agency,'Cachet SAV fictif',actor.userId]);
@@ -36,6 +36,7 @@ test('LCA-05 — devis SAV global de trois véhicules puis trois OR distincts',{
  for(const diagnostic of diagnostics){await pool.execute("UPDATE service_diagnostics SET status='FINALIZED',active_step='D05',diagnosis_summary='Diagnostic fictif' WHERE id=?",[diagnostic.id]);await pool.execute("INSERT INTO service_diagnostic_items(diagnostic_id,item_type,description,quantity,unit_price,tax_rate,line_total) VALUES(?,'labor','Prestation fictive',1,100,18,100)",[diagnostic.id])}
  const issued=await auth(api.post(`/api/service-receptions/${group}/issue`)).send({taxMode:'TAXABLE'});assert.equal(issued.status,200,issued.text);
  const pdf=await auth(api.get(`/api/service-receptions/${group}/document`));assert.equal(pdf.status,200,pdf.text);const content=execFileSync('pdftotext',['-','-'],{input:pdf.body}).toString();for(const index of [1,2,3])assert.match(content,new RegExp(`G3-${index}-${suffix}`));
+ const images=execFileSync('pdfimages',['-list','-'],{input:pdf.body}).toString().split('\n').filter(line=>/^\s*\d+\s+\d+\s+image\s/.test(line));assert.ok(images.length>=2,'Signature et cachet absents du devis SAV');
  const [archive]=await query<RowDataPacket[]>('SELECT COUNT(*) total FROM documents WHERE source_key=?',[`service-reception:${group}:quote-issued:v1`]);assert.equal(Number(archive.total),1);
  const accepted=await auth(api.post(`/api/service-receptions/${group}/accept`)).send({});assert.equal(accepted.status,201,accepted.text);assert.equal(accepted.body.repairOrders.length,3);
  const [orders]=await query<RowDataPacket[]>('SELECT COUNT(DISTINCT repair_order_id) total FROM service_diagnostics WHERE reception_group_id=?',[group]);assert.equal(Number(orders.total),3);

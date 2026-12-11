@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {execFileSync} from 'node:child_process';
 import {randomUUID} from 'node:crypto';
 import {after,test} from 'node:test';
 import {PNG} from 'pngjs';
@@ -6,7 +7,7 @@ import supertest from 'supertest';
 import type {ResultSetHeader,RowDataPacket} from 'mysql2/promise';
 import {createApp} from '../src/app.js';
 import {execute,pool,query} from '../src/config/database.js';
-import {documentHash,storeDocument} from '../src/modules/documents/document-storage.js';
+import {documentHash,readDocumentFile,storeDocument} from '../src/modules/documents/document-storage.js';
 import {issueMysqlAccessToken} from './helpers/mysql-auth-session-fixture.js';
 
 const enabled=process.env.URGENT_SUPPLIER_RECEIPTS_MYSQL_TEST==='1';
@@ -14,7 +15,7 @@ if(enabled)after(()=>pool.end());
 const add=async(sql:string,params:unknown[]=[])=>String((await pool.execute<ResultSetHeader>(sql,params))[0].insertId);
 
 test('LCA-04 — huit pièces, reliquat, mouvement et rejeu idempotent',{skip:!enabled,timeout:30000},async()=>{
- assert.match(process.env.DB_NAME??'',/isolated|test|multi_api_/i);
+ assert.match(process.env.DB_NAME??'',/isolated|test|multi_api_|lca_doc_/i);
  const suffix=randomUUID().replaceAll('-','').slice(0,10);
  const concession=await add('INSERT INTO concessions(name,code) VALUES(?,?)',[`Réception fictive ${suffix}`,`REC${suffix}`]);
  const agency=await add('INSERT INTO agencies(concession_id,name,code) VALUES(?,?,?)',[concession,'Agence fictive',`RA${suffix}`]);
@@ -37,7 +38,7 @@ test('LCA-04 — huit pièces, reliquat, mouvement et rejeu idempotent',{skip:!e
  const blockedItem=await add('INSERT INTO purchase_order_items(purchase_order_id,part_id,quantity_ordered,unit_price,line_total) VALUES(?,?,8,1000,8000)',[blockedOrder,part]);
  await execute('UPDATE service_stamps SET is_active=FALSE WHERE id=?',[stamp]);
  const refused=await auth(api.post(`/api/purchase-orders/${blockedOrder}/receipts`)).query({agencyId:agency}).send({agencyId:agency,locationId:location,idempotencyKey:randomUUID(),items:[{itemId:blockedItem,quantity:8}]});
- assert.equal(refused.status,409,refused.text);assert.match(refused.body.message,/cachet par défaut inactif/);
+ assert.equal(refused.status,409,refused.text);assert.match(refused.body.message,/cachet par défaut désactivé/);
  const [unchanged]=await query<RowDataPacket[]>('SELECT quantity_received FROM purchase_order_items WHERE id=?',[blockedItem]);assert.equal(Number(unchanged.quantity_received),0);
  await execute('UPDATE service_stamps SET is_active=TRUE WHERE id=?',[stamp]);
  const run=async(quantity:number[])=>{
@@ -54,5 +55,7 @@ test('LCA-04 — huit pièces, reliquat, mouvement et rejeu idempotent',{skip:!e
  const full=await run([8]);const partial=await run([3,5]);
  const [stock]=await query<RowDataPacket[]>('SELECT current_stock FROM part_stocks WHERE agency_id=? AND location_id=? AND part_id=?',[agency,location,part]);assert.equal(Number(stock.current_stock),16);
  const [archives]=await query<RowDataPacket[]>("SELECT COUNT(*) total FROM documents WHERE source_key LIKE 'parts-purchase-receipt:%:finalized:v1' AND agency_id=?",[agency]);assert.equal(Number(archives.total),3);
+ const files=await query<RowDataPacket[]>("SELECT file_url,file_hash FROM documents WHERE source_key LIKE 'parts-purchase-receipt:%:finalized:v1' AND agency_id=?",[agency]);
+ for(const file of files){const pdf=await readDocumentFile(String(file.file_url),file.file_hash);assert.equal(pdf.subarray(0,5).toString(),'%PDF-');assert.match(execFileSync('pdftotext',['-','-'],{input:pdf}).toString(),/RÉCEPTION|RÉception|Réception/);const images=execFileSync('pdfimages',['-list','-'],{input:pdf}).toString().split('\n').filter(line=>/^\s*\d+\s+\d+\s+image\s/.test(line));assert.ok(images.length>=2)}
  assert.notEqual(full,partial);
 });

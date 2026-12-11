@@ -37,7 +37,7 @@ test('LOT2 résolution déterministe et contrôle serveur des cachets', () => {
   assert.match(resolver, /default_stamp_id/);
   assert.match(resolver, /candidates\.length===1/);
   assert.match(resolver, /STAMP_SELECTION_REQUIRED/);
-  assert.match(resolver, /Le cachet sélectionné n’est pas autorisé/);
+  assert.match(resolver, /stampRefusal\(connection,input\.selectedStampId/);
   assert.match(resolver, /missing_mark_behavior==='BLOCK'/);
   assert.match(resolver, /service_stamp_role_authorizations/);
   assert.match(resolver, /service_stamp_document_types/);

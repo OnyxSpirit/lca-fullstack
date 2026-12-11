@@ -2,7 +2,7 @@ import{useMutation,useQuery,useQueryClient}from'@tanstack/react-query';
 import{apiRequest}from'../services/apiClient';
 
 export type MarkVersion={id:string;version:number;mimeType:string;fileSize:number;fileHash:string;isActive:boolean;createdAt?:string;revokedAt?:string|null};
-export type ServiceStamp={id:string;name:string;concessionId:string;agencyId:string;ownerAgencyName:string;allowedAgencyIds:string[];departmentId:string|null;categoryId:string|null;documentContext:string;documentContexts:string[];isActive:boolean;revokedAt:string|null;revokedBy:string|null;revocationReason:string|null;activeVersion:MarkVersion|null};
+export type ServiceStamp={id:string;name:string;concessionId:string;agencyId:string;ownerAgencyName:string;allowedAgencyIds:string[];departmentId:string|null;categoryId:string|null;categoryIsActive:boolean|null;roleRestrictionCount:number;documentContext:string;documentContexts:string[];isActive:boolean;revokedAt:string|null;revokedBy:string|null;revocationReason:string|null;activeVersion:MarkVersion|null};
 export type StampAgency={id:string;name:string;code:string;isOwner:boolean};
 export type StampCategory={id:string;name:string;description:string|null;is_active:boolean;is_used:boolean};
 export type DocumentMarkType={code:string;label:string;triggerStatus:string;policyManaged:boolean;stampSupported:boolean;legacy?:boolean};

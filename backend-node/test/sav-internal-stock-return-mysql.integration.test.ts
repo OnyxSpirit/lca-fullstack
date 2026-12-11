@@ -21,7 +21,7 @@ const cases=[
 ] as const;
 
 for(const scenario of cases)test(`SAV de la réception à la restitution — ${scenario.title}`,{skip:!enabled},async()=>{
-  assert.match(process.env.DB_NAME??'',/^(?:lca_int_sm_|lca_finres_integrations_test$|lca_finres_fresh_20261209$)/);
+  assert.match(process.env.DB_NAME??'',/^(?:lca_int_sm_|lca_finres_integrations_test$|lca_finres_fresh_20261209$|lca_doc_signatures_20261211$)/);
   const suffix=randomUUID().slice(0,8);
   const insert=async(sql:string,params:unknown[])=>String((await execute(sql,params)).insertId);
   const concession=await insert('INSERT INTO concessions(code,name) VALUES(?,?)',[`RS${suffix}`,'Concession fictive']);
@@ -254,7 +254,7 @@ for(const scenario of cases)test(`SAV de la réception à la restitution — ${s
     await execute('UPDATE service_stamps SET is_active=FALSE WHERE id=?',[stamp]);
     const blocked=await issue();
     assert.equal(blocked.status,409,blocked.text);
-    assert.match(blocked.body.message,/cachet par défaut inactif/);
+    assert.match(blocked.body.message,/cachet par défaut désactivé/);
     const [stillDraft]=await query<RowDataPacket[]>('SELECT status,quotation_number FROM service_diagnostics WHERE id=?',[draft]);
     assert.deepEqual([stillDraft.status,stillDraft.quotation_number],['FINALIZED',null]);
     await execute('UPDATE service_stamps SET is_active=TRUE WHERE id=?',[stamp]);

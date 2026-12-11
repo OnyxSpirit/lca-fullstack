@@ -145,13 +145,13 @@ export const CrmPage: React.FC = () => {
   const canCreateLead = can("crm.prospect.create"),
     canUpdateLead = can("crm.prospect.update"),
     canAssignLead = can("crm.prospect.assign");
-  const canViewQuotations = can("quotations.view"),
+  const canViewQuotations = false, // Devis automobiles historiques : consultation par archive uniquement.
     canCreateProforma = can("proformas.create"),
     canUpdateQuotation = can("quotations.update"),
     canValidateQuotation = can("quotations.validate"),
     canCancelQuotation = can("quotations.cancel"),
     canCreateSale = can("sales.create"),
-    canConvertQuotation = can("quotations.convert") && can("sales.create");
+    canConvertQuotation = false;
   const salesUsers = useCrmTeamMembersQuery(canAssignLead).data ?? [];
   const priority =
     selectedPriority === "ALL" ? "" : priorityToDb[selectedPriority];
@@ -287,7 +287,7 @@ export const CrmPage: React.FC = () => {
     },
     {
       stage: "OFFRE",
-      label: "Offre / Devis",
+      label: "Offre / Pro forma",
       color: "border-amber-400 bg-amber-50/50",
     },
     {

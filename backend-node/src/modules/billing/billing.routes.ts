@@ -23,7 +23,7 @@ import {applyPayment} from './payment.domain.js';
 import{cancelUnpaidInvoice,cancellationActor}from'./invoice-cancellation.service.js';
 import{pageMeta,pageRequest,paged}from'../../shared/pagination.js';
 import{permissionScopePredicate}from'../rbac/scope-intersection.js';
-import{emitAutomaticMovement,postAutomaticMovement,postPaymentCancellationMovement,postPaymentRefundMovement}from'../treasury/treasury-flow.service.js';
+import{centralAccountSql,compatibleAccountSql,emitAutomaticMovement,postAutomaticMovement,postPaymentCancellationMovement,postPaymentRefundMovement}from'../treasury/treasury-flow.service.js';
 import{billingOperationsCsv}from'./billing-export.csv.js';
 import{writeAudit}from'../activity/audit-writer.js';
 import{recordCustomerCreditAllocations}from'../accounting/credit-allocation.service.js';
@@ -153,8 +153,17 @@ billingRouter.get('/invoices/:id/payment-destinations',asyncHandler(async(r,res)
  const items=domain?await withCurrentAgencyAuthorizationRetry(r,async c=>{
    const routes=await listOperationalPaymentDestinations(c,{agencyId:String(invoice.agency_id),domain,methodId,currencyCode:String(invoice.currency_code)});
    return routes.map(route=>({id:String(route.treasury_account_id),code:route.code,name:route.name,accountType:route.account_type,attachmentType:route.account_agency_id==null?'CONCESSION':'AGENCY',agencyId:route.account_agency_id==null?null:String(route.account_agency_id),currencyCode:route.currency_code,custody:route.custody,fundKind:route.fund_kind}));
- }):(await query<RowDataPacket[]>(`SELECT ta.id,ta.code,ta.name,ta.account_type,ta.agency_id,ta.currency_code FROM treasury_account_mappings m JOIN treasury_accounts ta ON ta.id=m.treasury_account_id JOIN agencies a ON a.id=m.agency_id LEFT JOIN treasury_flow_configurations fc ON fc.concession_id=a.concession_id WHERE m.agency_id=? AND m.payment_method_id=? AND m.is_active=TRUE AND ta.is_active=TRUE AND fc.is_ready=TRUE AND fc.activated_at IS NOT NULL AND ta.concession_id=a.concession_id AND (ta.agency_id IS NULL OR ta.agency_id=a.id) AND ta.currency_code=? ORDER BY ta.name,ta.id`,[invoice.agency_id,methodId,invoice.currency_code])).map(x=>({id:String(x.id),code:x.code,name:x.name,accountType:x.account_type,attachmentType:x.agency_id==null?'CONCESSION':'AGENCY',agencyId:x.agency_id==null?null:String(x.agency_id),currencyCode:x.currency_code}));
- res.json({invoiceId,paymentMethod:{id:String(method.id),code:method.code,name:method.name,requiresReference:Boolean(method.requires_reference),requiresAttachment:Boolean(method.requires_attachment)},currencyCode:invoice.currency_code,items});
+ }):(await query<RowDataPacket[]>(`SELECT ta.id,ta.code,ta.name,ta.account_type,ta.agency_id,ta.currency_code FROM treasury_account_mappings m JOIN treasury_accounts ta ON ta.id=m.treasury_account_id JOIN payment_methods pm ON pm.id=m.payment_method_id AND pm.is_active=TRUE JOIN agencies a ON a.id=m.agency_id LEFT JOIN treasury_flow_configurations fc ON fc.concession_id=a.concession_id WHERE m.agency_id=? AND m.payment_method_id=? AND m.is_active=TRUE AND ta.is_active=TRUE AND fc.is_ready=TRUE AND fc.activated_at IS NOT NULL AND ta.concession_id=a.concession_id AND (ta.agency_id IS NULL OR ta.agency_id=a.id) AND ta.currency_code=? AND ${centralAccountSql('ta')} AND ${compatibleAccountSql} ORDER BY ta.name,ta.id`,[invoice.agency_id,methodId,invoice.currency_code])).map(x=>({id:String(x.id),code:x.code,name:x.name,accountType:x.account_type,attachmentType:x.agency_id==null?'CONCESSION':'AGENCY',agencyId:x.agency_id==null?null:String(x.agency_id),currencyCode:x.currency_code}));
+ let unavailableReason:string|null=null;
+ if(!items.length&&!domain){
+   const [flow]=await query<RowDataPacket[]>(`SELECT fc.is_ready,fc.activated_at FROM agencies a LEFT JOIN treasury_flow_configurations fc ON fc.concession_id=a.concession_id WHERE a.id=?`,[invoice.agency_id]);
+   const mappings=await query<RowDataPacket[]>(`SELECT m.is_active mapping_active,ta.is_active account_active,ta.account_type,ta.currency_code,ta.agency_id account_agency_id,ta.concession_id account_concession_id,a.concession_id,(${centralAccountSql('ta')}) central_allowed FROM treasury_account_mappings m JOIN treasury_accounts ta ON ta.id=m.treasury_account_id JOIN agencies a ON a.id=m.agency_id WHERE m.agency_id=? AND m.payment_method_id=?`,[invoice.agency_id,methodId]);
+   if(!flow?.is_ready||!flow.activated_at)unavailableReason='L’intégration Trésorerie n’est pas activée pour cette concession.';
+   else if(!mappings.length||!mappings.some(row=>row.mapping_active))unavailableReason='Aucun flux automatique actif ne relie ce moyen de paiement à un compte central dans cette agence.';
+   else if(!mappings.some(row=>row.mapping_active&&row.account_active&&row.central_allowed&&String(row.account_concession_id)===String(row.concession_id)&&(row.account_agency_id==null||String(row.account_agency_id)===String(invoice.agency_id))&&String(row.currency_code)===String(invoice.currency_code)&&(/^CASH(?:_|$)/.test(String(method.code))?row.account_type==='CASH':['BANK','OTHER'].includes(String(row.account_type)))))unavailableReason='Le compte du flux automatique est inactif, hors agence, de devise ou de type incompatible, ou réservé à une caisse SAV/Magasin.';
+   else unavailableReason='Aucun compte destinataire utilisable n’a été trouvé pour ce règlement.';
+ }
+ res.json({invoiceId,paymentMethod:{id:String(method.id),code:method.code,name:method.name,requiresReference:Boolean(method.requires_reference),requiresAttachment:Boolean(method.requires_attachment)},currencyCode:invoice.currency_code,items,unavailableReason});
 }));
 
 billingRouter.get('/invoices/:id/payments',requirePermission('billing.payment.view'),asyncHandler(async(r,res)=>{

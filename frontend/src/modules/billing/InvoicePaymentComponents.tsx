@@ -231,8 +231,7 @@ export const InvoicePaymentForm: React.FC<{
             !destinations.isError &&
             !accounts.length && (
               <p className="text-xs text-amber-700">
-                Aucun compte de trésorerie actif et compatible n'est configuré
-                pour ce moyen de paiement dans le périmètre autorisé.
+                {destinations.data?.unavailableReason ?? "Aucun compte de trésorerie actif et compatible n'est configuré pour ce moyen de paiement dans le périmètre autorisé."}
               </p>
             )}
           {selected?.requires_reference && (

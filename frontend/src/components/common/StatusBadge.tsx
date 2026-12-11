@@ -83,13 +83,13 @@ export const StatusBadge: React.FC<StatusBadgeProps> = ({ status, type = 'genera
 
     // Sales
     case 'DEVIS':
-      return <Badge variant="default" dot>Devis</Badge>;
+      return <Badge variant="default" dot>Brouillon de vente</Badge>;
     case 'RESERVATION':
       return <Badge variant="warning" dot>Réservation</Badge>;
     case 'FINANCEMENT_EN_ATTENTE':
       return <Badge variant="warning" dot>Financement en attente</Badge>;
     case 'FINANCEMENT_VALIDE':
-      return <Badge variant="success" dot>Financement accordé</Badge>;
+      return <Badge variant="success" dot>Vente confirmée</Badge>;
     case 'PRET_LIVRAISON':
       return <Badge variant="purple" dot>Prêt pour livraison</Badge>;
     case 'ANNULE':

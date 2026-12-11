@@ -9,7 +9,7 @@ import{createApp}from'../src/app.js';
 import{execute,pool,query}from'../src/config/database.js';
 import{bootstrapDatabase}from'../src/scripts/database-bootstrap.js';
 import{createRealtimeServer}from'../src/realtime/socket.js';
-import{createUserNotification}from'../src/modules/notifications/notification.service.js';
+import{createUserNotification,notifyPermissions}from'../src/modules/notifications/notification.service.js';
 import{issueMysqlAccessToken}from'./helpers/mysql-auth-session-fixture.js';
 
 const enabled=process.env.NOTIFICATIONS_AGENCY_MYSQL_TEST==='1';if(enabled)after(()=>pool.end());
@@ -18,16 +18,27 @@ const waitMessage=(socket:WebSocket,predicate:(message:string)=>boolean,timeout=
 const noMessage=async(socket:WebSocket,predicate:(message:string)=>boolean,timeout=350)=>{try{await waitMessage(socket,predicate,timeout);return false}catch{return true}};
 
 test('PH2C2B LOT1 notifications HTTP, MySQL et Socket.IO',{skip:!enabled,timeout:300000},async()=>{
- assert.match(process.env.DB_NAME??'',/isolated|test|phase2c2b|integrations/i);assert.ok((await bootstrapDatabase()).version>=115);
+ assert.match(process.env.DB_NAME??'',/isolated|test|phase2c2b|integrations|multi_api_/i);assert.ok((await bootstrapDatabase()).version>=115);
  const suffix=randomUUID().replaceAll('-','').slice(0,10),concession=await add('INSERT INTO concessions(name,code)VALUES(?,?)',[`N21 ${suffix}`,`N21${suffix}`]),a1=await add('INSERT INTO agencies(concession_id,name,code)VALUES(?,?,?)',[concession,'N21 A',`NA${suffix}`]),a2=await add('INSERT INTO agencies(concession_id,name,code)VALUES(?,?,?)',[concession,'N21 B',`NB${suffix}`]);
  const codes=['notifications.view','notifications.update','notifications.archive','notifications.delete'],permissions=Object.fromEntries((await query<RowDataPacket[]>(`SELECT id,code FROM permissions WHERE code IN (${codes.map(()=>'?').join(',')})`,codes)).map(row=>[String(row.code),String(row.id)]));assert.equal(Object.keys(permissions).length,4);
  const role=await add('INSERT INTO roles(name,code,is_system,is_active)VALUES(?,?,FALSE,TRUE)',[`N21 ${suffix}`,`N21_${suffix}`]);for(const code of codes)await execute("INSERT INTO role_permissions(role_id,permission_id,scope)VALUES(?,?,'OWN')",[role,permissions[code]]);
  const email=`n21-${suffix}@test.local`,user=await add("INSERT INTO users(agency_id,first_name,last_name,email,password_hash,is_active)VALUES(?,'N21','Owner',?,'unused',TRUE)",[a1,email]),other=await add("INSERT INTO users(agency_id,first_name,last_name,email,password_hash,is_active)VALUES(?,'N21','Other',?,'unused',TRUE)",[a1,`other-${email}`]);
  const ua1=await add("INSERT INTO user_agencies(user_id,agency_id,is_primary,status)VALUES(?,?,TRUE,'ACTIVE')",[user,a1]),ua2=await add("INSERT INTO user_agencies(user_id,agency_id,is_primary,status)VALUES(?,?,FALSE,'ACTIVE')",[user,a2]),otherUa=await add("INSERT INTO user_agencies(user_id,agency_id,is_primary,status)VALUES(?,?,TRUE,'ACTIVE')",[other,a1]);await execute('INSERT INTO user_agency_roles(user_agency_id,role_id)VALUES(?,?),(?,?),(?,?)',[ua1,role,ua2,role,otherUa,role]);
+ const [systemRole]=await query<RowDataPacket[]>("SELECT r.id FROM roles r JOIN role_permissions rp ON rp.role_id=r.id JOIN permissions p ON p.id=rp.permission_id WHERE r.code='SUPER_ADMIN' AND r.is_system=TRUE AND r.is_active=TRUE AND p.code='notifications.view' LIMIT 1");assert.ok(systemRole);
+ const systemUser=await add("INSERT INTO users(agency_id,first_name,last_name,email,password_hash,is_active)VALUES(?,'N21','System',?,'unused',TRUE)",[a1,`system-${email}`]);await execute('INSERT INTO user_roles(user_id,role_id)VALUES(?,?)',[systemUser,systemRole.id]);
+ const systemEvent=`system-recipient-${suffix}`;await notifyPermissions({agencyId:a1,permissions:['notifications.view'],excludeUserIds:[user,other],subject:'Événement agence',message:'Événement agence',actorType:'system',eventKey:systemEvent});const [systemDelivery]=await query<RowDataPacket[]>('SELECT id FROM notifications WHERE user_id=? AND event_key=?',[systemUser,`${systemEvent}:user:${systemUser}`]);assert.ok(systemDelivery,'Le destinataire habilité par rôle système reçoit la notification de son agence');
+ const [foreignDelivery]=await query<RowDataPacket[]>('SELECT id FROM notifications WHERE user_id=? AND operation_agency_id=?',[systemUser,a2]);assert.equal(foreignDelivery,undefined);
  const notification=async(target:string,agency:string|null,label:string)=>add(`INSERT INTO notifications(user_id,channel,subject,message,status,delivery_status,sent_at,event_key,actor_type,operation_agency_id)VALUES(?,'notification',?,?,'sent','sent',NOW(),?,'SYSTEM',?)`,[target,label,label,`${label}-${suffix}`,agency]);
  const personal=await notification(user,null,'Personnel'),ownA1=await notification(user,a1,'Agence A'),ownA2=await notification(user,a2,'Agence B'),otherA1=await notification(other,a1,'Autre');
  const session=await issueMysqlAccessToken({userId:user,email,agencyId:a1}),api=supertest(createApp()),auth=(call:supertest.Test)=>call.set('Authorization',`Bearer ${session.accessToken}`);
+ const systemSession=await issueMysqlAccessToken({userId:systemUser,email:`system-${email}`,agencyId:a1});
+ const systemInbox=await api.get('/api/notifications').set('Authorization',`Bearer ${systemSession.accessToken}`);
+ assert.equal(systemInbox.status,200,systemInbox.text);
+ assert.ok(systemInbox.body.items.some((item:{id:string})=>String(item.id)===String(systemDelivery.id)),'La notification persistée est visible via API sans WebSocket');
  let response=await auth(api.get('/api/notifications'));assert.equal(response.status,200,response.text);assert.deepEqual(response.body.items.map((x:any)=>x.id).sort(),[personal,ownA1].sort());
+ await execute("INSERT INTO notifications(user_id,channel,subject,message,status,delivery_status,sent_at,event_key,actor_type,operation_agency_id) VALUES(?,'notification','Événement groupé','Événement groupé','sent','sent',NOW(),?,'SYSTEM',?),(?,'notification','Événement groupé','Événement groupé','sent','sent',NOW(),?,'SYSTEM',?)",[user,`group-${suffix}:user:${user}:a`,a1,user,`group-${suffix}:user:${user}:b`,a1]);
+ response=await auth(api.get('/api/notifications'));assert.equal(response.status,200,response.text);assert.equal(response.body.items.filter((x:any)=>x.subject==='Événement groupé').length,1);assert.equal(response.body.unreadCount,3);
+ const unreadCount=await auth(api.get('/api/notifications/unread-count'));assert.equal(unreadCount.status,200,unreadCount.text);assert.equal(unreadCount.body.unreadCount,response.body.unreadCount);
  assert.equal((await auth(api.get('/api/notifications?scope=agency'))).status,403);assert.equal((await auth(api.get('/api/notifications?scope=global'))).status,403);
  assert.equal((await auth(api.patch(`/api/notifications/${ownA1}/read`))).status,200);assert.equal((await auth(api.patch(`/api/notifications/${ownA2}/read`))).status,403);assert.equal((await auth(api.patch(`/api/notifications/${otherA1}/read`))).status,404);assert.equal((await auth(api.patch('/api/notifications/999999999/read'))).status,404);
  response=await auth(api.patch('/api/notifications/read-all'));assert.equal(response.status,200,response.text);const states=await query<RowDataPacket[]>('SELECT id,read_at FROM notifications WHERE id IN (?,?,?) ORDER BY id',[personal,ownA1,ownA2]);assert.ok(states.find(x=>String(x.id)===personal)?.read_at);assert.ok(states.find(x=>String(x.id)===ownA1)?.read_at);assert.equal(states.find(x=>String(x.id)===ownA2)?.read_at,null);

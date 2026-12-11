@@ -68,7 +68,7 @@ test('LOT3B expose des reprises documentaires RBAC et refuse le rejeu métier',a
  const invoiceRoute=source.slice(source.indexOf("billingRouter.post('/invoices/:id/archive'"),source.indexOf("billingRouter.post('/payments/:id/receipt/archive'"));
  const receiptRoute=source.slice(source.indexOf("billingRouter.post('/payments/:id/receipt/archive'"),source.indexOf("billingRouter.post('/invoices/:id/payments'"));
  assert.match(invoiceRoute,/requirePermission\('billing\.invoice\.issue'\)/);assert.match(invoiceRoute,/access\(invoiceId,r,'billing\.invoice\.issue'\)/);
- assert.match(receiptRoute,/requirePermission\('billing\.payment\.collect'\)/);assert.match(receiptRoute,/access\(String\(payment\.invoice_id\),r,'billing\.payment\.collect'\)/);
+ assert.match(receiptRoute,/collectPermissionForInvoice\(r,String\(payment\.invoice_id\)\)/);assert.match(receiptRoute,/access\(String\(payment\.invoice_id\),r,collectPermission\)/);
  for(const route of[invoiceRoute,receiptRoute]){
   assert.match(route,/before==='AVAILABLE'/);assert.match(route,/before!=='MISSING_RECORD'/);assert.match(route,/archive_retry_completed/);
   assert.doesNotMatch(route,/INSERT INTO payments|UPDATE invoices|postAutomaticMovement|notifyAccounting/);

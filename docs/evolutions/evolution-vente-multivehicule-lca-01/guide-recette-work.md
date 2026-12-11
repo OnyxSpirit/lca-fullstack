@@ -1,5 +1,7 @@
 # Guide de recette Work — vente multivéhicule LCA-01
 
+> Mise à jour du 10 décembre 2026 : le devis automobile mentionné ci-dessous correspond à l'ancien parcours. Il est désactivé par `CORRECTIF-URGENT-PRESENTATION-ERP-LCA-01`. Pour les nouvelles opérations, utiliser la vente directe ou la facture pro forma. Les devis SAV et Magasin restent actifs. Consulter le guide de vérification VPS du correctif urgent pour le parcours actuel.
+
 Ce guide décrit le parcours local préparé dans le code. Les migrations 184 et 185, les ventes de un et trois VIN, la conversion d'une pro forma indépendante, la facture unique, deux règlements, un avoir et un remboursement partiels, trois livraisons individuelles, une facture complémentaire, une autorisation de solde, les restitutions et leurs documents ont été qualifiés sur MySQL 8.4 et Node 22. La qualification technique est validée sur l'environnement isolé ; la recette Work peut commencer dans un environnement doté de schémas comptables actifs pour ses dates de test. Utiliser des clients, véhicules et règlements fictifs. Ne pas modifier un document déjà émis.
 
 ## Préparer une vente depuis la prospection

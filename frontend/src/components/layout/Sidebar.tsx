@@ -103,7 +103,7 @@ export const Sidebar: React.FC = () => {
         },
         {
           to: ROUTES.sales,
-          label: 'Ventes & Devis',
+          label: 'Ventes & Pro formas',
           icon: <BadgePercent className="w-4 h-4" />,
           module: 'sales',
         },

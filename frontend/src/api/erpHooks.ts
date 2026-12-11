@@ -956,7 +956,7 @@ export const usePaymentMethodsQuery = (requestEnabled=true) =>
   });
 export const usePaymentDestinationsQuery=(invoiceId:string,paymentMethodId:string,agencyId?:string)=>useQuery({
   queryKey:['invoices',invoiceId,'payment-destinations',paymentMethodId,agencyId],
-  queryFn:()=>apiRequest<{invoiceId:string;currencyCode:string;paymentMethod:any;items:Array<{id:string;code:string;name:string;accountType:string;attachmentType:string;agencyId:string|null;currencyCode:string;custody?:'SERVICE'|'CENTRAL';fundKind?:string}>}>(`/invoices/${invoiceId}/payment-destinations?paymentMethodId=${encodeURIComponent(paymentMethodId)}`),
+  queryFn:()=>apiRequest<{invoiceId:string;currencyCode:string;paymentMethod:any;unavailableReason?:string|null;items:Array<{id:string;code:string;name:string;accountType:string;attachmentType:string;agencyId:string|null;currencyCode:string;custody?:'SERVICE'|'CENTRAL';fundKind?:string}>}>(`/invoices/${invoiceId}/payment-destinations?paymentMethodId=${encodeURIComponent(paymentMethodId)}`),
   enabled:enabled()&&Boolean(invoiceId&&paymentMethodId),
 });
 export function useInvoicePayment() {

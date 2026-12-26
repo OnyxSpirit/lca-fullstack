@@ -1,5 +1,39 @@
 # Futures migrations
 
+La migration `208_part_movement_valuation_snapshots.sql` conserve les coûts
+calculés des mouvements prospectifs sans réécrire `part_movements` ni les
+données historiques. Le statut `UNKNOWN` reste explicite ; une régularisation
+documentée peut le résoudre, tandis qu'un coût déjà figé est immuable.
+L'unicité de `accounting_entries.source_key` protège les imputations de stock
+préparées par le circuit comptable existant.
+
+La migration `207_stock_valuation_policies.sql` ajoute les politiques
+prospectives de valorisation CUMP ou PEPS par pièce et agence, les ouvertures
+de stock à coût initialement inconnu, les liens explicites entre retour et
+sortie d'origine, ainsi que les révisions du coût individuel des véhicules par
+VIN. Elle ne modifie aucun mouvement ou véhicule historique. Un coût ancien
+inconnu reste `NULL` jusqu'à régularisation appuyée par une référence de
+justificatif ; le prix d'achat courant ne sert jamais de reconstitution.
+Les comptes et le régime d'inventaire sont des paramètres, non des valeurs
+comptables imposées à LCA.
+
+La migration `206_accounting_provider_components.sql` ajoute `WITHHOLDING`
+aux composantes des schémas comptables configurables. Elle ne crée aucun schéma
+ni compte automatique ; la constatation brute, la retenue et la dette nette
+prestataire doivent être mappées explicitement par le comptable. Les schémas
+existants conservent leur définition.
+
+Les migrations `204_accounting_matching_analytics.sql` et
+`205_accounting_regularizations.sql` ajoutent uniquement des structures
+comptables optionnelles. Les lignes anciennes conservent une échéance `NULL` ;
+la balance âgée utilise alors l'échéance de la facture source puis la date
+comptable. Aucun lettrage ni axe analytique n'est attribué rétroactivement.
+Les rapprochements partiels et les délettrages restent tracés par lots ; les
+régularisations référencent des brouillons créés par le moteur d'écritures
+existant et leur contrepassation utilise sa fonction de période ouverte.
+Les comptes, axes et dates de contrepassation sont paramétrés par l'utilisateur
+comptable, sans plan de comptes fictif injecté dans l'ERP principal.
+
 La migration `201_accounting_statement_note_subtables.sql` ajoute des grilles
 nommées et ordonnées pour une même note, nécessaires notamment à la note 5 du
 système normal (actif et dettes circulants HAO). Elle n'altère ni les tableaux

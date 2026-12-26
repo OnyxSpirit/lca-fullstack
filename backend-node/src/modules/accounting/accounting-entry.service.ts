@@ -3,12 +3,14 @@ import type { PoolConnection, RowDataPacket } from "mysql2/promise";
 import { query, transactionWithDeadlockRetry } from "../../config/database.js";
 import { HttpError } from "../../shared/http-error.js";
 import { writeAudit } from "../activity/audit-writer.js";
+import {onAssetEntryPosted,onAssetEntryReversed} from './accounting-asset-events.service.js';
 type Line = {
   accountId: string;
   label: string;
   debit: string;
   credit: string;
   agencyId: string | null;
+  dueDate: string | null;
 };
 const rid = (v: unknown) => {
   const x = String(v ?? "");
@@ -84,6 +86,7 @@ export function validateLines(raw: unknown): Line[] {
       debit: amount(x.debit),
       credit: amount(x.credit),
       agencyId: x.agencyId ? rid(x.agencyId) : null,
+      dueDate: x.dueDate == null || x.dueDate === '' ? null : day(x.dueDate),
     };
   });
   if (debits !== credits)
@@ -182,8 +185,8 @@ async function replaceLines(c: PoolConnection, entryId: string, lines: Line[]) {
   for (let i = 0; i < lines.length; i++) {
     const x = lines[i]!;
     await c.execute(
-      "INSERT INTO accounting_entry_lines(entry_id,line_order,account_id,agency_id,label,debit,credit,currency_code) VALUES(?,?,?,?,?,?,?,'XAF')",
-      [entryId, i + 1, x.accountId, x.agencyId, x.label, x.debit, x.credit],
+      "INSERT INTO accounting_entry_lines(entry_id,line_order,account_id,agency_id,label,debit,credit,currency_code,due_date) VALUES(?,?,?,?,?,?,?,'XAF',?)",
+      [entryId, i + 1, x.accountId, x.agencyId, x.label, x.debit, x.credit, x.dueDate],
     );
   }
 }
@@ -247,7 +250,7 @@ export async function detail(r: Request, entryId: string) {
   if (!rows[0]) throw new HttpError(404, "Écriture comptable introuvable");
   const [lines, history] = await Promise.all([
     query<RowDataPacket[]>(
-      "SELECT l.id,l.line_order lineOrder,l.account_id accountId,a.number accountNumber,a.label accountLabel,l.label,l.debit,l.credit,l.agency_id agencyId FROM accounting_entry_lines l JOIN accounting_accounts a ON a.id=l.account_id WHERE l.entry_id=? ORDER BY l.line_order",
+      "SELECT l.id,l.line_order lineOrder,l.account_id accountId,a.number accountNumber,a.label accountLabel,l.label,l.debit,l.credit,l.agency_id agencyId,l.due_date dueDate FROM accounting_entry_lines l JOIN accounting_accounts a ON a.id=l.account_id WHERE l.entry_id=? ORDER BY l.line_order",
       [entryId],
     ),
     query<RowDataPacket[]>(
@@ -503,6 +506,7 @@ export async function post(r: Request, entryId: string) {
     if (periods[0]?.status !== "OPEN" || periods[0]?.year_status !== "OPEN")
       throw new HttpError(409, "L’exercice et la période comptables doivent être ouverts à la date de l’écriture");
     await lockedBalanced(c, entryId);
+    await onAssetEntryPosted(c,r,e);
     const number = await nextNumber(c, e);
     await c.execute(
       "UPDATE accounting_entries SET status='POSTED',entry_number=?,posted_by=?,posted_at=NOW(),version=version+1 WHERE id=?",
@@ -532,6 +536,10 @@ export async function reverse(r: Request, entryId: string, b: any) {
       e = rows[0];
     if (!e) throw new HttpError(404, "Écriture comptable introuvable");
     await territory(r, e.agency_id, "accounting.entry.reverse");
+    const [regularizations] = await c.execute<RowDataPacket[]>(
+      'SELECT planned_reversal_date FROM accounting_regularizations WHERE entry_id=? FOR UPDATE',[entryId]);
+    if (regularizations[0] && date < storedDay(regularizations[0].planned_reversal_date))
+      throw new HttpError(422, 'La contrepassation précède la date prévue de régularisation');
     if (e.status !== "POSTED")
       throw new HttpError(
         409,
@@ -543,6 +551,14 @@ export async function reverse(r: Request, entryId: string, b: any) {
     );
     if (existing[0])
       throw new HttpError(409, "Cette écriture a déjà été contrepassée");
+    await c.execute(
+      `UPDATE accounting_match_batches m
+       JOIN accounting_entry_lines l ON l.id=m.debit_line_id OR l.id=m.credit_line_id
+       SET m.undone_by=?,m.undone_at=NOW(),m.undo_reason=?
+       WHERE l.entry_id=? AND m.undone_at IS NULL`,
+      [r.user!.sub,`Contrepassation : ${reason}`,entryId],
+    );
+    await onAssetEntryReversed(c,r,e);
     const [periods] = await c.execute<RowDataPacket[]>(
         "SELECT p.*,y.code fiscal_year_code FROM accounting_periods p JOIN accounting_fiscal_years y ON y.id=p.fiscal_year_id WHERE ? BETWEEN p.start_date AND p.end_date AND ? BETWEEN y.start_date AND y.end_date AND p.status='OPEN' AND y.status='OPEN' ORDER BY p.start_date LIMIT 1 FOR UPDATE",
         [date,date],
@@ -576,7 +592,7 @@ export async function reverse(r: Request, entryId: string, b: any) {
     );
     const reversalId = String(result.insertId);
     await c.execute(
-      "INSERT INTO accounting_entry_lines(entry_id,line_order,account_id,agency_id,label,debit,credit,currency_code) SELECT ?,line_order,account_id,agency_id,CONCAT('Contrepassation — ',label),credit,debit,currency_code FROM accounting_entry_lines WHERE entry_id=?",
+      "INSERT INTO accounting_entry_lines(entry_id,line_order,account_id,agency_id,label,debit,credit,currency_code,due_date,third_party_type,third_party_id,third_party_name) SELECT ?,line_order,account_id,agency_id,CONCAT('Contrepassation — ',label),credit,debit,currency_code,due_date,third_party_type,third_party_id,third_party_name FROM accounting_entry_lines WHERE entry_id=?",
       [reversalId, entryId],
     );
     const reverseEntry = {

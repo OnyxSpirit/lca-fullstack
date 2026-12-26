@@ -45,6 +45,7 @@ import {
   AccountingStatementsPanel,
 } from "./AccountingAdvancedPanels";
 import { AccountingAnalysisPanel } from "./AccountingAnalysisPanel";
+import { AccountingComplementsPanel } from "./AccountingComplementsPanel";
 import {
   AccountingIntegrationsPanel,
   AccountingSchemesPanel,
@@ -602,7 +603,8 @@ export function AccountingPage() {
     agencyId = useAuthStore((s) => s.currentAgency?.id),
     available = [
       can("accounting.entry.view") && "entries",
-      can("accounting.ledger.view") && "analysis",
+      (can("accounting.ledger.view") || can("accounting.balance.view")) && "analysis",
+      (can("accounting.entry.view") || can("accounting.balance.view")) && "complements",
       can("accounting.control.view") && "controls",
       can("accounting.statement.view") && "statements",
       can("accounting.integration.view") && "integrations",
@@ -623,6 +625,7 @@ export function AccountingPage() {
       { id: "integrations", label: "Intégrations", icon: <Workflow /> },
       { id: "entries", label: "Écritures", icon: <FileSpreadsheet /> },
       { id: "analysis", label: "Grand livre & balances", icon: <BookOpen /> },
+      { id: "complements", label: "Lettrage & analytique", icon: <Link2 /> },
       {
         id: "controls",
         label: "Contrôles & clôtures",
@@ -646,6 +649,8 @@ export function AccountingPage() {
         <AccountingEntriesPanel prefill={acquisitionToPrepare} />
       ) : activeTab === "analysis" ? (
         <AccountingAnalysisPanel />
+      ) : activeTab === "complements" ? (
+        <AccountingComplementsPanel />
       ) : activeTab === "controls" ? (
         <AccountingControlsPanel />
       ) : activeTab === "statements" ? (

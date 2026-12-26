@@ -5,6 +5,7 @@ import {HttpError} from '../../shared/http-error.js';
 import {assertAgencyPermission} from '../rbac/agency-authorization.js';
 import {writeAudit} from '../activity/audit-writer.js';
 import {cents,saveInTransaction} from './accounting-entry.service.js';
+import {assertInstallmentAllowed} from './accounting-asset-events.service.js';
 
 const numericId=(value:unknown)=>{const result=String(value??'');if(!/^[1-9]\d*$/.test(result))throw new HttpError(400,'Identifiant invalide');return result};
 const money=(value:bigint)=>`${value/100n}.${String(value%100n).padStart(2,'0')}`;
@@ -58,6 +59,7 @@ export async function generateSchedule(r:Request,assetIdRaw:string,startConventi
  return transactionWithDeadlockRetry(async c=>{
   const[assets]=await c.execute<RowDataPacket[]>('SELECT * FROM accounting_fixed_assets WHERE id=? AND agency_id=? FOR UPDATE',[assetId,agencyId]),asset=assets[0];
   if(!asset)throw new HttpError(404,'Immobilisation introuvable dans cette agence');
+  await assertInstallmentAllowed(c,assetId);
   const[existing]=await c.execute<RowDataPacket[]>('SELECT id,start_convention FROM accounting_depreciation_schedules WHERE fixed_asset_id=? FOR UPDATE',[assetId]);
   if(existing[0]){if(existing[0].start_convention!==startConvention)throw new HttpError(409,'Un échéancier utilise déjà une autre convention de départ');return{id:String(existing[0].id),created:false}}
   if(!asset.in_service_date||!asset.useful_life_months||asset.depreciation_method!=='LINEAR'||!asset.depreciation_frequency)throw new HttpError(409,'Paramètres d’amortissement incomplets');
@@ -77,15 +79,19 @@ export async function schedule(r:Request,assetIdRaw:string){
  const[headers]=await pool.execute<RowDataPacket[]>('SELECT * FROM accounting_depreciation_schedules WHERE fixed_asset_id=? AND agency_id=?',[assetId,agencyId]),header=headers[0];
  if(!header)return{assetId,schedule:null,installments:[],plannedCumulative:'0.00',actualCumulative:'0.00',actualNetBookValue:String(assets[0].acquisition_value)};
  const[rows]=await pool.execute<RowDataPacket[]>(`SELECT di.*,e.status entryStatus,e.entry_number entryNumber,e.draft_reference draftReference,e.posted_at postedAt,e.reversed_by_id reversedById FROM accounting_depreciation_installments di LEFT JOIN accounting_entries e ON e.id=di.accounting_entry_id WHERE di.schedule_id=? ORDER BY di.sequence_number`,[header.id]);
- let actual=0n;const installments=rows.map(row=>{const counted=row.entryStatus==='POSTED'?cents(row.planned_amount):0n;actual+=counted;return{...row,status:row.entryStatus==='POSTED'?'COMPTABILISÉE':row.entryStatus==='REVERSED'?'CONTREPASSÉE':row.entryStatus==='DRAFT'||row.entryStatus==='VALIDATED'?'EN_PRÉPARATION':row.entryStatus==='CANCELLED'?'ABANDONNÉE':'PRÉVISIONNELLE',actualCumulative:money(actual),actualNetBookValue:money(cents(header.acquisition_value)-actual)}});
+ const[eventRows]=await pool.execute<RowDataPacket[]>("SELECT event_type,event_date,amount FROM accounting_fixed_asset_events WHERE fixed_asset_id=? AND state='POSTED' ORDER BY event_date,id",[assetId]);
+ const impairment=eventRows.reduce((sum,row)=>sum+(row.event_type==='IMPAIRMENT'?cents(row.amount):row.event_type==='IMPAIRMENT_REVERSAL'?-cents(row.amount):0n),0n);
+ const disposalDate=eventRows.find(row=>row.event_type==='SALE'||row.event_type==='SCRAP')?.event_date;
+ let actual=0n;const installments=rows.map(row=>{const counted=row.entryStatus==='POSTED'?cents(row.planned_amount):0n;actual+=counted;const due=String(row.due_date).slice(0,10),stopped=disposalDate&&due>String(disposalDate).slice(0,10),impairedAtDue=eventRows.reduce((sum,event)=>String(event.event_date).slice(0,10)>due?sum:sum+(event.event_type==='IMPAIRMENT'?cents(event.amount):event.event_type==='IMPAIRMENT_REVERSAL'?-cents(event.amount):0n),0n);return{...row,status:row.entryStatus==='POSTED'?'COMPTABILISÉE':row.entryStatus==='REVERSED'?'CONTREPASSÉE':row.entryStatus==='DRAFT'||row.entryStatus==='VALIDATED'?'EN_PRÉPARATION':row.entryStatus==='CANCELLED'?'ABANDONNÉE':stopped?'ARRÊTÉE':'PRÉVISIONNELLE',actualCumulative:money(actual),actualNetBookValue:money(cents(header.acquisition_value)-actual-impairedAtDue)}});
  const[history]=await pool.execute<RowDataPacket[]>("SELECT action,entity_type entityType,entity_id entityId,created_at createdAt,user_id userId,new_values newValues FROM audit_logs WHERE module='accounting' AND agency_id=? AND ((entity_type='accounting_depreciation_schedule' AND entity_id=?) OR (entity_type='accounting_depreciation_installment' AND entity_id IN (SELECT CAST(id AS CHAR) FROM accounting_depreciation_installments WHERE schedule_id=?)) OR (entity_type='accounting_entry' AND entity_id IN (SELECT CAST(accounting_entry_id AS CHAR) FROM accounting_depreciation_installments WHERE schedule_id=? AND accounting_entry_id IS NOT NULL))) ORDER BY id",[agencyId,header.id,header.id,header.id]);
- return{assetId,schedule:header,installments,plannedCumulative:String(header.depreciable_base),actualCumulative:money(actual),actualNetBookValue:money(cents(header.acquisition_value)-actual),history};
+ return{assetId,schedule:header,installments,plannedCumulative:String(header.depreciable_base),actualCumulative:money(actual),impairmentBalance:money(impairment),actualNetBookValue:money(cents(header.acquisition_value)-actual-impairment),disposalDate:disposalDate??null,history};
 }
 export async function prepareInstallment(r:Request,installmentIdRaw:string,body:any){
  const agencyId=await agency(r,'accounting.entry.create'),installmentId=numericId(installmentIdRaw),journalId=numericId(body?.journalId),periodId=numericId(body?.periodId);
  return transactionWithDeadlockRetry(async c=>{
   const[rows]=await c.execute<RowDataPacket[]>(`SELECT di.*,ds.agency_id,ds.fixed_asset_id,fa.asset_code,fa.description,fa.expense_account_id,fa.depreciation_account_id FROM accounting_depreciation_installments di JOIN accounting_depreciation_schedules ds ON ds.id=di.schedule_id JOIN accounting_fixed_assets fa ON fa.id=ds.fixed_asset_id WHERE di.id=? AND ds.agency_id=? FOR UPDATE`,[installmentId,agencyId]);
   const installment=rows[0];if(!installment)throw new HttpError(404,'Échéance introuvable dans cette agence');
+  await assertInstallmentAllowed(c,String(installment.fixed_asset_id),String(installment.due_date).slice(0,10));
   if(installment.accounting_entry_id){const[entries]=await c.execute<RowDataPacket[]>('SELECT id,status,entry_number FROM accounting_entries WHERE id=?',[installment.accounting_entry_id]);return{entryId:String(installment.accounting_entry_id),status:String(entries[0]?.status??'INCONNU'),created:false}}
   const amount=String(installment.planned_amount);if(cents(amount)<=0n)throw new HttpError(409,'Dotation nulle non comptabilisable');
   const[periods]=await c.execute<RowDataPacket[]>("SELECT p.id FROM accounting_periods p JOIN accounting_fiscal_years y ON y.id=p.fiscal_year_id WHERE p.id=? AND p.status='OPEN' AND y.status='OPEN' AND ? BETWEEN p.start_date AND p.end_date FOR UPDATE",[periodId,String(installment.due_date).slice(0,10)]);

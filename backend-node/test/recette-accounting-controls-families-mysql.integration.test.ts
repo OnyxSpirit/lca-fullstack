@@ -27,6 +27,8 @@ test('contrôles comptables : six familles d’anomalies et report préparatoire
   const run=await runControls(r),detail=await controlDetail(r,run.id),codes=new Set(detail.anomalies.map((item:any)=>item.control_code));
   for(const code of ['UNBALANCED','UNINTEGRATED_EVENT','MISSING_NUMBER','MISSING_THIRD_PARTY','CLOSED_DATE_MISMATCH','REVERSAL_MISMATCH'])assert.equal(codes.has(code),true,`Contrôle manquant : ${code}`);
   assert.equal(run.status,'FAIL');
+  const [systemRoles]:any=await pool.execute("SELECT id FROM roles WHERE code='SUPER_ADMIN' AND is_system=TRUE AND is_active=TRUE LIMIT 1");
+  await pool.execute('INSERT INTO user_roles(user_id,role_id) VALUES(?,?)',[userId,systemRoles[0].id]);
   const central={...r,agencyRbac:{...r.agencyRbac!,isSuperAdmin:true}} as Request;
   await assert.rejects(()=>prepareCarryforward(central,secondYear,firstYear),/exercices doivent être consécutifs/);
   const prepared=await prepareCarryforward(central,firstYear,secondYear);assert.equal(prepared.status,'BLOCKED');assert.match(prepared.blockingReason,/source non clôturé/);

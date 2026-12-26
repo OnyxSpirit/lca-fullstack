@@ -17,6 +17,8 @@ export async function recordAssetInventory(r:Request,assetRaw:unknown,body:any){
  return transactionWithDeadlockRetry(async c=>{
   const[assets]=await c.execute<RowDataPacket[]>('SELECT id,quantity,asset_code FROM accounting_fixed_assets WHERE id=? AND agency_id=? FOR UPDATE',[assetId,agencyId]),asset=assets[0];
   if(!asset)throw new HttpError(404,'Immobilisation introuvable dans cette agence');
+  const[exit]=await c.execute<RowDataPacket[]>("SELECT event_date FROM accounting_fixed_asset_events WHERE fixed_asset_id=? AND state='POSTED' AND event_type IN('SALE','SCRAP') LIMIT 1",[assetId]);
+  if(exit[0]&&date>=String(exit[0].event_date).slice(0,10))throw new HttpError(409,'Un bien sorti ne peut plus être inventorié');
   const[assigned]=await c.execute<RowDataPacket[]>('SELECT COALESCE(SUM(quantity-returned_quantity),0) total FROM internal_stock_assignments WHERE fixed_asset_id=?',[assetId]);
   const expected=Number(asset.quantity),assignedQuantity=Number(assigned[0]?.total??0);
   if(assignedQuantity>expected)throw new HttpError(409,'Les affectations dépassent la quantité comptable de l’actif');

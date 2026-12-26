@@ -81,4 +81,39 @@ test('FIN-05 MySQL 8.4 facture, dette, budget, paiements concurrents et avoir',{
  const[acquisitionEntries]=await pool.execute<RowDataPacket[]>('SELECT COUNT(*) total FROM accounting_entries WHERE source_key=?',[`SUPPLIER_INVOICE_VALIDATED:${assetInvoiceId}`]);assert.equal(Number(acquisitionEntries[0]!.total),1);
  const[assetDebits]=await pool.execute<RowDataPacket[]>('SELECT SUM(debit) total FROM accounting_entry_lines WHERE entry_id=? AND account_id=?',[assetEntryId,assetAccount]);assert.equal(Number(assetDebits[0]!.total),assetCost);
  const[genericAssetPayment]=await pool.execute<RowDataPacket[]>('SELECT COUNT(*) total FROM accounting_integration_events WHERE source_key=?',[`BUDGET_DISBURSEMENT_POSTED:${assetPayment.body.id}`]);assert.equal(Number(genericAssetPayment[0]!.total),0);
+ const[assetChain]=await pool.execute<RowDataPacket[]>(`SELECT si.supplier_reference,si.status,m.supporting_document_reference,m.total_acquisition_cost,d.treatment,d.accounting_entry_id,a.acquisition_value,
+   (SELECT COUNT(*) FROM accounting_entries e WHERE e.source_key=CONCAT('SUPPLIER_INVOICE_VALIDATED:',si.id) AND e.status='POSTED') recognition_count,
+   (SELECT COUNT(*) FROM accounting_entries e WHERE e.source_key=CONCAT('SUPPLIER_PAYMENT_POSTED:',?) AND e.status='POSTED') payment_count
+   FROM supplier_invoices si JOIN internal_stock_movements m ON m.supporting_document_reference=si.supplier_reference
+   JOIN accounting_acquisition_decisions d ON d.movement_id=m.id JOIN accounting_fixed_assets a ON a.acquisition_movement_id=m.id WHERE si.id=?`,[assetPayment.body.id,assetInvoiceId]);
+ assert.equal(assetChain.length,1);assert.equal(assetChain[0]!.supplier_reference,assetReference);
+ assert.equal(assetChain[0]!.supporting_document_reference,assetReference);
+ assert.equal(Number(assetChain[0]!.total_acquisition_cost),assetCost);
+ assert.equal(assetChain[0]!.treatment,'FIXED_ASSET');assert.equal(String(assetChain[0]!.accounting_entry_id),assetEntryId);
+ assert.equal(Number(assetChain[0]!.acquisition_value),assetCost);
+ const assetDetail=await auth(api.get(`/api/supplier-invoices/${assetInvoiceId}`),maker);
+ assert.equal(assetDetail.status,200,assetDetail.text);assert.equal(Number(assetDetail.body.balance_due),0);
+ assert.equal(Number(assetChain[0]!.recognition_count),1);assert.equal(Number(assetChain[0]!.payment_count),1);
+ await pool.execute("UPDATE accounting_schemes SET status='INACTIVE' WHERE id=?",[goodsRecognition]);
+ const stockCost=70000,stockReference=`STOCK-${s}`,stockAccount=await newAccount(`3${s}`,`Stock ${s}`,'3','BALANCE_SHEET');
+ const stockScheme=await scheme('SUPPLIER_INVOICE_VALIDATED',[['DEBIT','TOTAL','FIXED',stockAccount,'Entrée en stock'],['CREDIT','TOTAL','FIXED',payableAccount,'Dette fournisseur stock']]);
+ await pool.execute("UPDATE accounting_schemes SET condition_supplier_kind='GOODS' WHERE id=?",[stockScheme]);
+ const stockInvoice=await auth(api.post('/api/supplier-invoices'),maker).send({...payload,invoiceKind:'GOODS',supplierReference:stockReference,exceptionReason:'Stock interne fictif sans commande magasin',lines:[{description:'Bien consommable interne',quantity:'1',unitPrice:String(stockCost),taxAmount:'0'}]});assert.equal(stockInvoice.status,201,stockInvoice.text);const stockInvoiceId=String(stockInvoice.body.id);
+ assert.equal((await auth(api.post(`/api/supplier-invoices/${stockInvoiceId}/submit`),maker).send({})).status,200);
+ assert.equal((await auth(api.post(`/api/supplier-invoices/${stockInvoiceId}/validate`),maker).send({})).status,200);
+ const stockBudget=await auth(api.post(`/api/supplier-invoices/${stockInvoiceId}/budget-link`),maker).send({budgetId:budget});assert.equal(stockBudget.status,201,stockBudget.text);
+ assert.equal((await auth(api.post(`/api/hr/expenses/${stockBudget.body.expenseId}/submit`),maker).send({})).status,200);
+ assert.equal((await auth(api.post(`/api/hr/expenses/${stockBudget.body.expenseId}/approve`),approver).send({})).status,200);
+ const stockPayment=await auth(api.post(`/api/supplier-invoices/${stockInvoiceId}/payments`),maker).send({accountId:account,amount:String(stockCost),categoryId:category,valueDate:'2026-10-09',reference:`PAY-STOCK-${s}`,clientRequestId:randomUUID()});assert.equal(stockPayment.status,201,stockPayment.text);
+ await discover();const stockEntryId=await postSource(`SUPPLIER_INVOICE_VALIDATED:${stockInvoiceId}`);await postSource(`SUPPLIER_PAYMENT_POSTED:${stockPayment.body.id}`);
+ const consumableItem=await add('INSERT INTO internal_stock_items(agency_id,designation,reference,unit,current_quantity,created_by) VALUES(?,?,?,?,1,?)',[agency,'Consommable fictif',`STK-${s}`,'pièce',maker.uid]);
+ const stockMovement=await add("INSERT INTO internal_stock_movements(item_id,agency_id,movement_type,quantity,quantity_before,quantity_after,unit_acquisition_cost,total_acquisition_cost,movement_date,supporting_document_reference,performed_by) VALUES(?,?,'entry',1,0,1,?,?,'2026-10-01',?,?)",[consumableItem,agency,stockCost,stockCost,stockReference,maker.uid]);
+ assert.equal((await classifyAcquisition(accountingRequest,stockMovement,'STOCK')).treatment,'STOCK');
+ assert.equal((await linkAcquisitionEntry(accountingRequest,stockMovement,stockEntryId)).changed,true);
+ assert.equal((await linkAcquisitionEntry(accountingRequest,stockMovement,stockEntryId)).changed,false);
+ const[stockChain]=await pool.execute<RowDataPacket[]>("SELECT d.treatment,d.accounting_entry_id,m.total_acquisition_cost,(SELECT COUNT(*) FROM accounting_fixed_assets a WHERE a.acquisition_movement_id=m.id) fixed_assets FROM accounting_acquisition_decisions d JOIN internal_stock_movements m ON m.id=d.movement_id WHERE d.movement_id=?",[stockMovement]);assert.equal(stockChain[0]!.treatment,'STOCK');assert.equal(String(stockChain[0]!.accounting_entry_id),stockEntryId);assert.equal(Number(stockChain[0]!.total_acquisition_cost),stockCost);assert.equal(Number(stockChain[0]!.fixed_assets),0);
+ const[stockLines]=await pool.execute<RowDataPacket[]>("SELECT l.account_id,SUM(l.debit) debit,SUM(l.credit) credit FROM accounting_entries e JOIN accounting_entry_lines l ON l.entry_id=e.id WHERE e.source_key IN (?,?) AND e.status='POSTED' GROUP BY l.account_id",[`SUPPLIER_INVOICE_VALIDATED:${stockInvoiceId}`,`SUPPLIER_PAYMENT_POSTED:${stockPayment.body.id}`]);
+ assert.equal(Number(stockLines.find(row=>String(row.account_id)===stockAccount)?.debit),stockCost);
+ assert.equal(Number(stockLines.find(row=>String(row.account_id)===payableAccount)?.credit)-Number(stockLines.find(row=>String(row.account_id)===payableAccount)?.debit),0);
+ const[genericStockPayment]=await pool.execute<RowDataPacket[]>('SELECT COUNT(*) total FROM accounting_integration_events WHERE source_key=?',[`BUDGET_DISBURSEMENT_POSTED:${stockPayment.body.id}`]);assert.equal(Number(genericStockPayment[0]!.total),0);
 });

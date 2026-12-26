@@ -1,7 +1,7 @@
 import { FrenchNativeDateField } from '../../components/common/FrenchNativeDateField';
 import { AccountingAccountSelect } from './AccountingAccountSelect';
 import { useMemo, useState } from "react";
-import {useQuery} from '@tanstack/react-query';
+import {useQuery,useQueryClient} from '@tanstack/react-query';
 import { Download, Plus, RotateCcw } from "lucide-react";
 import { Card } from "../../components/ui/Card";
 import { Button } from "../../components/ui/Button";
@@ -24,7 +24,7 @@ import { financialStatusLabel } from "../../lib/userFacingLabels";
 import { promptAction } from "../../components/ui/BusinessDialog";
 import { ServerPagination } from "../../components/common/ServerPagination";
 import type {StockAcquisition} from "../../api/hrHooks";
-type FormLine={accountId:string;label:string;debit:string;credit:string;accountNumber?:string;accountLabel?:string;accountClass?:number};
+type FormLine={accountId:string;label:string;debit:string;credit:string;dueDate?:string;accountNumber?:string;accountLabel?:string;accountClass?:number};
 const emptyLine = ():FormLine => ({
   accountId: "",
   label: "",
@@ -255,7 +255,7 @@ export function AccountingEntriesPanel({prefill}:{prefill?:StockAcquisition|null
               className="grid grid-cols-4 gap-2 border-b py-2 text-sm"
             >
               <span>
-                {x.accountNumber} — {x.accountLabel}
+                Ligne n° {x.id} · {x.accountNumber} — {x.accountLabel}
               </span>
               <span>{x.label}</span>
               <span className="text-right">
@@ -273,12 +273,16 @@ export function AccountingEntriesPanel({prefill}:{prefill?:StockAcquisition|null
 }
 function EntryForm({ close,prefill,editing }: { close: () => void;prefill?:StockAcquisition|null;editing?:any }) {
   const activeAgency = useAuthStore((s) => s.currentAgency),
+    queryClient=useQueryClient(),
     create = useCreateEntry(),
     update = useUpdateEntry(editing?.id??null),
     journals = useJournals(1, 100),
     years = useFiscalYears(),
     periods =
       years.data?.filter((x) => x.periodId && x.periodStatus === "OPEN") ?? [],
+    [regularization,setRegularization]=useState({kind:'',serviceStart:'',serviceEnd:'',plannedReversalDate:'',explanation:''}),
+    [regularizationError,setRegularizationError]=useState(''),
+    [regularizationPending,setRegularizationPending]=useState(false),
     [form, setForm] = useState({
       journalId: editing?String(editing.journal_id):"",
       periodId: editing?String(editing.period_id):"",
@@ -291,7 +295,7 @@ function EntryForm({ close,prefill,editing }: { close: () => void;prefill?:Stock
       version: editing?.version,
       thirdPartyType: editing?.third_party_type??"",
       thirdPartyId: editing?.third_party_id??"",
-      lines: (editing?.lines?.map((line:any)=>({accountId:String(line.accountId),accountNumber:line.accountNumber,accountLabel:line.accountLabel,label:String(line.label),debit:String(line.debit),credit:String(line.credit)})) as FormLine[]|undefined)??(prefill?.total_acquisition_cost?[{...emptyLine(),debit:String(prefill.total_acquisition_cost),label:prefill.designation},{...emptyLine(),credit:String(prefill.total_acquisition_cost),label:prefill.designation}]:[emptyLine(), emptyLine()]),
+      lines: (editing?.lines?.map((line:any)=>({accountId:String(line.accountId),accountNumber:line.accountNumber,accountLabel:line.accountLabel,label:String(line.label),debit:String(line.debit),credit:String(line.credit),dueDate:line.dueDate?String(line.dueDate).slice(0,10):''})) as FormLine[]|undefined)??(prefill?.total_acquisition_cost?[{...emptyLine(),debit:String(prefill.total_acquisition_cost),label:prefill.designation},{...emptyLine(),credit:String(prefill.total_acquisition_cost),label:prefill.designation}]:[emptyLine(), emptyLine()]),
     }),
     totals = useMemo(
       () => ({
@@ -307,7 +311,7 @@ function EntryForm({ close,prefill,editing }: { close: () => void;prefill?:Stock
       });
   const hasThirdPartyAccount=Boolean(editing?.third_party_id)||form.lines.some(x=>x.accountClass===4||x.accountNumber?.startsWith('4'));
   const thirdParties=useQuery({queryKey:['accounting','third-parties',form.thirdPartyType],queryFn:()=>apiRequest<Array<{id:string;code:string;name:string}>>(`/accounting/third-parties?type=${form.thirdPartyType}`),enabled:Boolean(form.thirdPartyType)});
-  const formError=create.error||update.error;
+  const formError=regularizationError||create.error||update.error;
   return (
     <Card>
       <h3 className="mb-3 font-bold">{editing?'Modifier le brouillon':'Nouvelle pièce comptable'}</h3>
@@ -318,7 +322,12 @@ function EntryForm({ close,prefill,editing }: { close: () => void;prefill?:Stock
           e.preventDefault();
           try{
             if(editing)await update.mutateAsync(form);
-            else await create.mutateAsync(form);
+            else if(regularization.kind){
+              setRegularizationPending(true);setRegularizationError('');
+              try{await apiRequest('/accounting/regularizations',{method:'POST',body:JSON.stringify({...form,...regularization})});await queryClient.invalidateQueries({queryKey:['accounting','entries']});}
+              catch(error){setRegularizationError(error instanceof Error?error.message:'Création de la régularisation impossible');return}
+              finally{setRegularizationPending(false)}
+            }else await create.mutateAsync(form);
             close();
           }catch{/* La notification d’erreur est émise par la mutation ; le formulaire reste ouvert. */}
         }}
@@ -387,6 +396,9 @@ function EntryForm({ close,prefill,editing }: { close: () => void;prefill?:Stock
           </label><label className="block min-w-0 text-xs font-semibold">Tiers associé
             <select required={Boolean(form.thirdPartyType)} className="mt-1 block min-h-10 w-full rounded-lg border px-3 py-2" disabled={!form.thirdPartyType} value={form.thirdPartyId} onChange={e=>setForm({...form,thirdPartyId:e.target.value})}><option value="">Choisir un tiers</option>{thirdParties.data?.map(x=><option key={x.id} value={x.id}>{x.code} — {x.name}</option>)}</select>
           </label></>}
+          {!editing&&!prefill&&<><label className="block min-w-0 text-xs font-semibold">Régularisation comptable facultative
+            <select className="mt-1 block min-h-10 w-full rounded-lg border px-3 py-2" value={regularization.kind} onChange={e=>setRegularization({...regularization,kind:e.target.value})}><option value="">Écriture ordinaire</option><option value="PREPAID_EXPENSE">Charge constatée d’avance</option><option value="DEFERRED_REVENUE">Produit constaté d’avance</option><option value="ACCRUED_EXPENSE">Charge à payer</option><option value="ACCRUED_REVENUE">Produit à recevoir</option></select>
+          </label>{regularization.kind&&<><label className="block min-w-0 text-xs font-semibold">Début de la prestation<FrenchNativeDateField required className="mt-1 block min-h-10 w-full rounded-lg border px-3 py-2" value={regularization.serviceStart} onChange={e=>setRegularization({...regularization,serviceStart:e.target.value})}/></label><label className="block min-w-0 text-xs font-semibold">Fin de la prestation<FrenchNativeDateField required className="mt-1 block min-h-10 w-full rounded-lg border px-3 py-2" value={regularization.serviceEnd} onChange={e=>setRegularization({...regularization,serviceEnd:e.target.value})}/></label><label className="block min-w-0 text-xs font-semibold">Date prévue de contrepassation<FrenchNativeDateField required className="mt-1 block min-h-10 w-full rounded-lg border px-3 py-2" value={regularization.plannedReversalDate} onChange={e=>setRegularization({...regularization,plannedReversalDate:e.target.value})}/></label><label className="block min-w-0 text-xs font-semibold">Justification<input required maxLength={500} className="mt-1 block min-h-10 w-full rounded-lg border px-3 py-2" value={regularization.explanation} onChange={e=>setRegularization({...regularization,explanation:e.target.value})}/></label></>}</>}
         </div>
         {form.lines.map((x, i) => (
           <div
@@ -419,6 +431,7 @@ function EntryForm({ close,prefill,editing }: { close: () => void;prefill?:Stock
               value={x.credit}
               onChange={(e) => line(i, "credit", e.target.value)}
             /></label>
+            <label className="block min-w-0 text-xs font-semibold">Échéance facultative<FrenchNativeDateField className="mt-1 block min-h-10 w-full rounded-lg border px-3 py-2" value={x.dueDate??''} onChange={e=>line(i,'dueDate',e.target.value)}/></label>
             <Button className="self-end justify-self-start" type="button" size="xs" variant="outline" disabled={form.lines.length <= 2} onClick={() => setForm({ ...form, lines: form.lines.filter((_, index) => index !== i) })}>Retirer</Button>
           </div>
         ))}
@@ -446,7 +459,7 @@ function EntryForm({ close,prefill,editing }: { close: () => void;prefill?:Stock
             <Button
               type="submit"
               disabled={totals.debit !== totals.credit || totals.debit <= 0}
-              loading={create.isPending||update.isPending}
+              loading={create.isPending||update.isPending||regularizationPending}
             >
               {editing?'Enregistrer les modifications':'Enregistrer le brouillon'}
             </Button>

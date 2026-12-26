@@ -4,6 +4,8 @@ import {requireAgencyPermission as permit} from '../rbac/agency-authorization.js
 import * as service from './accounting-acquisition.service.js';
 import * as depreciation from './accounting-depreciation.service.js';
 import * as inventory from './accounting-asset-inventory.service.js';
+import * as events from './accounting-asset-events.service.js';
+import * as units from './accounting-asset-units.service.js';
 
 export const accountingAcquisitionRouter=Router();
 accountingAcquisitionRouter.patch('/accounting/acquisitions/:id/treatment',permit('accounting.entry.create'),asyncHandler(async(r,res)=>res.json(await service.classifyAcquisition(r,String(r.params.id),r.body?.treatment))));
@@ -15,4 +17,9 @@ accountingAcquisitionRouter.get('/accounting/assets/:id/depreciation',permit('ac
 accountingAcquisitionRouter.post('/accounting/assets/:id/depreciation',permit('accounting.entry.create'),asyncHandler(async(r,res)=>res.status(201).json(await depreciation.generateSchedule(r,String(r.params.id),r.body?.startConvention))));
 accountingAcquisitionRouter.get('/accounting/assets/:id/inventories',permit('accounting.entry.view'),asyncHandler(async(r,res)=>res.json(await inventory.assetInventories(r,r.params.id))));
 accountingAcquisitionRouter.post('/accounting/assets/:id/inventories',permit('accounting.entry.create'),asyncHandler(async(r,res)=>res.status(201).json(await inventory.recordAssetInventory(r,r.params.id,r.body))));
+accountingAcquisitionRouter.get('/accounting/assets/:id/events',permit('accounting.entry.view'),asyncHandler(async(r,res)=>res.json(await events.assetState(r,r.params.id))));
+accountingAcquisitionRouter.post('/accounting/assets/:id/events',permit('accounting.entry.create'),asyncHandler(async(r,res)=>res.status(201).json(await events.prepareAssetEvent(r,r.params.id,r.body))));
+accountingAcquisitionRouter.post('/accounting/assets/:id/events/:eventId/cancel',permit('accounting.entry.create'),asyncHandler(async(r,res)=>res.json(await events.cancelAssetEvent(r,r.params.id,r.params.eventId,r.body?.reason))));
+accountingAcquisitionRouter.get('/accounting/assets/:id/units',permit('accounting.entry.view'),asyncHandler(async(r,res)=>res.json(await units.listAssetUnits(r,r.params.id))));
+accountingAcquisitionRouter.post('/accounting/assets/:id/units',permit('accounting.entry.create'),asyncHandler(async(r,res)=>res.status(201).json(await units.registerAssetUnit(r,r.params.id,r.body))));
 accountingAcquisitionRouter.post('/accounting/depreciation-installments/:id/prepare',permit('accounting.entry.create'),asyncHandler(async(r,res)=>res.status(201).json(await depreciation.prepareInstallment(r,String(r.params.id),r.body))));

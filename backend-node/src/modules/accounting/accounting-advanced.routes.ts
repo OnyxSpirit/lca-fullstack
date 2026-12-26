@@ -7,7 +7,25 @@ import{prepareStatement,statementRun,statementMappings,validateNotesRun}from'./a
 import{syscohadaNormalNoteCatalog,syscohadaNormalNoteTablePresets,syscohadaNormalNoteSubtablePresets}from'./accounting-note-tables.js';
 import{statementTemplateConfiguration,createStatementTemplateDraft,configureStatementTemplateDraft,validateStatementTemplateDraft}from'./accounting-statement-template.service.js';
 import{postYearResult}from'./accounting-year-result.service.js';
+import { agedBalance } from './accounting-aging.service.js';
+import * as analytics from './accounting-analytics.service.js';
 export const accountingAdvancedRouter=Router();
+accountingAdvancedRouter.get('/accounting/advanced/analytic-axes',permit('accounting.balance.view'),asyncHandler(async(r,res)=>res.json(await analytics.listAxes(r))));
+accountingAdvancedRouter.post('/accounting/advanced/analytic-axes',permit('accounting.mapping.manage'),asyncHandler(async(r,res)=>res.status(201).json(await analytics.createAxis(r,r.body))));
+accountingAdvancedRouter.post('/accounting/advanced/analytic-axes/:id/values',permit('accounting.mapping.manage'),asyncHandler(async(r,res)=>res.status(201).json(await analytics.createValue(r,r.params.id,r.body))));
+accountingAdvancedRouter.post('/accounting/advanced/analytic-allocations',permit('accounting.entry.validate'),asyncHandler(async(r,res)=>res.json(await analytics.setAllocation(r,r.body))));
+accountingAdvancedRouter.get('/accounting/advanced/analytics',permit('accounting.balance.view'),asyncHandler(async(r,res)=>res.json(await analytics.analytics(r))));
+accountingAdvancedRouter.get('/accounting/advanced/aged-balances',permit('accounting.balance.view'),asyncHandler(async(r,res)=>res.json(await agedBalance(r))));
+accountingAdvancedRouter.get('/accounting/advanced/aged-balances/export/:format',permit('accounting.advanced.export'),asyncHandler(async(r,res)=>{
+ const format=String(r.params.format);if(!['csv','xlsx','pdf'].includes(format))return res.status(400).json({message:'Format invalide'});
+ const data=await agedBalance(r),name=data.partyType==='CUSTOMER'?'balance-agee-clients':'balance-agee-fournisseurs';
+ const rows:CsvValue[][]=[['Compte','Tiers','Pièce','Référence','Échéance','Jours de retard','Solde dû','Devise'],...data.items.map((x:any)=>[x.accountNumber,x.partyName||`Tiers n° ${x.partyId}`,x.entryNumber,x.reference,x.dueDate,x.daysOverdue,Number(x.balanceDue),x.currencyCode==='XAF'?'FCFA':x.currencyCode])];
+ if(format==='csv'){res.setHeader('Content-Type','text/csv; charset=utf-8');res.setHeader('Content-Disposition',`attachment; filename="${name}.csv"`);return res.end(financialCsv(rows))}
+ if(format==='xlsx'){const{book}=financialWorkbook({sheetName:data.partyType==='CUSTOMER'?'Balance âgée clients':'Balance âgée fournisseurs',rows,numericColumns:[6,7],currencyColumns:[7]});res.setHeader('Content-Type','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');res.setHeader('Content-Disposition',`attachment; filename="${name}.xlsx"`);await book.xlsx.write(res);return res.end()}
+ const identity=await getBusinessIdentity(String(r.agencyRbac?.activeAgencyId??''));
+ const pdf=await renderAccountingTable({identity,title:data.partyType==='CUSTOMER'?'BALANCE ÂGÉE CLIENTS':'BALANCE ÂGÉE FOURNISSEURS',reference:`Au ${data.asOf}`,period:{from:data.asOf,to:data.asOf},columns:[{label:'Compte',width:55},{label:'Tiers',width:100},{label:'Pièce',width:75},{label:'Échéance',width:70},{label:'Jours',width:50,align:'right'},{label:'Solde dû',width:100,align:'right'}],rows:data.items.map((x:any)=>[x.accountNumber,x.partyName||`Tiers n° ${x.partyId}`,x.entryNumber,x.dueDate,x.daysOverdue,Number(x.balanceDue)]),totals:['','','','TOTAL', '',Number(data.totals.total)]});
+ res.setHeader('Content-Type','application/pdf');res.setHeader('Content-Disposition',`attachment; filename="${name}.pdf"`);return res.end(pdf);
+}));
 accountingAdvancedRouter.get('/accounting/advanced/ledger',permit('accounting.ledger.view'),asyncHandler(async(r,res)=>res.json(await s.ledger(r))));
 accountingAdvancedRouter.get('/accounting/advanced/balance',permit('accounting.balance.view'),asyncHandler(async(r,res)=>res.json(await s.balance(r))));
 accountingAdvancedRouter.get('/accounting/advanced/auxiliaries',permit('accounting.balance.view'),asyncHandler(async(r,res)=>res.json(await s.auxiliaries(r))));

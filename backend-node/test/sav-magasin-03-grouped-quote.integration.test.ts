@@ -46,10 +46,11 @@ test('devis SAV global : émission archivée, décision atomique et un OR par v�
     await pool.execute("INSERT INTO service_diagnostic_items(diagnostic_id,item_type,description,quantity,unit_price,tax_rate,line_total) VALUES(?,'labor','Prestation confirmée',1,100,18,100)",[diagnostic.id]);
     assert.equal((await auth(api.post(`/api/service-diagnostics/${diagnostic.id}/issue`)).send({taxMode:'TAXABLE'})).status,409);
   }
+  const taxExempt=await auth(api.post(`/api/service-receptions/${groupId}/issue`)).send({taxMode:'TAX_EXEMPT',taxJustification:'Dérogation interdite'});assert.equal(taxExempt.status,400,taxExempt.text);assert.match(taxExempt.text,/TVA est obligatoire/);
   const issued=await auth(api.post(`/api/service-receptions/${groupId}/issue`)).send({taxMode:'TAXABLE'});assert.equal(issued.status,200,issued.text);
   assert.equal((await auth(api.post(`/api/service-receptions/${groupId}/issue`)).send({taxMode:'TAXABLE'})).status,200);
   const pdf=await auth(api.get(`/api/service-receptions/${groupId}/document`));assert.equal(pdf.status,200,pdf.text);assert.equal(pdf.headers['content-type'],'application/pdf');
-  const quoteText=execFileSync('pdftotext',['-','-'],{input:pdf.body}).toString();assert.match(quoteText,/Devis SAV global/);for(const index of [1,2])assert.match(quoteText,new RegExp(`GQ-${index}-${suffix}`));assert.match(quoteText,/SOUS-TOTAL HT VÉHICULE 1/i);
+  const quoteText=execFileSync('pdftotext',['-','-'],{input:pdf.body}).toString();assert.match(quoteText,/Devis SAV global/);for(const index of [1,2])assert.match(quoteText,new RegExp(`GQ-${index}-${suffix}`));assert.match(quoteText,/RÉCAPITULATIF FINANCIER/);assert.match(quoteText,/TOTAL TTC/);assert.ok(quoteText.indexOf('RÉCAPITULATIF FINANCIER')>quoteText.indexOf('DÉTAIL PAR VÉHICULE'));assert.ok(quoteText.indexOf('VALIDATION OFFICIELLE')>quoteText.indexOf('RÉCAPITULATIF FINANCIER'));
   const quotePages=quoteText.split('\f').filter(page=>page.trim());
   for(const page of quotePages){for(const heading of page.matchAll(/VÉHICULE ([12]) —/g))assert.match(page.slice(heading.index),/Total TTC :/,'le titre du véhicule doit rester avec son contenu');assert.ok(page.trim().length>50,'aucune page blanche injustifiée')}
   if(process.env.LCA_DOCUMENT_CONTROL_DIR){await mkdir(process.env.LCA_DOCUMENT_CONTROL_DIR,{recursive:true});await writeFile(join(process.env.LCA_DOCUMENT_CONTROL_DIR,'devis-sav-multivehicules.pdf'),pdf.body)}
@@ -92,10 +93,10 @@ test('devis SAV global : émission archivée, décision atomique et un OR par v�
   const [method]=await query<RowDataPacket[]>("SELECT id FROM payment_methods WHERE code='CASH' AND is_active=TRUE LIMIT 1");assert.ok(method);
   const connection=await pool.getConnection();let accountId:string;
   try{await connection.beginTransaction();const box=await createOperationalCashBox(connection,{agencyId:agency,domain:'SAV',name:`Caisse SAV ${suffix}`,description:null,methodIds:[String(method.id)],isActive:true,actorId:actor.userId});accountId=box.treasuryAccountId;await connection.commit()}catch(error){await connection.rollback();throw error}finally{connection.release()}
-  const destinations=await auth(api.get(`/api/invoices/${invoiceId}/payment-destinations`)).query({paymentMethodId:String(method.id)});assert.equal(destinations.status,200,destinations.text);assert.ok(destinations.body.items.some((item:{id:string})=>item.id===accountId!));
+  const destinations=await auth(api.get(`/api/sav/invoices/${invoiceId}/payment-destinations`)).query({paymentMethodId:String(method.id)});assert.equal(destinations.status,200,destinations.text);assert.ok(destinations.body.items.some((item:{id:string})=>item.id===accountId!));
   const paymentBody={paymentMethodId:String(method.id),treasuryAccountId:accountId!,amount:100,idempotencyKey:`gq-pay1-${suffix}`};
-  const firstPayment=await auth(api.post(`/api/invoices/${invoiceId}/payments`)).send(paymentBody);assert.equal(firstPayment.status,201,firstPayment.text);
-  const secondPayment=await auth(api.post(`/api/invoices/${invoiceId}/payments`)).send({...paymentBody,amount:136,idempotencyKey:`gq-pay2-${suffix}`});assert.equal(secondPayment.status,201,secondPayment.text);
+  const firstPayment=await auth(api.post(`/api/sav/invoices/${invoiceId}/payments`)).send(paymentBody);assert.equal(firstPayment.status,201,firstPayment.text);
+  const secondPayment=await auth(api.post(`/api/sav/invoices/${invoiceId}/payments`)).send({...paymentBody,amount:136,idempotencyKey:`gq-pay2-${suffix}`});assert.equal(secondPayment.status,201,secondPayment.text);
   const [settled]=await query<RowDataPacket[]>('SELECT status,amount_paid,balance_due FROM invoices WHERE id=?',[invoiceId]);assert.deepEqual([settled.status,Number(settled.amount_paid),Number(settled.balance_due)],['paid',236,0]);
   const [agencyCurrency]=await query<RowDataPacket[]>('SELECT c.currency_code FROM concessions c JOIN agencies a ON a.concession_id=c.id WHERE a.id=?',[agency]);
   const central=await insert("INSERT INTO treasury_accounts(concession_id,agency_id,attachment_type,code,name,account_type,currency_code,created_by) VALUES(?,?,'AGENCY',?,'Compte de qualification SAV','CASH',?,?)",[concession,agency,`GQ-CENTRAL-${suffix}`,agencyCurrency.currency_code,actor.userId]);

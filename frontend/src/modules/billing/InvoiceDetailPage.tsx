@@ -434,7 +434,7 @@ export const InvoiceDetailPage: React.FC = () => {
                   Émettre
                 </Button>
               )}
-              <InvoicePaymentForm invoice={invoice} canCollect={canPay} />
+              {invoice.collectionCircuit==='SAV'?<p className="text-xs text-slate-600">Encaissement géré par le module SAV &amp; Atelier</p>:invoice.collectionCircuit==='PARTS'?<p className="text-xs text-slate-600">Encaissement géré par le module Pièces de Rechange</p>:<InvoicePaymentForm invoice={invoice} canCollect={canPay} />}
               {canCancel && invoice.status !== "ANNULEE" && (
                 <Button
                   size="sm"

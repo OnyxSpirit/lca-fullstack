@@ -25,7 +25,8 @@ type PaymentTarget = { id: string; status: string; remainingAmountTTC: number };
 export const InvoicePaymentForm: React.FC<{
   invoice: PaymentTarget;
   canCollect: boolean;
-}> = ({ invoice, canCollect }) => {
+  circuit?: 'billing' | 'sav' | 'parts';
+}> = ({ invoice, canCollect, circuit='billing' }) => {
   const today = new Date().toISOString().slice(0, 10),
     agencyId = useAuthStore((s) => s.currentAgency?.id),
     [open, setOpen] = useState(false),
@@ -53,6 +54,7 @@ export const InvoicePaymentForm: React.FC<{
       invoice.id,
       form.paymentMethodId,
       agencyId,
+      circuit,
     ),
     accounts = destinations.data?.items ?? [],
     allowed = canCollectInvoicePayment(
@@ -79,7 +81,7 @@ export const InvoicePaymentForm: React.FC<{
         const body = new FormData();
         body.append("file", attachmentFile);
         const uploaded = await apiRequest<{ id: string; fileName: string }>(
-          `/invoices/${invoice.id}/payment-attachments`,
+          `${circuit==='billing'?'':`/${circuit}`}/invoices/${invoice.id}/payment-attachments`,
           { method: "POST", body },
         );
         documentId = uploaded.id;
@@ -91,6 +93,7 @@ export const InvoicePaymentForm: React.FC<{
       }
       const result = (await payment.mutateAsync({
         invoiceId: invoice.id,
+        circuit,
         ...form,
         attachmentDocumentId: documentId,
         idempotencyKey: operationKey,

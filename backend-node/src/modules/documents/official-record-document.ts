@@ -4,7 +4,7 @@ import{documentPresentationValue}from'../../shared/business-labels.js';
 
 export type OfficialField={label:string;value:unknown;formatted?:boolean};
 export type OfficialColumn={label:string;key:string;width:number;align?:'left'|'right';formatted?:boolean};
-export type OfficialRecordInput={identity:any;title:string;reference:string;dateLabel?:string;fields?:OfficialField[];sections?:Array<{title:string;fields:OfficialField[]}>;columns?:OfficialColumn[];rows?:Array<Record<string,unknown>>;signatureLabels?:string[];marks?:OfficialMarks|null;notice?:string;longText?:{title:string;text:string;blocks?:string[]};wrapRows?:boolean};
+export type OfficialRecordInput={identity:any;title:string;reference:string;dateLabel?:string;fields?:OfficialField[];sections?:Array<{title:string;fields:OfficialField[]}>;financialSummary?:OfficialField[];columns?:OfficialColumn[];rows?:Array<Record<string,unknown>>;signatureLabels?:string[];marks?:OfficialMarks|null;notice?:string;longText?:{title:string;text:string;blocks?:string[]};wrapRows?:boolean};
 const value=(raw:unknown)=>documentText(raw)||'—';
 
 export async function renderOfficialRecord(input:OfficialRecordInput){
@@ -68,6 +68,17 @@ export async function renderOfficialRecord(input:OfficialRecordInput){
    const pages=doc.bufferedPageRange();
    for(let index=0;index<pages.count;index++){doc.switchToPage(index);doc.page.margins.top=top;doc.page.margins.bottom=bottom;}
    y=nextSectionY;
+  }
+  if(input.financialSummary?.length){
+   ensure(36);y=drawSection(doc,'RÉCAPITULATIF FINANCIER',y);
+   for(const [index,item] of input.financialSummary.entries()){
+    const last=index===input.financialSummary.length-1,height=last?27:20;
+    ensure(height);if(last)doc.roundedRect(42,y,511,height,3).fill('#f1f5f9');
+    doc.fillColor('#334155').font(last?'Helvetica-Bold':'Helvetica').fontSize(last?9:8).text(item.label,50,y+6,{width:270});
+    doc.fillColor('#111827').font('Helvetica-Bold').fontSize(last?10:8).text(value(item.value),327,y+6,{width:217,align:'right'});
+    y+=height;
+   }
+   y+=7;
   }
   if(input.marks?.signatureBuffer||input.marks?.stampBuffer){
    ensure(180);

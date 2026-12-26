@@ -618,6 +618,7 @@ export interface Invoice {
   customerName: string;
   relatedDocNumber: string; // Sale # or OR #
   repairOrderId?: string;
+  collectionCircuit?: 'BILLING' | 'SAV' | 'PARTS';
   issueDate: string;
   dueDate: string;
   amountHT: number;

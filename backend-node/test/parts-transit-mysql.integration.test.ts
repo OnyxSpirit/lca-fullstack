@@ -112,10 +112,10 @@ test('Transit Magasin : réservation concurrente, confirmation comptable unique 
   await insert('INSERT INTO part_sales(sale_number,customer_id,agency_id,invoice_id,currency_code,total,idempotency_key,created_by) VALUES(?,?,?,?,?,?,?,?)',
     [`TV${suffix}`,customer,agency,invoice,'XAF',100,randomUUID(),actor.userId]);
   await archiveInvoice(invoice,actor.userId);
-  const destinations=await auth(api.get(`/api/invoices/${invoice}/payment-destinations`)).query({paymentMethodId:method});
+  const destinations=await auth(api.get(`/api/parts/invoices/${invoice}/payment-destinations`)).query({paymentMethodId:method});
   assert.equal(destinations.status,200,destinations.text);
   assert.deepEqual(destinations.body.items.map((row:{id:string})=>row.id),[source]);
-  const collect=(amount:number,treasuryAccountId=source,idempotencyKey=randomUUID())=>auth(api.post(`/api/invoices/${invoice}/payments`))
+  const collect=(amount:number,treasuryAccountId=source,idempotencyKey=randomUUID())=>auth(api.post(`/api/parts/invoices/${invoice}/payments`))
     .send({paymentMethodId:method,treasuryAccountId,amount,idempotencyKey});
   assert.equal((await collect(100,destination)).status,409);
   const paymentKey=randomUUID();
@@ -309,7 +309,7 @@ test('Transit Magasin : réservation concurrente, confirmation comptable unique 
   const workshopInvoice=await insert("INSERT INTO invoices(invoice_number,customer_id,agency_id,repair_order_id,invoice_type,status,issue_date,total,amount_paid,balance_due) VALUES(?,?,?,?,'workshop','issued',CURRENT_DATE,60,0,60)",
     [`TSF${suffix}`,customer,agency,order]);
   await archiveInvoice(workshopInvoice,actor.userId);
-  const workshopPayment=await auth(api.post(`/api/invoices/${workshopInvoice}/payments`))
+  const workshopPayment=await auth(api.post(`/api/sav/invoices/${workshopInvoice}/payments`))
     .send({paymentMethodId:method,treasuryAccountId:savCash,amount:60,idempotencyKey:randomUUID()});
   assert.equal(workshopPayment.status,201,workshopPayment.text);
   const sav=await auth(api.get('/api/sav/transit'));
@@ -391,7 +391,7 @@ test('Transit Magasin : réservation concurrente, confirmation comptable unique 
           [`TECH-${status}-${suffix}`,invoiceId,customer,methodId,actor.userId,status,randomUUID()]);
       }
       assert.deepEqual(await readBalances(),before);
-      const advance=await auth(api.post(`/api/invoices/${invoiceId}/payments`)).send({
+      const advance=await auth(api.post(`/api/parts/invoices/${invoiceId}/payments`)).send({
         paymentMethodId:method,treasuryAccountId:source,amount:25,idempotencyKey:randomUUID(),
       });
       assert.equal(advance.status,201,advance.text);
@@ -401,7 +401,7 @@ test('Transit Magasin : réservation concurrente, confirmation comptable unique 
       assert.equal(afterAdvance.get(methodId),0);
     }
     const amount=mixed?50:75;
-    const payment=await auth(api.post(`/api/invoices/${invoiceId}/payments`)).send({
+    const payment=await auth(api.post(`/api/parts/invoices/${invoiceId}/payments`)).send({
       paymentMethodId:methodId,treasuryAccountId:serviceAccount,amount,reference:`RECETTE-${code}`,idempotencyKey:randomUUID(),
     });
     assert.equal(payment.status,201,`${name}: ${payment.text}`);

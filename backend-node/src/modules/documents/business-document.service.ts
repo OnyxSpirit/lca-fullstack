@@ -126,8 +126,7 @@ export async function archiveServiceReceptionQuote(id:string,actorId:string,prep
     FROM service_diagnostics d JOIN vehicles v ON v.id=d.vehicle_id LEFT JOIN versions ve ON ve.id=v.version_id LEFT JOIN models m ON m.id=ve.model_id LEFT JOIN brands b ON b.id=m.brand_id WHERE d.reception_group_id=? ORDER BY d.reception_position`,[id]);
   const identity=await getBusinessIdentity(agencyId),amount=(value:unknown)=>formatDocumentAmount(value,identity.currencyCode);
   const fields=[{label:'Client',value:group.customer_name},{label:'Véhicules',value:diagnostics.length},
-    ...diagnostics.flatMap((d,index)=>[{label:`Véhicule ${index+1}`,value:`${d.vehicle_label} · ${d.registration_number??'—'} · VIN ${d.vin}`},{label:`Diagnostic ${index+1}`,value:`${d.diagnostic_number} · ${d.diagnosis_summary??d.complaint}`},{label:`Sous-total HT véhicule ${index+1}`,value:amount(d.subtotal)}]),
-    {label:'Total HT',value:amount(group.subtotal)},{label:'Déduction des diagnostics HT',value:amount(diagnostics.reduce((sum,d)=>sum+Number(d.quoted_diagnostic_deduction_ht??0),0))},{label:'TVA',value:amount(group.tax_total)},{label:'Total TTC',value:amount(group.total)}];
+    ...diagnostics.flatMap((d,index)=>[{label:`Véhicule ${index+1}`,value:`${d.vehicle_label} · ${d.registration_number??'—'} · VIN ${d.vin}`},{label:`Diagnostic ${index+1}`,value:`${d.diagnostic_number} · ${d.diagnosis_summary??d.complaint}`}])];
   const lines:string[]=[],vehicleBlocks:string[]=[];
   for(const [index,d] of diagnostics.entries()){
     const block=[`VÉHICULE ${index+1} — ${d.vehicle_label} — ${d.registration_number??'—'} — VIN ${d.vin}`];
@@ -138,7 +137,15 @@ export async function archiveServiceReceptionQuote(id:string,actorId:string,prep
     vehicleBlocks.push(block.join('\n'));
     lines.push(...block);
   }
-  const buffer=await renderOfficialRecord({identity,title:'Devis SAV global',reference:String(group.quotation_number),marks,fields,longText:{title:'DÉTAIL PAR VÉHICULE',text:lines.join('\n'),blocks:vehicleBlocks}});
+  const deduction=diagnostics.reduce((sum,d)=>sum+Number(d.quoted_diagnostic_deduction_ht??0),0);
+  const buffer=await renderOfficialRecord({identity,title:'Devis SAV global',reference:String(group.quotation_number),marks,fields,longText:{title:'DÉTAIL PAR VÉHICULE',text:lines.join('\n'),blocks:vehicleBlocks},financialSummary:[
+    {label:'Total HT avant remise globale',value:amount(group.subtotal)},
+    {label:'Remise commerciale globale',value:amount(0)},
+    ...(deduction>0?[{label:'Déduction du diagnostic HT',value:amount(deduction)}]:[]),
+    {label:'Net HT',value:amount(Number(group.subtotal)-deduction)},
+    {label:'TVA applicable',value:amount(group.tax_total)},
+    {label:'TOTAL TTC',value:amount(group.total)},
+  ]});
   return archiveBusinessDocument({sourceKey,documentType:'Devis SAV global',entityType:'customer',entityId:String(group.customer_id),fileName:`devis-sav-global-${group.quotation_number}.pdf`,agencyId,createdBy:actorId,buffer,afterInsert:marks?(c,documentId)=>snapshotResolvedMarks(c,documentId,marks,actorId):undefined,afterInsertOnly:true});
 }
 
@@ -167,6 +174,9 @@ export async function archiveDiagnosticQuote(id: string, actorId: string, prepar
     FROM service_diagnostic_items WHERE diagnostic_id=? ORDER BY id`, [id]);
   const recommendations = await query<RowDataPacket[]>(
     'SELECT kind,description,quantity FROM service_diagnostic_recommendations WHERE diagnostic_id=? ORDER BY id', [id]);
+  const [issueHistory] = await query<RowDataPacket[]>("SELECT note FROM service_workflow_history WHERE entity_type='DIAGNOSTIC' AND entity_id=? AND action_code='QUOTE_ISSUED' ORDER BY id DESC LIMIT 1",[id]);
+  const issueAmounts=issueHistory?.note?JSON.parse(String(issueHistory.note)) as {commercialDiscount?:number}:{};
+  const commercialDiscount=Number(issueAmounts.commercialDiscount??0);
   const identity = await getBusinessIdentity(agencyId);
   const amount = (value: unknown) => formatDocumentAmount(value, identity.currencyCode);
   await businessArchiveTestHooks.beforeBusinessPdfRender?.('Devis SAV');
@@ -186,10 +196,6 @@ export async function archiveDiagnosticQuote(id: string, actorId: string, prepar
       ...recommendations.map(item => ({label:item.kind==='PART'?'Pièce préconisée':item.kind==='LABOR'?'Réparation préconisée':'Observation préconisée',value:`${item.description}${item.quantity==null?'':` · ${item.quantity}`}`})),
       { label: 'Régime fiscal', value: diagnostic.tax_mode === 'TAXABLE' ? 'Avec TVA' : 'Sans TVA' },
       ...(diagnostic.tax_justification ? [{ label: 'Justification fiscale', value: diagnostic.tax_justification }] : []),
-      { label: 'Sous-total HT', value: amount(diagnostic.subtotal) },
-      { label: 'Déduction diagnostic HT', value: amount(diagnostic.quoted_diagnostic_deduction_ht) },
-      { label: 'TVA', value: amount(diagnostic.tax_total) },
-      { label: 'Total TTC', value: amount(diagnostic.total) },
     ],
     columns: [
       { label: 'Type', key: 'type', width: 72, formatted: true },
@@ -209,6 +215,14 @@ export async function archiveDiagnosticQuote(id: string, actorId: string, prepar
       discount: amount(item.discount),
       line_total: amount(item.line_total),
     })),
+    financialSummary: [
+      {label:'Total HT avant remise globale',value:amount(Number(diagnostic.subtotal)+commercialDiscount)},
+      {label:'Remise commerciale globale',value:amount(commercialDiscount)},
+      ...(Number(diagnostic.quoted_diagnostic_deduction_ht)>0?[{label:'Déduction du diagnostic HT',value:amount(diagnostic.quoted_diagnostic_deduction_ht)}]:[]),
+      {label:'Net HT',value:amount(Number(diagnostic.subtotal)-Number(diagnostic.quoted_diagnostic_deduction_ht??0))},
+      {label:'TVA applicable',value:amount(diagnostic.tax_total)},
+      {label:'TOTAL TTC',value:amount(diagnostic.total)},
+    ],
     marks,
   });
   return archiveBusinessDocument({

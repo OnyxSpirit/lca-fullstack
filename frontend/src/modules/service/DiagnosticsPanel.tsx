@@ -95,7 +95,6 @@ export function DiagnosticsPanel({ mode = 'diagnostics', selectedId }: { mode?: 
   const [pageSize, setPageSize] = useState(10);
   const [search, setSearch] = useState('');
   const [quoteStatus, setQuoteStatus] = useState('ALL');
-  const [quoteTaxJustification, setQuoteTaxJustification] = useState('');
   const [closureReason, setClosureReason] = useState('');
   const [selected, setSelected] = useState(selectedId ?? '');
   useEffect(() => setSelected(selectedId ?? ''), [selectedId]);
@@ -310,17 +309,12 @@ export function DiagnosticsPanel({ mode = 'diagnostics', selectedId }: { mode?: 
     ()=>run.mutateAsync({path:`/service-diagnostics/${selected}/store-pricing/send`}),
     'Demande de chiffrage transmise au Magasin',
   );
-  const issue = async (taxMode: 'TAXABLE' | 'TAX_EXEMPT') => {
-    const taxJustification =
-      taxMode === 'TAX_EXEMPT'
-        ? quoteTaxJustification.trim()
-        : undefined;
-    if (taxMode === 'TAX_EXEMPT' && !taxJustification) return;
+  const issue = async () => {
     await action(
       () =>
         run.mutateAsync({
           path: detail.data?.reception_group_id?`/service-receptions/${detail.data.reception_group_id}/issue`:`/service-diagnostics/${selected}/issue`,
-          body: { taxMode, taxJustification, ...(quoteDiscount.mode === 'percent' ? { globalDiscountPercent: quoteDiscount.value } : { globalDiscount: quoteDiscount.value }) },
+          body: { taxMode: 'TAXABLE', ...(quoteDiscount.mode === 'percent' ? { globalDiscountPercent: quoteDiscount.value } : { globalDiscount: quoteDiscount.value }) },
         }),
       'Devis émis',
     );
@@ -576,12 +570,13 @@ export function DiagnosticsPanel({ mode = 'diagnostics', selectedId }: { mode?: 
                 </>
               )}
               {mode === 'diagnostics' && can('service.diagnostic.prepare') && detail.data.active_step === 'D05' && (
-                <>
-                  <Button variant="outline" disabled={run.isPending} onClick={() => void action(() => run.mutateAsync({ path: `/service-diagnostics/${selected}/pricing/reopen` }), 'Chiffrage rouvert')}>Modifier le chiffrage</Button>
+                <div className="w-full space-y-3 rounded-md border border-slate-200 p-3">
                   {!detail.data.reception_group_id&&<CommercialDiscountField label="Remise commerciale globale du devis" discount={quoteDiscount} base={Number(detail.data.subtotal)} onChange={setQuoteDiscount} />}
-                  <Button disabled={run.isPending||Boolean(detail.data.reception_group_id&&group.data?.diagnostics.some(d=>d.active_step!=='D05'))} onClick={() => void issue('TAXABLE')}>Émettre {detail.data.reception_group_id?'le devis global avec TVA':'avec TVA'}</Button>
-                  {can('service.tax.override') && <><label className="block w-full text-xs">Justification de l’exonération<textarea className="mt-1 w-full rounded border p-2" value={quoteTaxJustification} onChange={event => setQuoteTaxJustification(event.target.value)} /></label><Button disabled={run.isPending || !quoteTaxJustification.trim()||Boolean(detail.data.reception_group_id&&group.data?.diagnostics.some(d=>d.active_step!=='D05'))} onClick={() => void issue('TAX_EXEMPT')}>Émettre sans TVA</Button></>}
-                </>
+                  <div className="flex flex-wrap justify-end gap-2">
+                    <Button variant="outline" disabled={run.isPending} onClick={() => void action(() => run.mutateAsync({ path: `/service-diagnostics/${selected}/pricing/reopen` }), 'Chiffrage rouvert')}>Modifier le chiffrage</Button>
+                    <Button disabled={run.isPending||Boolean(detail.data.reception_group_id&&group.data?.diagnostics.some(d=>d.active_step!=='D05'))} onClick={() => void issue()}>Émettre le devis</Button>
+                  </div>
+                </div>
               )}
               {['QUOTED','REFUSED'].includes(detail.data.reception_group_id?group.data?.quotation_status??'':detail.data.status)&&!detail.data.repair_order_id&&can('service.diagnostic.prepare')&&<Button variant="outline" disabled={run.isPending} onClick={()=>void reviseRepairQuote()}>Réviser le devis</Button>}
               {detail.data.status === 'QUOTED' && can('service.diagnostic.decide') && (

@@ -16,7 +16,7 @@ const enabled=process.env.SAV_INTERNAL_RETURN_MYSQL_TEST==='1';
 if(enabled)test.after(()=>pool.end());
 
 const cases=[
-  {title:'Filtre, exonération et espèces',taxable:false,actualHours:1.5,quoteTotal:600,invoiceTotal:350,accountType:'CASH',paymentLabel:'Espèces'},
+  {title:'Filtre, TVA et espèces',taxable:false,actualHours:1.5,quoteTotal:708,invoiceTotal:413,accountType:'CASH',paymentLabel:'Espèces'},
   {title:'Courroie, TVA et virement',taxable:true,actualHours:2,quoteTotal:708,invoiceTotal:472,accountType:'BANK',paymentLabel:'Virement'},
 ] as const;
 
@@ -104,7 +104,7 @@ for(const scenario of cases)test(`SAV de la réception à la restitution — ${s
   const returnedPricing=await auth(api.post(`/api/sav-pricing-requests/${pricingRequest.id}/return`),warehouseActor).send({});
   assert.equal(returnedPricing.status,200,returnedPricing.text);
   await post(`${diagnosticPath}/pricing/validate`,{},200);
-  const estimateIssued=await post(`${diagnosticPath}/issue`,scenario.taxable?{taxMode:'TAXABLE'}:{taxMode:'TAX_EXEMPT',taxJustification:'Exonération fictive de recette'},200);
+  const estimateIssued=await post(`${diagnosticPath}/issue`,{taxMode:'TAXABLE'},200);
   const accepted=await post(`${diagnosticPath}/accept`,{},201);
   const order=String(accepted.id),need=String(accepted.requestId),orderPath=`/api/repair-orders/${order}`;
   assert.ok(accepted.requestId);
@@ -384,7 +384,7 @@ for(const scenario of cases)test(`SAV de la réception à la restitution — ${s
   });
   assert.equal(cashBox.status,201,cashBox.text);
   const sourceAccount=String(cashBox.body.treasuryAccountId);
-  const collect=(amount:number)=>auth(api.post(`/api/invoices/${issued[0].id}/payments`))
+  const collect=(amount:number)=>auth(api.post(`/api/sav/invoices/${issued[0].id}/payments`))
     .send({paymentMethodId:method,treasuryAccountId:sourceAccount,amount,reference:scenario.accountType==='BANK'?`VIR-${randomUUID()}`:undefined,idempotencyKey:randomUUID()});
   const requestTransfer=(amount:number)=>auth(api.post('/api/sav/transit')).send({
     agencyId:agency,paymentMethodId:method,sourceAccountId:sourceAccount,destinationAccountId:centralAccount,amount,idempotencyKey:randomUUID(),
@@ -503,7 +503,7 @@ for(const scenario of cases)test(`SAV de la réception à la restitution — ${s
     assert.equal(sale.invoiceId,String(createdSale.invoice_id));
     const [afterReplay]=await query<RowDataPacket[]>('SELECT reserved_stock FROM part_stocks WHERE id=?',[stock]);
     assert.equal(Number(afterReplay.reserved_stock),Number(beforeSale.reserved_stock)+1);
-    const partsPayment=await post(`/api/invoices/${sale.invoiceId}/payments`,{
+    const partsPayment=await post(`/api/parts/invoices/${sale.invoiceId}/payments`,{
       paymentMethodId:method,treasuryAccountId:String(partsCashBox.body.treasuryAccountId),amount:100,
       reference:scenario.accountType==='BANK'?`VIR-MAG-${randomUUID()}`:undefined,idempotencyKey:randomUUID(),
     },201);

@@ -33,9 +33,10 @@ interface DocumentFileDropFieldProps {
   invalidTypeMessage?: string;
   oversizedMessage?: string;
   warningClassName?: string;
+  compact?: boolean;
 }
 
-export function DocumentFileDropField({file,onChange,disabled=false,required=true,acceptedTypes=ACCEPTED_TYPES,accept='.pdf,.png,.jpg,.jpeg',maxSize=MAX_SIZE,rejectInvalid=false,label='Fichier *',dropTitle='Déposer un fichier',dropText='Glissez-déposez votre document ici ou',selectText='Sélectionner un fichier',formatsText='PDF, PNG ou JPEG — maximum 15 Mo',invalidTypeMessage='Format non reconnu. Le serveur vérifiera le type, l’extension et le contenu.',oversizedMessage='Ce fichier dépasse la limite de 15 Mo.',warningClassName='text-amber-700'}:DocumentFileDropFieldProps) {
+export function DocumentFileDropField({file,onChange,disabled=false,required=true,acceptedTypes=ACCEPTED_TYPES,accept='.pdf,.png,.jpg,.jpeg',maxSize=MAX_SIZE,rejectInvalid=false,label='Fichier *',dropTitle='Déposer un fichier',dropText='Glissez-déposez votre document ici ou',selectText='Sélectionner un fichier',formatsText='PDF, PNG ou JPEG — maximum 15 Mo',invalidTypeMessage='Format non reconnu. Le serveur vérifiera le type, l’extension et le contenu.',oversizedMessage='Ce fichier dépasse la limite de 15 Mo.',warningClassName='text-amber-700',compact=false}:DocumentFileDropFieldProps) {
   const input = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
   const [warning, setWarning] = useState('');
@@ -70,9 +71,9 @@ export function DocumentFileDropField({file,onChange,disabled=false,required=tru
       onDragOver={event => event.preventDefault()}
       onDragLeave={() => setDragging(false)}
       onDrop={drop}
-      className={`rounded-lg border-2 border-dashed px-6 py-7 text-center transition ${dragging ? 'border-[#8f1722] bg-red-50' : 'border-slate-300 bg-slate-50 hover:border-slate-400'} ${disabled ? 'cursor-not-allowed opacity-60' : 'cursor-pointer'}`}
+      className={`rounded-lg border-2 border-dashed px-6 text-center transition ${compact?'py-3':'py-7'} ${dragging ? 'border-[#8f1722] bg-red-50' : 'border-slate-300 bg-slate-50 hover:border-slate-400'} ${disabled ? 'cursor-not-allowed opacity-60' : 'cursor-pointer'}`}
     >
-      <UploadCloud className="mx-auto h-8 w-8 text-[#8f1722]"/>
+      <UploadCloud className={`mx-auto text-[#8f1722] ${compact?'h-6 w-6':'h-8 w-8'}`}/>
       <p className="mt-2 text-sm font-semibold text-slate-800">{dropTitle}</p>
       <p className="mt-1 text-xs text-slate-500">{dropText}</p>
       <Button type="button" size="sm" variant="outline" className="mt-3" onClick={event => { event.stopPropagation(); open(); }}>{selectText}</Button>

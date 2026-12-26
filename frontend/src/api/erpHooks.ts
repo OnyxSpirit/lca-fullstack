@@ -417,6 +417,7 @@ const mapInvoice = (r: any): Invoice => ({
       ? r.repair_order_number ?? `OR ${r.repair_order_id}`
       : ""),
   repairOrderId: r.repair_order_id ? s(r.repair_order_id) : undefined,
+  collectionCircuit: r.collection_circuit ?? 'BILLING',
   issueDate: r.issue_date,
   dueDate: r.due_date ?? "",
   amountHT: n(r.subtotal),
@@ -685,7 +686,7 @@ export const useDeliveriesQuery = (
   });
 export const useDeliveriesPageQuery=(filters:Record<string,string|number|undefined>,requestEnabled=true)=>useQuery({queryKey:[...erpKeys.deliveries,'page',filters],queryFn:async()=>{const data=await apiRequest<PagedResult<any>>(`/deliveries?${pageParams(filters)}`);return{...data,items:data.items.map(mapDelivery)}},enabled:enabled()&&requestEnabled});
 export const useInvoicesQuery = (filters:Record<string,string>={},requestEnabled=true) => useQuery({queryKey:[...erpKeys.invoices,filters],queryFn:async()=>{const p=new URLSearchParams();Object.entries(filters).forEach(([k,v])=>{if(v)p.set(k==='agencyId'?'billingAgencyId':k,v)});return(await apiRequest<any[]>(`/invoices?${p}`)).map(mapInvoice)},enabled:enabled()&&requestEnabled});
-export const useInvoicesPageQuery=(filters:Record<string,string|number|undefined>,requestEnabled=true)=>useQuery({queryKey:[...erpKeys.invoices,'page',filters],queryFn:async()=>{const normalized:Record<string,string|number|undefined>={...filters,billingAgencyId:filters.agencyId};delete normalized.agencyId;const data=await apiRequest<PagedResult<any>&{summary:{billed:number;paid?:number;due?:number;overdue:number}}>(`/invoices?${pageParams(normalized)}`);return{...data,items:data.items.map(mapInvoice)}},enabled:enabled()&&requestEnabled});
+export const useInvoicesPageQuery=(filters:Record<string,string|number|undefined>,requestEnabled=true)=>useQuery({queryKey:[...erpKeys.invoices,'page',filters],queryFn:async()=>{const normalized:Record<string,string|number|undefined>={...filters,billingAgencyId:filters.agencyId};delete normalized.agencyId;const data=await apiRequest<PagedResult<any>&{summary:{billed:number;paid?:number;due?:number;overdue?:number}}>(`/invoices?${pageParams(normalized)}`);return{...data,items:data.items.map(mapInvoice)}},enabled:enabled()&&requestEnabled});
 export const useInvoiceQuery=(id?:string,agencyId?:string,requestEnabled=true)=>useQuery({queryKey:['invoices',id,agencyId],queryFn:async()=>mapInvoice(await apiRequest<any>(`/invoices/${id}?billingAgencyId=${encodeURIComponent(agencyId!)}`)),enabled:enabled()&&requestEnabled&&Boolean(id)&&Boolean(agencyId)});
 export const useInvoicePaymentsQuery=(id:string|undefined,page=1,pageSize=10,requestEnabled=true)=>useQuery({queryKey:['invoices',id,'payments',page,pageSize],queryFn:async()=>{const data=await apiRequest<PagedResult<any>>(`/invoices/${id}/payments?page=${page}&pageSize=${pageSize}`);return{...data,items:data.items.map(x=>({id:s(x.id),paymentNumber:x.payment_number,amount:n(x.amount),refundedAmount:n(x.refunded_amount),refundableRemaining:Math.max(0,n(x.amount)-n(x.refunded_amount)),paymentMethodId:s(x.payment_method_id),paymentMethod:x.payment_method,reference:x.reference??'',status:x.effective_status??x.status,paymentDate:x.payment_date,receivedByName:x.received_by_name??'',treasuryAccountId:x.treasury_account_id==null?undefined:s(x.treasury_account_id),treasuryAccountName:x.treasury_account_name??undefined,treasuryAccountCode:x.treasury_account_code??undefined,attachmentDocumentId:x.attachment_document_id==null?undefined:s(x.attachment_document_id),receiptArchiveAvailable:Boolean(x.receipt_archive_available),receiptArchiveStatus:x.receipt_archive_status??undefined}))}},enabled:enabled()&&requestEnabled&&Boolean(id)});
 export const useInvoiceRefundsQuery=(id:string|undefined,page=1,pageSize=10,requestEnabled=true)=>useQuery({queryKey:['invoices',id,'refunds',page,pageSize],queryFn:async()=>{const data=await apiRequest<PagedResult<any>>(`/invoices/${id}/refunds?page=${page}&pageSize=${pageSize}`);return{...data,items:data.items.map(x=>({id:s(x.id),paymentId:s(x.payment_id),creditNoteId:s(x.credit_note_id),amount:n(x.amount),reason:x.reason??'',refundedAt:x.refunded_at,paymentNumber:x.payment_number,creditNoteNumber:x.credit_note_number,refundedByName:x.refunded_by_name??''}))}},enabled:enabled()&&requestEnabled&&Boolean(id)});
@@ -954,16 +955,16 @@ export const usePaymentMethodsQuery = (requestEnabled=true) =>
     enabled: enabled()&&requestEnabled,
     staleTime: 300_000,
   });
-export const usePaymentDestinationsQuery=(invoiceId:string,paymentMethodId:string,agencyId?:string)=>useQuery({
-  queryKey:['invoices',invoiceId,'payment-destinations',paymentMethodId,agencyId],
-  queryFn:()=>apiRequest<{invoiceId:string;currencyCode:string;paymentMethod:any;unavailableReason?:string|null;items:Array<{id:string;code:string;name:string;accountType:string;attachmentType:string;agencyId:string|null;currencyCode:string;custody?:'SERVICE'|'CENTRAL';fundKind?:string}>}>(`/invoices/${invoiceId}/payment-destinations?paymentMethodId=${encodeURIComponent(paymentMethodId)}`),
+export const usePaymentDestinationsQuery=(invoiceId:string,paymentMethodId:string,agencyId?:string,circuit:'billing'|'sav'|'parts'='billing')=>useQuery({
+  queryKey:['invoices',invoiceId,'payment-destinations',paymentMethodId,agencyId,circuit],
+  queryFn:()=>apiRequest<{invoiceId:string;currencyCode:string;paymentMethod:any;unavailableReason?:string|null;items:Array<{id:string;code:string;name:string;accountType:string;attachmentType:string;agencyId:string|null;currencyCode:string;custody?:'SERVICE'|'CENTRAL';fundKind?:string}>}>(`${circuit==='billing'?'':`/${circuit}`}/invoices/${invoiceId}/payment-destinations?paymentMethodId=${encodeURIComponent(paymentMethodId)}`),
   enabled:enabled()&&Boolean(invoiceId&&paymentMethodId),
 });
 export function useInvoicePayment() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: ({ invoiceId, ...body }: any) =>
-      apiRequest(`/invoices/${invoiceId}/payments`, {
+    mutationFn: ({ invoiceId, circuit='billing', ...body }: any) =>
+      apiRequest(`${circuit==='billing'?'':`/${circuit}`}/invoices/${invoiceId}/payments`, {
         method: "POST",
         body: JSON.stringify(body),
       }),

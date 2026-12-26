@@ -20,7 +20,7 @@ const enabled=process.env.OPERATIONAL_FINANCE_MYSQL_TEST==='1';
 test.after(()=>pool.end());
 
 test('Caisses SAV et Magasin : départ, réception, restitution et isolation financière', {skip:!enabled},async()=>{
- assert.match(process.env.DB_NAME??'',/^(?:lca_finance_qual_|lca_finres_integrations_test$|lca_finres_fresh_20261209$)/);
+ assert.match(process.env.DB_NAME??'',/^(?:lca_finance_qual_|lca_finres_integrations_test$|lca_finres_fresh_20261209$|lca_fin01_test$|lca_lab_integrations$)/);
  const suffix=randomUUID().slice(0,8);
  const insert=async(sql:string,params:unknown[])=>String((await execute(sql,params)).insertId);
  const concession=await insert('INSERT INTO concessions(code,name) VALUES(?,?)',[`F${suffix}`,'Qualification financière fictive']);

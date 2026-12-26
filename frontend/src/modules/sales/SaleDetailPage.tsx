@@ -15,7 +15,7 @@ import {
   ArrowRight,
   AlertTriangle,
 } from 'lucide-react';
-import { useCreateProformaFromSale, useDeliveryFinancialAuthorizations, useInvoiceQuery, useProformaQuery, useRetrySaleArchive, useSaleDetailQuery, useSaleStatusMutation, useUpdateSale, useUpdateSaleWarranty } from '../../api/erpHooks';
+import { useCreateProformaFromSale, useDeliveryFinancialAuthorizations, useInvoicePaymentsQuery, useInvoiceQuery, useProformaQuery, useRetrySaleArchive, useSaleDetailQuery, useSaleStatusMutation, useUpdateSale, useUpdateSaleWarranty } from '../../api/erpHooks';
 import { saleStatusToDb } from '../../services/mysqlStatusMap';
 import { useUiStore } from '../../stores/uiStore';
 import { PageHeader } from '../../components/common/PageHeader';
@@ -37,10 +37,12 @@ export const SaleDetailPage: React.FC = () => {
   const agencyId=useAuthStore(s=>s.currentAgency?.id),can=useAuthStore(s=>s.can),canViewInvoice=can('billing.invoice.view'),canViewPayments=can('billing.payment.view'),canPay=can('billing.payment.collect'),canCreateInvoice=can('billing.invoice.create'),canUpdateSale=can('sales.update'),canCancelSale=can('sales.cancel'),canViewDelivery=can('delivery.view'),canPlanDelivery=can('delivery.prepare'),canConfirm=can('sales.confirm');
   const { addToast } = useUiStore();
   const[editingVehicles,setEditingVehicles]=React.useState(false);
+  const[paymentPage,setPaymentPage]=React.useState(1);
 
   const sale = salesQuery.data;
   const sourceProforma=useProformaQuery(sale?.sourceProformaId);
   const invoiceQuery=useInvoiceQuery(sale?.invoiceId,agencyId,canViewInvoice),invoice=invoiceQuery.data,authorizationQuery=useDeliveryFinancialAuthorizations(id,canViewDelivery||can('delivery.financial_override.authorize'));
+  const paymentQuery=useInvoicePaymentsQuery(sale?.invoiceId,paymentPage,10,canViewPayments);
 
   if (salesQuery.isLoading) return <div className="p-8 text-sm text-slate-500">Chargement du dossier de vente…</div>;
   if (!sale) {
@@ -274,7 +276,7 @@ export const SaleDetailPage: React.FC = () => {
                 </div>
               </div>}
 
-              {canViewPayments&&(invoice?.payments?.length?<div className="rounded-xl border border-slate-200 p-3"><p className="mb-2 font-bold text-slate-800">Historique des règlements</p><div className="space-y-2">{invoice.payments.map(payment=><div key={payment.id} className="flex items-start justify-between gap-3 border-t border-slate-100 pt-2"><div><p className="font-mono font-semibold">{payment.paymentNumber}</p><p className="text-[11px] text-slate-500">{formatDateTime(payment.paymentDate)} · {payment.paymentMethod}{payment.reference?` · ${payment.reference}`:''}</p></div><span className="font-bold text-emerald-700">{formatCurrency(payment.amount)}</span></div>)}</div></div>:sale.invoiceId&&!invoiceQuery.isLoading?<p className="text-[11px] text-slate-500">Aucun règlement validé sur cette facture.</p>:null)}
+              {canViewPayments&&sale.invoiceId&&(paymentQuery.data?.items.length?<div className="rounded-xl border border-slate-200 p-3"><p className="mb-2 font-bold text-slate-800">Historique des règlements</p><div className="space-y-2">{paymentQuery.data.items.map(payment=><div key={payment.id} className="flex items-start justify-between gap-3 border-t border-slate-100 pt-2"><div><p className="font-mono font-semibold">{payment.paymentNumber}</p><p className="text-[11px] text-slate-500">{formatDateTime(payment.paymentDate)} · {payment.paymentMethod}{payment.reference?` · ${payment.reference}`:''} · {{confirmed:'Validé',rejected:'Rejeté',partially_refunded:'Partiellement remboursé',refunded:'Remboursé',cancelled:'Annulé'}[payment.status]??'Statut non reconnu'}</p></div><span className="font-bold text-emerald-700">{formatCurrency(payment.amount)}</span></div>)}</div>{paymentQuery.data.totalPages>1&&<div className="mt-3 flex items-center justify-between text-xs"><Button variant="outline" size="sm" disabled={paymentPage<=1} onClick={()=>setPaymentPage(page=>page-1)}>Précédent</Button><span>Page {paymentPage} sur {paymentQuery.data.totalPages}</span><Button variant="outline" size="sm" disabled={paymentPage>=paymentQuery.data.totalPages} onClick={()=>setPaymentPage(page=>page+1)}>Suivant</Button></div>}</div>:paymentQuery.isLoading?<p className="text-[11px] text-slate-500">Chargement des règlements…</p>:paymentQuery.isError?<p className="text-[11px] text-red-700">Historique des règlements indisponible.</p>:paymentQuery.data?.total===0?<p className="text-[11px] text-slate-500">Aucun règlement enregistré sur cette facture.</p>:null)}
 
               {canViewDelivery&&sale.status!=='ANNULE'&&<Button
                 variant="primary"

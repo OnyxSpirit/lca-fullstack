@@ -1,0 +1,49 @@
+test	fichier	nature	diagnostic_initial
+not ok 71 - UI-BUD-TREAS-10..16 formulaire financier explicite	/work/test/budget-treasury-integration.test.ts	ASSERTION	Compte Treasury
+not ok 72 - UI-BUD-TREAS-17..20 historique, reversal, GED et distinction budget	/work/test/budget-treasury-integration.test.ts	ASSERTION	The input did not match the regular expression /Aucun décaissement[\s\S]*Treasury est inchangée/. Input:
+not ok 94 - COM-03/05 le devis précharge l’opportunité et la vente transmet les deux FK	/work/test/commercial-workflow.test.ts	ASSERTION	The input did not match the regular expression /opportunityId:initialOpportunityId/. Input:
+not ok 95 - COM-04 le sélecteur commercial suit sales.assign et exclut le Super Admin système	/work/test/commercial-workflow.test.ts	CHEMIN_OU_OUTIL	ENOENT: no such file or directory, open '/backend-node/src/modules/sales/sale.routes.ts
+not ok 119 - B341 UI conserve le formulaire et le créneau lorsque le backend refuse le doublon	/work/test/crm-appointment-duplicate-b341.behavior.test.ts	ASSERTION	+ actual - expected
+not ok 120 - RDV-01/02/05/06 utilise le vrai datetime-local, active le bouton puis exécute la mutation	/work/test/crm-appointment.behavior.test.ts	ASSERTION	true !== false
+not ok 140 - CRM-NEG permissions et préconditions sont visibles dans le détail	/work/test/crm-negotiation-regression.test.ts	ASSERTION	"The input did not match the regular expression /canConvertQuotation=can\(""quotations\.convert""\)&&can\(""sales\.create""\)/. Input:"
+not ok 141 - CRM-NEG-UI scope AGENCY compatible : bouton visible	/work/test/crm-negotiation-ui.behavior.test.ts	AUTRE	Unable to find an element with the text: DEV-CRM-NEG-UI. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+not ok 142 - CRM-NEG-UI scope CONCESSION compatible : bouton visible	/work/test/crm-negotiation-ui.behavior.test.ts	AUTRE	Found multiple elements with the text: /Awa Négociation/
+not ok 143 - CRM-NEG-UI scope GLOBAL compatible : bouton visible	/work/test/crm-negotiation-ui.behavior.test.ts	AUTRE	Found multiple elements with the text: /Awa Négociation/
+not ok 144 - CRM-NEG-UI-01/07 utilisateur autorisé et devis convertible : bouton visible	/work/test/crm-negotiation-ui.behavior.test.ts	AUTRE	Found multiple elements with the text: /Awa Négociation/
+not ok 145 - CRM-NEG-UI permission absente quotations.convert : bouton absent	/work/test/crm-negotiation-ui.behavior.test.ts	AUTRE	Found multiple elements with the text: /Awa Négociation/
+not ok 146 - CRM-NEG-UI permission absente sales.create : bouton absent	/work/test/crm-negotiation-ui.behavior.test.ts	AUTRE	Found multiple elements with the text: /Awa Négociation/
+not ok 147 - CRM-NEG-UI-08 clic ouvre le parcours de conversion avec les identifiants liés	/work/test/crm-negotiation-ui.behavior.test.ts	AUTRE	Found multiple elements with the text: /Awa Négociation/
+not ok 148 - LOT1 archive absente : reprise visible, PDF et conversion bloqués	/work/test/crm-negotiation-ui.behavior.test.ts	AUTRE	Found multiple elements with the text: /Awa Négociation/
+not ok 149 - CRM-NEG-UI F5 réhydrate les permissions serveur avant de décider l’action	/work/test/crm-negotiation-ui.behavior.test.ts	AUTRE	Found multiple elements with the text: /Awa Négociation/
+not ok 57 - test/delivery-services.test.ts	/work/test/delivery-services.test.ts	AUTRE	test failed
+not ok 303 - EVO-34 et EVO-35 permettent modification, désactivation, périodes, historique et sélection réellement vide	/work/test/evolution-lca-03-finalization.test.ts	ASSERTION	The input did not match the regular expression /Début d’effet/. Input:
+not ok 325 - FIN04 interface RH française et séparée par statuts	/work/test/fin04-remunerations.test.ts	ASSERTION	The input did not match the regular expression /Brouillon/. Input:
+not ok 330 - FIN08-18..26 filtres, montants, devises et statuts	/work/test/fin08-financial-ux.test.ts	ASSERTION	The input did not match the regular expression /new Intl\.NumberFormat\('fr-FR'/. Input:
+not ok 332 - FIN08-32..36 responsive, tableaux larges et exports	/work/test/fin08-financial-ux.test.ts	ASSERTION	The input did not match the regular expression /min-w-\[700px\]/. Input:
+not ok 418 - UI-HR11A-01..05 section contrats et historique dans la fiche employé	/work/test/hr-contract-lot11a.behavior.test.ts	ASSERTION	The input did not match the regular expression /type inactif/. Input:
+not ok 419 - UI-HR11A-06..15 création, dates, transitions, renouvellement et GED dédiée	/work/test/hr-contract-lot11a.behavior.test.ts	ASSERTION	The input did not match the regular expression /Nouveau contrat/. Input:
+not ok 446 - UI-HR11B types configurables et désactivation historique	/work/test/hr-leave-lot11b.behavior.test.ts	ASSERTION	The input did not match the regular expression /Aucun type configuré/. Input:
+not ok 448 - la chronologie affiche montant FCFA, date française et auteur disponible	/work/test/hr-remuneration-history-lca-04.test.ts	ASSERTION	The input did not match the regular expression /06 déc/. Input:
+not ok 457 - LOCK-01 à LOCK-10 présente les données commerciales de la vente en lecture seule	/work/test/invoice-veh-lock-01.test.ts	ASSERTION	The input did not match the regular expression /Véhicule \/ description/. Input:
+not ok 458 - LOCK-11 à LOCK-13 conserve dates et notes éditables	/work/test/invoice-veh-lock-01.test.ts	ASSERTION	"The input did not match the regular expression /Date émission<input required type=""date""/. Input:"
+not ok 461 - prospection : saisit deux modèles et quantités distinctes sans les transformer en budget	/work/test/lead-vehicle-needs.behavior.test.ts	AUTRE	"Unable to find role=""option"" and name `/Toyota Hilux Premium/`"
+not ok 501 - les mutations Sales invalident ventes et véhicules	/work/test/navigation.test.ts	ASSERTION	The input did not match the regular expression /interface CreateSalePayload/. Input:
+not ok 131 - test/pagination-global-foundation.test.ts	/work/test/pagination-global-foundation.test.ts	AUTRE	test failed
+not ok 133 - test/pagination-server-finalization.test.ts	/work/test/pagination-server-finalization.test.ts	AUTRE	test failed
+not ok 597 - LOT5 présente brut, retenue, net, période et statut	/work/test/provider-remunerations-b3423-lot5.test.ts	ASSERTION	The input did not match the regular expression /Brut/. Input:
+not ok 599 - LOT5 n’expose aucun paiement ou engagement	/work/test/provider-remunerations-b3423-lot5.test.ts	ASSERTION	The input did not match the regular expression /Aucun paiement ni engagement financier/. Input:
+not ok 614 - QUOTE-FE-01/02 : lecture Devis et requêtes sont conditionnées par quotations.view	/work/test/quotations-dynamic-rbac.test.ts	ASSERTION	The input did not match the regular expression /can\('quotations\.view'\)/. Input:
+not ok 615 - QUOTE-FE-03/04/05/06 : pro forma, validation, annulation et conversion utilisent des permissions indépendantes	/work/test/quotations-dynamic-rbac.test.ts	ASSERTION	quotations.convert
+not ok 696 - les cartes budgets RH sont limitées à quatre et indépendantes des dépenses	/work/test/rh-treasury-pagination-reservations.test.ts	ASSERTION	The input did not match the regular expression /useClientPagination\(budgets\.data \?\? \[\], 4/. Input:
+not ok 712 - SCF-14/15/21 repose sur les données serveur et exige une nouvelle annulation	/work/test/sale-cancel-finance-01.test.ts	ASSERTION	The input was expected to not match the regular expression /localStorage|sessionStorage|vehicle.*available/is. Input:
+not ok 717 - SALE-TAX-07/08 masque la fiscalité directe pour une conversion de devis	/work/test/sale-direct-tax-01.test.ts	ASSERTION	The input did not match the regular expression /quotationId:initialQuotationId/. Input:
+not ok 756 - les factures internes utilisent la même pagination que les caisses, sans modifier les actions	/work/test/sav-internal-invoices-pagination.test.ts	CHEMIN_OU_OUTIL	ENOENT: no such file or directory, open '/backend-node/src/modules/treasury/operational-finance.routes.ts
+not ok 757 - Facturation SAV ouvre l’archive de la facture sélectionnée sans quitter la page	/work/test/sav-invoice-document-action.test.ts	ASSERTION	The input did not match the regular expression /InvoicePaymentForm invoice=\{invoice\} canCollect=\{can\('service\.billing\.collect'\)&&can\('billing\.payment\.collect'\)\}/. Input:
+not ok 763 - les caisses de service sont visibles mais sans actions comptables directes	/work/test/sav-magasin-03-navigation.test.ts	CHEMIN_OU_OUTIL	ENOENT: no such file or directory, open '/backend-node/src/modules/treasury/treasury.service.ts
+not ok 213 - test/showroom-conversion-rbac.test.ts	/work/test/showroom-conversion-rbac.test.ts	AUTRE	test failed
+not ok 215 - test/showroom-duplicate-detection.test.ts	/work/test/showroom-duplicate-detection.test.ts	CHEMIN_OU_OUTIL	test failed
+not ok 216 - test/showroom-list.test.ts	/work/test/showroom-list.test.ts	AUTRE	test failed
+not ok 1011 - CAT-UX-02 formulaire couvre le contrat et les trois sens	/work/test/treasury-categories-ux.test.ts	ASSERTION	The input did not match the regular expression /maxLength=\{50\}/. Input:
+not ok 1012 - CAT-UX-03 modification conserve le code et utilise PATCH	/work/test/treasury-categories-ux.test.ts	ASSERTION	The input did not match the regular expression /disabled=\{categoryModal\?\.mode==='edit'\}/. Input:
+not ok 1023 - UI-TREAS-05/06 journal paginé et filtres principaux	/work/test/treasury-foundation.test.ts	ASSERTION	"type=""date"
+not ok 1024 - UI-TREAS-07..10 actions protégées par permissions granulaires	/work/test/treasury-foundation.test.ts	ASSERTION	canReverse?

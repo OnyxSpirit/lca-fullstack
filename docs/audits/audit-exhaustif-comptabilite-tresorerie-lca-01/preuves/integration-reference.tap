@@ -1,0 +1,16 @@
+TAP version 13
+# Subtest: facture 30 M moins 0,5 M, deux règlements et relance après ouverture de période
+ok 1 - facture 30 M moins 0,5 M, deux règlements et relance après ouverture de période
+  ---
+  duration_ms: 1414.759211
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3112.314999

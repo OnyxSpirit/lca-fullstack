@@ -12,7 +12,7 @@ if(enabled)after(()=>pool.end());
 const add=async(sql:string,params:unknown[]=[])=>String((await pool.execute<ResultSetHeader>(sql,params))[0].insertId);
 
 test('LCA-03 — trois VIN : 41 500 000 HT et 49 343 500 TTC enregistrés',{skip:!enabled,timeout:30000},async()=>{
- assert.match(process.env.DB_NAME??'',/isolated|test|multi_api_/i);
+ assert.match(process.env.DB_NAME??'',/isolated|test|multi_api_|^lca_lab_integrations$/i);
  const suffix=randomUUID().replaceAll('-','').slice(0,10),concession=await add('INSERT INTO concessions(name,code) VALUES(?,?)',[`Vente TTC ${suffix}`,`TTC${suffix}`]),agency=await add('INSERT INTO agencies(concession_id,name,code) VALUES(?,?,?)',[concession,'Agence fictive',`ATTC${suffix}`]);
  const actor=await createMysqlActor({label:'Vente TTC fictive',agencyId:agency,permissions:[{code:'sales.create',scope:'AGENCY'}]});
  await pool.execute("INSERT INTO settings(scope_type,scope_id,setting_key,setting_value,updated_by) VALUES('agency',?,'billing.default_vat_rate',JSON_ARRAY(18.9),?)",[agency,actor.userId]);

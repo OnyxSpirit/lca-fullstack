@@ -20,6 +20,7 @@ globalThis.fetch=(async(input:RequestInfo|URL,init?:RequestInit)=>{
   }
   if(path.endsWith('/service-diagnostics/51'))return json(diagnostic);
   if(path.endsWith('/service-diagnostics/51/technician-employees'))return json([]);
+  if(path.endsWith('/service-diagnostics/51/document'))return new Response(new Uint8Array([37,80,68,70,45,49,46,52]),{status:200,headers:{'Content-Type':'application/pdf'}});
   if(path.endsWith('/service-diagnostics/51/labor-rates'))return json({rates:[]});
   if(path.includes('/quotation-parts'))return json([]);
   return json({});
@@ -70,6 +71,51 @@ test('bilan : les préconisations structurées sont visibles même sans texte li
   assert.ok(await screen.findByText('Préconisations : 1 préconisation(s) structurée(s)'));
   assert.ok(screen.getByText('Pièce : Remplacer la courroie · 1'));
   cleanup();client.clear();
+});
+
+test('chiffrage : le SAV voit le montant seulement après le retour du Magasin',async()=>{
+  const priced={...original,active_step:'D04',status:'FINALIZED',items:[{id:'91',item_type:'part',description:'Batterie',quantity:1,unit_price:34000,tax_rate:18,line_total:34000,discount:0,pricing_state:'PRICED'}]};
+  diagnostic={...priced,items:priced.items.map(item=>({...item,pricing_state:'REQUESTED',unit_price:0,line_total:0}))} as typeof original;
+  let view=await renderDiagnostic();
+  assert.ok(await view.screen.findByText('Batterie'));
+  assert.ok(view.screen.getAllByText('À chiffrer').length>=2);
+  assert.equal(view.screen.queryByText(/34\s?000/),null);
+  view.cleanup();view.client.clear();
+  diagnostic=priced as typeof original;
+  view=await renderDiagnostic();
+  assert.ok(await view.screen.findByText('Batterie'));
+  assert.ok(view.screen.getAllByText(/34\s?000/).length>=1);
+  view.cleanup();view.client.clear();
+});
+
+test('devis de réparation émis : impression du PDF authentifié par le navigateur',async()=>{
+  diagnostic={...original,status:'QUOTED',active_step:'CLOSED',quotation_number:'DEV-SAV-51',diagnostic_completed_at:'2026-12-19T08:00:00Z'} as typeof original;
+  const originalCreate=URL.createObjectURL,originalRevoke=URL.revokeObjectURL;
+  let printed=0,downloaded=0;
+  URL.createObjectURL=()=> 'blob:devis-sav-test';
+  URL.revokeObjectURL=()=>{};
+  const descriptor=Object.getOwnPropertyDescriptor(dom.window.HTMLIFrameElement.prototype,'contentWindow');
+  Object.defineProperty(dom.window.HTMLIFrameElement.prototype,'contentWindow',{configurable:true,get(){return {focus(){},print(){printed++}}}});
+  const previousFetch=globalThis.fetch;
+  globalThis.fetch=(async(input:RequestInfo|URL,init?:RequestInit)=>{if(String(input).endsWith('/service-diagnostics/51/document'))downloaded++;return previousFetch(input,init)}) as typeof fetch;
+  const observer=new dom.window.MutationObserver(()=>{const frame=dom.window.document.querySelector('iframe[title="Document à imprimer"]');if(frame)dom.window.setTimeout(()=>frame.dispatchEvent(new dom.window.Event('load')),0)});
+  observer.observe(dom.window.document.body,{childList:true,subtree:true});
+  let view:Awaited<ReturnType<typeof renderDiagnostic>>|undefined;
+  try{
+    view=await renderDiagnostic();
+    assert.ok(await view.screen.findByText('Devis de réparation'));
+    view.fireEvent.click(view.screen.getByRole('button',{name:'Imprimer'}));
+    await view.waitFor(()=>assert.equal(printed,1));
+    assert.equal(downloaded,1);
+    assert.ok(dom.window.document.querySelector('iframe[title="Document à imprimer"]'));
+  }finally{
+    observer.disconnect();
+    globalThis.fetch=previousFetch;
+    URL.createObjectURL=originalCreate;
+    URL.revokeObjectURL=originalRevoke;
+    if(descriptor)Object.defineProperty(dom.window.HTMLIFrameElement.prototype,'contentWindow',descriptor);
+    view?.cleanup();view?.client.clear();
+  }
 });
 
 afterEach(async()=>{const{useUiStore}=await import('../src/stores/uiStore.js');useUiStore.setState({toasts:[]})});

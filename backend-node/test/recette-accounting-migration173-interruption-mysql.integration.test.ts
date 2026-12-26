@@ -1,4 +1,5 @@
 import test from 'node:test';
+import {randomUUID} from 'node:crypto';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {pool} from '../src/config/database.js';
@@ -6,7 +7,10 @@ import {ensureMigrationStepJournal,executeResilientMigration,SimulatedMigrationI
 
 test('migration 173 : reprise après premier DDL appliqué avant journal, postconditions exactes',{skip:process.env.RUN_ACCOUNTING_RECETTE_MYSQL!=='1'},async()=>{
  const c=await pool.getConnection();
+ const schema=`lca_migration173_${randomUUID().replaceAll('-','').slice(0,12)}`;
  try{
+  await c.query('CREATE DATABASE '+schema);
+  await c.query('USE '+schema);
   await c.query('CREATE TABLE agencies(id BIGINT UNSIGNED PRIMARY KEY) ENGINE=InnoDB');
   await c.query('CREATE TABLE users(id BIGINT UNSIGNED PRIMARY KEY) ENGINE=InnoDB');
   await c.query('CREATE TABLE accounting_fixed_assets(id BIGINT UNSIGNED PRIMARY KEY) ENGINE=InnoDB');
@@ -20,5 +24,5 @@ test('migration 173 : reprise après premier DDL appliqué avant journal, postco
   const[after]:any=await c.execute('SELECT step_no,status FROM schema_migration_steps WHERE version=173 ORDER BY step_no');assert.deepEqual(after.map((row:any)=>[Number(row.step_no),row.status]),[[1,'APPLIED'],[2,'APPLIED']]);
   await executeResilientMigration(c,migration,undefined,false);
   const[second]:any=await c.execute('SELECT COUNT(*) total FROM schema_migration_steps WHERE version=173');assert.equal(Number(second[0].total),2);
- }finally{c.release();await pool.end()}
+ }finally{await c.query('USE '+process.env.DB_NAME);await c.query('DROP DATABASE IF EXISTS '+schema);c.release();await pool.end()}
 });

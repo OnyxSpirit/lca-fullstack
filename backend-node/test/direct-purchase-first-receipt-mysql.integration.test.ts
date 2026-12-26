@@ -17,7 +17,7 @@ const enabled=process.env.MAG_COR_MYSQL_TEST==='1';
 test.after(()=>pool.end());
 
 test('achat direct sur stock neuf, concurrence, reliquat et rollback',{skip:!enabled},async()=>{
- assert.match(process.env.DB_NAME??'',/^(?:lca_rec02_|lca_int_sm_|lca_finres_integrations_test$|lca_finres_fresh_[0-9]{8}$)/);
+ assert.match(process.env.DB_NAME??'',/^(?:lca_rec02_|lca_int_sm_|lca_finres_integrations_test$|lca_finres_fresh_[0-9]{8}$|lca_lab_integrations$)/);
  const suffix=randomUUID().slice(0,8);
  const insert=async(sql:string,params:unknown[])=>String((await execute(sql,params)).insertId);
  const concession=await insert('INSERT INTO concessions(name,code) VALUES(?,?)',['Recette Magasin',`MC${suffix}`]);
@@ -173,7 +173,7 @@ test('achat direct sur stock neuf, concurrence, reliquat et rollback',{skip:!ena
      permissions:[{code:'parts.inventory.view',scope:'AGENCY'}]});
    const unsignedPdf=await http.get('/api/parts-inventory/export-filtered/pdf')
      .set('Authorization',`Bearer ${unsignedActor.accessToken}`).query(filters);
-   assert.equal(unsignedPdf.status,409,unsignedPdf.text);
+   assert.equal(unsignedPdf.status,403,unsignedPdf.text);
    for(let index=0;index<30;index++){
      await execute(`INSERT INTO part_movements(part_id,agency_id,location_id,movement_type,quantity,stock_before,stock_after,reason,performed_by)
        VALUES(?,?,?,'purchase',1,?,?,?,?)`,[part,agency,location,30+index,31+index,`Réception fictive ${index+1}`,actor.userId]);

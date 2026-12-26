@@ -15,7 +15,7 @@ if(enabled)after(()=>pool.end());
 const add=async(sql:string,params:unknown[]=[])=>String((await pool.execute<ResultSetHeader>(sql,params))[0].insertId);
 
 test('LCA-05 — devis SAV global de trois véhicules puis trois OR distincts',{skip:!enabled,timeout:60000},async()=>{
- assert.match(process.env.DB_NAME??'',/isolated|test|multi_api_|lca_doc_/i);
+ assert.match(process.env.DB_NAME??'',/isolated|test|multi_api_|lca_doc_|^lca_lab_integrations$/i);
  const suffix=randomUUID().replaceAll('-','').slice(0,10),concession=await add('INSERT INTO concessions(code,name) VALUES(?,?)',[`G3${suffix}`,'Concession fictive']),agency=await add('INSERT INTO agencies(concession_id,code,name) VALUES(?,?,?)',[concession,`A3${suffix}`,'Agence fictive']);
  const actor=await createMysqlActor({label:'Devis SAV global fictif',agencyId:agency,permissions:['service.diagnostic.create','service.diagnostic.view','service.diagnostic.prepare','service.diagnostic.decide','service.order.receive','document.signature.apply','stamp.use'].map(code=>({code,scope:'AGENCY' as const}))});
  const stamp=await add("INSERT INTO service_stamps(concession_id,agency_id,name,document_context,created_by) VALUES(?,?,?,'WORKSHOP_ESTIMATE',?)",[concession,agency,'Cachet SAV fictif',actor.userId]);

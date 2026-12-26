@@ -1,0 +1,50 @@
+import assert from 'node:assert/strict';
+import {randomUUID} from 'node:crypto';
+import {after,test} from 'node:test';
+import type {Request} from 'express';
+import type {ResultSetHeader} from 'mysql2/promise';
+import {pool} from '../src/config/database.js';
+import {balance,ledger} from '../src/modules/accounting/accounting-advanced.service.js';
+
+const enabled=process.env.FINAL_ACCOUNTING_LEDGER_MYSQL_TEST==='1';
+if(enabled)after(()=>pool.end());
+
+test('grand livre : ouverture, périmètre agence, filtres et ordre stable sur MySQL 8.4',{skip:!enabled},async()=>{
+ const stamp=randomUUID().replaceAll('-','').slice(0,10).toUpperCase();
+ const insert=async(sql:string,params:unknown[])=>String((await pool.execute<ResultSetHeader>(sql,params))[0].insertId);
+ const concession=await insert('INSERT INTO concessions(name,code) VALUES(?,?)',[`Grand livre ${stamp}`,`GL${stamp}`]);
+ const agencyA=await insert('INSERT INTO agencies(concession_id,name,code) VALUES(?,?,?)',[concession,`Agence A ${stamp}`,`GLA${stamp}`]);
+ const agencyB=await insert('INSERT INTO agencies(concession_id,name,code) VALUES(?,?,?)',[concession,`Agence B ${stamp}`,`GLB${stamp}`]);
+ const user=await insert('INSERT INTO users(agency_id,first_name,last_name,email,password_hash) VALUES(?,?,?,?,?)',[agencyB,'Test','Grand livre',`grand-livre-${stamp}@example.invalid`,'integration-only']);
+ const year=await insert("INSERT INTO accounting_fiscal_years(code,name,start_date,end_date,status,created_by) VALUES(?,?,?,?,'OPEN',?)",[`GL${stamp}`,`Exercice ${stamp}`,'2024-01-01','2024-12-31',user]);
+ const period=await insert("INSERT INTO accounting_periods(fiscal_year_id,period_number,name,start_date,end_date,status) VALUES(?,1,?,?,?,'OPEN')",[year,`Période ${stamp}`,'2024-01-01','2024-12-31']);
+ const journal=await insert("INSERT INTO accounting_journals(code,name,journal_type,created_by) VALUES(?,?,'MISCELLANEOUS',?)",[`GL${stamp}`.slice(0,12),`Journal ${stamp}`,user]);
+ const [[reference]]=await pool.query<any[]>('SELECT id FROM accounting_reference_versions ORDER BY id LIMIT 1');
+ const account=await insert("INSERT INTO accounting_accounts(reference_version_id,number,label,account_class,account_type,created_by) VALUES(?,?,?,5,'BALANCE_SHEET',?)",[reference.id,`5${stamp}`,`Compte testé ${stamp}`,user]);
+ const opposite=await insert("INSERT INTO accounting_accounts(reference_version_id,number,label,account_class,account_type,created_by) VALUES(?,?,?,4,'BALANCE_SHEET',?)",[reference.id,`4${stamp}`,`Contrepartie ${stamp}`,user]);
+ const post=async(agency:string,accountingDate:string,debit:number,credit:number,index:number)=>{
+  const entry=await insert("INSERT INTO accounting_entries(journal_id,fiscal_year_id,period_id,agency_id,entry_number,draft_reference,label,accounting_date,status,created_by,posted_by) VALUES(?,?,?,?,?,?,?,?,'POSTED',?,?)",[journal,year,period,agency,`GL-${stamp}-${index}`,`GL-${stamp}-${index}`,`Test ${index}`,accountingDate,user,user]);
+  await pool.execute('INSERT INTO accounting_entry_lines(entry_id,line_order,account_id,agency_id,label,debit,credit) VALUES(?,1,?,?,?, ?, ?),(?,2,?,?,?, ?, ?)',[entry,account,agency,`Test ${index}`,debit,credit,entry,opposite,agency,`Contrepartie ${index}`,credit,debit]);
+ };
+ await post(agencyA,'2024-01-01',100,0,1);
+ await post(agencyB,'2024-01-01',900,0,2);
+ await post(agencyB,'2024-01-02',50,0,3);
+ await post(agencyB,'2024-01-02',0,20,4);
+ await post(agencyA,'2024-01-02',500,0,5);
+ await post(agencyB,'2024-01-04',700,0,6);
+ const permissions=new Map([['accounting.ledger.view','AGENCY'],['accounting.balance.view','AGENCY']]);
+ const request={user:{sub:user},agencyRbac:{activeAgencyId:agencyB,isSuperAdmin:false,permissions},rbac:{permissions},query:{accountId:account,from:'2024-01-02',to:'2024-01-03'}} as unknown as Request;
+ const result=await ledger(request);
+ assert.deepEqual(result.items.map(row=>Number(row.runningBalance)),[950,930]);
+ assert.equal(result.total,2);
+ assert.equal(Number(result.totals.debit),50);
+ assert.equal(Number(result.totals.credit),20);
+ const resultBalance=await balance(request);
+ const current=resultBalance.items.find(row=>String(row.accountId)===account);
+ assert.equal(Number(current?.opening),900);
+ assert.equal(Number(current?.movementDebit),50);
+ assert.equal(Number(current?.movementCredit),20);
+ assert.equal(Number(current?.closing),930);
+ const all=await ledger({...request,query:{accountId:account,from:'2024-01-01',to:'2024-01-04'}} as Request);
+ assert.deepEqual(all.items.map(row=>Number(row.runningBalance)),[900,950,930,1630]);
+});

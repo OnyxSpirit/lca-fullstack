@@ -53,7 +53,9 @@ test('TX-01..05 chaque publication métier est placée après la transaction et 
   assert.ok(crm.indexOf("UPDATE opportunities SET stage=?")<crm.indexOf("changeType:'stage'"));
   assert.ok(showroom.indexOf('const result=await transaction')<showroom.indexOf("changeType:'test_drive'"));
   assert.ok(quotation.indexOf('const created=await createLegacy')<quotation.indexOf("changeType:'quotation'"));
-  assert.ok(sale.indexOf("UPDATE opportunities SET stage='won'")<sale.indexOf("changeType:'sale'"));
+  assert.ok(sale.indexOf('const result=await createMultiSale')<sale.indexOf("changeType:'sale'"));
+  assert.ok(sale.lastIndexOf("UPDATE opportunities SET stage='won'")<sale.lastIndexOf("changeType:'sale'"));
+  assert.match(read('../src/modules/sales/sale-multi.service.ts'),/UPDATE opportunities SET stage='won'/);
   assert.match(publisher,/catch\(error\)[\s\S]*Événement CRM non émis/);
 });
 

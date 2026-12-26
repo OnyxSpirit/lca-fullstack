@@ -24,7 +24,7 @@ function waitMessage(socket:WebSocket,predicate:(message:string)=>boolean,timeou
 })}
 
 test('LCA-11 — notification persistée, transmise via WSS TLS et récupérée après reconnexion',{skip:!enabled,timeout:30000},async()=>{
- assert.match(process.env.DB_NAME??'',/isolated|test|multi_api_/i);
+ assert.match(process.env.DB_NAME??'',/isolated|test|multi_api_|integrations/i);
  const caPath=process.env.LCA_WSS_CA_PATH,url=process.env.LCA_WSS_URL;
  assert.ok(caPath&&url,'Certificat CA et URL WSS de qualification requis');
  const [agency]=await query<RowDataPacket[]>('SELECT id FROM agencies ORDER BY id LIMIT 1');assert.ok(agency);
@@ -34,7 +34,9 @@ test('LCA-11 — notification persistée, transmise via WSS TLS et récupérée 
  const user=String(created.insertId);await pool.execute('INSERT INTO user_roles(user_id,role_id) VALUES(?,?)',[user,role.id]);
  const session=await issueMysqlAccessToken({userId:user,email,agencyId:String(agency.id),twoFactorVerified:true});
  const http=createServer(createApp()),realtime=createRealtimeServer(http);
- await new Promise<void>(resolve=>http.listen(39101,'127.0.0.1',resolve));
+ const backendPort=Number(process.env.LCA_WSS_BACKEND_PORT??39101);
+ assert.ok(Number.isInteger(backendPort)&&backendPort>0&&backendPort<65536,'Port backend WSS invalide');
+ await new Promise<void>(resolve=>http.listen(backendPort,process.env.LCA_WSS_BIND_HOST??'127.0.0.1',resolve));
  const api=supertest(createApp()),auth=(request:supertest.Test)=>request.set('Authorization',`Bearer ${session.accessToken}`);
  const connect=async()=>{const ws=new WebSocket(url,{rejectUnauthorized:true,ca:readFileSync(caPath),origin:new URL(url).origin.replace('wss:','https:')});await waitMessage(ws,message=>message.startsWith('0'));ws.send(`40/realtime,${JSON.stringify({token:session.accessToken})}`);await waitMessage(ws,message=>message.startsWith('40/realtime'));return ws};
  try{

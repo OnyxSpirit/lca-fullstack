@@ -1,0 +1,157 @@
+[
+  {
+    "path": "backend-node/test/accounting-integration-collation.test.ts",
+    "source_before_sha256": "88c4936c6670e8d1432f2d71fd1d5369ec96bf67b097182e7498788bd20c0484",
+    "integrated_sha256": "5d490003e2de0707aadc2445cc584c825c308b75e49b93af909181c42bb8784d"
+  },
+  {
+    "path": "backend-node/test/sav-internal-stock-return-mysql.integration.test.ts",
+    "source_before_sha256": "e1d54f5e61a0b16ef9185787291718778ec9ac794945c250d3c8ad7b9d62443c",
+    "integrated_sha256": "30c889fca52a5ada2cccaa886dabb576da5c2593603ec487d9b794d9ea1aa756"
+  },
+  {
+    "path": "backend-node/test/evolution-lca-sav-magasin-03-mysql.integration.test.ts",
+    "source_before_sha256": "114c3c4f97f5e579c4c6d4d86526b5af0d1209fd9483af9b414860b789378a23",
+    "integrated_sha256": "ddf9abe9cdba2da0f0b3fd099a54f1782bebba41499ae3486d1cdb8ee6c05f07"
+  },
+  {
+    "path": "backend-node/test/auth-session-revocation.test.ts",
+    "source_before_sha256": "d7353ffa8281b44a49ecc5d0ba7f9ca8def34cdc9e099def46af65cd85d5a93d",
+    "integrated_sha256": "745dfc3cc2d4c8630386a8a8ba45ab36a648eaab9eaa468548f2a6737f83e0eb"
+  },
+  {
+    "path": "backend-node/test/urgent-supplier-receipts-mysql.integration.test.ts",
+    "source_before_sha256": "18eb163788ca82fa62d30e92053a2f2f3bbb733f28999b1a970581a9f574afd5",
+    "integrated_sha256": "e3cb5395186d5b04116f6cf6bbfeddd7e41fc4b72a94e32e052b14c734eec88e"
+  },
+  {
+    "path": "backend-node/test/direct-purchase-first-receipt-mysql.integration.test.ts",
+    "source_before_sha256": "08837ca0289066451a8bc4515d49d8f72bf992c41d073c5a7504ddebf352ff6c",
+    "integrated_sha256": "79182f1d0f98275f7039943685bc5f00d70feb8f868e851318e4bf523b398c94"
+  },
+  {
+    "path": "backend-node/test/operational-finance-mysql.integration.test.ts",
+    "source_before_sha256": "3898dd435c659a07f9e02b0671c34918bb43d80422eb96f8be8e35ef2768a3f8",
+    "integrated_sha256": "4286a79ba806dbeac4bbda53f384f975131257a82ff4d5d7193af75b8e7ad2e5"
+  },
+  {
+    "path": "backend-node/test/parts-transit-mysql.integration.test.ts",
+    "source_before_sha256": "1848bb2103be38f42cd3fbb09d6ecc9260441e73d2e2127603188af337e5bec8",
+    "integrated_sha256": "1a36047d2500be0a0cbbb2d7852eb869ea174b8f26c96556efb01f13eaf47188"
+  },
+  {
+    "path": "backend-node/test/urgent-proforma-dates-mysql.integration.test.ts",
+    "source_before_sha256": "73e748247ad64f127099556b9ca9d97a263a93a694a533020881486e319dcbb4",
+    "integrated_sha256": "b61e941020a85ef23db50dd11560bb5960bc473d58a05a82974993b8a65549cb"
+  },
+  {
+    "path": "backend-node/test/qualification-parametrage-comptable-mysql.integration.test.ts",
+    "source_before_sha256": "1ba2983954eae9c255f760cd8bdffd3187b26ec93b871500d73340fac7118dab",
+    "integrated_sha256": "e9fbd7140ac879a75943dd758e0ae7465bed94e22c8e679a7710374195b2e2f2"
+  },
+  {
+    "path": "backend-node/test/sav-parts-targeted-mysql.integration.test.ts",
+    "source_before_sha256": "c3b99a53671e4caaac81811d7be60ee3e47b9ec0cb1d39028661d91d572407dc",
+    "integrated_sha256": "d43a55314165ce40f1be539e564542f93f353a8094c1f9c00835db1ceec739a8"
+  },
+  {
+    "path": "backend-node/test/urgent-notification-wss-mysql.integration.test.ts",
+    "source_before_sha256": "aae4f8472d5c788d6c8204168f419eaef2c5749f55e94a0eaa2c53bf86b1f6b9",
+    "integrated_sha256": "a5a5fc8ef8d0e94bbef0c3baa9ed1ece3f98a82cdb46ac22fe7de00d2120cd19"
+  },
+  {
+    "path": "backend-node/test/recette-accounting-migration173-interruption-mysql.integration.test.ts",
+    "source_before_sha256": "04af4d5ad81bdff0895a310bfb56bf6ac776fdc6a95cc96b56b3efa7cc959248",
+    "integrated_sha256": "2010bc659e4eb8f4067cbe263487ffe5b0160b2d553cadfe70d671b12df6021b"
+  },
+  {
+    "path": "backend-node/test/urgent-sale-exact-total-mysql.integration.test.ts",
+    "source_before_sha256": "cbaec4ba2a4d133e867ae337a90bc5a9b5c0cc4b84b6eba7ceb0861bb07b7fc2",
+    "integrated_sha256": "30d539cd9dcaa5f60f24d41ea038524be93dc7124f82f7ce11a61b4471bfa182"
+  },
+  {
+    "path": "backend-node/test/signatures-cachets-correctif-mysql.integration.test.ts",
+    "source_before_sha256": "2b71b51209bda18b9f198a621dd861b08bc2f204bd450c4d7f862d9b089b8766",
+    "integrated_sha256": "b50193bdad9f77642476146d514788ea7d9b04acfc72a8e47d3256f926f757cd"
+  },
+  {
+    "path": "backend-node/test/urgent-sav-three-vehicle-quote-mysql.integration.test.ts",
+    "source_before_sha256": "eacf7719c52dec2e56aa9e666124da56569ba1f19b0acd388b073f840df7d17c",
+    "integrated_sha256": "a0b3e388eca489969e3bda7488312269d7b24a033dfd939d786901b776040cb1"
+  },
+  {
+    "path": "backend-node/test/urgent-no-automotive-quotation-mysql.integration.test.ts",
+    "source_before_sha256": "577a81e386c34b5598c7e28ba254a136aaf28e2c9fa7c51a59351d3380014c5b",
+    "integrated_sha256": "959ed70038dac2b94bd802f1fcd7c45cd1ac5fe8f9ff6ede29071851f5cc3fd3"
+  },
+  {
+    "path": "frontend/test/crm-appointment.behavior.test.ts",
+    "source_before_sha256": "df2713ea9febbbbab249319b9feeb3ddd22a20993905e6a2615b56d5de58602e",
+    "integrated_sha256": "a4627fbcfc9a18e9195c41277b64b533db6b813db7a85907aeaa15ace80c63ed"
+  },
+  {
+    "path": "frontend/test/crm-appointment-duplicate-b341.behavior.test.ts",
+    "source_before_sha256": "91ab0df64b087edef941635e627849fc7a441f4b6e7b298f0cd224446812f378",
+    "integrated_sha256": "7e913373ca685589ff5488c1b668131f6799e5b5cc1c231b534d80537b4d921e"
+  },
+  {
+    "path": "frontend/test/treasury-foundation.test.ts",
+    "source_before_sha256": "2683c1e74b7fa879f42d63989884c9d248c4ae743cfc81157ea9f780a92558a1",
+    "integrated_sha256": "14114d6254900bc76439cf792ef00dfb07c0598eb0cbad2cd697b03ca94bbb97"
+  },
+  {
+    "path": "frontend/test/treasury-categories-ux.test.ts",
+    "source_before_sha256": "22458fa27560de9918c418667a12aba24d618d6f5ee53449a26699d57390cca5",
+    "integrated_sha256": "7f389717a8d6d14b6ea006a1de24f9ccb1dab3e0a1deeef5aa6ef5327330a725"
+  },
+  {
+    "path": "frontend/test/navigation.test.ts",
+    "source_before_sha256": "c20fdcfdcbd50da02796aeb29cb03a515ce3e0cd3692f3813df54edbf1b39e30",
+    "integrated_sha256": "6ce15389ad9c873e7d7bb5e27923914d90d32c08d3c195ea36d4ac14781dfffa"
+  },
+  {
+    "path": "frontend/test/hr-remuneration-history-lca-04.test.ts",
+    "source_before_sha256": "6cd73a64a1118a4d6484b7ab9fd06b8bb61d7b583ebace26c3d1bec509de76ce",
+    "integrated_sha256": "a18054ccfb48fa3b06d59a4b6f24002a99d5b368de3cefc3771f2de3b48f5ae0"
+  },
+  {
+    "path": "frontend/test/sav-invoice-document-action.test.ts",
+    "source_before_sha256": "a45abdc064147851dc99405b7665dbc53834f49ef16146b64f78ae9cc11ef39c",
+    "integrated_sha256": "13ab9fca32bba60b583ec3fbe8e013c61a75966f1b88634bac1d876349d58138"
+  },
+  {
+    "path": "backend-node/test/evolution-lca-sav-magasin-03.behavior.test.ts",
+    "source_before_sha256": "cf07326d0142d0e79ceea47316ac23306ffb1aeca0cf08d534413c3dc150d127",
+    "integrated_sha256": "4b69a1579b673a0fa604da8d1bd1f7e324282d0f0b84027cd07eb4ec87c657ad"
+  },
+  {
+    "path": "backend-node/test/crm-agency-rbac.test.ts",
+    "source_before_sha256": "fa6c74c3618f384c2a21b677a083a77c7e72181e54840ef2e23bafde730ec815",
+    "integrated_sha256": "34a592060e757a3250aec55f7019e548cf89d9478e176c8ee0c7e709f07cc3f8"
+  },
+  {
+    "path": "backend-node/test/billing-dynamic-rbac.test.ts",
+    "source_before_sha256": "c73fea0e9988e234bb8ffff7d74ba4702c486bc0738ba4038ef3de449f059576",
+    "integrated_sha256": "22dfc3ec317085565be3c3ef3a04a843663033ffd616a190fdda7e9db043d62b"
+  },
+  {
+    "path": "backend-node/test/lot4-accounting-automation.test.ts",
+    "source_before_sha256": "68519b8a42c516682f37c3adc42046ce8526af509ff4ddd85bcb3aef4d6bc9cd",
+    "integrated_sha256": "dadd4fbc29ba65f33e38614b345edabe4d7c9fe9028ba0bb4971e74155241ed5"
+  },
+  {
+    "path": "backend-node/test/crm-negotiation-regression.test.ts",
+    "source_before_sha256": "cd11ce2436ce8cbb07b699327d2afaa6b70f3be51a848e304c78b3ce4171a7e0",
+    "integrated_sha256": "44c16206d2f2fca8b9d1fef849174145e2cd6b1c91756e48205bd2f55d6e1f6b"
+  },
+  {
+    "path": "backend-node/test/crm-realtime-security.test.ts",
+    "source_before_sha256": "6a41b80973024296d74c3edbb7fc9b54d90d018059f32175c8d4f9f2b0bb527a",
+    "integrated_sha256": "0ae7a4bbe5ab258a8641e76ebb1658842e2e0e8ba755742e153916caee908a8b"
+  },
+  {
+    "path": "backend-node/test/delivery-stabilization.test.ts",
+    "source_before_sha256": "559cbb5a129911aed235b357dccd8ffe9564976e49315aee382d75bb34c21e03",
+    "integrated_sha256": "8ec9c73f0199c0b8e1843cf23eb00a146c3f1efd1b112338190e476128813ee3"
+  }
+]

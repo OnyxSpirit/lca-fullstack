@@ -18,8 +18,7 @@ test('PR-01, SAV-OR-01 et SAV-OR-02 sur MySQL isolé', {skip:!enabled},async()=>
   const token=administrator.accessToken;
   const auth=(request:supertest.Test)=>request.set('Authorization',`Bearer ${token}`);
   const suffix=randomUUID().slice(0,8);
-  const [agency]=await rows('SELECT id FROM agencies LIMIT 1');
-  const agencyId=String(agency.id);
+  const agencyId=administrator.agencyId;
   const category=await auth(api.post('/api/part-categories')).send({name:`Freinage ${suffix}`,code:`FREIN_${suffix}`,description:'Recette ciblée'});
   assert.equal(category.status,201,JSON.stringify(category.body));
   const categories=await auth(api.get('/api/part-categories'));

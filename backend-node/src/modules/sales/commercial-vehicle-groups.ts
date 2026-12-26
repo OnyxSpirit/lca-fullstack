@@ -16,7 +16,7 @@ export function groupVehicleCommercialLines<T extends VehicleCommercialRow>(rows
   const groups=new Map<string,VehicleCommercialGroup>();
   for(const row of rows){
     if(row.vehicle_id==null)continue;
-    const label=String(row.vehicle_label??row.description??'Véhicule').trim();
+    const label=String(row.vehicle_label||row.description||'Véhicule').trim();
     const model=String(row.commercial_model_id??row.version_id??label);
     const nature=String(row.vehicle_type??'');
     const issuedGroup=row.commercial_group_ref==null?null:String(row.commercial_group_ref);

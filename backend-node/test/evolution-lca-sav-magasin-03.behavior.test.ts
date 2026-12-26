@@ -74,7 +74,7 @@ test('SAV-MAG-03 scopes exclusivement OWN ou AGENCY',()=>{
 });
 
 test('SAV-MAG-03 rend la nouvelle intégration MySQL obligatoire',()=>{
- assert.match(conditionalQualification,/inventory_count" = "110"/);
+ assert.match(conditionalQualification,/inventory_count" = "196"/);
  assert.match(conditionalQualification,/export RUN_SAV_MAGASIN_03_MYSQL=1/);
 });
 

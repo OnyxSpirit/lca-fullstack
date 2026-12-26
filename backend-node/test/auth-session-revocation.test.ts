@@ -63,6 +63,7 @@ mock.module('../src/modules/rbac/rbac.service.js', { namedExports: {
   },
 } });
 mock.module('../src/modules/rbac/agency-rbac.service.js',{namedExports:{
+  resolveAgencyActorAuthority:async()=>({permissions:new Map(permissionEnabled?[['documents.view','AGENCY']]:[])}),
   resolveAgencyRbacContext:async(userId:string,sessionId:string)=>{
     const session=sessions.get(sessionId);if(!session||session.userId!==userId||session.revoked||session.expires*1000<=Date.now())throw Object.assign(new Error('Session inactive'),{status:401});
     return{userId,sessionId,activeAgencyId:'10',contextVersion:1,isSuperAdmin:false,agencies:[{agencyId:'10',code:'AG',name:'Agence',isPrimary:true,concessionId:'1'}],roles:[{id:'1',code:'EMPLOYEE',name:'Employé'}],permissions:new Map(permissionEnabled?[['documents.view','AGENCY']]:[])};

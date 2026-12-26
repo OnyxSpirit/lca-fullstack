@@ -40,7 +40,7 @@ export function planLinearDepreciation(input:{inServiceDate:string;acquisitionVa
 }
 async function agency(r:Request,permission:'accounting.entry.create'|'accounting.entry.view'){
  const scope=await assertAgencyPermission(r,permission);
- if(scope!=='AGENCY'&&!r.agencyRbac?.isSuperAdmin)throw new HttpError(403,'L’amortissement exige le scope AGENCY');
+ if(scope!=='AGENCY')throw new HttpError(403,'L’amortissement exige le scope AGENCY');
  return String(r.agencyRbac!.activeAgencyId);
 }
 const audit=(c:PoolConnection,r:Request,entityType:string,entityId:string,agencyId:string,action:string,newValues:unknown)=>writeAudit(c,r,{module:'accounting',entityType,entityId,action,newValues,context:{mode:'EXPLICIT',agencyId}});

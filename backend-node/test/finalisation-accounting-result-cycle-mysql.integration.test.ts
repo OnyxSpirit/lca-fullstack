@@ -1,0 +1,98 @@
+import assert from'node:assert/strict';
+import{execFileSync}from'node:child_process';
+import{randomUUID}from'node:crypto';
+import{after,test}from'node:test';
+import ExcelJS from'exceljs';
+import httpRequest from'supertest';
+import type{Request}from'express';
+import type{ResultSetHeader,RowDataPacket}from'mysql2/promise';
+import{grantCommonAccountingTestPermissions}from'./helpers/common-accounting-grant-fixture.js';
+import{issueMysqlAccessToken}from'./helpers/mysql-auth-session-fixture.js';
+import{createApp}from'../src/app.js';
+import{pool}from'../src/config/database.js';
+import{postYearResult}from'../src/modules/accounting/accounting-year-result.service.js';
+import{prepareStatement}from'../src/modules/accounting/accounting-statement.service.js';
+import{closePeriod,closeYear,postCarryforward,prepareCarryforward,prepareClosure,prepareYear}from'../src/modules/accounting/accounting-advanced.service.js';
+
+const enabled=process.env.FINAL_ACCOUNTING_RESULT_CYCLE_MYSQL_TEST==='1';
+if(enabled)after(()=>pool.end());
+
+test('résultat N puis report N+1 : ventes, charge, patrimoine et équilibre',{skip:!enabled},async()=>{
+ const stamp=randomUUID().replaceAll('-','').slice(0,10).toUpperCase(),insert=async(sql:string,params:unknown[])=>String((await pool.execute<ResultSetHeader>(sql,params))[0].insertId);
+ const concession=await insert('INSERT INTO concessions(name,code) VALUES(?,?)',[`Résultat ${stamp}`,`RC${stamp}`]);
+ const agency=await insert('INSERT INTO agencies(concession_id,name,code) VALUES(?,?,?)',[concession,`Agence ${stamp}`,`RA${stamp}`]);
+ const user=await insert('INSERT INTO users(agency_id,first_name,last_name,email,password_hash) VALUES(?,?,?,?,?)',[agency,'Test','Résultat',`result-${stamp}@example.invalid`,'integration-only']);
+ const year=await insert("INSERT INTO accounting_fiscal_years(code,name,start_date,end_date,status,created_by) VALUES(?,?,?,?,'OPEN',?)",[`RY${stamp}`,`Exercice N ${stamp}`,'2008-01-01','2008-12-31',user]);
+ const period=await insert("INSERT INTO accounting_periods(fiscal_year_id,period_number,name,start_date,end_date,status) VALUES(?,1,?,?,?,'OPEN')",[year,`Période N ${stamp}`,'2008-01-01','2008-12-31']);
+ const nextYear=await insert("INSERT INTO accounting_fiscal_years(code,name,start_date,end_date,status,created_by) VALUES(?,?,?,?,'OPEN',?)",[`RN${stamp}`,`Exercice N+1 ${stamp}`,'2009-01-01','2009-12-31',user]);
+ await insert("INSERT INTO accounting_periods(fiscal_year_id,period_number,name,start_date,end_date,status) VALUES(?,1,?,?,?,'OPEN')",[nextYear,`Période N+1 ${stamp}`,'2009-01-01','2009-12-31']);
+ const journal=await insert("INSERT INTO accounting_journals(code,name,journal_type,created_by) VALUES(?,?,'MISCELLANEOUS',?)",[`RJ${stamp}`.slice(0,12),`Journal ${stamp}`,user]);
+ const opening=await insert("INSERT INTO accounting_journals(code,name,journal_type,created_by) VALUES(?,?,'OPENING',?)",[`RO${stamp}`.slice(0,12),`Ouverture ${stamp}`,user]);
+ const [[reference]]=await pool.query<any[]>('SELECT id FROM accounting_reference_versions ORDER BY id LIMIT 1');
+ const account=async(klass:number,kind:string,index:number)=>insert('INSERT INTO accounting_accounts(reference_version_id,number,label,account_class,account_type,created_by) VALUES(?,?,?,?,?,?)',[reference.id,`${klass}${index}${stamp}`,`Compte ${klass}-${index}`,klass,kind,user]);
+ const cash=await account(5,'BALANCE_SHEET',1),customer=await account(4,'BALANCE_SHEET',2),expense=await account(6,'MANAGEMENT',3),revenue=await account(7,'MANAGEMENT',4),resultAccount=await account(1,'BALANCE_SHEET',5);
+ const post=async(index:number,first:string,second:string,value:number)=>{
+  const entry=await insert("INSERT INTO accounting_entries(journal_id,fiscal_year_id,period_id,agency_id,entry_number,draft_reference,label,accounting_date,status,created_by,posted_by) VALUES(?,?,?,?,?,?,?,'2008-06-15','POSTED',?,?)",[journal,year,period,agency,`R-${stamp}-${index}`,`R-${stamp}-${index}`,`Opération ${index}`,user,user]);
+  await pool.execute('INSERT INTO accounting_entry_lines(entry_id,line_order,account_id,agency_id,label,debit,credit) VALUES(?,1,?,?,?, ?,0),(?,2,?,?,?,0,?)',[entry,first,agency,'Débit',value,entry,second,agency,'Crédit',value]);
+ };
+ await post(1,expense,cash,50);await post(2,customer,revenue,100);
+ const permissions=new Map([['accounting.closure.manage','AGENCY'],['accounting.carryforward.manage','AGENCY'],['accounting.statement.view','AGENCY']]);
+ await grantCommonAccountingTestPermissions(user,['accounting.closure.manage','accounting.carryforward.manage','accounting.statement.view']);
+ const request={user:{sub:user},agencyRbac:{activeAgencyId:agency,isSuperAdmin:false,permissions},rbac:{permissions},query:{},ip:'127.0.0.1',get:()=>undefined}as unknown as Request;
+ assert.equal((await prepareYear(request,year)).status,'BLOCKED');
+ const result=await postYearResult(request,year,journal,resultAccount);assert.equal(result.entryIds.length,1);
+ const template=await insert("INSERT INTO accounting_statement_templates(code,name,statement_type,reference_source,validation_status,created_by,validated_by) VALUES(?,?,'INCOME_STATEMENT',?,'VALIDATED',?,?)",[`RI${stamp}`,`Résultat ${stamp}`,'Qualification fictive',user,user]);
+ await pool.execute('INSERT INTO accounting_statement_mappings(template_id,line_code,line_label,account_prefix,balance_side,display_order) VALUES(?,?,?,?,?,?),(?,?,?,?,?,?)',[template,'CH','Charges',`63${stamp}`,'NET',1,template,'PR','Produits',`74${stamp}`,'NET',2]);
+ const statement=await prepareStatement(request,template,year);
+ assert.equal(statement.sourceAccountCount,2);
+ assert.deepEqual(statement.lines.map(line=>line.amount),[50,-100]);
+ assert.deepEqual(statement.incomeSummary,{netResult:50,postedResult:50,reconciled:true});
+ const flowTemplate=await insert("INSERT INTO accounting_statement_templates(code,name,statement_type,reference_source,validation_status,created_by,validated_by) VALUES(?,?,'CASH_FLOW',?,'VALIDATED',?,?)",[`RF${stamp}`,`Flux ${stamp}`,'Qualification fictive',user,user]);
+ const[expenseNumber]=await pool.execute<RowDataPacket[]>('SELECT number FROM accounting_accounts WHERE id=?',[expense]);
+ await pool.execute('INSERT INTO accounting_statement_mappings(template_id,line_code,line_label,account_prefix,balance_side,display_order) VALUES(?,?,?,?,?,?)',[flowTemplate,'OP','Flux opérationnel',expenseNumber[0]!.number,'NET',1]);
+ const flow=await prepareStatement(request,flowTemplate,year);
+ assert.equal(flow.sourceAccountCount,1);assert.equal(flow.lines[0]?.amount,-50);
+ const noteTemplate=await insert("INSERT INTO accounting_statement_templates(code,name,statement_type,reference_source,validation_status,created_by,validated_by) VALUES(?,?,'NOTES',?,'VALIDATED',?,?)",[`RT${stamp}`,`Notes ${stamp}`,'Qualification fictive',user,user]);
+ for(const[index,accountId]of [cash,customer,resultAccount].entries()){
+  const[accountRows]=await pool.execute<RowDataPacket[]>('SELECT number FROM accounting_accounts WHERE id=?',[accountId]);
+  await pool.execute('INSERT INTO accounting_statement_mappings(template_id,line_code,line_label,account_prefix,balance_side,display_order) VALUES(?,?,?,?,?,?)',[noteTemplate,`N${index}`,`Note ${index}`,accountRows[0]!.number,'NET',index+1]);
+ }
+ await assert.rejects(()=>prepareStatement(request,noteTemplate,year),/notes doivent fournir/);
+ const notes=await prepareStatement(request,noteTemplate,year,undefined,[0,1,2].map(index=>({code:`N${index}`,text:`Commentaire fictif ${index}`,sourceReference:`PIECE-${stamp}-${index}`})));
+ assert.equal(notes.lines.length,3);assert.equal(notes.lines[0]?.disclosure,'Commentaire fictif 0');
+ const session=await issueMysqlAccessToken({userId:user,email:`result-${stamp}@example.invalid`,agencyId:agency});
+ const api=httpRequest(createApp()),authorization=(call:httpRequest.Test)=>call.set('Authorization',`Bearer ${session.accessToken}`),binary=(call:httpRequest.Test)=>call.buffer(true).parse((response:any,callback:any)=>{const chunks:Buffer[]=[];response.on('data',(chunk:Buffer)=>chunks.push(chunk));response.on('end',()=>callback(null,Buffer.concat(chunks)));response.on('error',callback)});
+ const resultCsv=await authorization(api.get(`/api/accounting/advanced/statements/runs/${statement.runId}/export/csv`));assert.equal(resultCsv.status,200,resultCsv.text);assert.match(resultCsv.text,/Résultat net préparatoire/);assert.match(resultCsv.text,/"50"/);
+ const resultExcel=await authorization(binary(api.get(`/api/accounting/advanced/statements/runs/${statement.runId}/export/xlsx`)));assert.equal(resultExcel.status,200,resultExcel.text);const resultWorkbook=new ExcelJS.Workbook();await resultWorkbook.xlsx.load(resultExcel.body);assert.equal(resultWorkbook.getWorksheet('État préparatoire')?.getCell('C4').value,50);
+ const resultPdf=await authorization(binary(api.get(`/api/accounting/advanced/statements/runs/${statement.runId}/export/pdf`)));assert.equal(resultPdf.status,200,resultPdf.text);assert.match(execFileSync('pdftotext',['-layout','-','-'],{input:resultPdf.body,encoding:'utf8'}),/Résultat net préparatoire/);
+ const flowCsv=await authorization(api.get(`/api/accounting/advanced/statements/runs/${flow.runId}/export/csv`));assert.equal(flowCsv.status,200,flowCsv.text);assert.match(flowCsv.text,/Variation nette de trésorerie/);assert.match(flowCsv.text,/Indisponible/);
+ const flowExcel=await authorization(binary(api.get(`/api/accounting/advanced/statements/runs/${flow.runId}/export/xlsx`)));assert.equal(flowExcel.status,200,flowExcel.text);const flowWorkbook=new ExcelJS.Workbook();await flowWorkbook.xlsx.load(flowExcel.body);assert.equal(flowWorkbook.getWorksheet('État préparatoire')?.getCell('C4').value,-50);
+ const flowPdf=await authorization(binary(api.get(`/api/accounting/advanced/statements/runs/${flow.runId}/export/pdf`)));assert.equal(flowPdf.status,200,flowPdf.text);assert.match(execFileSync('pdftotext',['-layout','-','-'],{input:flowPdf.body,encoding:'utf8'}),/Variation nette de trésorerie/);
+ const csv=await authorization(api.get(`/api/accounting/advanced/statements/runs/${notes.runId}/export/csv`));assert.equal(csv.status,200,csv.text);assert.match(csv.text,/Commentaire fictif 0/);
+ const excel=await authorization(binary(api.get(`/api/accounting/advanced/statements/runs/${notes.runId}/export/xlsx`)));assert.equal(excel.status,200,excel.text);assert.ok(Buffer.isBuffer(excel.body));const workbook=new ExcelJS.Workbook();await workbook.xlsx.load(excel.body);assert.equal(workbook.getWorksheet('État préparatoire')?.getCell('C2').value,-50);
+ const pdf=await authorization(binary(api.get(`/api/accounting/advanced/statements/runs/${notes.runId}/export/pdf`)));assert.equal(pdf.status,200,pdf.text);assert.ok(Buffer.isBuffer(pdf.body));assert.match(execFileSync('pdftotext',['-layout','-','-'],{input:pdf.body,encoding:'utf8'}),/Commentaire fictif 0/);
+ await assert.rejects(()=>postYearResult(request,year,journal,resultAccount),/déjà déterminé/);
+ assert.equal((await prepareClosure(request,period)).status,'PREPARED');
+ assert.equal((await closePeriod(request,period)).status,'CLOSED');
+ assert.equal((await prepareYear(request,year)).status,'PREPARED');
+ assert.equal((await closeYear(request,year)).status,'CLOSED');
+ const prepared=await prepareCarryforward(request,year,nextYear,opening);assert.equal(prepared.status,'PREPARED');
+ const carried=await postCarryforward(request,year,nextYear);assert.equal(carried.entryIds.length,1);
+ const flowComparative=await prepareStatement(request,flowTemplate,nextYear,year);
+ assert.equal(flowComparative.comparativeCashSummary?.movement,-50);
+ assert.equal(flowComparative.cashSummary?.movement,0);
+ const flowComparativeCsv=await authorization(api.get(`/api/accounting/advanced/statements/runs/${flowComparative.runId}/export/csv`));assert.equal(flowComparativeCsv.status,200,flowComparativeCsv.text);assert.match(flowComparativeCsv.text,/Variation nette de trésorerie";"0";"-50"/);
+ const[balances]=await pool.execute<RowDataPacket[]>(`SELECT a.id,SUM(l.debit-l.credit) balance FROM accounting_entries e JOIN accounting_entry_lines l ON l.entry_id=e.id JOIN accounting_accounts a ON a.id=l.account_id WHERE e.fiscal_year_id=? AND e.status='POSTED' GROUP BY a.id`,[nextYear]);
+ const byAccount=new Map(balances.map(row=>[String(row.id),Number(row.balance)]));
+ assert.equal(byAccount.get(cash),-50);assert.equal(byAccount.get(customer),100);assert.equal(byAccount.get(resultAccount),-50);
+ assert.equal(byAccount.get(expense),undefined);assert.equal(byAccount.get(revenue),undefined);
+ assert.equal([...byAccount.values()].reduce((sum,value)=>sum+value,0),0);
+ const balanceTemplate=await insert("INSERT INTO accounting_statement_templates(code,name,statement_type,reference_source,validation_status,created_by,validated_by) VALUES(?,?,'BALANCE_SHEET',?,'VALIDATED',?,?)",[`RB${stamp}`,`Bilan ${stamp}`,'Qualification fictive',user,user]);
+ for(const[index,accountId]of [cash,customer,resultAccount].entries()){
+  const[accountRows]=await pool.execute<RowDataPacket[]>('SELECT number FROM accounting_accounts WHERE id=?',[accountId]);
+  await pool.execute('INSERT INTO accounting_statement_mappings(template_id,line_code,line_label,account_prefix,balance_side,display_order) VALUES(?,?,?,?,?,?)',[balanceTemplate,`B${index}`,`Poste ${index}`,accountRows[0]!.number,'NET',index+1]);
+ }
+ const comparative=await prepareStatement(request,balanceTemplate,nextYear,year);
+ assert.equal(comparative.comparativeFiscalYearId,year);
+ assert.deepEqual(comparative.lines.map(line=>[line.amount,line.comparativeAmount]),[[-50,-50],[100,100],[-50,-50]]);
+});

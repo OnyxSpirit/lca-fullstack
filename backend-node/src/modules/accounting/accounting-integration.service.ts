@@ -5,6 +5,7 @@ import {HttpError} from '../../shared/http-error.js';
 import {writeAudit} from '../activity/audit-writer.js';
 import {cents} from './accounting-entry.service.js';
 import {pageMeta,paged,standardPageRequest} from '../../shared/pagination.js';
+import {assertCommonAccountingPermission} from './accounting-common-authorization.js';
 
 const eventLabels:Record<string,string>={INVOICE_ISSUED:'Facture client émise',PAYMENT_CONFIRMED:'Encaissement client confirmé',PAYMENT_CANCELLED:'Règlement client annulé',CREDIT_NOTE_ISSUED:'Avoir client émis',PAYMENT_REFUNDED:'Remboursement client',SUPPLIER_INVOICE_VALIDATED:'Facture fournisseur validée',SUPPLIER_CREDIT_VALIDATED:'Avoir fournisseur validé',SUPPLIER_PAYMENT_POSTED:'Règlement fournisseur',HR_REMUNERATION_VALIDATED:'Rémunération validée',HR_REMUNERATION_PAYMENT_POSTED:'Rémunération payée',HR_SOCIAL_PAYMENT_POSTED:'Cotisations réglées',BUDGET_DISBURSEMENT_POSTED:'Décaissement budgétaire',TREASURY_MANUAL_POSTED:'Mouvement de trésorerie',OPERATIONAL_TRANSFER_DEPARTED:'Départ de fonds de caisse',OPERATIONAL_TRANSFER_RECEIVED:'Réception de fonds en transit',OPERATIONAL_TRANSFER_CANCELLED:'Restitution de fonds en transit',OPERATIONAL_EXPENSE_POSTED:'Dépense de caisse opérationnelle',OPERATIONAL_RECOVERY_OUT:'Retour de fonds depuis la trésorerie centrale',OPERATIONAL_RECOVERY_IN:'Retour de fonds vers la caisse opérationnelle'};
 const scope=(r:Request,alias='e')=>{const p=r.rbac?.permissions.get('accounting.integration.view'),a=String(r.agencyRbac?.activeAgencyId??r.user?.agencyId??'');return{sql:`${alias}.agency_id=?`,params:[a]}};
@@ -313,9 +314,10 @@ export async function saveScheme(r:Request,b:any){
  const activeAgencyId=String(r.agencyRbac?.activeAgencyId??'');if(!activeAgencyId)throw new HttpError(403,'Agence active requise');
  const operational=String(b.eventType).startsWith('OPERATIONAL_');
  if(b.agencyId&&String(b.agencyId)!==activeAgencyId)throw new HttpError(403,'Schéma hors agence active');
- if(b.global===true&&(!r.agencyRbac?.isSuperAdmin||operational))throw new HttpError(403,'Schéma global non autorisé');
+ if(b.global===true&&operational)throw new HttpError(403,'Schéma opérationnel global non autorisé');
  const agencyId=b.global===true?null:activeAgencyId;
  try{return await transactionWithDeadlockRetry(async c=>{
+  if(b.global===true)await assertCommonAccountingPermission(r,'accounting.scheme.manage',c);
   await c.execute('SELECT id FROM accounting_automation_control WHERE id=1 FOR UPDATE');
   const[duplicates]=await c.execute<RowDataPacket[]>('SELECT id FROM accounting_schemes WHERE LOWER(TRIM(name))=LOWER(?) AND agency_id <=> ? LIMIT 1 FOR UPDATE',[name,agencyId]);
   if(duplicates[0])throw new HttpError(409,'Un schéma porte déjà cet intitulé dans ce périmètre');
@@ -335,8 +337,9 @@ export async function toggleScheme(r:Request,id:string,active:boolean,activation
  const agencyId=String(r.agencyRbac?.activeAgencyId??'');
  return transactionWithDeadlockRetry(async c=>{
   await c.execute('SELECT id FROM accounting_automation_control WHERE id=1 FOR UPDATE');
-  const[rows]=await c.execute<RowDataPacket[]>(`SELECT * FROM accounting_schemes WHERE id=? AND (agency_id=? OR (agency_id IS NULL AND ?)) FOR UPDATE`,[id,agencyId,r.agencyRbac?.isSuperAdmin?1:0]);
+  const[rows]=await c.execute<RowDataPacket[]>(`SELECT * FROM accounting_schemes WHERE id=? AND (agency_id=? OR agency_id IS NULL) FOR UPDATE`,[id,agencyId]);
   const current=rows[0];if(!current)throw new HttpError(404,'Schéma comptable introuvable dans ce périmètre');
+  if(current.agency_id==null)await assertCommonAccountingPermission(r,'accounting.scheme.manage',c);
   const next=active?'ACTIVE':'INACTIVE';if(current.status===next)return{success:true,changed:false};
   let activatedOn:string|null=null;
   if(active){

@@ -46,7 +46,7 @@ export async function createMultiSale(body:unknown,request:Request){
   if(input.sourceProformaId){
    assertAgencyBusinessPermissionInContext(context,'proformas.view');
    const[rows]=await connection.execute<RowDataPacket[]>('SELECT p.*,CASE WHEN p.valid_until IS NOT NULL AND p.valid_until<CURRENT_DATE THEN 1 ELSE 0 END is_expired FROM proformas p WHERE p.id=? FOR UPDATE',[input.sourceProformaId]);source=rows[0];
-   if(!source||String(source.agency_id)!==agencyId||String(source.customer_id)!==input.customerId)throw new HttpError(404,'Pro forma incompatible avec le client ou l’agence');
+   if(!source||String(source.agency_id)!==agencyId||source.customer_id&&String(source.customer_id)!==input.customerId||!source.customer_id&&!source.direct_recipient_snapshot)throw new HttpError(404,'Pro forma incompatible avec le client ou l’agence');
    if(context.permissions.get('proformas.view')==='OWN'&&String(source.responsible_user_id)!==context.userId)throw new HttpError(403,'Pro forma hors périmètre');
    if(source.status!=='issued'||Number(source.is_expired)===1)throw new HttpError(409,'Pro forma non émise ou expirée');
    if(source.source_sale_id)throw new HttpError(409,'Cette pro forma provient déjà d’une vente');
@@ -78,7 +78,7 @@ export async function createMultiSale(body:unknown,request:Request){
   const[salespeople]=await connection.execute<RowDataPacket[]>(`SELECT u.id FROM users u JOIN user_agencies ua ON ua.user_id=u.id AND ua.agency_id=? AND ua.status='ACTIVE' JOIN user_agency_roles uar ON uar.user_agency_id=ua.id JOIN roles r ON r.id=uar.role_id AND r.is_active=TRUE AND r.is_system=FALSE JOIN role_permissions rp ON rp.role_id=r.id AND rp.scope IN('OWN','AGENCY') JOIN permissions p ON p.id=rp.permission_id AND p.code='sales.create' AND p.is_active=TRUE WHERE u.id=? AND u.is_active=TRUE LIMIT 1`,[agencyId,salespersonId]);
   if(!salespeople[0])throw new HttpError(409,'Commercial non autorisé dans cette agence');
   const ids=input.items.map(item=>item.vehicleId).sort((a,b)=>BigInt(a)<BigInt(b)?-1:1),placeholders=ids.map(()=>'?').join(',');
-  const[vehicles]=await connection.execute<RowDataPacket[]>(`SELECT v.*,CONCAT_WS(' ',b.name,m.name,ve.name) label,cm.id commercial_model_id FROM vehicles v LEFT JOIN versions ve ON ve.id=v.version_id LEFT JOIN models m ON m.id=ve.model_id LEFT JOIN brands b ON b.id=m.brand_id LEFT JOIN commercial_models cm ON cm.version_id=v.version_id WHERE v.id IN (${placeholders}) ORDER BY v.id FOR UPDATE`,ids);
+  const[vehicles]=await connection.execute<RowDataPacket[]>(`SELECT v.*,CONCAT_WS(' ',COALESCE(NULLIF(b.name,''),NULLIF(v.identity_brand,'')),COALESCE(NULLIF(m.name,''),NULLIF(v.identity_model,'')),COALESCE(NULLIF(ve.name,''),NULLIF(v.identity_version,''))) label,cm.id commercial_model_id FROM vehicles v LEFT JOIN versions ve ON ve.id=v.version_id LEFT JOIN models m ON m.id=ve.model_id LEFT JOIN brands b ON b.id=m.brand_id LEFT JOIN commercial_models cm ON cm.version_id=v.version_id WHERE v.id IN (${placeholders}) ORDER BY v.id FOR UPDATE`,ids);
   if(vehicles.length!==ids.length)throw new HttpError(404,'Véhicule introuvable');
   const byId=new Map(vehicles.map(vehicle=>[String(vehicle.id),vehicle]));
   const sourcePricing=new Map<string,{line:ReturnType<typeof calculateTaxLine>;sourceItemId:string|null;groupRef:string;commercialUnitPrice:number}>();
@@ -148,7 +148,7 @@ export async function updateSaleVehicles(saleId:string,body:unknown,request:Requ
   const[oldItems]=await connection.execute<RowDataPacket[]>('SELECT * FROM sale_items WHERE sale_id=? AND vehicle_id IS NOT NULL ORDER BY vehicle_id FOR UPDATE',[saleId]);
   const oldByVehicle=new Map(oldItems.map(item=>[String(item.vehicle_id),item]));
   const allIds=[...new Set([...oldByVehicle.keys(),...selected.map(item=>item.vehicleId)])].sort((a,b)=>BigInt(a)<BigInt(b)?-1:1);
-  const[vehicles]=await connection.execute<RowDataPacket[]>(`SELECT v.*,CONCAT_WS(' ',b.name,m.name,ve.name) label,cm.id commercial_model_id FROM vehicles v LEFT JOIN versions ve ON ve.id=v.version_id LEFT JOIN models m ON m.id=ve.model_id LEFT JOIN brands b ON b.id=m.brand_id LEFT JOIN commercial_models cm ON cm.version_id=v.version_id WHERE v.id IN (${allIds.map(()=>'?').join(',')}) ORDER BY v.id FOR UPDATE`,allIds);
+  const[vehicles]=await connection.execute<RowDataPacket[]>(`SELECT v.*,CONCAT_WS(' ',COALESCE(NULLIF(b.name,''),NULLIF(v.identity_brand,'')),COALESCE(NULLIF(m.name,''),NULLIF(v.identity_model,'')),COALESCE(NULLIF(ve.name,''),NULLIF(v.identity_version,''))) label,cm.id commercial_model_id FROM vehicles v LEFT JOIN versions ve ON ve.id=v.version_id LEFT JOIN models m ON m.id=ve.model_id LEFT JOIN brands b ON b.id=m.brand_id LEFT JOIN commercial_models cm ON cm.version_id=v.version_id WHERE v.id IN (${allIds.map(()=>'?').join(',')}) ORDER BY v.id FOR UPDATE`,allIds);
   if(vehicles.length!==allIds.length)throw new HttpError(404,'Véhicule introuvable');
   const byId=new Map(vehicles.map(vehicle=>[String(vehicle.id),vehicle]));
   const factor=sale.tax_mode==='TAXABLE'&&sale.price_input_mode==='TTC'?1+Number(sale.tax_rate_snapshot)/100:1;

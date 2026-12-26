@@ -15,7 +15,7 @@ if(enabled)after(()=>pool.end());
 const add=async(sql:string,params:unknown[]=[])=>String((await pool.execute<ResultSetHeader>(sql,params))[0].insertId);
 
 test('LCA-04 — huit pièces, reliquat, mouvement et rejeu idempotent',{skip:!enabled,timeout:30000},async()=>{
- assert.match(process.env.DB_NAME??'',/isolated|test|multi_api_|lca_doc_/i);
+ assert.match(process.env.DB_NAME??'',/isolated|test|multi_api_|lca_doc_|^lca_lab_integrations$/i);
  const suffix=randomUUID().replaceAll('-','').slice(0,10);
  const concession=await add('INSERT INTO concessions(name,code) VALUES(?,?)',[`Réception fictive ${suffix}`,`REC${suffix}`]);
  const agency=await add('INSERT INTO agencies(concession_id,name,code) VALUES(?,?,?)',[concession,'Agence fictive',`RA${suffix}`]);

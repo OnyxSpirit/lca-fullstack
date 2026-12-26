@@ -15,7 +15,7 @@ import {documentDate} from './vehicle-document-specs.js';
 import{documentPresentationValue}from'../../shared/business-labels.js';
 
 type Field=[string,unknown,boolean?];
-type ArchiveInput={sourceKey:string;documentType:string;entityType:'customer'|'sale'|'invoice'|'delivery'|'vehicle_return'|'repair_order'|'showroom_test_drive'|'vehicle_movement'|'purchase_order_receipt'|'part_movement'|'accounting_entry'|'bank_statement';entityId:string;fileName:string;agencyId:string;createdBy:string|null;buffer:Buffer;afterInsert?:(connection:PoolConnection,documentId:string)=>Promise<void>;afterInsertOnly?:boolean};
+type ArchiveInput={sourceKey:string;documentType:string;entityType:'customer'|'proforma'|'sale'|'invoice'|'delivery'|'vehicle_return'|'repair_order'|'showroom_test_drive'|'vehicle_movement'|'purchase_order_receipt'|'part_movement'|'accounting_entry'|'bank_statement';entityId:string;fileName:string;agencyId:string;createdBy:string|null;buffer:Buffer;afterInsert?:(connection:PoolConnection,documentId:string)=>Promise<void>;afterInsertOnly?:boolean};
 export const businessArchiveTestHooks:{afterDeliveryFileStored?:(absolutePath:string)=>Promise<void>;beforeBusinessPdfRender?:(title:string)=>Promise<void>}={};
 const safe=(value:unknown)=>String(value??'—');
 export async function renderBusinessPdf(title:string,fields:Field[],lines:string[]=[]){await businessArchiveTestHooks.beforeBusinessPdfRender?.(title);return new Promise<Buffer>((resolve,reject)=>{const doc=new PDFDocument({size:'A4',margin:45}),chunks:Buffer[]=[];doc.on('data',(x:Buffer)=>chunks.push(x));doc.on('end',()=>resolve(Buffer.concat(chunks)));doc.on('error',reject);doc.fontSize(20).fillColor('#8f1722').text(title).moveDown().fillColor('#111');for(const[label,value]of fields)doc.fontSize(10).text(`${label} : ${safe(documentPresentationValue(label,value))}`);if(lines.length){doc.moveDown().fontSize(12).text('Détails');for(const line of lines)doc.fontSize(9).text(line)}doc.moveDown(2).fontSize(8).fillColor('#64748b').text(`Document généré le ${new Date().toLocaleString('fr-CG')}`,{align:'center'});doc.end()})}
@@ -40,8 +40,51 @@ async function existingArchive(sourceKey:string){const[row]=await query<RowDataP
 
 export async function archiveQuotation(id:string,createdBy:string|null){const sourceKey=`quotation:${id}:issued:v2`,existing=await existingArchive(sourceKey);if(existing)return existing;const[row]=await query<RowDataPacket[]>('SELECT id,customer_id,quotation_number,agency_id,status,document_identity_snapshot FROM quotations WHERE id=?',[id]);if(!row||!row.document_identity_snapshot)throw new HttpError(409,'Devis émis introuvable');const marks=createdBy?await resolveDocumentMarks({documentType:'QUOTATION',agencyId:String(row.agency_id),actorId:createdBy}):null;return archiveBusinessDocument({sourceKey,documentType:'Devis',entityType:'customer',entityId:String(row.customer_id),fileName:`devis-${row.quotation_number}.pdf`,agencyId:String(row.agency_id),createdBy,buffer:await renderQuotationDocument(id,marks),afterInsert:marks?async(c,documentId)=>snapshotResolvedMarks(c,documentId,marks,createdBy!):undefined,afterInsertOnly:true})}
 export async function archivePartQuotation(id:string,createdBy:string|null,preparedMarks?:ResolvedDocumentMarks|null){const sourceKey=`part-quotation:${id}:issued:v1`,existing=await existingArchive(sourceKey);if(existing)return existing;const[row]=await query<RowDataPacket[]>(`SELECT q.*,COALESCE(c.company_name,CONCAT_WS(' ',c.first_name,c.last_name)) customer_name FROM part_quotations q JOIN customers c ON c.id=q.customer_id WHERE q.id=?`,[id]);if(!row||!['ISSUED','ACCEPTED','REFUSED'].includes(String(row.status)))throw new HttpError(409,'Devis Magasin émis introuvable');const marks=preparedMarks===undefined&&createdBy?await resolveMandatoryDocumentMarks({documentType:'PARTS_QUOTATION',agencyId:String(row.agency_id),actorId:createdBy}):preparedMarks;const items=await query<RowDataPacket[]>(`SELECT p.reference,p.name,i.quantity,i.unit_price,i.discount,i.tax_rate,i.line_total FROM part_quotation_items i JOIN parts p ON p.id=i.part_id WHERE i.quotation_id=? ORDER BY i.id`,[id]),buffer=await renderAgencyBusinessPdf(String(row.agency_id),'DEVIS MAGASIN',[['Référence',row.quotation_number],['Client',row.customer_name],['Régime fiscal',row.tax_mode==='TAXABLE'?'Avec TVA':'Sans TVA'],['Sous-total HT',formatDocumentAmount(row.subtotal,row.currency_code)],['Remises',formatDocumentAmount(row.discount_total,row.currency_code)],['TVA',formatDocumentAmount(row.tax_total,row.currency_code)],['Total TTC',formatDocumentAmount(row.total,row.currency_code)],['Notes',row.notes]],items.map(item=>`${item.reference} — ${item.name} — ${item.quantity} × ${formatDocumentAmount(item.unit_price,row.currency_code)} — remise ${formatDocumentAmount(item.discount,row.currency_code)} — TVA ${item.tax_rate} % — total HT ${formatDocumentAmount(item.line_total,row.currency_code)}`),marks);return archiveBusinessDocument({sourceKey,documentType:'Devis Magasin',entityType:'customer',entityId:String(row.customer_id),fileName:`devis-magasin-${row.quotation_number}.pdf`,agencyId:String(row.agency_id),createdBy,buffer,afterInsert:marks&&createdBy?(c,documentId)=>snapshotResolvedMarks(c,documentId,marks,createdBy):undefined,afterInsertOnly:true})}
-export const diagnosticQuoteSource = (id: string) => `service-diagnostic:${id}:quote-issued:v1`;
-export const serviceReceptionQuoteSource = (id: string) => `service-reception:${id}:quote-issued:v1`;
+export const diagnosticQuoteSource = (id: string, revision=1) => `service-diagnostic:${id}:quote-issued:v${revision}`;
+export const diagnosticFeeQuoteSource = (id: string) => `service-diagnostic-fee-quote:${id}:issued:v1`;
+export const diagnosticReportSource = (id:string) => `service-diagnostic:${id}:report-issued:v1`;
+export async function archiveDiagnosticReport(id:string,actorId:string,preparedMarks?:ResolvedDocumentMarks|null){
+  const sourceKey=diagnosticReportSource(id),existing=await existingArchive(sourceKey);
+  if(existing)return existing;
+  const [row]=await query<RowDataPacket[]>(`SELECT d.*,COALESCE(c.company_name,CONCAT_WS(' ',c.first_name,c.last_name)) customer_name,
+    v.vin,v.registration_number,CONCAT_WS(' ',COALESCE(NULLIF(v.identity_brand,''),b.name),COALESCE(NULLIF(v.identity_model,''),m.name),COALESCE(NULLIF(v.identity_version,''),ve.name)) vehicle_name
+    FROM service_diagnostics d JOIN customers c ON c.id=d.customer_id JOIN vehicles v ON v.id=d.vehicle_id LEFT JOIN versions ve ON ve.id=v.version_id LEFT JOIN models m ON m.id=ve.model_id LEFT JOIN brands b ON b.id=m.brand_id WHERE d.id=?`,[id]);
+  if(!row||!row.diagnostic_completed_at)throw new HttpError(409,'Le bilan technique doit être finalisé avant le rapport officiel');
+  const agencyId=String(row.agency_id),marks=preparedMarks===undefined?await resolveMandatoryDocumentMarks({documentType:'WORKSHOP_DIAGNOSTIC_REPORT',agencyId,actorId}):preparedMarks;
+  const [technicians,recommendations]=await Promise.all([
+    query<RowDataPacket[]>(`SELECT CONCAT_WS(' ',ep.first_name,ep.last_name) name FROM service_diagnostic_technicians dt JOIN employee_profiles ep ON ep.id=dt.employee_profile_id WHERE dt.diagnostic_id=? AND dt.removed_at IS NULL ORDER BY ep.last_name,ep.first_name`,[id]),
+    query<RowDataPacket[]>('SELECT kind,description,quantity FROM service_diagnostic_recommendations WHERE diagnostic_id=? ORDER BY id',[id])
+  ]);
+  const identity=await getBusinessIdentity(agencyId),amount=(value:unknown)=>formatDocumentAmount(value,identity.currencyCode);
+  const cause=row.cause_status==='CONFIRMED'?'Confirmée':row.cause_status==='SUSPECTED'?'Suspectée':'Non déterminée';
+  const buffer=await renderOfficialRecord({identity,title:'RAPPORT DE DIAGNOSTIC',reference:String(row.diagnostic_number),dateLabel:`Émis le ${documentDate(new Date())}`,marks,
+    fields:[{label:'Client',value:row.customer_name},{label:'Véhicule',value:row.vehicle_name},{label:'VIN',value:row.vin},{label:'Immatriculation',value:row.registration_number},{label:'Techniciens',value:technicians.map(t=>t.name).join(', ')},{label:'Problème signalé',value:row.complaint},{label:'Observations à la réception',value:row.reception_observations},{label:'Contrôles effectués',value:row.controls_performed},{label:'Constats techniques',value:row.diagnostic_results},{label:'Anomalies constatées',value:row.anomalies_found},{label:'État de la cause',value:cause},{label:'Cause identifiée',value:row.cause_details},{label:'Conclusion',value:row.diagnosis_summary},{label:'Observations techniques',value:row.technical_observations},{label:'Diagnostic',value:row.pricing_mode==='FREE'?'Gratuit':row.pricing_mode==='PAID'?'Payant':'Conditions historiques'},{label:'Frais de diagnostic TTC',value:row.pricing_mode==='UNKNOWN'?'—':amount(row.diagnostic_fee_total)},{label:'Déductible des réparations',value:row.diagnostic_fee_deductible?'Oui':'Non'}],
+    longText:{title:'PRÉCONISATIONS',text:recommendations.map(item=>`${item.kind==='PART'?'Pièce':item.kind==='LABOR'?'Intervention':'Observation'} : ${item.description}${item.quantity==null?'':` · quantité ${item.quantity}`}`).join('\n')||String(row.recommendations??'Aucune préconisation')}
+  });
+  return archiveBusinessDocument({sourceKey,documentType:'Rapport de diagnostic',entityType:'customer',entityId:String(row.customer_id),fileName:`rapport-diagnostic-${row.diagnostic_number}.pdf`,agencyId,createdBy:actorId,buffer,afterInsert:marks?(c,documentId)=>snapshotResolvedMarks(c,documentId,marks,actorId):undefined,afterInsertOnly:true});
+}
+export async function archiveDiagnosticFeeQuote(id:string,actorId:string,preparedMarks?:ResolvedDocumentMarks|null){
+  const sourceKey=diagnosticFeeQuoteSource(id),existing=await existingArchive(sourceKey);
+  if(existing)return existing;
+  const [row]=await query<RowDataPacket[]>(`SELECT q.*,d.customer_id,d.diagnostic_number,d.complaint,
+    COALESCE(c.company_name,CONCAT_WS(' ',c.first_name,c.last_name)) customer_name,
+    v.vin,v.registration_number,CONCAT_WS(' ',COALESCE(NULLIF(v.identity_brand,''),b.name),COALESCE(NULLIF(v.identity_model,''),m.name),COALESCE(NULLIF(v.identity_version,''),ve.name)) vehicle_name
+    FROM service_diagnostic_fee_quotes q JOIN service_diagnostics d ON d.id=q.diagnostic_id
+    JOIN customers c ON c.id=d.customer_id JOIN vehicles v ON v.id=d.vehicle_id LEFT JOIN versions ve ON ve.id=v.version_id LEFT JOIN models m ON m.id=ve.model_id LEFT JOIN brands b ON b.id=m.brand_id WHERE q.id=?`,[id]);
+  if(!row)throw new HttpError(404,'Devis de diagnostic introuvable');
+  const agencyId=String(row.agency_id),marks=preparedMarks===undefined?await resolveMandatoryDocumentMarks({documentType:'WORKSHOP_DIAGNOSTIC_QUOTE',agencyId,actorId}):preparedMarks;
+  const identity=await getBusinessIdentity(agencyId),amount=(value:unknown)=>formatDocumentAmount(value,identity.currencyCode);
+  const buffer=await renderAgencyBusinessPdf(agencyId,'DEVIS DE DIAGNOSTIC',[
+    ['Référence',row.quote_number],['Date d’émission',documentDate(row.issued_at)],['Client',row.customer_name],
+    ['Véhicule',row.vehicle_name],['VIN',row.vin],['Immatriculation',row.registration_number],
+    ['Nature du diagnostic',row.complaint],['Mode',row.pricing_mode==='FREE'?'Gratuit':'Payant'],
+    ['Montant HT',amount(row.amount_ht)],['Taux de TVA',`${row.tax_rate} %`],['TVA',amount(row.tax_amount)],
+    ['Total TTC',amount(row.amount_total)],['Déductible des réparations',row.deductible?'Oui':'Non'],
+    ['Conditions particulières',row.special_conditions]
+  ],[],marks);
+  return archiveBusinessDocument({sourceKey,documentType:'Devis de diagnostic',entityType:'customer',entityId:String(row.customer_id),fileName:`devis-diagnostic-${row.quote_number}.pdf`,agencyId,createdBy:actorId,buffer,afterInsert:marks?(c,documentId)=>snapshotResolvedMarks(c,documentId,marks,actorId):undefined,afterInsertOnly:true});
+}
+export const serviceReceptionQuoteSource = (id: string,revision=1) => `service-reception:${id}:quote-issued:v${revision}`;
 export const savPartsInternalInvoiceSource=(id:string)=>`sav-parts-internal-invoice:${id}:issued:v1`;
 export const savPartsInternalPaymentSource=(id:string)=>`sav-parts-internal-payment:${id}:posted:v1`;
 
@@ -70,16 +113,17 @@ export async function archiveSavPartsInternalPayment(id:string,actorId:string){
   return archiveBusinessDocument({sourceKey,documentType:'Reçu de règlement interne',entityType:'accounting_entry',entityId:String(payment.treasury_transfer_id),fileName:`recu-reglement-interne-${payment.invoice_number}-${id}.pdf`,agencyId,createdBy:actorId,buffer,afterInsert:async(c,documentId)=>{if(marks)await snapshotResolvedMarks(c,documentId,marks,actorId);await c.execute('UPDATE sav_parts_internal_invoice_payments SET receipt_document_id=? WHERE id=? AND receipt_document_id IS NULL',[documentId,id])},afterInsertOnly:true});
 }
 
-export async function archiveServiceReceptionQuote(id:string,actorId:string,preparedMarks?:ResolvedDocumentMarks|null){
-  const sourceKey=serviceReceptionQuoteSource(id),existing=await existingArchive(sourceKey);
+export async function archiveServiceReceptionQuote(id:string,actorId:string,preparedMarks?:ResolvedDocumentMarks|null,revision=1){
+  const sourceKey=serviceReceptionQuoteSource(id,revision),existing=await existingArchive(sourceKey);
   if(existing)return existing;
   const[group]=await query<RowDataPacket[]>(`SELECT g.*,COALESCE(c.company_name,CONCAT_WS(' ',c.first_name,c.last_name)) customer_name
     FROM service_reception_groups g JOIN customers c ON c.id=g.customer_id WHERE g.id=?`,[id]);
   if(!group||!['QUOTED','ACCEPTED','REFUSED'].includes(String(group.quotation_status)))throw new HttpError(409,'Devis global émis introuvable');
+  if(Number(group.quotation_revision)!==revision)throw new HttpError(409,'La révision du devis global a changé avant son archivage');
   const agencyId=String(group.agency_id),marks=preparedMarks===undefined?await resolveMandatoryDocumentMarks({documentType:'WORKSHOP_ESTIMATE',agencyId,actorId}):preparedMarks;
   const diagnostics=await query<RowDataPacket[]>(`SELECT d.id,d.diagnostic_number,d.diagnosis_summary,d.complaint,d.subtotal,d.quoted_diagnostic_deduction_ht,d.tax_total,d.total,
-    v.vin,v.registration_number,COALESCE(CONCAT_WS(' ',v.identity_brand,v.identity_model,v.identity_version),v.vin) vehicle_label
-    FROM service_diagnostics d JOIN vehicles v ON v.id=d.vehicle_id WHERE d.reception_group_id=? ORDER BY d.reception_position`,[id]);
+    v.vin,v.registration_number,COALESCE(NULLIF(CONCAT_WS(' ',COALESCE(NULLIF(v.identity_brand,''),b.name),COALESCE(NULLIF(v.identity_model,''),m.name),COALESCE(NULLIF(v.identity_version,''),ve.name)),''),v.vin) vehicle_label
+    FROM service_diagnostics d JOIN vehicles v ON v.id=d.vehicle_id LEFT JOIN versions ve ON ve.id=v.version_id LEFT JOIN models m ON m.id=ve.model_id LEFT JOIN brands b ON b.id=m.brand_id WHERE d.reception_group_id=? ORDER BY d.reception_position`,[id]);
   const identity=await getBusinessIdentity(agencyId),amount=(value:unknown)=>formatDocumentAmount(value,identity.currencyCode);
   const fields=[{label:'Client',value:group.customer_name},{label:'Véhicules',value:diagnostics.length},
     ...diagnostics.flatMap((d,index)=>[{label:`Véhicule ${index+1}`,value:`${d.vehicle_label} · ${d.registration_number??'—'} · VIN ${d.vin}`},{label:`Diagnostic ${index+1}`,value:`${d.diagnostic_number} · ${d.diagnosis_summary??d.complaint}`},{label:`Sous-total HT véhicule ${index+1}`,value:amount(d.subtotal)}]),
@@ -98,8 +142,8 @@ export async function archiveServiceReceptionQuote(id:string,actorId:string,prep
   return archiveBusinessDocument({sourceKey,documentType:'Devis SAV global',entityType:'customer',entityId:String(group.customer_id),fileName:`devis-sav-global-${group.quotation_number}.pdf`,agencyId,createdBy:actorId,buffer,afterInsert:marks?(c,documentId)=>snapshotResolvedMarks(c,documentId,marks,actorId):undefined,afterInsertOnly:true});
 }
 
-export async function archiveDiagnosticQuote(id: string, actorId: string, preparedMarks?: ResolvedDocumentMarks | null) {
-  const sourceKey = diagnosticQuoteSource(id);
+export async function archiveDiagnosticQuote(id: string, actorId: string, preparedMarks?: ResolvedDocumentMarks | null, revision=1) {
+  const sourceKey = diagnosticQuoteSource(id,revision);
   const existing = await existingArchive(sourceKey);
   if (existing) return existing;
 
@@ -113,6 +157,7 @@ export async function archiveDiagnosticQuote(id: string, actorId: string, prepar
   if (!diagnostic || !['QUOTED', 'ACCEPTED', 'REFUSED'].includes(diagnostic.status)) {
     throw new HttpError(409, 'Devis SAV émis introuvable');
   }
+  if(Number(diagnostic.quotation_revision)!==revision)throw new HttpError(409,'La révision du devis SAV a changé avant son archivage');
   const agencyId = String(diagnostic.agency_id);
   const marks = preparedMarks === undefined
     ? await resolveMandatoryDocumentMarks({ documentType: 'WORKSHOP_ESTIMATE', agencyId, actorId })
@@ -184,7 +229,7 @@ export async function archiveProforma(id:string,actorId:string,marks?:ResolvedDo
  const agencyId=String(row.agency_id);
  const resolved=marks===undefined?await resolveDocumentMarks({documentType:'PROFORMA',agencyId,actorId}):marks;
  return archiveBusinessDocument({
-  sourceKey,documentType:'Facture pro forma',entityType:'customer',entityId:String(row.customer_id),
+  sourceKey,documentType:'Facture pro forma',entityType:row.customer_id?'customer':'proforma',entityId:row.customer_id?String(row.customer_id):id,
   fileName:`proforma-${row.proforma_number}.pdf`,agencyId,createdBy:actorId,
   buffer:await renderProformaDocument(id,resolved),
   afterInsert:resolved?(connection,documentId)=>snapshotResolvedMarks(connection,documentId,resolved,actorId):undefined,

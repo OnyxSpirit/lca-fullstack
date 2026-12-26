@@ -1,0 +1,37 @@
+TAP version 13
+# Subtest: une clôture préparée ne ferme pas une période future
+ok 1 - une clôture préparée ne ferme pas une période future
+  ---
+  duration_ms: 2246.91094
+  type: 'test'
+  ...
+# Subtest: chaque contrôle persiste, détaille les événements non intégrés et reste cloisonné
+ok 2 - chaque contrôle persiste, détaille les événements non intégrés et reste cloisonné
+  ---
+  duration_ms: 452.666174
+  type: 'test'
+  ...
+# Subtest: amortissement linéaire : échéancier, brouillon unique concurrent, comptabilisation et contrepassation
+ok 3 - amortissement linéaire : échéancier, brouillon unique concurrent, comptabilisation et contrepassation
+  ---
+  duration_ms: 1633.649481
+  type: 'test'
+  ...
+# Subtest: exports auxiliaire et journaux : HTTP, RBAC, CSV, Excel et PDF réels
+not ok 4 - exports auxiliaire et journaux : HTTP, RBAC, CSV, Excel et PDF réels
+  ---
+  duration_ms: 85.64578
+  type: 'test'
+  location: '/backend-node/test/recette-accounting-exports-http-mysql.integration.test.ts:1:339'
+  failureType: 'testCodeFailure'
+  error: 'Une écriture de qualification avec tiers est requise'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (/backend-node/test/recette-accounting-exports-http-mysql.integration.test.ts:17:10)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...

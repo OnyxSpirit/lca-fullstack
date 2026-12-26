@@ -9,6 +9,6 @@ test('Facturation SAV ouvre l’archive de la facture sélectionnée sans quitte
   assert.match(billing,/openOfficialPdf\(`\/sav\/invoices\/\$\{encodeURIComponent\(invoiceId\)\}\/pdf`\)/);
   assert.match(billing,/onClick=\{\(\)=>viewInvoice\(invoice\.id\)\}>Document/);
   assert.doesNotMatch(billing,/navigate\(`\/billing\//);
-  assert.match(billing,/InvoicePaymentForm invoice=\{invoice\} canCollect=\{can\('service\.billing\.collect'\)&&can\('billing\.payment\.collect'\)\}/);
+  assert.match(billing,/InvoicePaymentForm invoice=\{invoice\} canCollect=\{can\('service\.billing\.collect'\)\}/);
   assert.match(billing,/apiRequest<SavInvoicePage>\(`\/sav\/invoices\?/);
 });

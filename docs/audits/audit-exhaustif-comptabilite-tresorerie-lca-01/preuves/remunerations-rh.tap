@@ -1,0 +1,17 @@
+TAP version 13
+# Résumé migrations: niveau 191, 0 avertissement(s) historique(s)
+# Subtest: FIN-04 MySQL 8.4 rémunération, budget, réservation et paiement
+ok 1 - FIN-04 MySQL 8.4 rémunération, budget, réservation et paiement
+  ---
+  duration_ms: 11858.980586
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 31007.398912

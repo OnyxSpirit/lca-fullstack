@@ -47,7 +47,7 @@ const mapLead=(row:LeadRow,request:Request)=>{const scope=request.rbac?.permissi
 
 const text=(value:unknown,name:string,max=255,required=false)=>{if(value==null||value===''){if(required)throw new HttpError(400,`${name} est requis`);return null;}if(typeof value!=='string')throw new HttpError(400,`${name} doit être une chaîne`);const result=value.trim();if(!result&&required)throw new HttpError(400,`${name} est requis`);if(result.length>max)throw new HttpError(400,`${name} est trop long`);return result||null;};
 const numberValue=(value:unknown,name:string,min:number,max:number)=>{if(value==null||value==='')return null;const result=Number(value);if(!Number.isFinite(result)||result<min||result>max)throw new HttpError(400,`${name} est invalide`);return result;};
-async function assertCatalogNeeds(connection:PoolConnection,needs:LeadVehicleNeed[]){if(!needs.length)return;const[rows]=await connection.execute<RowDataPacket[]>(`SELECT id FROM commercial_models WHERE id IN (${needs.map(()=>'?').join(',')}) AND is_commercially_available=TRUE`,needs.map(item=>item.commercialModelId));if(rows.length!==needs.length)throw new HttpError(409,'Un modèle demandé n’est plus commercialisable');}
+async function assertCatalogNeeds(connection:PoolConnection,needs:LeadVehicleNeed[]){if(!needs.length)return;const[rows]=await connection.execute<RowDataPacket[]>(`SELECT id FROM commercial_models WHERE id IN (${needs.map(()=>'?').join(',')})`,needs.map(item=>item.commercialModelId));if(rows.length!==needs.length)throw new HttpError(409,'Un modèle demandé est introuvable dans le catalogue');}
 const validEmail=(value:string|null)=>{if(value&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value))throw new HttpError(400,"L’adresse e-mail n’est pas valide.");return value;};
 const validPhone=(value:string|null)=>{if(value){const digits=value.replace(/\D/g,'');if(!/^[+\d\s().-]+$/.test(value)||digits.length<6||digits.length>15)throw new HttpError(400,"Le numéro de téléphone n’est pas valide.");}return value;};
 const leadStatusForStage=(stage:string)=>stage==='won'?'converted':stage==='lost'?'lost':['new','contacted','qualified'].includes(stage)?stage:'qualified';
@@ -59,6 +59,14 @@ async function assertLeadPermissionScope(request:Request,permission:string,lead:
 async function withLockedLeadAuthorization<T>(request:Request,permission:string,leadId:string,work:(connection:PoolConnection,lead:LockedLeadRow,context:AgencyRbacContext)=>Promise<T>,allowArchived=false){return withCurrentAgencyAuthorization(request,async(connection,context)=>{const scope=assertAgencyBusinessPermissionInContext(context,permission),[rows]=await connection.execute<LockedLeadRow[]>(`SELECT l.id lead_id,l.customer_id,l.agency_id,l.assigned_user_id,l.archived_at,o.id opportunity_id,o.stage FROM leads l JOIN opportunities o ON o.lead_id=l.id WHERE l.id=? FOR UPDATE`,[leadId]),lead=rows[0];if(!lead)throw new HttpError(404,'Prospect introuvable');if(String(lead.agency_id??'')!==String(context.activeAgencyId??''))throw new HttpError(403,'Prospect hors de l’agence active');if(scope==='OWN'&&String(lead.assigned_user_id??'')!==context.userId)throw new HttpError(403,'Prospect hors du périmètre OWN');if(lead.archived_at&&!allowArchived)throw new HttpError(409,'Le prospect est archivé et ne peut recevoir aucune nouvelle action commerciale');return work(connection,lead,context)})}
 
 crmRouter.get('/crm/team-members',requireAgencyBusinessPermission('crm.prospect.assign'),asyncHandler(async(request,response)=>response.json(await listCrmTeamMembers(request))));
+crmRouter.get('/crm/vehicle-need-models',requireAnyAgencyPermission(['crm.prospect.create','crm.prospect.view']),asyncHandler(async(_request,response)=>{
+  const rows=await query<RowDataPacket[]>(`SELECT cm.id,b.name brand,m.name model,v.name version,cm.vehicle_type
+    FROM commercial_models cm JOIN versions v ON v.id=cm.version_id
+    JOIN models m ON m.id=v.model_id JOIN brands b ON b.id=m.brand_id
+    WHERE b.is_active=TRUE AND m.is_active=TRUE AND v.is_active=TRUE
+    ORDER BY b.name,m.name,v.name,cm.id`);
+  response.json(rows.map(row=>({...row,id:String(row.id)})));
+}));
 
 crmRouter.get('/leads/duplicates',requireAgencyBusinessPermission('crm.prospect.view'),asyncHandler(async(request,response)=>{
   const scoped=crmLeadScope(request,'crm.prospect.view',leadAgencySql);const email=typeof request.query.email==='string'?request.query.email.trim().toLowerCase():'';const phone=typeof request.query.phone==='string'?request.query.phone.replace(/\D/g,''):'';

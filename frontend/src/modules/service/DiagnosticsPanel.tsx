@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { apiDownload, apiRequest } from '../../services/apiClient';
+import { printAuthenticatedPdf } from '../../services/pdfActions';
 import { Button } from '../../components/ui/Button';
 import { Card } from '../../components/ui/Card';
 import { Modal } from '../../components/ui/Modal';
@@ -26,6 +27,7 @@ type DiagnosticItem = {
   discount: number;
   tax_rate: number;
   line_total: number;
+  pricing_state?: 'PENDING' | 'REQUESTED' | 'PRICED' | 'STALE';
   recommendation_id?: string | null;
 };
 type Recommendation = { id: string; kind: 'LABOR' | 'PART' | 'NOTE'; part_id?: string | null; labor_rate_id?: string | null; part_reference?: string; labor_rate_code?: string; description: string; quantity?: number | null };
@@ -39,6 +41,7 @@ type Diagnostic = {
   mileage_in?: number;
   created_at?: string;
   quotation_number?: string;
+  quotation_revision?: number;
   status: string;
   subtotal: number;
   tax_total: number;
@@ -63,6 +66,9 @@ type Diagnostic = {
   diagnostic_fee_total?: number | null;
   diagnostic_fee_deductible?: boolean | null;
   pricing_accepted_at?: string | null;
+  diagnosticQuote?: { id: string; quote_number: string; status: 'ISSUED' | 'ACCEPTED' | 'REFUSED' | 'SUPERSEDED'; issued_at: string; decided_at?: string | null; decision_note?: string | null } | null;
+  reportIssued?: boolean;
+  pricingRequest?: {id:string;request_number:string;status:'PENDING'|'IN_PROGRESS'|'RETURNED'|'SUPERSEDED'} | null;
   diagnostic_completed_at?: string | null;
   no_repair_closed_at?: string | null;
   active_step?: 'D02' | 'D03' | 'D04' | 'D05' | 'CLOSED';
@@ -103,21 +109,18 @@ export function DiagnosticsPanel({ mode = 'diagnostics', selectedId }: { mode?: 
   const [partSearch, setPartSearch] = useState('');
   const [partId, setPartId] = useState('');
   const [partQuantity, setPartQuantity] = useState('1');
-  const [partUnitPrice, setPartUnitPrice] = useState('');
   const [quoteDiscount, setQuoteDiscount] = useState(noCommercialDiscount);
   const [report, setReport] = useState({ controlsPerformed: '', anomaliesFound: '', diagnosticResults: '', causeStatus: '', causeDetails: '', diagnosisSummary: '', recommendations: '', technicalObservations: '' });
   const [reportDirty, setReportDirty] = useState(false);
   const reportValid = Boolean(report.controlsPerformed.trim() && report.diagnosticResults.trim() && report.diagnosisSummary.trim() && ['CONFIRMED', 'SUSPECTED', 'UNDETERMINED'].includes(report.causeStatus) && (report.causeStatus === 'UNDETERMINED' || report.causeDetails.trim()));
   const reportLoadedId = useRef('');
   useEffect(() => setQuoteDiscount(noCommercialDiscount), [selected]);
-  const [partDiscount, setPartDiscount] = useState('0');
-  const [partDiscountMode, setPartDiscountMode] = useState<'amount' | 'percent'>('amount');
   const [labor, setLabor] = useState({ laborRateId: '', description: '', quantity: '1', unitPrice: '', discount: '0', overrideReason: '' });
   const [editItem, setEditItem] = useState({ id: '', quantity: '', unitPrice: '', discount: '', overrideReason: '' });
   const [recommendation, setRecommendation] = useState({ kind: 'NOTE', partId: '', laborRateId: '', description: '', quantity: '1' });
   const parts = useQuery({
     queryKey: ['service-diagnostic-quotation-parts', agencyId, selected, partSearch],
-    queryFn: () => apiRequest<{id:string;reference:string;name:string;sellingPriceHT:number;availableStock:number}[]>(
+    queryFn: () => apiRequest<{id:string;reference:string;name:string;sellingPriceHT?:number;availableStock:number}[]>(
       `/service-diagnostics/${selected}/quotation-parts?search=${encodeURIComponent(partSearch)}`,
     ),
     enabled: Boolean(agencyId && selected) && (partPickerOpen || recommendation.kind === 'PART'),
@@ -138,7 +141,7 @@ export function DiagnosticsPanel({ mode = 'diagnostics', selectedId }: { mode?: 
   });
   const group = useQuery({
     queryKey: ['service-reception', detail.data?.reception_group_id],
-    queryFn: () => apiRequest<{id:string;quotation_number:string|null;quotation_status:string;subtotal:number|null;tax_total:number|null;total:number|null;diagnostics:Array<{id:string;diagnostic_number:string;status:string;active_step:string;repair_order_id:string|null;vin:string;registration_number:string;subtotal:number}>}>(`/service-receptions/${detail.data!.reception_group_id}`),
+    queryFn: () => apiRequest<{id:string;quotation_number:string|null;quotation_status:string;quotation_revision:number;subtotal:number|null;tax_total:number|null;total:number|null;diagnostics:Array<{id:string;diagnostic_number:string;status:string;active_step:string;repair_order_id:string|null;vin:string;registration_number:string;subtotal:number}>}>(`/service-receptions/${detail.data!.reception_group_id}`),
     enabled: Boolean(detail.data?.reception_group_id),
   });
   const laborRates = useQuery({
@@ -236,8 +239,32 @@ export function DiagnosticsPanel({ mode = 'diagnostics', selectedId }: { mode?: 
     );
   const savePricing = async () => action(
     () => run.mutateAsync({path:`/service-diagnostics/${selected}/pricing`,method:'PUT',body:{mode:pricingMode,amountHT:pricingMode==='PAID'?Number(diagnosticFee):0,deductible:pricingMode==='PAID'&&deductible,taxMode:diagnosticTaxMode,taxJustification:diagnosticTaxMode==='TAX_EXEMPT'?diagnosticTaxJustification:null}}),
-    'Conditions tarifaires acceptées',
+    'Conditions tarifaires préparées',
   );
+  const issueDiagnosticQuote = async () => action(
+    () => run.mutateAsync({path:`/service-diagnostics/${selected}/diagnostic-quote/issue`}),
+    'Devis de diagnostic émis',
+  );
+  const decideDiagnosticQuote = async (decision:'ACCEPTED'|'REFUSED') => action(
+    () => run.mutateAsync({path:`/service-diagnostics/${selected}/diagnostic-quote/decide`,body:{decision}}),
+    decision==='ACCEPTED'?'Diagnostic autorisé par le client':'Devis de diagnostic refusé',
+  );
+  const showDiagnosticQuote = async (mode:'view'|'download') => action(async () => {
+    const blob=await apiDownload(`/service-diagnostics/${selected}/diagnostic-quote/pdf`),url=URL.createObjectURL(blob);
+    if(mode==='download') { const link=document.createElement('a');link.href=url;link.download=`devis-diagnostic-${detail.data?.diagnosticQuote?.quote_number??selected}.pdf`;link.click(); }
+    else window.open(url,'_blank','noopener');
+    window.setTimeout(()=>URL.revokeObjectURL(url),60000);
+  },mode==='download'?'Téléchargement du devis de diagnostic':'Devis de diagnostic ouvert');
+  const issueDiagnosticReport=async()=>action(
+    ()=>run.mutateAsync({path:`/service-diagnostics/${selected}/report/issue`}),
+    'Rapport de diagnostic émis',
+  );
+  const showDiagnosticReport=async(mode:'view'|'download')=>action(async()=>{
+    const blob=await apiDownload(`/service-diagnostics/${selected}/report/pdf`),url=URL.createObjectURL(blob);
+    if(mode==='download'){const link=document.createElement('a');link.href=url;link.download=`rapport-diagnostic-${detail.data?.diagnostic_number??selected}.pdf`;link.click()}
+    else window.open(url,'_blank','noopener');
+    window.setTimeout(()=>URL.revokeObjectURL(url),60000);
+  },mode==='download'?'Téléchargement du rapport':'Rapport ouvert');
   const closeWithoutRepair = async () => {
     if(!closureReason.trim())return;
     await action(()=>run.mutateAsync({path:`/service-diagnostics/${selected}/close-without-repair`,body:{reason:closureReason}}),'Diagnostic clôturé sans réparation');
@@ -260,29 +287,29 @@ export function DiagnosticsPanel({ mode = 'diagnostics', selectedId }: { mode?: 
     await action(() => run.mutateAsync({ path: `/service-diagnostics/${selected}/items`, body: { itemType: 'labor', ...labor, quantity, unitPrice, discount } }), 'Prestation ajoutée');
   };
   const saveItem = async () => {
-    await action(() => run.mutateAsync({ path: `/service-diagnostics/${selected}/items/${editItem.id}`, method: 'PATCH', body: { quantity: Number(editItem.quantity), unitPrice: Number(editItem.unitPrice), discount: Number(editItem.discount), overrideReason: editItem.overrideReason } }), 'Ligne modifiée');
+    const item=detail.data?.items?.find(candidate=>candidate.id===editItem.id);
+    await action(() => run.mutateAsync({ path: `/service-diagnostics/${selected}/items/${editItem.id}`, method: 'PATCH', body: item?.item_type==='part'?{quantity:Number(editItem.quantity)}:{ quantity: Number(editItem.quantity), unitPrice: Number(editItem.unitPrice), discount: Number(editItem.discount), overrideReason: editItem.overrideReason } }), 'Ligne modifiée');
     setEditItem({ id: '', quantity: '', unitPrice: '', discount: '', overrideReason: '' });
   };
   const addPart = async () => {
     const part = parts.data?.find((candidate) => candidate.id === partId);
     const quantity = Number(partQuantity);
-    const unitPrice = Number(partUnitPrice);
-    const discount = Number(partDiscount);
-    if (!part || !Number.isInteger(quantity) || quantity <= 0 || !Number.isFinite(unitPrice) || unitPrice < 0 || !Number.isFinite(discount) || discount < 0 || discount > (partDiscountMode === 'percent' ? 100 : quantity * unitPrice)) {
-      toast({ type: 'error', title: 'Données de pièce invalides', description: 'Sélectionnez une pièce, une quantité entière positive et des montants valides.' });
+    if (!part || !Number.isInteger(quantity) || quantity <= 0) {
+      toast({ type: 'error', title: 'Données de pièce invalides', description: 'Sélectionnez une pièce et une quantité entière positive.' });
       return;
     }
     await action(
-      () => run.mutateAsync({ path: `/service-diagnostics/${selected}/items`, body: { itemType: 'part', partId: Number(part.id), description: part.name, quantity, unitPrice, ...(partDiscountMode === 'percent' ? { discountPercent: discount } : { discount }) } }),
-      'Pièce ajoutée au chiffrage',
+      () => run.mutateAsync({ path: `/service-diagnostics/${selected}/items`, body: { itemType: 'part', partId: Number(part.id), quantity } }),
+      'Pièce ajoutée au devis brouillon — à chiffrer par le Magasin',
     );
     setPartPickerOpen(false);
     setPartId('');
     setPartQuantity('1');
-    setPartUnitPrice('');
-    setPartDiscount('0');
-    setPartDiscountMode('amount');
   };
+  const sendStorePricing=async()=>action(
+    ()=>run.mutateAsync({path:`/service-diagnostics/${selected}/store-pricing/send`}),
+    'Demande de chiffrage transmise au Magasin',
+  );
   const issue = async (taxMode: 'TAXABLE' | 'TAX_EXEMPT') => {
     const taxJustification =
       taxMode === 'TAX_EXEMPT'
@@ -316,7 +343,21 @@ export function DiagnosticsPanel({ mode = 'diagnostics', selectedId }: { mode?: 
       const orderId=result.repairOrders?.[0]?.id??result.id;
       if (orderId) navigate(`/service/repair-orders/${orderId}`);
     }, 'Acceptation enregistrée et OR créé');
-  const showDocument = async (mode: 'view' | 'download') => action(async () => {
+  const reviseRepairQuote=async()=>{
+    const reason=await promptAction('Motif de révision du devis', {description:'Le devis émis reste archivé. Les nouvelles conditions devront être chiffrées et soumises à une nouvelle décision du client.'});
+    if(!reason?.trim())return;
+    await action(()=>run.mutateAsync({path:detail.data?.reception_group_id?`/service-receptions/${detail.data.reception_group_id}/quote/revise`:`/service-diagnostics/${selected}/quote/revise`,body:{reason:reason.trim()}}),'Révision du devis ouverte');
+  };
+  const showRepairRevision=async(revision:number)=>action(async()=>{
+    const path=detail.data?.reception_group_id?`/service-receptions/${detail.data.reception_group_id}/quote/revisions/${revision}/pdf`:`/service-diagnostics/${selected}/quote/revisions/${revision}/pdf`;
+    const blob=await apiDownload(path),url=URL.createObjectURL(blob);
+    window.open(url,'_blank','noopener');window.setTimeout(()=>URL.revokeObjectURL(url),60000);
+  },`Révision ${revision} ouverte`);
+  const showDocument = async (mode: 'view' | 'download' | 'print') => action(async () => {
+    if(mode==='print'){
+      await printAuthenticatedPdf(`/service-diagnostics/${selected}/document`);
+      return;
+    }
     const blob = await apiDownload(`/service-diagnostics/${selected}/document`);
     const url = URL.createObjectURL(blob);
     if (mode === 'download') {
@@ -327,7 +368,7 @@ export function DiagnosticsPanel({ mode = 'diagnostics', selectedId }: { mode?: 
       window.open(url, '_blank', 'noopener');
       window.setTimeout(() => URL.revokeObjectURL(url), 60000);
     }
-  }, mode === 'download' ? 'Téléchargement du devis' : 'Devis ouvert');
+  }, mode === 'download' ? 'Téléchargement du devis' : mode === 'print' ? 'Impression du devis ouverte' : 'Devis ouvert');
 
   return (
     <div className="space-y-4">
@@ -447,8 +488,8 @@ export function DiagnosticsPanel({ mode = 'diagnostics', selectedId }: { mode?: 
                   {detail.data.items?.map((item) => (
                     <tr key={item.id} className="border-t">
                       <td className="p-2">{item.description}{detail.data?.active_step === 'D04' && can('service.diagnostic.prepare') && <span className="ml-2 inline-flex gap-1"><Button size="xs" variant="outline" onClick={() => setEditItem({ id: item.id, quantity: String(item.quantity), unitPrice: String(item.unit_price), discount: String(item.discount), overrideReason: '' })}>Modifier</Button><Button size="xs" variant="outline" disabled={run.isPending} onClick={() => void action(() => run.mutateAsync({ path: `/service-diagnostics/${selected}/items/${item.id}`, method: 'DELETE' }), 'Ligne supprimée')}>Supprimer</Button></span>}</td><td>{item.quantity}</td>
-                      <td>{formatCurrency(Number(item.unit_price))}</td><td>{item.tax_rate}%</td>
-                      <td>{formatCurrency(Number(item.line_total))}</td>
+                      <td>{item.item_type==='part'&&item.pricing_state!=='PRICED'?'À chiffrer':formatCurrency(Number(item.unit_price))}</td><td>{item.item_type==='part'&&item.pricing_state!=='PRICED'?'—':`${item.tax_rate}%`}</td>
+                      <td>{item.item_type==='part'&&item.pricing_state!=='PRICED'?'À chiffrer':formatCurrency(Number(item.line_total))}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -456,14 +497,22 @@ export function DiagnosticsPanel({ mode = 'diagnostics', selectedId }: { mode?: 
             </Card>}
             {detail.data.active_step === 'D04' && editItem.id && <Card>
               <h3 className="font-semibold">Modifier la ligne de chiffrage</h3>
-              <div className="mt-2 grid gap-2 sm:grid-cols-4"><label className="text-xs">Quantité<input type="number" min="0.01" step="0.01" className="w-full rounded border p-2" value={editItem.quantity} onChange={event => setEditItem(current => ({ ...current, quantity: event.target.value }))} /></label><label className="text-xs">Prix unitaire HT<input type="number" min="0" step="0.01" className="w-full rounded border p-2" value={editItem.unitPrice} onChange={event => setEditItem(current => ({ ...current, unitPrice: event.target.value }))} /></label><label className="text-xs">Remise HT<input type="number" min="0" step="0.01" className="w-full rounded border p-2" value={editItem.discount} onChange={event => setEditItem(current => ({ ...current, discount: event.target.value }))} /></label><label className="text-xs">Motif de dérogation tarifaire<input className="w-full rounded border p-2" value={editItem.overrideReason} onChange={event => setEditItem(current => ({ ...current, overrideReason: event.target.value }))} /></label></div>
+              <div className="mt-2 grid gap-2 sm:grid-cols-4"><label className="text-xs">Quantité<input type="number" min="0.01" step="0.01" className="w-full rounded border p-2" value={editItem.quantity} onChange={event => setEditItem(current => ({ ...current, quantity: event.target.value }))} /></label>{detail.data.items?.find(item=>item.id===editItem.id)?.item_type==='labor' && <><label className="text-xs">Prix unitaire HT<input type="number" min="0" step="0.01" className="w-full rounded border p-2" value={editItem.unitPrice} onChange={event => setEditItem(current => ({ ...current, unitPrice: event.target.value }))} /></label><label className="text-xs">Remise HT<input type="number" min="0" step="0.01" className="w-full rounded border p-2" value={editItem.discount} onChange={event => setEditItem(current => ({ ...current, discount: event.target.value }))} /></label><label className="text-xs">Motif de dérogation tarifaire<input className="w-full rounded border p-2" value={editItem.overrideReason} onChange={event => setEditItem(current => ({ ...current, overrideReason: event.target.value }))} /></label></>}</div>
               <div className="mt-3 flex gap-2"><Button disabled={run.isPending} onClick={() => void saveItem()}>Enregistrer la ligne</Button><Button variant="outline" onClick={() => setEditItem({ id: '', quantity: '', unitPrice: '', discount: '', overrideReason: '' })}>Annuler</Button></div>
             </Card>}
             {['D04', 'D05', 'CLOSED'].includes(detail.data.active_step ?? '') && <div className="grid grid-cols-3 gap-2 text-sm">
-              <span>Sous-total : <b>{formatCurrency(Number(detail.data.subtotal))}</b></span>
+              <span>{detail.data.items?.some(item=>item.item_type==='part'&&item.pricing_state!=='PRICED')?'Sous-total connu':'Sous-total'} : <b>{formatCurrency(Number(detail.data.subtotal))}</b></span>
               <span>TVA : <b>{formatCurrency(Number(detail.data.tax_total))}</b></span>
-              <span>Total : <b>{formatCurrency(Number(detail.data.total))}</b></span>
+              <span>{detail.data.items?.some(item=>item.item_type==='part'&&item.pricing_state!=='PRICED')?'Total partiel, pièces en attente':'Total'} : <b>{formatCurrency(Number(detail.data.total))}</b></span>
             </div>}
+            {detail.data.diagnostic_completed_at && <Card>
+              <h3 className="text-sm font-semibold">Documents officiels SAV</h3>
+              <div className="mt-3 space-y-3">
+                <div><p className="text-xs font-semibold text-slate-600">Rapport de diagnostic</p><div className="mt-1 flex flex-wrap gap-2">{!detail.data.reportIssued && can('service.diagnostic.prepare') && <Button size="sm" disabled={run.isPending} onClick={()=>void issueDiagnosticReport()}>Émettre le rapport</Button>}{detail.data.reportIssued && <><Button size="sm" variant="outline" onClick={()=>void showDiagnosticReport('view')}>Consulter</Button><Button size="sm" variant="outline" onClick={()=>void showDiagnosticReport('download')}>Télécharger</Button></>}</div></div>
+                {(detail.data.quotation_number || Number(detail.data.reception_group_id?group.data?.quotation_revision:detail.data.quotation_revision??1)>1) && <div className="border-t pt-3"><p className="text-xs font-semibold text-slate-600">Devis de réparation</p><div className="mt-1 flex flex-wrap gap-2">{detail.data.quotation_number && <><Button size="sm" variant="outline" onClick={()=>void showDocument('view')}>Consulter</Button><Button size="sm" variant="outline" onClick={()=>void showDocument('download')}>Télécharger</Button><Button size="sm" variant="outline" onClick={()=>void showDocument('print')}>Imprimer</Button></>}{Number(detail.data.reception_group_id?group.data?.quotation_revision:detail.data.quotation_revision??1)>1&&Array.from({length:Number(detail.data.reception_group_id?group.data?.quotation_revision:detail.data.quotation_revision)-1},(_,index)=>index+1).map(revision=><Button key={revision} size="sm" variant="outline" onClick={()=>void showRepairRevision(revision)}>Archive · révision {revision}</Button>)}</div></div>}
+              </div>
+            </Card>}
+            {detail.data.active_step === 'D02' && detail.data.diagnosticQuote?.status==='REFUSED' && can('service.diagnostic.prepare') && <Card><h3 className="font-semibold">Clôture après refus du diagnostic</h3><label className="mt-2 block text-xs">Motif de clôture<textarea className="mt-1 w-full rounded border p-2" value={closureReason} onChange={event=>setClosureReason(event.target.value)}/></label><Button variant="outline" disabled={run.isPending||!closureReason.trim()} onClick={()=>void closeWithoutRepair()}>Clôturer sans intervention</Button></Card>}
             {detail.data.active_step === 'D04' && can('service.diagnostic.prepare') && <Card>
               <h2 className="font-semibold">D04 — Préparer le chiffrage de réparation</h2>
               <p className="text-xs text-slate-600">Préconisations du diagnostic : {detail.data.recommendations || (detail.data.structuredRecommendations?.length ? `${detail.data.structuredRecommendations.length} préconisation(s) structurée(s)` : 'Aucune préconisation saisie')}</p>
@@ -477,11 +526,12 @@ export function DiagnosticsPanel({ mode = 'diagnostics', selectedId }: { mode?: 
                 <label className="text-xs">Remise HT<input type="number" min="0" step="0.01" className="w-full rounded border p-2" value={labor.discount} onChange={event => setLabor(current => ({ ...current, discount: event.target.value }))} /></label>
                 {laborRates.data?.rates.find(rate => rate.id === labor.laborRateId)?.hourlyRate !== Number(labor.unitPrice) && <label className="text-xs sm:col-span-3">Motif de dérogation tarifaire<input className="w-full rounded border p-2" value={labor.overrideReason} onChange={event => setLabor(current => ({ ...current, overrideReason: event.target.value }))} /></label>}
               </div>
-              <div className="mt-3 flex gap-2"><Button disabled={run.isPending} onClick={() => void addLabor()}>Ajouter la prestation</Button><Button variant="outline" disabled={run.isPending} onClick={() => setPartPickerOpen(true)}>Ajouter une pièce</Button></div>
+              <div className="mt-3 flex gap-2"><Button disabled={run.isPending} onClick={() => void addLabor()}>Ajouter la prestation</Button><Button variant="outline" disabled={run.isPending} onClick={() => setPartPickerOpen(true)}>Ajouter une pièce</Button></div>{detail.data.items?.some(item=>item.item_type==='part'&&['PENDING','STALE'].includes(item.pricing_state??'')) && <div className="mt-3"><Button disabled={run.isPending} onClick={()=>void sendStorePricing()}>Transmettre au Magasin pour chiffrage</Button></div>}
+              {detail.data.pricingRequest && <p className="mt-2 text-xs">Demande {detail.data.pricingRequest.request_number} — {detail.data.pricingRequest.status==='PENDING'?'En attente de chiffrage':detail.data.pricingRequest.status==='IN_PROGRESS'?'Chiffrage en cours':detail.data.pricingRequest.status==='RETURNED'?'Chiffrage reçu':'À rechiffrer'}</p>}
               {!detail.data.items?.length && <p className="mt-2 text-xs text-amber-700">Ajoutez au moins une ligne avant de valider le chiffrage.</p>}
             </Card>}
             {detail.data.active_step === 'D04' && can('service.diagnostic.prepare') && <Card><h3 className="font-semibold">Clôture sans réparation</h3><p className="text-xs">Le diagnostic payant reste facturable selon les conditions acceptées.</p><label className="mt-2 block text-xs">Motif de clôture<textarea className="mt-1 w-full rounded border p-2" value={closureReason} onChange={event => setClosureReason(event.target.value)} /></label><Button variant="outline" disabled={run.isPending || !closureReason.trim()} onClick={() => void closeWithoutRepair()}>Clôturer sans réparation</Button></Card>}
-            {(detail.data.active_step === 'D05' || detail.data.quotation_number) && <Card><h2 className="font-semibold">D05 — Devis et décision du client</h2><p className="text-sm">{detail.data.quotation_number ? `Devis ${detail.data.quotation_number} · ${diagnosticStatusLabel(detail.data.status)}` : 'Chiffrage validé, prêt pour émission du devis.'}</p>{group.data&&<div className="mt-3 space-y-1 text-xs"><b>Réception groupée · {group.data.diagnostics.length} véhicules</b>{group.data.diagnostics.map(d=><p key={d.id}><button className="text-blue-700 hover:underline" onClick={()=>setSelected(d.id)}>{d.diagnostic_number} · {d.registration_number} · VIN {d.vin}</button> — {diagnosticStatusLabel(d.status)} · {d.active_step} · {formatCurrency(Number(d.subtotal??0))} HT</p>)}{group.data.quotation_number&&<p className="font-semibold">Total global : {formatCurrency(Number(group.data.total??0))} TTC</p>}</div>}</Card>}
+            {(detail.data.active_step === 'D05' || detail.data.quotation_number) && <Card><h2 className="font-semibold">D05 — Devis et décision du client</h2><p className="text-sm">{detail.data.quotation_number ? `Devis ${detail.data.quotation_number} · ${diagnosticStatusLabel(detail.data.status)}` : 'Chiffrage validé, prêt pour émission du devis.'}</p>{group.data&&<div className="mt-3 space-y-1 text-xs"><b>Réception groupée · {group.data.diagnostics.length} véhicules</b>{group.data.diagnostics.map(d=><p key={d.id}><button className="text-blue-700 hover:underline" onClick={()=>setSelected(d.id)}>{d.diagnostic_number} · {d.registration_number} · VIN {d.vin || 'Non renseigné'}</button> — {diagnosticStatusLabel(d.status)} · {d.active_step} · {formatCurrency(Number(d.subtotal??0))} HT</p>)}{group.data.quotation_number&&<p className="font-semibold">Total global : {formatCurrency(Number(group.data.total??0))} TTC</p>}</div>}</Card>}
             {mode === 'diagnostics' && detail.data.active_step === 'D02' && (
               <Card>
                 <b className="text-sm">D02 — Ouverture du diagnostic</b>
@@ -503,7 +553,13 @@ export function DiagnosticsPanel({ mode = 'diagnostics', selectedId }: { mode?: 
                 <div className="mt-3"><Button variant="outline" disabled={run.isPending} onClick={() => void saveTechnicians()}>Enregistrer l’équipe</Button></div>
                 <fieldset className="mt-4 rounded border p-3">
                   <legend className="px-1 text-xs font-semibold">Conditions tarifaires du diagnostic</legend>
-                  {detail.data.pricing_accepted_at ? <div className="text-xs"><b>{detail.data.pricing_mode==='FREE'?'Diagnostic gratuit':'Diagnostic payant'}</b>{detail.data.pricing_mode==='PAID'&&<p>{formatCurrency(Number(detail.data.diagnostic_fee_ht))} HT · {formatCurrency(Number(detail.data.diagnostic_fee_total))} TTC · {detail.data.tax_mode==='TAX_EXEMPT'?'sans TVA':'avec TVA'} · {detail.data.diagnostic_fee_deductible?'déductible si réparation acceptée':'indépendant de la réparation'}</p>}</div> : <div className="space-y-3"><div className="flex gap-5 text-xs"><label><input type="radio" checked={pricingMode==='FREE'} onChange={()=>setPricingMode('FREE')}/> Gratuit</label><label><input type="radio" checked={pricingMode==='PAID'} onChange={()=>setPricingMode('PAID')}/> Payant</label></div>{pricingMode==='PAID'&&<><label className="block text-xs font-semibold">Tarif HT<input aria-label="Tarif diagnostic HT" type="number" min="0.01" step="0.01" className="mt-1 w-full rounded border p-2" value={diagnosticFee} onChange={event=>setDiagnosticFee(event.target.value)}/></label><label className="block text-xs font-semibold">Fiscalité<select className="mt-1 w-full rounded border p-2" value={diagnosticTaxMode} onChange={event=>setDiagnosticTaxMode(event.target.value as 'TAXABLE'|'TAX_EXEMPT')}><option value="TAXABLE">Avec TVA</option>{can('service.tax.override')&&<option value="TAX_EXEMPT">Sans TVA — dérogation</option>}</select></label>{diagnosticTaxMode==='TAX_EXEMPT'&&<label className="block text-xs font-semibold">Justification fiscale<textarea required className="mt-1 w-full rounded border p-2" value={diagnosticTaxJustification} onChange={event=>setDiagnosticTaxJustification(event.target.value)}/></label>}<label className="flex items-center gap-2 text-xs"><input type="checkbox" checked={deductible} onChange={event=>setDeductible(event.target.checked)}/> Déduire les frais du montant de la réparation acceptée</label></>}<Button variant="outline" disabled={run.isPending || pricingMode==='PAID' && (!Number(diagnosticFee) || diagnosticTaxMode==='TAX_EXEMPT' && !diagnosticTaxJustification.trim())} onClick={()=>void savePricing()}>Enregistrer l’acceptation tarifaire</Button></div>}
+                  {detail.data.pricing_accepted_at ? <div className="text-xs"><b>{detail.data.pricing_mode==='FREE'?'Diagnostic gratuit':'Diagnostic payant'}</b>{detail.data.pricing_mode==='PAID'&&<p>{formatCurrency(Number(detail.data.diagnostic_fee_ht))} HT · {formatCurrency(Number(detail.data.diagnostic_fee_total))} TTC · {detail.data.tax_mode==='TAX_EXEMPT'?'sans TVA':'avec TVA'} · {detail.data.diagnostic_fee_deductible?'déductible si réparation acceptée':'indépendant de la réparation'}</p>}</div> : detail.data.diagnosticQuote?.status==='ISSUED' ? <p className="text-xs">Les conditions sont figées jusqu’à la décision du client.</p> : <div className="space-y-3"><div className="flex gap-5 text-xs"><label><input type="radio" checked={pricingMode==='FREE'} onChange={()=>setPricingMode('FREE')}/> Gratuit</label><label><input type="radio" checked={pricingMode==='PAID'} onChange={()=>setPricingMode('PAID')}/> Payant</label></div>{pricingMode==='PAID'&&<><label className="block text-xs font-semibold">Tarif HT<input aria-label="Tarif diagnostic HT" type="number" min="0.01" step="0.01" className="mt-1 w-full rounded border p-2" value={diagnosticFee} onChange={event=>setDiagnosticFee(event.target.value)}/></label><label className="block text-xs font-semibold">Fiscalité<select className="mt-1 w-full rounded border p-2" value={diagnosticTaxMode} onChange={event=>setDiagnosticTaxMode(event.target.value as 'TAXABLE'|'TAX_EXEMPT')}><option value="TAXABLE">Avec TVA</option>{can('service.tax.override')&&<option value="TAX_EXEMPT">Sans TVA — dérogation</option>}</select></label>{diagnosticTaxMode==='TAX_EXEMPT'&&<label className="block text-xs font-semibold">Justification fiscale<textarea required className="mt-1 w-full rounded border p-2" value={diagnosticTaxJustification} onChange={event=>setDiagnosticTaxJustification(event.target.value)}/></label>}<label className="flex items-center gap-2 text-xs"><input type="checkbox" checked={deductible} onChange={event=>setDeductible(event.target.checked)}/> Déduire les frais du montant de la réparation acceptée</label></>}<Button variant="outline" disabled={run.isPending || pricingMode==='PAID' && (!Number(diagnosticFee) || diagnosticTaxMode==='TAX_EXEMPT' && !diagnosticTaxJustification.trim())} onClick={()=>void savePricing()}>Enregistrer les conditions</Button></div>}
+                  {detail.data.pricing_mode !== 'UNKNOWN' && <div className="mt-3 space-y-2 text-xs">
+                    {detail.data.diagnosticQuote && <p>Devis {detail.data.diagnosticQuote.quote_number} — {detail.data.diagnosticQuote.status==='ISSUED'?'En attente de décision':detail.data.diagnosticQuote.status==='ACCEPTED'?'Accepté':detail.data.diagnosticQuote.status==='REFUSED'?'Refusé':'Remplacé'}</p>}
+                    {detail.data.diagnosticQuote && <div className="flex gap-2"><Button variant="outline" onClick={()=>void showDiagnosticQuote('view')}>Consulter le devis</Button><Button variant="outline" onClick={()=>void showDiagnosticQuote('download')}>Télécharger le devis</Button></div>}
+                    {can('service.diagnostic.prepare') && !detail.data.pricing_accepted_at && (!detail.data.diagnosticQuote || detail.data.diagnosticQuote.status==='REFUSED') && <Button disabled={run.isPending} onClick={()=>void issueDiagnosticQuote()}>Émettre le devis de diagnostic</Button>}
+                    {can('service.diagnostic.prepare') && detail.data.diagnosticQuote?.status==='ISSUED' && <div className="flex gap-2"><Button disabled={run.isPending} onClick={()=>void decideDiagnosticQuote('ACCEPTED')}>Enregistrer l’acceptation du client</Button><Button variant="outline" disabled={run.isPending} onClick={()=>void decideDiagnosticQuote('REFUSED')}>Enregistrer le refus</Button></div>}
+                  </div>}
                 </fieldset>
               </Card>
             )}
@@ -527,7 +583,7 @@ export function DiagnosticsPanel({ mode = 'diagnostics', selectedId }: { mode?: 
                   {can('service.tax.override') && <><label className="block w-full text-xs">Justification de l’exonération<textarea className="mt-1 w-full rounded border p-2" value={quoteTaxJustification} onChange={event => setQuoteTaxJustification(event.target.value)} /></label><Button disabled={run.isPending || !quoteTaxJustification.trim()||Boolean(detail.data.reception_group_id&&group.data?.diagnostics.some(d=>d.active_step!=='D05'))} onClick={() => void issue('TAX_EXEMPT')}>Émettre sans TVA</Button></>}
                 </>
               )}
-              {detail.data.quotation_number && <><Button variant="outline" onClick={() => void showDocument('view')}>Voir le PDF</Button><Button variant="outline" onClick={() => void showDocument('download')}>Télécharger le PDF</Button></>}
+              {['QUOTED','REFUSED'].includes(detail.data.reception_group_id?group.data?.quotation_status??'':detail.data.status)&&!detail.data.repair_order_id&&can('service.diagnostic.prepare')&&<Button variant="outline" disabled={run.isPending} onClick={()=>void reviseRepairQuote()}>Réviser le devis</Button>}
               {detail.data.status === 'QUOTED' && can('service.diagnostic.decide') && (
                 <>
                   <Button variant="success" disabled={run.isPending} onClick={() => void accept()}>Enregistrer l’acceptation du devis</Button>
@@ -546,25 +602,15 @@ export function DiagnosticsPanel({ mode = 'diagnostics', selectedId }: { mode?: 
             <input className="mt-1 w-full rounded border p-2" value={partSearch} onChange={(event) => setPartSearch(event.target.value)} placeholder="Filtrer le catalogue" />
           </label>
           <label className="block text-xs font-semibold">Pièce
-            <select className="mt-1 w-full rounded border p-2" value={partId} onChange={(event) => { const value = event.target.value; setPartId(value); const part = parts.data?.find((candidate) => candidate.id === value); if (part) setPartUnitPrice(String(part.sellingPriceHT)); }}>
+            <select className="mt-1 w-full rounded border p-2" value={partId} onChange={(event) => setPartId(event.target.value)}>
               <option value="">{parts.isPending ? 'Recherche en cours…' : 'Sélectionner une pièce'}</option>
               {parts.data?.map((part) => <option key={part.id} value={part.id}>{part.reference} — {part.name} — disponible : {part.availableStock}</option>)}
             </select>
           </label>
           {parts.isError && <p role="alert" className="text-xs text-red-700">Impossible de consulter le catalogue des pièces.</p>}
-          <div className="grid grid-cols-3 gap-2">
-            <label className="text-xs font-semibold">Quantité<input className="mt-1 w-full rounded border p-2" type="number" min="1" step="1" value={partQuantity} onChange={(event) => setPartQuantity(event.target.value)} /></label>
-            <label className="text-xs font-semibold">Prix unitaire HT<input className="mt-1 w-full rounded border p-2" type="number" min="0" step="0.01" value={partUnitPrice} onChange={(event) => setPartUnitPrice(event.target.value)} /></label>
-            <label className="text-xs font-semibold">Mode de remise
-              <select className="mt-1 w-full rounded border p-2" value={partDiscountMode} onChange={(event) => { setPartDiscountMode(event.target.value === 'percent' ? 'percent' : 'amount'); setPartDiscount('0'); }}>
-                <option value="amount">Montant (FCFA)</option><option value="percent">Pourcentage (%)</option>
-              </select>
-            </label>
-            <label className="text-xs font-semibold">{partDiscountMode === 'percent' ? 'Remise (%)' : 'Remise HT (FCFA)'}
-              <input className="mt-1 w-full rounded border p-2" type="number" min="0" max={partDiscountMode === 'percent' ? 100 : undefined} step="0.01" value={partDiscount} onChange={(event) => setPartDiscount(event.target.value)} />
-            </label>
-          </div>
-          <p className="text-xs text-slate-600">La disponibilité est informative : la pièce peut être chiffrée même si le stock est nul. Aucune réservation n’est créée à cette étape.</p>
+          <label className="block text-xs font-semibold">Quantité demandée<input className="mt-1 w-full rounded border p-2" type="number" min="1" step="1" value={partQuantity} onChange={(event)=>setPartQuantity(event.target.value)}/></label>
+          <p className="text-xs font-semibold text-amber-700">À chiffrer par le Magasin après transmission de la demande.</p>
+          <p className="text-xs text-slate-600">La disponibilité est informative. Aucune réservation de stock n’est créée à cette étape.</p>
           <div className="flex justify-end"><Button disabled={run.isPending} onClick={() => void addPart()}>Ajouter au chiffrage</Button></div>
         </div>
       </Modal>

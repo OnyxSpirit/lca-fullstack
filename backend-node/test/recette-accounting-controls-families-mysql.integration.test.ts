@@ -27,10 +27,11 @@ test('contrôles comptables : six familles d’anomalies et report préparatoire
   const run=await runControls(r),detail=await controlDetail(r,run.id),codes=new Set(detail.anomalies.map((item:any)=>item.control_code));
   for(const code of ['UNBALANCED','UNINTEGRATED_EVENT','MISSING_NUMBER','MISSING_THIRD_PARTY','CLOSED_DATE_MISMATCH','REVERSAL_MISMATCH'])assert.equal(codes.has(code),true,`Contrôle manquant : ${code}`);
   assert.equal(run.status,'FAIL');
-  await assert.rejects(()=>prepareCarryforward(r,secondYear,firstYear),/destination doit commencer après/);
-  const prepared=await prepareCarryforward(r,firstYear,secondYear);assert.equal(prepared.status,'BLOCKED');assert.match(prepared.blockingReason,/Journal et comptes de contrepartie/);
+  const central={...r,agencyRbac:{...r.agencyRbac!,isSuperAdmin:true}} as Request;
+  await assert.rejects(()=>prepareCarryforward(central,secondYear,firstYear),/exercices doivent être consécutifs/);
+  const prepared=await prepareCarryforward(central,firstYear,secondYear);assert.equal(prepared.status,'BLOCKED');assert.match(prepared.blockingReason,/source non clôturé/);
   const[records]:any=await pool.execute('SELECT COUNT(*) total,MAX(status) status FROM accounting_carryforward_runs WHERE source_fiscal_year_id=? AND destination_fiscal_year_id=?',[firstYear,secondYear]);assert.equal(Number(records[0].total),1);assert.equal(records[0].status,'BLOCKED');
-  assert.equal((await prepareCarryforward(r,firstYear,secondYear)).status,'BLOCKED');
+  assert.equal((await prepareCarryforward(central,firstYear,secondYear)).status,'BLOCKED');
   const[again]:any=await pool.execute('SELECT COUNT(*) total FROM accounting_carryforward_runs WHERE source_fiscal_year_id=? AND destination_fiscal_year_id=?',[firstYear,secondYear]);assert.equal(Number(again[0].total),1);
  }finally{await pool.end()}
 });

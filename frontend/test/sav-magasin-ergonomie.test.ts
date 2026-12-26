@@ -27,7 +27,7 @@ test('les caisses sont en tableau paginé et les panneaux conservent leurs formu
   assert.match(boxes,/useState\(10\)/);
   assert.match(boxes,/ordered\.slice\(/);
   assert.match(boxes,/<ServerPagination/);
-  for(const title of ['Créer une caisse','Transférer des fonds vers la comptabilité','Affectation des encaissements','Nouvelle dépense','Factures internes SAV–Magasin','Historique des transferts','Historique des opérations'])assert.ok(boxes.includes(title)||transit.includes(title));
+  for(const title of ['Créer une caisse','Transfert de fonds vers la comptabilité','Affectation des encaissements','Nouvelle dépense','Factures internes SAV–Magasin','Historique des transferts','Historique des opérations'])assert.ok(boxes.includes(title)||transit.includes(title));
   assert.match(panel,/<details ref=\{details\}/);
   assert.doesNotMatch(panel,/\bopen=\{/);
 });

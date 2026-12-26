@@ -21,7 +21,7 @@ const cases=[
 ] as const;
 
 for(const scenario of cases)test(`SAV de la réception à la restitution — ${scenario.title}`,{skip:!enabled},async()=>{
-  assert.match(process.env.DB_NAME??'',/^(?:lca_int_sm_|lca_finres_integrations_test$|lca_finres_fresh_20261209$|lca_doc_signatures_20261211$)/);
+  assert.match(process.env.DB_NAME??'',/^(?:lca_int_sm_|lca_finres_integrations_test$|lca_finres_fresh_20261209$|lca_doc_signatures_20261211$|lca_fin01_test$|lca_lab_integrations$)/);
   const suffix=randomUUID().slice(0,8);
   const insert=async(sql:string,params:unknown[])=>String((await execute(sql,params)).insertId);
   const concession=await insert('INSERT INTO concessions(code,name) VALUES(?,?)',[`RS${suffix}`,'Concession fictive']);
@@ -35,13 +35,18 @@ for(const scenario of cases)test(`SAV de la réception à la restitution — ${s
   await execute('INSERT INTO service_stamp_agencies(stamp_id,agency_id,created_by) VALUES(?,?,?)',[initialStamp,agency,actor.userId]);
   await execute('INSERT INTO service_stamp_role_authorizations(stamp_id,role_id,created_by) VALUES(?,?,?)',[initialStamp,actor.roleId,actor.userId]);
   await execute("INSERT INTO service_stamp_document_types(stamp_id,document_type,created_by) VALUES(?,'WORKSHOP_ESTIMATE',?)",[initialStamp,actor.userId]);
+  await execute("INSERT INTO service_stamp_document_types(stamp_id,document_type,created_by) VALUES(?,'WORKSHOP_DIAGNOSTIC_QUOTE',?),(?,'WORKSHOP_DIAGNOSTIC_REPORT',?),(?,'WORKSHOP_DIAGNOSTIC_RECORD',?)",[initialStamp,actor.userId,initialStamp,actor.userId,initialStamp,actor.userId]);
+  await execute("INSERT INTO service_stamp_document_types(stamp_id,document_type,created_by) VALUES(?,'WORKSHOP_QUALITY_CONTROL',?),(?,'INVOICE',?),(?,'WORKSHOP_HANDOVER',?)",[initialStamp,actor.userId,initialStamp,actor.userId,initialStamp,actor.userId]);
   await execute("INSERT INTO document_mark_policies(concession_id,agency_id,document_type,trigger_status,signature_required,stamp_required,default_stamp_id,created_by) VALUES(?,?,'WORKSHOP_ESTIMATE','issued',TRUE,TRUE,?,?)",[concession,agency,initialStamp,actor.userId]);
+  await execute("INSERT INTO document_mark_policies(concession_id,agency_id,document_type,trigger_status,signature_required,stamp_required,default_stamp_id,created_by) VALUES(?,?,'WORKSHOP_DIAGNOSTIC_QUOTE','issued',TRUE,TRUE,?,?),(?,?,'WORKSHOP_DIAGNOSTIC_REPORT','issued',TRUE,TRUE,?,?),(?,?,'WORKSHOP_DIAGNOSTIC_RECORD','generated',TRUE,TRUE,?,?)",[concession,agency,initialStamp,actor.userId,concession,agency,initialStamp,actor.userId,concession,agency,initialStamp,actor.userId]);
+  await execute("INSERT INTO document_mark_policies(concession_id,agency_id,document_type,trigger_status,signature_required,stamp_required,default_stamp_id,created_by) VALUES(?,?,'WORKSHOP_QUALITY_CONTROL','passed',TRUE,TRUE,?,?),(?,?,'INVOICE','issued',TRUE,TRUE,?,?)",[concession,agency,initialStamp,actor.userId,concession,agency,initialStamp,actor.userId]);
+  await execute("INSERT INTO document_mark_policies(concession_id,agency_id,document_type,trigger_status,signature_required,stamp_required,default_stamp_id,created_by) VALUES(?,?,'WORKSHOP_HANDOVER','closed',TRUE,TRUE,?,?)",[concession,agency,initialStamp,actor.userId]);
   const image=async(name:string,channel:number)=>{const png=new PNG({width:96,height:48});for(let y=10;y<38;y++)for(let x=12;x<84;x++){const offset=(y*png.width+x)*4;png.data[offset+channel]=175;png.data[offset+3]=255;}const buffer=PNG.sync.write(png),stored=await storeDocument({originalName:name,mimeType:'image/png',buffer},agency);return [`ged:${stored.storageKey}`,buffer.length,documentHash(buffer)] as const};
   const initialSignature=await image('signature-initiale-sav-fictive.png',2),initialStampImage=await image('cachet-initial-sav-fictif.png',0);
   await execute("INSERT INTO user_signature_versions(user_id,version,file_url,mime_type,file_size,file_hash,created_by) VALUES(?,1,?,'image/png',?,?,?)",[actor.userId,...initialSignature,actor.userId]);
   await execute("INSERT INTO service_stamp_versions(stamp_id,version,file_url,mime_type,file_size,file_hash,created_by) VALUES(?,1,?,'image/png',?,?,?)",[initialStamp,...initialStampImage,actor.userId]);
   const warehouseActor=await createMysqlActor({label:'Magasin fictif',agencyId:agency,permissions:[
-    'parts.reservation.view','parts.reservation.create','parts.internal_request.view','parts.internal_delivery.dispatch','parts.return.receive','document.signature.apply','stamp.use',
+    'parts.reservation.view','parts.reservation.create','parts.internal_request.view','parts.internal_delivery.dispatch','parts.return.receive','parts.sav_pricing.view','parts.sav_pricing.price','document.signature.apply','stamp.use',
   ].map(code=>({code,scope:'AGENCY' as const}))});
   const accountingActor=await createMysqlActor({label:'Comptabilité fictive',agencyId:agency,permissions:[
     'service.transit.view','service.transit.confirm','service.transit.resolve',
@@ -79,15 +84,25 @@ for(const scenario of cases)test(`SAV de la réception à la restitution — ${s
   const diagnosticId=String(reception.id),diagnosticPath=`/api/service-diagnostics/${diagnosticId}`;
   const catalogue=await auth(api.get(`${diagnosticPath}/quotation-parts`)).query({search:`RSP${suffix}`});
   assert.equal(catalogue.status,200,catalogue.text);
-  assert.deepEqual(catalogue.body,[{id:part,reference:`RSP${suffix}`,name:'Pièce atelier fictive',sellingPriceHT:100,availableStock:10}]);
+  assert.deepEqual(catalogue.body,[{id:part,reference:`RSP${suffix}`,name:'Pièce atelier fictive',availableStock:10}]);
   const catalogueDenied=await auth(api.get(`${diagnosticPath}/quotation-parts`),accountingActor);
   assert.equal(catalogueDenied.status,403,catalogueDenied.text);
   await put(`${diagnosticPath}/technicians`,{employeeIds:[technician]});
   await put(`${diagnosticPath}/pricing`,{mode:'FREE'});
+  await post(`${diagnosticPath}/diagnostic-quote/issue`,{},201);
+  await post(`${diagnosticPath}/diagnostic-quote/decide`,{decision:'ACCEPTED'},200);
   await post(`${diagnosticPath}/open`,{},200);
   await post(`${diagnosticPath}/complete`,{diagnosisSummary:'Contrôle fictif du filtre atelier',controlsPerformed:'Contrôle du filtre',diagnosticResults:'Filtre à remplacer',causeStatus:'UNDETERMINED',recommendations:'Remplacer le filtre'},200);
-  await post(`${diagnosticPath}/items`,{itemType:'part',partId:part,description:'Pièce atelier fictive',quantity:4,unitPrice:100},201);
+  await post(`${diagnosticPath}/items`,{itemType:'part',partId:part,description:'Pièce atelier fictive',quantity:4},201);
   await post(`${diagnosticPath}/items`,{itemType:'labor',laborRateId:laborRate,description:scenario.taxable?'Remplacement de la courroie':'Remplacement du filtre',quantity:2,unitPrice:100},201);
+  const pricingRequest=await post(`${diagnosticPath}/store-pricing/send`,{},201);
+  const pricedRequest=await auth(api.get(`/api/sav-pricing-requests/${pricingRequest.id}`),warehouseActor);
+  assert.equal(pricedRequest.status,200,pricedRequest.text);
+  const pricingItemId=String(pricedRequest.body.items[0].id);
+  const pricedItem=await auth(api.patch(`/api/sav-pricing-requests/${pricingRequest.id}/items/${pricingItemId}`),warehouseActor).send({unitPriceHT:100,taxRate:18});
+  assert.equal(pricedItem.status,200,pricedItem.text);
+  const returnedPricing=await auth(api.post(`/api/sav-pricing-requests/${pricingRequest.id}/return`),warehouseActor).send({});
+  assert.equal(returnedPricing.status,200,returnedPricing.text);
   await post(`${diagnosticPath}/pricing/validate`,{},200);
   const estimateIssued=await post(`${diagnosticPath}/issue`,scenario.taxable?{taxMode:'TAXABLE'}:{taxMode:'TAX_EXEMPT',taxJustification:'Exonération fictive de recette'},200);
   const accepted=await post(`${diagnosticPath}/accept`,{},201);
@@ -224,9 +239,9 @@ for(const scenario of cases)test(`SAV de la réception à la restitution — ${s
       if(process.env.MAG_COR_PROOF_DIR)await writeFile(join(process.env.MAG_COR_PROOF_DIR,doc.file),marked.body);
     }
     const diagnosticContext='WORKSHOP_DIAGNOSTIC_RECORD';
-    await execute('INSERT INTO service_stamp_document_types(stamp_id,document_type,created_by) VALUES(?,?,?)',[stamp,diagnosticContext,actor.userId]);
+    await execute('INSERT IGNORE INTO service_stamp_document_types(stamp_id,document_type,created_by) VALUES(?,?,?)',[stamp,diagnosticContext,actor.userId]);
     await execute(`INSERT INTO document_mark_policies(concession_id,agency_id,document_type,trigger_status,signature_required,stamp_required,default_stamp_id,created_by)
-      VALUES(?,?,?,'generated',TRUE,TRUE,?,?)`,[concession,agency,diagnosticContext,stamp,actor.userId]);
+      VALUES(?,?,?,'generated',TRUE,TRUE,?,?) ON DUPLICATE KEY UPDATE default_stamp_id=VALUES(default_stamp_id),is_active=TRUE`,[concession,agency,diagnosticContext,stamp,actor.userId]);
     const diagnosticUrl=`/api/repair-orders/${order}/diagnostic-pdf`;
     await execute('UPDATE service_stamps SET is_active=FALSE WHERE id=?',[stamp]);
     assert.equal((await auth(api.get(diagnosticUrl))).status,409);
@@ -305,9 +320,9 @@ for(const scenario of cases)test(`SAV de la réception à la restitution — ${s
   });
   if(process.env.GED_STORAGE_DIR){
     const [stamp]=await query<RowDataPacket[]>('SELECT id FROM service_stamps WHERE agency_id=?',[agency]);
-    await execute("INSERT INTO service_stamp_document_types(stamp_id,document_type,created_by) VALUES(?,'WORKSHOP_QUALITY_CONTROL',?)",[stamp.id,actor.userId]);
+    await execute("INSERT IGNORE INTO service_stamp_document_types(stamp_id,document_type,created_by) VALUES(?,'WORKSHOP_QUALITY_CONTROL',?)",[stamp.id,actor.userId]);
     await execute(`INSERT INTO document_mark_policies(concession_id,agency_id,document_type,trigger_status,signature_required,stamp_required,default_stamp_id,created_by)
-      VALUES(?,?,'WORKSHOP_QUALITY_CONTROL','confirmed',TRUE,TRUE,?,?)`,[concession,agency,stamp.id,actor.userId]);
+      VALUES(?,?,'WORKSHOP_QUALITY_CONTROL','confirmed',TRUE,TRUE,?,?) ON DUPLICATE KEY UPDATE default_stamp_id=VALUES(default_stamp_id),is_active=TRUE`,[concession,agency,stamp.id,actor.userId]);
     await execute('UPDATE service_stamps SET is_active=FALSE WHERE id=?',[stamp.id]);
     assert.equal((await quality()).status,409);
     const [unchanged]=await query<RowDataPacket[]>('SELECT status FROM repair_orders WHERE id=?',[order]);
@@ -316,11 +331,11 @@ for(const scenario of cases)test(`SAV de la réception à la restitution — ${s
   }
   if(process.env.GED_STORAGE_DIR){
     const [stamp]=await query<RowDataPacket[]>('SELECT id FROM service_stamps WHERE agency_id=?',[agency]);
-    for(const [documentType,status] of [['INVOICE','issued'],['PAYMENT_RECEIPT','confirmed']]){
-      await execute('INSERT INTO service_stamp_document_types(stamp_id,document_type,created_by) VALUES(?,?,?)',
+    for(const [documentType,status] of [['PAYMENT_RECEIPT','confirmed']]){
+      await execute('INSERT IGNORE INTO service_stamp_document_types(stamp_id,document_type,created_by) VALUES(?,?,?)',
         [stamp.id,documentType,actor.userId]);
       await execute(`INSERT INTO document_mark_policies(concession_id,agency_id,document_type,trigger_status,
-        signature_required,stamp_required,default_stamp_id,created_by) VALUES(?,?,?,?,TRUE,TRUE,?,?)`,
+        signature_required,stamp_required,default_stamp_id,created_by) VALUES(?,?,?,?,TRUE,TRUE,?,?) ON DUPLICATE KEY UPDATE default_stamp_id=VALUES(default_stamp_id),is_active=TRUE`,
         [concession,agency,documentType,status,stamp.id,actor.userId]);
     }
   }
@@ -414,9 +429,9 @@ for(const scenario of cases)test(`SAV de la réception à la restitution — ${s
   const handover=()=>auth(api.post(`/api/repair-orders/${order}/handover`)).send({customerName:'Client Fictif',mileageOut:1250});
   if(process.env.GED_STORAGE_DIR){
     const [stamp]=await query<RowDataPacket[]>('SELECT id FROM service_stamps WHERE agency_id=?',[agency]);
-    await execute("INSERT INTO service_stamp_document_types(stamp_id,document_type,created_by) VALUES(?,'WORKSHOP_HANDOVER',?)",[stamp.id,actor.userId]);
+    await execute("INSERT IGNORE INTO service_stamp_document_types(stamp_id,document_type,created_by) VALUES(?,'WORKSHOP_HANDOVER',?)",[stamp.id,actor.userId]);
     await execute(`INSERT INTO document_mark_policies(concession_id,agency_id,document_type,trigger_status,signature_required,stamp_required,default_stamp_id,created_by)
-      VALUES(?,?,'WORKSHOP_HANDOVER','closed',TRUE,TRUE,?,?)`,[concession,agency,stamp.id,actor.userId]);
+      VALUES(?,?,'WORKSHOP_HANDOVER','closed',TRUE,TRUE,?,?) ON DUPLICATE KEY UPDATE default_stamp_id=VALUES(default_stamp_id),is_active=TRUE`,[concession,agency,stamp.id,actor.userId]);
     await execute('UPDATE service_stamps SET is_active=FALSE WHERE id=?',[stamp.id]);
     assert.equal((await handover()).status,409);
     const [unclosed]=await query<RowDataPacket[]>('SELECT status FROM repair_orders WHERE id=?',[order]);

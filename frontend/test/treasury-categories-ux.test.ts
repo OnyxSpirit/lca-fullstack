@@ -15,16 +15,17 @@ test('CAT-UX-01 création et modification utilisent des modales intégrées',()=
 });
 
 test('CAT-UX-02 formulaire couvre le contrat et les trois sens',()=>{
- for(const token of['code','name','description','allowedDirection'])assert.ok(page.includes(token),token);
+ for(const token of['name','description','allowedDirection'])assert.ok(page.includes(token),token);
  for(const direction of['IN','OUT','BOTH'])assert.match(page,new RegExp(`<option value="${direction}">`));
- assert.match(page,/maxLength=\{50\}/);
  assert.match(page,/maxLength=\{150\}/);
  assert.match(page,/maxLength=\{1000\}/);
- assert.match(page,/\^\[A-Z0-9\]\[A-Z0-9_-\]\*\$/);
+ assert.match(page,/actions\.createCategory\.mutateAsync\(\{[\s\S]*?name: categoryForm\.name\.trim\(\),[\s\S]*?allowedDirection: categoryForm\.allowedDirection/);
 });
 
 test('CAT-UX-03 modification conserve le code et utilise PATCH',()=>{
- assert.match(page,/disabled=\{categoryModal\?\.mode==='edit'\}/);
+ assert.match(page,/actions\.updateCategory\.mutateAsync\(\{[\s\S]*?id: categoryModal\.category\.id,[\s\S]*?name: categoryForm\.name\.trim\(\)/);
+ const updateHook=hooks.slice(hooks.indexOf('updateCategory: useMutation'),hooks.indexOf('categoryStatus: useMutation'));
+ assert.doesNotMatch(updateHook,/code:\s*string/);
  assert.match(hooks,/updateCategory:useMutation/);
  assert.match(hooks,/`\/treasury\/categories\/\$\{id\}`/);
  assert.match(hooks,/method:'PATCH'/);

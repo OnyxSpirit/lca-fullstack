@@ -370,17 +370,10 @@ export async function fiscalYearStatus(
       old = rows[0];
     if (!old) throw new HttpError(404, "Exercice comptable introuvable");
     if (old.status === next) return { id: fiscalYearId, status: next };
-    if (next === "CLOSED") {
-      const [periods] = await c.execute<RowDataPacket[]>(
-        "SELECT COUNT(*) total,SUM(status='CLOSED') closed FROM accounting_periods WHERE fiscal_year_id=? FOR UPDATE",
-        [fiscalYearId],
-      );
-      if (Number(periods[0]?.total) !== Number(periods[0]?.closed))
-        throw new HttpError(
-          409,
-          "Toutes les périodes doivent être clôturées avant l’exercice",
-        );
-    }
+    if (next === "CLOSED")
+      throw new HttpError(409, "La clôture annuelle exige une préparation et des contrôles actualisés");
+    if (old.status === "CLOSED")
+      throw new HttpError(409, "La réouverture annuelle exige une procédure exceptionnelle autorisée et historisée");
     await c.execute(
       "UPDATE accounting_fiscal_years SET status=?,updated_by=? WHERE id=?",
       [next, r.user!.sub, fiscalYearId],

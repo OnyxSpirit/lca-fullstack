@@ -1,0 +1,65 @@
+TAP version 13
+# Résumé migrations: niveau 191, 0 avertissement(s) historique(s)
+# [GED] document généré {
+#   sourceKey: 'bank-statement:1:validated:v1',
+#   documentId: '1',
+#   entityType: 'bank_statement',
+#   entityId: '1'
+# }
+# [GED] document généré {
+#   sourceKey: 'bank-statement:3:validated:v1',
+#   documentId: '2',
+#   entityType: 'bank_statement',
+#   entityId: '3'
+# }
+# [GED] document généré {
+#   sourceKey: 'bank-statement:4:validated:v1',
+#   documentId: '3',
+#   entityType: 'bank_statement',
+#   entityId: '4'
+# }
+# [GED] document généré {
+#   sourceKey: 'bank-statement:5:validated:v1',
+#   documentId: '4',
+#   entityType: 'bank_statement',
+#   entityId: '5'
+# }
+# [GED] document généré {
+#   sourceKey: 'bank-statement:6:validated:v1',
+#   documentId: '5',
+#   entityType: 'bank_statement',
+#   entityId: '6'
+# }
+# [GED] document généré {
+#   sourceKey: 'bank-statement:7:validated:v1',
+#   documentId: '6',
+#   entityType: 'bank_statement',
+#   entityId: '7'
+# }
+# [GED] document généré {
+#   sourceKey: 'bank-statement:8:validated:v1',
+#   documentId: '7',
+#   entityType: 'bank_statement',
+#   entityId: '8'
+# }
+# [GED] document généré {
+#   sourceKey: 'bank-statement:11:validated:v1',
+#   documentId: '8',
+#   entityType: 'bank_statement',
+#   entityId: '11'
+# }
+# Subtest: RB-01..07 profils, aperçu corrigeable, import et intégrité sur MySQL isolé
+ok 1 - RB-01..07 profils, aperçu corrigeable, import et intégrité sur MySQL isolé
+  ---
+  duration_ms: 15036.310723
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 43593.583659

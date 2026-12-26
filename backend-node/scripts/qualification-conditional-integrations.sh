@@ -13,7 +13,8 @@ test "${DB_NAME:-}" != "" || { echo "DB_NAME requis" >&2; exit 2; }
 echo "$DB_NAME" | grep -Eq 'test|isolated|isolee|integrations' || { echo "Base isolée de test requise" >&2; exit 2; }
 
 inventory_count="$(node --import tsx scripts/inventory-conditional-integrations.ts | node -e 'let s="";process.stdin.on("data",c=>s+=c).on("end",()=>process.stdout.write(String(JSON.parse(s).count)))')"
-test "$inventory_count" = "158" || { echo "158 intégrations attendues, inventaire=$inventory_count" >&2; exit 3; }
+# 195 cas historiques et le test de règlements automobiles ajouté lors de FIN-01.
+test "$inventory_count" = "196" || { echo "196 intégrations attendues, inventaire=$inventory_count" >&2; exit 3; }
 
 export NODE_ENV=test DATABASE_ROOT="$PWD/database"
 export GED_STORAGE_DIR="$proof_root/runtime/ged" UPLOAD_DIR="$proof_root/runtime/uploads"
@@ -24,7 +25,9 @@ export ADMIN_AGENCY_MYSQL_TEST=1 AGENCY_RBAC_MYSQL_TEST=1 AGENCY_REALTIME_MYSQL_
 if [ "${QUALIFICATION_INCLUDE_ADMIN:-0}" = "1" ]; then export SEED_ADMIN_MYSQL_TEST=1; else unset SEED_ADMIN_MYSQL_TEST; fi
 export LCA_REFUND_DB_TEST=1 RUN_BILLING_MYSQL=1 BUDGET_TREASURY_MYSQL_TEST=1 CORR_ERP_02D_MYSQL=1 CORR_ERP_02E_MYSQL=1
 export LCA_SAV02_DB_TEST=1
+export LCA_SAV_RH_API_MYSQL=1 BANK_OCR_MYSQL_TEST=1 BANK_OCR_REAL_TEST=1 RUN_ACCOUNTING_RECETTE_MYSQL=1 URGENT_AUTOMOTIVE_QUOTATION_MYSQL_TEST=1
 export RUN_SAV_MAGASIN_03_MYSQL=1
+export FINALISATION_PROFORMA_MYSQL_TEST=1 FINALISATION_DIAGNOSTIC_MYSQL_TEST=1 FINALISATION_SALE_PAYMENTS_MYSQL_TEST=1
 export MIGRATION_MYSQL_TEST=1 CRM_AGENCY_MYSQL_TEST=1 CLOSURE_MYSQL_TEST=1 CUSTOMER_IDENTITY_MYSQL_TEST=1
 export CORRECTIF_LCA_STOCK_CLOSURE_MYSQL=1
 export DELIVERY_CHECKLIST_CONCURRENCY_MYSQL_TEST=1 DELIVERY_FINANCIAL_CONCURRENCY_MYSQL_TEST=1 DELIVERY_SERVICE_CONCURRENCY_MYSQL_TEST=1
@@ -75,5 +78,10 @@ else
 fi
 status=$?
 set -e
+skipped="$(sed -n 's/^# skipped //p' "$proof_root/journaux/integrations-sans-wss.log" | tail -n 1)"
+if [ "$status" -eq 0 ] && { [ "$skipped" = "" ] || [ "$skipped" -ne 0 ]; }; then
+  echo "Intégrations non qualifiées : ${skipped:-compteur absent} test(s) ignoré(s)" >&2
+  status=5
+fi
 printf '%s\n' "$status" > "$proof_root/resultats/code-sortie-integrations-sans-wss.txt"
 exit "$status"

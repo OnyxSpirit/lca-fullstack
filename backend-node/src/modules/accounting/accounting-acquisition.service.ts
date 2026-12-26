@@ -9,7 +9,7 @@ import {cents} from './accounting-entry.service.js';
 const id=(value:unknown)=>{const result=String(value??'');if(!/^\d+$/.test(result))throw new HttpError(400,'Identifiant invalide');return result};
 const day=(value:unknown)=>{const result=String(value??'');if(!/^\d{4}-\d{2}-\d{2}$/.test(result)||Number.isNaN(Date.parse(`${result}T00:00:00Z`)))throw new HttpError(400,'Date de mise en service invalide');return result};
 const amount=(value:unknown)=>{const n=cents(value);return `${n/100n}.${String(n%100n).padStart(2,'0')}`};
-async function manage(r:Request){const scope=await assertAgencyPermission(r,'accounting.entry.create');if(scope!=='AGENCY'&&!r.agencyRbac?.isSuperAdmin)throw new HttpError(403,'La qualification patrimoniale exige le scope AGENCY');return String(r.agencyRbac!.activeAgencyId)}
+async function manage(r:Request){const scope=await assertAgencyPermission(r,'accounting.entry.create');if(scope!=='AGENCY')throw new HttpError(403,'La qualification patrimoniale exige le scope AGENCY');return String(r.agencyRbac!.activeAgencyId)}
 async function acquisition(c:PoolConnection,r:Request,movementId:string){
  const[rows]=await c.execute<RowDataPacket[]>(`SELECT m.*,i.designation,i.reference item_reference FROM internal_stock_movements m JOIN internal_stock_items i ON i.id=m.item_id WHERE m.id=? FOR UPDATE`,[movementId]);
  const row=rows[0];if(!row||row.movement_type!=='entry'||row.total_acquisition_cost==null)throw new HttpError(404,'Acquisition valorisée introuvable');

@@ -3,7 +3,7 @@ import type { DocumentEntityType } from '../../types/documents';
 export interface DocumentEntityOption { value:DocumentEntityType; label:string }
 
 const options:DocumentEntityOption[]=[
-  {value:'vehicle',label:'Véhicule'}, {value:'customer',label:'Client'},
+  {value:'vehicle',label:'Véhicule'}, {value:'customer',label:'Client'}, {value:'proforma',label:'Facture pro forma'},
   {value:'sale',label:'Vente'}, {value:'invoice',label:'Facture'},
   {value:'repair_order',label:'Ordre de réparation'}, {value:'delivery',label:'Livraison'},
   {value:'supplier',label:'Fournisseur'}, {value:'expense',label:'Dépense'},
@@ -14,7 +14,7 @@ const options:DocumentEntityOption[]=[
 ];
 
 const policies:Record<DocumentEntityType,string[]>={
-  customer:['customers.view'],vehicle:['vehicles.view'],sale:['sales.view'],invoice:['billing.view'],
+  customer:['customers.view'],proforma:['proformas.view'],vehicle:['vehicles.view'],sale:['sales.view'],invoice:['billing.view'],
   repair_order:['service.order.view','workshop.view'],delivery:['delivery.view'],supplier:['parts.suppliers.view'],
   expense:['hr.expense.view','hr.expense.create'],budget:['hr.budget.view'],employee:['hr.employees.view'],employee_contract:['hr.contract.view'],employee_leave:['hr.leave.view'],employee_bonus:['hr.bonus.view'],provider_contract:['hr.provider.contract.view'],treasury_manual_operation:['treasury.view'],budget_expense_disbursement:['hr.expense.view'],fiscal_obligation:['fiscal.obligation.view'],
 };

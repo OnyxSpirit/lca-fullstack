@@ -20,7 +20,7 @@ test('SAV-MAGASIN-03 — devis Magasin HTTP/MySQL, rupture, concurrence, PDF GED
  const stamp=await insert('INSERT INTO service_stamps(concession_id,agency_id,name,document_context,created_by) VALUES(?,?,?,?,?)',[concession,agencyA,`Cachet Magasin ${suffix}`,'PARTS_QUOTATION',user]);
  await execute('INSERT INTO service_stamp_agencies(stamp_id,agency_id,created_by) VALUES(?,?,?)',[stamp,agencyA,user]);
  await execute('INSERT INTO service_stamp_role_authorizations(stamp_id,role_id,created_by) VALUES(?,?,?)',[stamp,system.id,user]);
- for(const [type,trigger] of [['PARTS_QUOTATION','issued'],['PARTS_PURCHASE_RECEIPT','received'],['PARTS_MOVEMENT','posted'],['INVOICE','issued']] as const){await execute('INSERT INTO service_stamp_document_types(stamp_id,document_type,created_by) VALUES(?,?,?)',[stamp,type,user]);await execute('INSERT INTO document_mark_policies(concession_id,agency_id,document_type,trigger_status,signature_required,stamp_required,default_stamp_id,created_by) VALUES(?,?,?,?,TRUE,TRUE,?,?)',[concession,agencyA,type,trigger,stamp,user]);}
+ for(const [type,trigger] of [['PARTS_QUOTATION','issued'],['PARTS_PURCHASE_RECEIPT','received'],['PARTS_MOVEMENT','posted'],['INVOICE','issued'],['WORKSHOP_ESTIMATE','issued'],['WORKSHOP_DIAGNOSTIC_QUOTE','issued'],['WORKSHOP_DIAGNOSTIC_REPORT','issued']] as const){await execute('INSERT INTO service_stamp_document_types(stamp_id,document_type,created_by) VALUES(?,?,?)',[stamp,type,user]);await execute('INSERT INTO document_mark_policies(concession_id,agency_id,document_type,trigger_status,signature_required,stamp_required,default_stamp_id,created_by) VALUES(?,?,?,?,TRUE,TRUE,?,?)',[concession,agencyA,type,trigger,stamp,user]);}
  const image=async(name:string,color:number)=>{const png=new PNG({width:72,height:36});for(let y=7;y<29;y++)for(let x=8;x<64;x++){const offset=(y*png.width+x)*4;png.data[offset+color]=170;png.data[offset+3]=255;}const buffer=PNG.sync.write(png),stored=await storeDocument({originalName:name,mimeType:'image/png',buffer},agencyA);return[`ged:${stored.storageKey}`,buffer.length,documentHash(buffer)] as const};
  const signature=await image('signature-magasin-fictive.png',2),stampImage=await image('cachet-magasin-fictif.png',0);
  await execute("INSERT INTO user_signature_versions(user_id,version,file_url,mime_type,file_size,file_hash,created_by) VALUES(?,1,?,'image/png',?,?,?)",[user,...signature,user]);
@@ -286,11 +286,12 @@ test('SAV-MAGASIN-03 — devis Magasin HTTP/MySQL, rupture, concurrence, PDF GED
  const foreign=await auth(api.post('/api/part-quotations')).send({...payload,customerId:customerB,idempotencyKey:randomUUID()});assert.equal(foreign.status,409,foreign.text);
  const[archive]=await query<RowDataPacket[]>("SELECT file_name,mime_type,file_hash FROM documents WHERE source_key=?",[`part-quotation:${quoteId}:issued:v1`]);assert.ok(archive);assert.match(String(archive.file_name),/^devis-magasin-/);assert.equal(archive.mime_type,'application/pdf');assert.match(String(archive.file_hash),/^[a-f0-9]{64}$/);
  const vehicle=await insert("INSERT INTO vehicles(agency_id,vin,registration_number,commercial_origin,status,identity_brand,identity_model)VALUES(?,?,?,'EXTERNAL','sold','Marque qualification','Modèle qualification')",[agencyA,`QSM${suffix}ABCDEFG`.slice(0,17).replace(/[IOQ]/g,'X'),`QSM-${suffix}`]),diagnostic=async(label:string)=>insert("INSERT INTO service_diagnostics(diagnostic_number,customer_id,vehicle_id,agency_id,advisor_id,vehicle_commercial_origin,mileage_in,complaint,vat_rate_snapshot,created_by,status,active_step)VALUES(?,?,?,?,?,'EXTERNAL',1000,?,18,?,'RECEIVED','D02')",[`DIA-${label}-${suffix}`,customerA,vehicle,agencyA,user,`Diagnostic ${label}`,user]);
+ const acceptDiagnosticPricing=async(diagnosticId:string)=>{const path=`/api/service-diagnostics/${diagnosticId}/diagnostic-quote`;const issued=await auth(api.post(`${path}/issue`)).send({});assert.equal(issued.status,201,issued.text);const accepted=await auth(api.post(`${path}/decide`)).send({decision:'ACCEPTED',note:'Accord de qualification'});assert.equal(accepted.status,200,accepted.text)};
  const unopened=await diagnostic('GARDE'),diagnosticPath=`/api/service-diagnostics/${unopened}`;
  const prematureActions=[
   {id:'DIAG-008',path:'/open',body:{},message:/conditions tarifaires.*acceptées/},
   {id:'DIAG-009',path:'/complete',body:{diagnosisSummary:'Contrôle fictif'},message:/diagnostic technique n’est pas actif/},
-  {id:'DIAG-010',path:'/close-without-repair',body:{reason:'Sans réparation'},message:/diagnostic doit être réalisé/},
+  {id:'DIAG-010',path:'/close-without-repair',body:{reason:'Sans réparation'},message:/refus du devis de diagnostic ou un diagnostic réalisé/},
  ];
  for (const {id,path,body,message} of prematureActions) {
   const response=await auth(api.post(diagnosticPath+path)).send(body);
@@ -301,6 +302,8 @@ test('SAV-MAGASIN-03 — devis Magasin HTTP/MySQL, rupture, concurrence, PDF GED
   proof(id,{status:response.status,step:state.active_step,completed:false,closed:false});
  }
  const freeId=await diagnostic('GRATUIT'),free=await auth(api.put(`/api/service-diagnostics/${freeId}/pricing`)).send({mode:'FREE',amountHT:0,deductible:false,taxMode:'TAXABLE'});assert.equal(free.status,200,free.text);assert.equal(free.body.total,0);const freeInvoice=await auth(api.post(`/api/service-diagnostics/${freeId}/invoice`)).send({});assert.equal(freeInvoice.status,409,freeInvoice.text);
+ const beforeDiagnosticDecision=await auth(api.post(`/api/service-diagnostics/${freeId}/open`)).send({});assert.equal(beforeDiagnosticDecision.status,409,beforeDiagnosticDecision.text);assert.match(beforeDiagnosticDecision.body.message,/conditions tarifaires.*acceptées/);
+ await acceptDiagnosticPricing(freeId);
  const unassigned=await auth(api.post(`/api/service-diagnostics/${freeId}/open`)).send({});
  assert.equal(unassigned.status,409,unassigned.text);
  assert.match(unassigned.body.message,/Affectez au moins un technicien/);
@@ -398,7 +401,7 @@ test('SAV-MAGASIN-03 — devis Magasin HTTP/MySQL, rupture, concurrence, PDF GED
  const [minimal]=await query<RowDataPacket[]>('SELECT pricing_mode,diagnostic_fee_ht,diagnostic_fee_tax,diagnostic_fee_total FROM service_diagnostics WHERE id=?',[freeWithAmount]);
  assert.deepEqual([minimal.pricing_mode,Number(minimal.diagnostic_fee_ht),Number(minimal.diagnostic_fee_tax),Number(minimal.diagnostic_fee_total)],['PAID',0.01,0,0.01]);
  proof('FISC-011',{status:minimalPricing.status,mode:'PAID',ht:0.01,tax:0,total:0.01});
- const paidId=await diagnostic('PAYANT'),priced=await auth(api.put(`/api/service-diagnostics/${paidId}/pricing`)).send({mode:'PAID',amountHT:25000,deductible:true,taxMode:'TAXABLE'});assert.equal(priced.status,200,priced.text);assert.equal(Number(priced.body.taxRate),18);assert.equal(Number(priced.body.tax),4500);assert.equal(Number(priced.body.total),29500);await execute("UPDATE service_diagnostics SET status='FINALIZED',active_step='D04',diagnostic_completed_at=NOW() WHERE id=?",[paidId]);
+ const paidId=await diagnostic('PAYANT'),priced=await auth(api.put(`/api/service-diagnostics/${paidId}/pricing`)).send({mode:'PAID',amountHT:25000,deductible:true,taxMode:'TAXABLE'});assert.equal(priced.status,200,priced.text);assert.equal(Number(priced.body.taxRate),18);assert.equal(Number(priced.body.tax),4500);assert.equal(Number(priced.body.total),29500);await acceptDiagnosticPricing(paidId);await execute("UPDATE service_diagnostics SET status='FINALIZED',active_step='D04',diagnostic_completed_at=NOW() WHERE id=?",[paidId]);
  const lateReprice=await auth(api.put(`/api/service-diagnostics/${paidId}/pricing`)).send({mode:'FREE'});
  assert.equal(lateReprice.status,409,lateReprice.text);
  assert.match(lateReprice.body.message,/conditions tarifaires sont figées/);
@@ -445,6 +448,7 @@ test('SAV-MAGASIN-03 — devis Magasin HTTP/MySQL, rupture, concurrence, PDF GED
   mode:'PAID',amountHT:10000,taxMode:'TAX_EXEMPT',taxJustification,
  });
  assert.equal(exemptTariff.status,200,exemptTariff.text);
+ await acceptDiagnosticPricing(exemptDiagnostic);
  await execute("UPDATE service_diagnostics SET status='FINALIZED',active_step='D04',diagnostic_completed_at=NOW() WHERE id=?",[exemptDiagnostic]);
  const exemptInvoice=await auth(api.post(`/api/service-diagnostics/${exemptDiagnostic}/invoice`)).send({});
  assert.equal(exemptInvoice.status,201,exemptInvoice.text);

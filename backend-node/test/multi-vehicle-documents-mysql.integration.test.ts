@@ -16,7 +16,7 @@ function extract(buffer:Buffer){
  return result.stdout.toString('utf8');
 }
 
-test('VTE-MULTI vrais PDF : commande, facture et pro forma gardent VIN et quantité groupée',{
+test('VTE-MULTI vrais PDF : commande et facture gardent les VIN, pro forma les masque, quantités groupées',{
  skip:process.env.MULTI_VEHICLE_DOCUMENT_TEST!=='1',timeout:120000,
 },async()=>{
  assert.equal(process.env.DB_NAME,'lca_multi_api_20261210');
@@ -37,7 +37,8 @@ test('VTE-MULTI vrais PDF : commande, facture et pro forma gardent VIN et quanti
   assert.equal(created.status,201,JSON.stringify(created.body));
   const proformaId=String(created.body.id);assert.match(proformaId,/^[1-9]\d*$/);
   const proforma=extract(await renderProformaDocument(proformaId));
-  for(const vin of ['OPS6f6fc146VIN','AB4e48e7a8VIN','UX03786ff88dVIN'])assert.ok(proforma.includes(vin),`pro forma sans ${vin}`);
+  for(const vin of ['OPS6f6fc146VIN','AB4e48e7a8VIN','UX03786ff88dVIN'])assert.ok(!proforma.includes(vin),`VIN ${vin} divulgué dans la pro forma`);
+  assert.match(proforma,/\b2\b/,'pro forma sans regroupement de deux véhicules');
   const[totals]=await connection.query<RowDataPacket[]>('SELECT s.total sale_total,p.total proforma_total,i.total invoice_total FROM sales s JOIN proformas p ON p.source_sale_id=s.id JOIN invoices i ON i.sale_id=s.id WHERE s.id=?',[saleId]);
   assert.equal(Number(totals[0]?.sale_total),Number(totals[0]?.proforma_total));
   assert.equal(Number(totals[0]?.sale_total),Number(totals[0]?.invoice_total));

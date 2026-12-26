@@ -6,7 +6,7 @@ import {assertAgencyPermission} from '../rbac/agency-authorization.js';
 export const requireCollectiveAccountingPermission=(permission:string)=>async(request:Request,_response:Response,next:NextFunction)=>{
  try{
   const scope=await assertAgencyPermission(request,permission);
-  if(scope!=='AGENCY'&&!request.agencyRbac?.isSuperAdmin)throw new HttpError(403,'Le scope AGENCY est requis pour cette ressource comptable collective');
+  if(scope!=='AGENCY')throw new HttpError(403,'Le scope AGENCY est requis pour cette ressource comptable collective');
   next();
  }catch(error){next(error)}
 };

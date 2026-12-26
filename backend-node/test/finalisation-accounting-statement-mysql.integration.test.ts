@@ -1,0 +1,43 @@
+import assert from 'node:assert/strict';
+import {execFileSync} from 'node:child_process';
+import {randomUUID} from 'node:crypto';
+import {after,test} from 'node:test';
+import ExcelJS from 'exceljs';
+import type{Request}from'express';
+import type{ResultSetHeader,RowDataPacket}from'mysql2/promise';
+import{grantCommonAccountingTestPermissions}from'./helpers/common-accounting-grant-fixture.js';
+import{pool}from'../src/config/database.js';
+import{prepareStatement}from'../src/modules/accounting/accounting-statement.service.js';
+import{financialWorkbook}from'../src/modules/reports/financial-workbook.js';
+import{financialCsv}from'../src/modules/reports/report.csv.js';
+import{renderAccountingTable}from'../src/modules/accounting/accounting-document.js';
+
+const enabled=process.env.FINAL_ACCOUNTING_STATEMENT_MYSQL_TEST==='1';
+if(enabled)after(()=>pool.end());
+
+test('état préparatoire paramétré : couverture complète, doublons refusés, CSV/Excel/PDF relus',{skip:!enabled},async()=>{
+ const stamp=randomUUID().replaceAll('-','').slice(0,10).toUpperCase();
+ const[years]=await pool.execute<RowDataPacket[]>("SELECT cf.destination_fiscal_year_id yearId,cf.posted_by userId FROM accounting_carryforward_runs cf JOIN accounting_entries e ON e.fiscal_year_id=cf.destination_fiscal_year_id AND e.source_type='CARRYFORWARD' JOIN accounting_entry_lines l ON l.entry_id=e.id WHERE cf.status='POSTED' GROUP BY cf.id,cf.destination_fiscal_year_id,cf.posted_by HAVING COUNT(DISTINCT l.account_id)=2 ORDER BY cf.id DESC LIMIT 1");
+ const year=years[0];assert.ok(year);
+ const[accounts]=await pool.execute<RowDataPacket[]>("SELECT DISTINCT a.number,a.id FROM accounting_entries e JOIN accounting_entry_lines l ON l.entry_id=e.id JOIN accounting_accounts a ON a.id=l.account_id WHERE e.fiscal_year_id=? AND e.source_type='CARRYFORWARD' ORDER BY a.number",[year.yearId]);
+ assert.equal(accounts.length,2);
+ const[created]=await pool.execute<ResultSetHeader>("INSERT INTO accounting_statement_templates(code,name,statement_type,reference_source,validation_status,created_by,validated_by) VALUES(?,?,'BALANCE_SHEET',?,'VALIDATED',?,?)",[`TEST-${stamp}`,`Bilan fictif ${stamp}`,'Qualification fictive',year.userId,year.userId]);
+ const templateId=String(created.insertId);
+ await pool.execute('INSERT INTO accounting_statement_mappings(template_id,line_code,line_label,account_prefix,balance_side,display_order) VALUES(?,?,?,?,?,?)',[templateId,'A','Actif',accounts[0]!.number,'NET',1]);
+ const permissions=new Map([['accounting.statement.view','AGENCY']]);
+ await grantCommonAccountingTestPermissions(String(year.userId),['accounting.statement.view']);
+ const[agency]=await pool.execute<RowDataPacket[]>('SELECT agency_id FROM accounting_entries WHERE fiscal_year_id=? LIMIT 1',[year.yearId]);
+ const request={user:{sub:String(year.userId)},agencyRbac:{activeAgencyId:String(agency[0]!.agency_id),isSuperAdmin:false,permissions},rbac:{permissions}} as unknown as Request;
+ await assert.rejects(()=>prepareStatement(request,templateId,String(year.yearId)),/aucune correspondance/);
+ await pool.execute('INSERT INTO accounting_statement_mappings(template_id,line_code,line_label,account_prefix,balance_side,display_order) VALUES(?,?,?,?,?,?)',[templateId,'B','Passif',accounts[1]!.number,'NET',2]);
+ const report=await prepareStatement(request,templateId,String(year.yearId));
+ assert.equal(report.status,'PREPARATORY');assert.equal(report.sourceAccountCount,2);assert.equal(report.unmappedAccountCount,0);
+ assert.equal(report.lines.length,2);assert.equal(report.lines.reduce((sum,line)=>sum+line.amount,0),0);
+ const rows:[string,string,number][]=[['Code','Rubrique',0],...report.lines.map(line=>[line.code,line.label,line.amount]as[string,string,number])];
+ const csv=financialCsv(rows);assert.match(csv,/Actif/);assert.match(csv,/Passif/);assert.doesNotMatch(csv,/\uFFFD/);
+ const{book}=financialWorkbook({sheetName:'État préparatoire',rows,numericColumns:[3],currencyColumns:[3]});const bytes=await book.xlsx.writeBuffer();const reread=new ExcelJS.Workbook();await reread.xlsx.load(Buffer.from(bytes));assert.equal(reread.getWorksheet('État préparatoire')?.rowCount,3);assert.equal(typeof reread.getWorksheet('État préparatoire')?.getCell('C2').value,'number');
+ const pdf=await renderAccountingTable({identity:{name:'LCA fictif'},title:'ÉTAT COMPTABLE PRÉPARATOIRE',reference:'Essai',period:{from:'2011-01-01',to:'2011-12-31'},columns:[{label:'Code',width:85},{label:'Rubrique',width:285},{label:'Montant',width:141,align:'right'}],rows:report.lines.map(line=>[line.code,line.label,line.amount])});
+ assert.equal(pdf.subarray(0,5).toString(),'%PDF-');assert.match(execFileSync('pdftotext',['-layout','-','-'],{input:pdf,encoding:'utf8'}),/ÉTAT COMPTABLE PRÉPARATOIRE/);
+ await pool.execute('INSERT INTO accounting_statement_mappings(template_id,line_code,line_label,account_prefix,balance_side,display_order) VALUES(?,?,?,?,?,?)',[templateId,'D','Doublon',accounts[0]!.number.slice(0,1),'NET',3]);
+ await assert.rejects(()=>prepareStatement(request,templateId,String(year.yearId)),/correspondances multiples/);
+});

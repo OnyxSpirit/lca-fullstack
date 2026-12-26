@@ -55,6 +55,19 @@ test('devis SAV global : émission archivée, décision atomique et un OR par v�
   if(process.env.LCA_DOCUMENT_CONTROL_DIR){await mkdir(process.env.LCA_DOCUMENT_CONTROL_DIR,{recursive:true});await writeFile(join(process.env.LCA_DOCUMENT_CONTROL_DIR,'devis-sav-multivehicules.pdf'),pdf.body)}
   const [documents]=await query<RowDataPacket[]>('SELECT COUNT(*) total FROM documents WHERE source_key=?',[`service-reception:${groupId}:quote-issued:v1`]);assert.equal(Number(documents.total),1);
   const [snapshots]=await query<RowDataPacket[]>('SELECT COUNT(*) total FROM document_mark_snapshots s JOIN documents d ON d.id=s.document_id WHERE d.source_key=?',[`service-reception:${groupId}:quote-issued:v1`]);assert.equal(Number(snapshots.total),1);
+  const [original]=await query<RowDataPacket[]>('SELECT file_hash FROM documents WHERE source_key=?',[`service-reception:${groupId}:quote-issued:v1`]);assert.ok(original);
+  const refused=await auth(api.post(`/api/service-receptions/${groupId}/refuse`)).send({reason:'Conditions à revoir'});assert.equal(refused.status,200,refused.text);
+  const [beforeRevisionOrders]=await query<RowDataPacket[]>('SELECT COUNT(*) total FROM service_diagnostics WHERE reception_group_id=? AND repair_order_id IS NOT NULL',[groupId]);assert.equal(Number(beforeRevisionOrders.total),0);
+  const revised=await auth(api.post(`/api/service-receptions/${groupId}/quote/revise`)).send({reason:'Nouvelle présentation du chiffrage'});assert.equal(revised.status,200,revised.text);assert.equal(revised.body.revision,2);
+  assert.equal((await auth(api.post(`/api/service-receptions/${groupId}/accept`)).send({})).status,409,'Une nouvelle décision exige un nouveau devis archivé');
+  assert.equal((await auth(api.get(`/api/service-receptions/${groupId}/document`))).status,409,'Le brouillon révisé ne présente pas l’ancien devis comme courant');
+  assert.equal((await auth(api.get(`/api/service-diagnostics/${diagnostics[0].id}/document`))).status,409,'Le dossier individuel ne doit pas présenter l’ancienne version comme courante');
+  const previous=await auth(api.get(`/api/service-receptions/${groupId}/quote/revisions/1/pdf`));assert.equal(previous.status,200);assert.equal(previous.headers['content-type'],'application/pdf');
+  for(const diagnostic of diagnostics)assert.equal((await auth(api.post(`/api/service-diagnostics/${diagnostic.id}/pricing/validate`)).send({})).status,200);
+  const reissued=await auth(api.post(`/api/service-receptions/${groupId}/issue`)).send({taxMode:'TAXABLE'});assert.equal(reissued.status,200,reissued.text);assert.notEqual(reissued.body.quotationNumber,issued.body.quotationNumber);
+  const currentThroughDiagnostic=await auth(api.get(`/api/service-diagnostics/${diagnostics[0].id}/document`));assert.equal(currentThroughDiagnostic.status,200,currentThroughDiagnostic.text);assert.match(execFileSync('pdftotext',['-','-'],{input:currentThroughDiagnostic.body}).toString(),new RegExp(String(reissued.body.quotationNumber)));
+  const [newArchive]=await query<RowDataPacket[]>('SELECT file_hash FROM documents WHERE source_key=?',[`service-reception:${groupId}:quote-issued:v2`]);assert.ok(newArchive);
+  const [preserved]=await query<RowDataPacket[]>('SELECT file_hash FROM documents WHERE source_key=?',[`service-reception:${groupId}:quote-issued:v1`]);assert.equal(preserved.file_hash,original.file_hash);
   const accepted=await auth(api.post(`/api/service-receptions/${groupId}/accept`)).send({});assert.equal(accepted.status,201,accepted.text);assert.equal(accepted.body.repairOrders.length,2);
   assert.equal((await auth(api.post(`/api/service-receptions/${groupId}/accept`)).send({})).status,200);
   const [orders]=await query<RowDataPacket[]>('SELECT COUNT(DISTINCT repair_order_id) total FROM service_diagnostics WHERE reception_group_id=?',[groupId]);assert.equal(Number(orders.total),2);

@@ -44,6 +44,8 @@ test('CRM-NEG-05/06 SUPER_ADMIN et rôle dynamique utilisent les mêmes permissi
 });
 
 test('CRM-NEG-07/08 succès persisté puis relu depuis MySQL',()=>{
-  assert.ok(sales.indexOf("UPDATE opportunities SET stage='won'")<sales.indexOf("changeType:'sale'"));
+  assert.ok(sales.indexOf('const result=await createMultiSale')<sales.indexOf("changeType:'sale'"));
+  assert.ok(sales.lastIndexOf("UPDATE opportunities SET stage='won'")<sales.lastIndexOf("changeType:'sale'"));
+  assert.match(read('src/modules/sales/sale-multi.service.ts'),/UPDATE opportunities SET stage='won'/);
   assert.match(crm,/response\.json\(mapLead\(await accessibleLead/);
 });

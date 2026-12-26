@@ -26,6 +26,8 @@ export const documentMarkTypes=[{code:'QUOTATION',label:'Devis commercial',trigg
 {code:'WORKSHOP_HANDOVER',label:'Bon de restitution du véhicule',triggerStatus:'closed',policyManaged:true,stampSupported:true},
 {code:'WORKSHOP_QUALITY_CONTROL',label:'Contrôle qualité atelier',triggerStatus:'confirmed',policyManaged:true,stampSupported:true},
 {code:'WORKSHOP_ESTIMATE',label:'Devis SAV',triggerStatus:'issued',policyManaged:true,stampSupported:true},
+{code:'WORKSHOP_DIAGNOSTIC_QUOTE',label:'Devis de diagnostic',triggerStatus:'issued',policyManaged:true,stampSupported:true},
+{code:'WORKSHOP_DIAGNOSTIC_REPORT',label:'Rapport de diagnostic',triggerStatus:'issued',policyManaged:true,stampSupported:true},
 {code:'WORKSHOP_DIAGNOSTIC_RECORD',label:'Fiche de diagnostic atelier',triggerStatus:'generated',policyManaged:true,stampSupported:true},
 {code:'PARTS_INVENTORY',label:'Rapport d’inventaire des pièces',triggerStatus:'generated',policyManaged:true,stampSupported:true},{code:'EMPLOYEE_RECORD',label:'Fiche employé',triggerStatus:'generated',policyManaged:false,stampSupported:false}]as const;
 

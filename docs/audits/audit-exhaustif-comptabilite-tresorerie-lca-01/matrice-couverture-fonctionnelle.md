@@ -1,0 +1,41 @@
+# Matrice de couverture fonctionnelle
+
+État du 23 décembre 2026. **P** = présente, **N** = non trouvée, **—** = sans objet. Une présence de route ou de table n'est pas une qualification. « Historique » renvoie aux rapports antérieurs, distincts des nouveaux contrôles SQL et tests de cet audit. Les statuts utilisent les catégories demandées ; `IMPLÉMENTÉE NON QUALIFIÉE` signifie que le scénario complet n'a pas été démontré dans cette mission.
+
+| Réf. | Domaine | Fonctionnalité | Frontend | Backend | MySQL | Intégration | Preuve principale | Statut | Priorité | Action restante |
+|---|---|---|---|---|---|---|---|---|---|---|
+| CPT-01 | Plan | Hiérarchie, comptes imputables, unicité, historique, import/export | P | P | P | — | `accounting.routes.ts`, migrations 119/120 | IMPLÉMENTÉE NON QUALIFIÉE | P2 | Vérifier sur plan définitif validé |
+| CPT-02 | Exercices | Création, périodes, statut, chevauchements | P | P | P | P | `accounting.service.ts`, migration 119 | IMPLÉMENTÉE NON QUALIFIÉE | P2 | Qualifier continuité réelle des exercices |
+| CPT-03 | Journaux | Création, historique, numéro par journal/exercice | P | P | P | P | `accounting.routes.ts`, `accounting-entry.service.ts` | IMPLÉMENTÉE NON QUALIFIÉE | P2 | Vérifier séquences sur exercice représentatif |
+| CPT-04 | Liaisons | Trésorerie, flux opérationnels, dates d'effet | P | P | P | P | `accounting.service.ts`, `accounting-operational-mapping.service.ts` | PARAMÉTRAGE NÉCESSAIRE | P1 | Choisir comptes et liaisons LCA |
+| CPT-05 | Schémas | Versions, conditions, montants, activation prospective | P | P | P | P | `accounting-integration.service.ts`, migration 121 | PARAMÉTRAGE NÉCESSAIRE | P1 | Valider schémas comptables réels |
+| CPT-06 | Écritures | Brouillon, validation, poste, contrepassation, pièce | P | P | P | P | `accounting-entry.routes.ts`, `accounting-entry.service.ts` | IMPLÉMENTÉE NON QUALIFIÉE | P2 | Rejouer cycle complet isolé |
+| CPT-07 | Intégration | Découverte, file, reprise, idempotence, erreurs | P | P | P | P | `accounting-integration.service.ts`, migration 121 | IMPLÉMENTÉE NON QUALIFIÉE | P1 | Relancer flux représentatifs et états d'erreur |
+| CPT-08 | Grand livre | Lignes par compte et solde progressif | P | P | P | P | `accounting-advanced.service.ts:7`, SQL synthétique 900/100 | ANOMALIE CONFIRMÉE | P1 | Corriger portée du solde, tester deux agences |
+| CPT-09 | Balances | Générale et auxiliaire, tiers et filtres | P | P | P | P | `accounting-advanced.service.ts:8-9` | IMPLÉMENTÉE NON QUALIFIÉE | P2 | Réconcilier avec journaux et grand livre |
+| CPT-10 | Contrôles | Huit familles et résultats historisés | P | P | P | P | `accounting-advanced.service.ts:12-23` | PARTIELLEMENT IMPLÉMENTÉE | P1 | Compléter contrôles pré-clôture par période et agence |
+| CPT-11 | Clôture | Préparation, fermeture, réouverture périodique | P | P | P | P | `accounting-advanced.service.ts:24-26` | ANOMALIE CONFIRMÉE | P1 | Contrôles globaux, ciblés et frais à la fermeture |
+| CPT-12 | Clôture | Clôture annuelle, résultat, report à nouveau | P | Blocage explicite | P | N | `accounting-advanced.service.ts:28-29` | PARTIELLEMENT IMPLÉMENTÉE | P1 | Arbitrage comptable puis développement |
+| CPT-13 | États | Grand livre, balances, journaux CSV/XLSX/PDF | P | P | P | P | `accounting-advanced.routes.ts:25-68` | IMPLÉMENTÉE NON QUALIFIÉE | P2 | Relire artefacts et concordance sur exercice complet |
+| CPT-14 | États | Bilan, résultat, flux, annexes réglementaires | Écran préparatoire | N | Tables préparatoires | N | `accounting-advanced.routes.ts:22-23`, `accounting-advanced.service.ts:30-31` | FONCTIONNALITÉ ABSENTE | P1 | Définir états SYSCOHADA avec comptable, puis générer |
+| CPT-15 | Échange | Profils d'échange externe | Écran préparatoire | Liste seule | Tables vides | N | `accounting-advanced.routes.ts:23`, SQL fictif | ARBITRAGE COMPTABLE NÉCESSAIRE | P2 | Définir logiciel et format cible |
+| TRS-01 | Vue d'ensemble | Soldes, disponibilité, créances, dettes | P | P | P | P | `TreasuryWorkspace.tsx`, `treasury.service.ts`, `treasury-coverage.service.ts` | IMPLÉMENTÉE NON QUALIFIÉE | P2 | Réconcilier KPI sur scénario complet |
+| TRS-02 | Opérations | Entrées/sorties, justificatifs, contrepassations | P | P | P | P | `treasury.routes.ts`, `treasury.service.ts` | IMPLÉMENTÉE NON QUALIFIÉE | P2 | Vérifier soldes et journaux sur base propre |
+| TRS-03 | Transferts | Source débitée, destination créditée, annulation | P | P | P | P | `treasury.service.ts:1290-1420` | IMPLÉMENTÉE NON QUALIFIÉE | P2 | Séparer scénario simple et transit opérationnel |
+| TRS-04 | SAV/Magasin | Caisses, routes, transit, réception, retour | P | P | P | P | `operational-finance.service.ts`, migrations 145/153/154/176 | IMPLÉMENTÉE NON QUALIFIÉE | P1 | Rejouer conservation multi-états |
+| TRS-05 | Rapprochement | CSV/PDF/OCR, brouillon, validation, rapprochements groupés | P | P | P | P | `bank-reconciliation*.routes.ts`, migrations 076/123 ; RB-01 à RB-07 réussi (`preuves/rapprochement-bancaire.tap`) | IMPLÉMENTÉE NON QUALIFIÉE | P2 | Qualifier PDF/OCR et rapprochements groupés au-delà du CSV testé |
+| TRS-06 | Paramétrage | Comptes, catégories, moyens, flux | P | P | P | P | `treasury.routes.ts`, `operational-finance.service.ts` | PARAMÉTRAGE NÉCESSAIRE | P1 | Définir comptes et destinations LCA |
+| BUD-01 | Budgets RH | Création, approbation, fonds, catégories | P | P | P | P | `hr.routes.ts:1734-1898`, migrations 043/044/072/083 | IMPLÉMENTÉE NON QUALIFIÉE | P2 | Vérifier cycle budgétaire complet |
+| BUD-02 | Engagements | Dépense approuvée, réservation et libération | P | P | P | P | `hr.routes.ts:2099-2325`, `treasury-coverage.service.ts` | IMPLÉMENTÉE NON QUALIFIÉE | P2 | Distinguer dette, charge et réservation |
+| RH-01 | Rémunérations | Brut/net, validation, dette et paiement | P | P | P | P | `hr-remuneration.routes.ts`, `accounting-integration.service.ts:80-88` | PARAMÉTRAGE NÉCESSAIRE | P1 | Valider règles de paie et comptes |
+| RH-02 | Cotisations | Salariées/patronales, obligation et règlement | P | P | P | P | `hr-contribution-*.ts`, migration 183, intégration :90-97 | PARAMÉTRAGE NÉCESSAIRE | P1 | Valider organismes, taux et ventilation |
+| RH-03 | Prestataires | Rémunération, dette et paiement | P | P | P | Partielle | `hr-provider-remuneration.routes.ts`, `provider-remuneration-finance` | IMPLÉMENTÉE NON QUALIFIÉE | P2 | Démontrer source comptable et tiers |
+| IMM-01 | Acquisition | Entrée stock interne, charge/stock/immobilisation, lien facture | P | P | P | P | `accounting-acquisition.service.ts`, migration 172 | IMPLÉMENTÉE NON QUALIFIÉE | P2 | Rejouer sans double comptabilisation |
+| IMM-02 | Immobilisation | Fiche, base, durée, échéancier, dotation | P | P | P | P | `accounting-depreciation.service.ts`, migrations 172/173 | PARAMÉTRAGE NÉCESSAIRE | P1 | Valider durée, méthode, comptes et mise en service |
+| IMM-03 | Patrimoine RH | Affectation/retour par article et salarié | P | P | P | Indirecte | `hr.routes.ts:1326-1330`, migration 136 | PARTIELLEMENT IMPLÉMENTÉE | P2 | Étudier lien individuel avec immobilisation |
+| INT-01 | Ventes | Facture/avoir, règlement, annulation, VN/VO | P | P | P | P | `accounting-integration.service.ts:60-68,172-235` | IMPLÉMENTÉE NON QUALIFIÉE | P1 | Qualifier multivéhicule, taxes, avoirs |
+| INT-02 | Fournisseurs | Facture, avoir, décaissement et dette | P | P | P | P | `supplier-finance.routes.ts`, intégration :70-79 | IMPLÉMENTÉE NON QUALIFIÉE | P1 | Qualifier dette et apurement |
+| INT-03 | SAV/Magasin | Factures, caisses, dépenses, transit | P | P | P | P | `operational-finance.service.ts`, intégration :100-113 | IMPLÉMENTÉE NON QUALIFIÉE | P1 | Qualifier fonds en transit et comptes distincts |
+| INT-04 | Devise | Comptabilisation automatique hors XAF | — | Refus explicite | P | N | `accounting-integration.service.ts:173` | ARBITRAGE COMPTABLE NÉCESSAIRE | P2 | Politique de change et besoin réel à décider |
+
+Les preuves historiques de décembre 2026 figurent notamment dans `docs/corrections/levee-reserves-finales-comptabilite-tresorerie-lca-01/rapport-final.md`. Elles ne sont pas comptées comme nouvelles exécutions. Aucun pourcentage global de conformité n'est calculé : les statuts ne partagent pas un même niveau de preuve et la validation professionnelle SYSCOHADA reste à faire.

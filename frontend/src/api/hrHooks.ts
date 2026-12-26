@@ -223,6 +223,7 @@ export interface StockAssignment {
   id:string; item_id:string; employee_profile_id:string; first_name:string; last_name:string;
   employee_number:string; quantity:number; returned_quantity:number; assigned_at:string;
   returned_at:string|null; status:'ASSIGNED'|'PARTIALLY_RETURNED'|'RETURNED'; notes:string|null;
+  fixed_asset_id:string|null; fixed_asset_code:string|null;
 }
 export interface BudgetCategory {
   id: string;

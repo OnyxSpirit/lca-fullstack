@@ -292,7 +292,7 @@ export const VehicleDetailPage: React.FC = () => {
     <div className="space-y-6">
       <PageHeader
         title={`${vehicle.brand} ${vehicle.model} — ${vehicle.version}`}
-        subtitle={`VIN : ${vehicle.vin} • Immatriculation : ${vehicle.registrationNumber || "Non immatriculé"} • N° Stock : ${vehicle.stockNumber}`}
+        subtitle={`VIN : ${vehicle.vin || 'Non renseigné'} • Immatriculation : ${vehicle.registrationNumber || "Non immatriculé"} • N° Stock : ${vehicle.stockNumber}`}
         breadcrumbs={[
           { label: "Accueil", href: "/dashboard" },
           { label: "Stock Véhicules", href: "/vehicles" },
@@ -622,7 +622,7 @@ export const VehicleDetailPage: React.FC = () => {
               <div className="py-2.5 flex justify-between">
                 <span className="text-slate-500">Numéro de Châssis (VIN)</span>
                 <span className="font-mono font-bold text-slate-800">
-                  {vehicle.vin}
+                  {vehicle.vin || 'Non renseigné'}
                 </span>
               </div>
               <div className="py-2.5 flex justify-between">
@@ -640,7 +640,7 @@ export const VehicleDetailPage: React.FC = () => {
               <div className="py-2.5 flex justify-between">
                 <span className="text-slate-500">Année Modèle</span>
                 <span className="font-semibold text-slate-800">
-                  {vehicle.year}
+                  {vehicle.year || 'Non renseignée'}
                 </span>
               </div>
               <div className="py-2.5 flex justify-between">
@@ -1242,7 +1242,7 @@ export const VehicleDetailPage: React.FC = () => {
             entityId: vehicle.id,
             agencyId: vehicle.agencyId,
             agencyName: vehicle.agencyName,
-            label: `${vehicle.brand} ${vehicle.model} — ${vehicle.vin}`,
+            label: `${vehicle.brand} ${vehicle.model} — ${vehicle.vin || 'VIN non renseigné'}`,
             businessId: vehicle.stockNumber,
           }}
           onSuccess={() => void vehicleQuery.refetch()}

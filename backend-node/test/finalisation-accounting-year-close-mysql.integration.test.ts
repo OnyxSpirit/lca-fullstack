@@ -1,0 +1,41 @@
+import assert from 'node:assert/strict';
+import {randomUUID} from 'node:crypto';
+import {after,test} from 'node:test';
+import type {Request} from 'express';
+import type {ResultSetHeader,RowDataPacket} from 'mysql2/promise';
+import {grantCommonAccountingTestPermissions} from './helpers/common-accounting-grant-fixture.js';
+import {pool} from '../src/config/database.js';
+import {closePeriod,closeYear,prepareClosure,prepareYear} from '../src/modules/accounting/accounting-advanced.service.js';
+
+const enabled=process.env.FINAL_ACCOUNTING_YEAR_MYSQL_TEST==='1';
+if(enabled)after(()=>pool.end());
+
+test('clôture annuelle : périodes fermées, contrôle frais et absence de raccourci',{skip:!enabled},async()=>{
+ const stamp=randomUUID().replaceAll('-','').slice(0,10).toUpperCase();
+ const insert=async(sql:string,params:unknown[])=>String((await pool.execute<ResultSetHeader>(sql,params))[0].insertId);
+ const concession=await insert('INSERT INTO concessions(name,code) VALUES(?,?)',[`Annuel ${stamp}`,`AN${stamp}`]);
+ const agency=await insert('INSERT INTO agencies(concession_id,name,code) VALUES(?,?,?)',[concession,`Agence ${stamp}`,`ANA${stamp}`]);
+ const user=await insert('INSERT INTO users(agency_id,first_name,last_name,email,password_hash) VALUES(?,?,?,?,?)',[agency,'Test','Annuel',`annuel-${stamp}@example.invalid`,'integration-only']);
+ const year=await insert("INSERT INTO accounting_fiscal_years(code,name,start_date,end_date,status,created_by) VALUES(?,?,?,?,'OPEN',?)",[`AN${stamp}`,`Exercice ${stamp}`,'2012-01-01','2012-12-31',user]);
+ const period=await insert("INSERT INTO accounting_periods(fiscal_year_id,period_number,name,start_date,end_date,status) VALUES(?,1,?,?,?,'OPEN')",[year,`Période ${stamp}`,'2012-01-01','2012-12-31']);
+ const journal=await insert("INSERT INTO accounting_journals(code,name,journal_type,created_by) VALUES(?,?,'MISCELLANEOUS',?)",[`AN${stamp}`.slice(0,12),`Journal ${stamp}`,user]);
+ const permissions=new Map([['accounting.closure.manage','AGENCY']]);
+ await grantCommonAccountingTestPermissions(user,['accounting.closure.manage']);
+ const request={user:{sub:user},agencyRbac:{activeAgencyId:agency,isSuperAdmin:false,permissions},rbac:{permissions},query:{},ip:'127.0.0.1',get:()=>undefined} as unknown as Request;
+ assert.equal((await prepareYear(request,year)).status,'BLOCKED');
+ await assert.rejects(()=>closeYear(request,year),/préparation annuelle/);
+ assert.equal((await prepareClosure(request,period)).status,'PREPARED');
+ assert.equal((await closePeriod(request,period)).status,'CLOSED');
+ assert.equal((await prepareYear(request,year)).status,'PREPARED');
+ const late=await insert("INSERT INTO accounting_entries(journal_id,fiscal_year_id,period_id,agency_id,draft_reference,label,accounting_date,status,created_by) VALUES(?,?,?,?,?,?,?,'DRAFT',?)",[journal,year,period,agency,`LATE-${stamp}`,'Anomalie tardive','2012-12-31',user]);
+ assert.equal((await closeYear(request,year)).status,'BLOCKED');
+ const [stillOpen]=await pool.execute<RowDataPacket[]>('SELECT status FROM accounting_fiscal_years WHERE id=?',[year]);
+ assert.equal(stillOpen[0]?.status,'OPEN');
+ await pool.execute("UPDATE accounting_entries SET status='CANCELLED' WHERE id=?",[late]);
+ assert.equal((await prepareYear(request,year)).status,'PREPARED');
+ const concurrent=await Promise.allSettled(Array.from({length:4},()=>closeYear(request,year)));
+ assert.equal(concurrent.filter(result=>result.status==='fulfilled'&&result.value.status==='CLOSED').length,1);
+ assert.equal(concurrent.filter(result=>result.status==='rejected'&&/exercice doit être ouvert/.test(String(result.reason))).length,3);
+ const [closed]=await pool.execute<RowDataPacket[]>('SELECT status FROM accounting_fiscal_years WHERE id=?',[year]);
+ assert.equal(closed[0]?.status,'CLOSED');
+});

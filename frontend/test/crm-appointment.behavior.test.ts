@@ -39,8 +39,8 @@ test('RDV-01/02/05/06 utilise le vrai datetime-local, active le bouton puis exé
   const submit=screen.getByRole('button',{name:'Enregistrer le rendez-vous'}) as HTMLButtonElement;
   assert.equal(submit.disabled,true);
   assert.ok(screen.getByText(/Renseignez la date et l’heure/));
-  fireEvent.change(dateInput,{target:{value:'2099-09-11T10:00'}});
-  assert.equal(dateInput.value,'2099-09-11T10:00');
+  fireEvent.change(dateInput,{target:{value:'11/09/2099 à 10:00'}});
+  assert.equal(dateInput.value,'11/09/2099 à 10:00');
   assert.equal(submit.disabled,false);
   assert.equal(screen.queryByText(/Renseignez la date et l’heure/),null);
   fireEvent.click(submit);

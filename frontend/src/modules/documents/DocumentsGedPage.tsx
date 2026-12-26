@@ -41,6 +41,7 @@ const field = "w-full rounded border p-2 text-xs",
       : `${Math.ceil(v / 1024)} Ko`,
   attachmentLabels: Record<string, string> = {
     customer: "Client",
+    proforma: "Facture pro forma",
     vehicle: "Véhicule",
     sale: "Vente",
     invoice: "Facture",

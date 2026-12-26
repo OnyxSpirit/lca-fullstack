@@ -26,7 +26,7 @@ test('la chronologie affiche montant FCFA, date française et auteur disponible'
   assert.match(html, /Brouillon/);
   assert.match(html, /Annulée/);
   assert.match(html, /25[\s\u202f]000 FCFA/);
-  assert.match(html, /06 déc/);
+  assert.match(html, /06\/12\/2026 à 10:30/);
   assert.match(html, /Alice Martin/);
   assert.match(html, /Auteur non renseigné/);
   assert.doesNotMatch(html, /PREPARED|DRAFT|CANCELLED|Acteur système/);

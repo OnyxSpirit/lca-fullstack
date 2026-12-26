@@ -11,7 +11,7 @@ const enabled=process.env.URGENT_AUTOMOTIVE_QUOTATION_MYSQL_TEST==='1';
 if(enabled)after(()=>pool.end());
 
 test('LCA-06 API devis automobile en lecture historique seule, pro forma et vente directe préservées',{skip:!enabled,timeout:300000},async()=>{
- assert.match(process.env.DB_NAME??'',/isolated|test|multi_api_/i);
+ assert.match(process.env.DB_NAME??'',/isolated|test|multi_api_|integrations/i);
  assert.ok((await bootstrapDatabase()).version>=185);
  const [agency]=await query<RowDataPacket[]>('SELECT id FROM agencies ORDER BY id LIMIT 1');assert.ok(agency);
  const actor=await createMysqlActor({label:'Devis automobile neutralisé',agencyId:String(agency.id),permissions:[

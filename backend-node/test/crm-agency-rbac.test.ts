@@ -17,7 +17,7 @@ test('CRM multi-agences utilise une provenance d’agence persistée',()=>{
 });
 
 test('toutes les routes CRM utilisent les guards métier OWN\/AGENCY',()=>{
-  assert.equal((routes.match(/crmRouter\.(?:get|post|patch|put|delete)\(/g)??[]).length,15);
+  assert.equal((routes.match(/crmRouter\.(?:get|post|patch|put|delete)\(/g)??[]).length,16);
   assert.match(routes,/sale-vehicles',requireAgencyBusinessPermission\('crm\.prospect\.view'\)/);
   assert.doesNotMatch(routes,/requirePermission\(|requireAnyPermission\(/);
   assert.match(routes,/requireAgencyBusinessPermission/);

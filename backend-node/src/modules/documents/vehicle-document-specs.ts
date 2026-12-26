@@ -67,7 +67,7 @@ export function vehicleDocumentSpecs(specs:unknown):Array<[string,string]>{
       continue;
     }
     if(!technicalKeys.has(key)||hidden.has(key))continue;
-    let shown=key==='first_registration_date'?documentDate(value):display(value);
+    let shown=key==='first_registration_date'?documentDate(value):key==='year'||key==='model_year'?Number.isInteger(Number(value))?String(Number(value)):display(value):display(value);
     if(!shown)continue;
     if(booleanFields.has(key)&&['0','1'].includes(shown))shown=shown==='1'?'Oui':'Non';
     const unit=units[key];

@@ -22,15 +22,15 @@ const enabled=process.env.SIGNATURES_CACHETS_CORRECTIF_MYSQL_TEST==='1';
 if(enabled)after(()=>pool.end());
 const insert=async(sql:string,params:unknown[])=>String((await pool.execute<ResultSetHeader>(sql,params))[0].insertId);
 
-test('DOC — configuration historique sans attribution de rôle, 18 contextes et refus précis',{skip:!enabled,timeout:120000},async()=>{
- assert.match(process.env.DB_NAME??'',/isolated|test|multi_api_|lca_doc_/i);
+test('DOC — configuration historique sans attribution de rôle, 20 contextes et refus précis',{skip:!enabled,timeout:120000},async()=>{
+ assert.match(process.env.DB_NAME??'',/isolated|test|multi_api_|lca_doc_|^lca_lab_integrations$/i);
  const suffix=randomUUID().slice(0,8),concession=await insert('INSERT INTO concessions(name,code) VALUES(?,?)',[`Concession ${suffix}`,`DC${suffix}`]);
  const agency=await insert('INSERT INTO agencies(concession_id,name,code) VALUES(?,?,?)',[concession,'Agence principale',`DA${suffix}`]);
  const actor=await createMysqlActor({label:'Rôle agence documentaire',agencyId:agency,permissions:['stamp.use','stamp.view','stamp.manage','document.signature.apply'].map(code=>({code,scope:'AGENCY' as const}))});
  const category=await insert('INSERT INTO service_stamp_categories(concession_id,name,created_by) VALUES(?,?,?)',[concession,`Cachet principal ${suffix}`,actor.userId]);
  const stamp=await insert("INSERT INTO service_stamps(concession_id,agency_id,category_id,name,document_context,created_by) VALUES(?,?,?,'cachet LCA','PROFORMA',?)",[concession,agency,category,actor.userId]);
  await execute('INSERT INTO service_stamp_agencies(stamp_id,agency_id,created_by) VALUES(?,?,?)',[stamp,agency,actor.userId]);
- const types=documentMarkTypes.filter(type=>type.stampSupported&&!('legacy' in type&&type.legacy));assert.equal(types.length,18);
+ const types=documentMarkTypes.filter(type=>type.stampSupported&&!('legacy' in type&&type.legacy));assert.equal(types.length,20);
  for(const type of types){
   await execute('INSERT INTO service_stamp_document_types(stamp_id,document_type,created_by) VALUES(?,?,?)',[stamp,type.code,actor.userId]);
   await execute('INSERT INTO document_mark_policies(concession_id,agency_id,document_type,trigger_status,signature_required,stamp_required,default_stamp_id,created_by) VALUES(?,?,?,?,TRUE,TRUE,?,?)',[concession,agency,type.code,type.triggerStatus,stamp,actor.userId]);
@@ -40,7 +40,7 @@ test('DOC — configuration historique sans attribution de rôle, 18 contextes e
  const signature=await insert("INSERT INTO user_signature_versions(user_id,version,file_url,mime_type,file_size,file_hash,created_by) VALUES(?,1,?,'image/png',?,?,?)",[actor.userId,fileUrl,bytes.length,hash,actor.userId]);
  const version=await insert("INSERT INTO service_stamp_versions(stamp_id,version,file_url,mime_type,file_size,file_hash,created_by) VALUES(?,1,?,'image/png',?,?,?)",[stamp,fileUrl,bytes.length,hash,actor.userId]);
  const api=supertest(createApp()),configured=await api.get('/api/document-marks/stamps').set('Authorization',`Bearer ${actor.accessToken}`);
- assert.equal(configured.status,200,configured.text);const listed=configured.body.find((x:{id:string})=>x.id===stamp);assert.ok(listed);assert.equal(listed.isActive,true);assert.equal(listed.categoryIsActive,true);assert.equal(listed.roleRestrictionCount,0);assert.equal(listed.activeVersion.id,version);assert.equal(listed.allowedAgencyIds.includes(agency),true);assert.equal(listed.documentContexts.length,18);
+ assert.equal(configured.status,200,configured.text);const listed=configured.body.find((x:{id:string})=>x.id===stamp);assert.ok(listed);assert.equal(listed.isActive,true);assert.equal(listed.categoryIsActive,true);assert.equal(listed.roleRestrictionCount,0);assert.equal(listed.activeVersion.id,version);assert.equal(listed.allowedAgencyIds.includes(agency),true);assert.equal(listed.documentContexts.length,20);
  const resolve=(type='PROFORMA')=>resolveDocumentMarks({documentType:type,agencyId:agency,actorId:actor.userId});
  const identity=await getBusinessIdentity(agency),pdfDir=await mkdtemp(path.join(tmpdir(),'lca-doc-marks-'));
  for(const type of types){const marks=await resolve(type.code);assert.equal(marks?.stampId,stamp,type.code);assert.equal(marks?.stampVersionId,version,type.code);assert.equal(marks?.signatureVersionId,signature,type.code);assert.deepEqual(marks?.stampBuffer,bytes,type.code);
@@ -94,5 +94,5 @@ test('DOC — configuration historique sans attribution de rôle, 18 contextes e
  await execute('DELETE FROM service_stamp_agencies WHERE stamp_id=?',[stamp]);await assert.rejects(resolve(),/cachet non autorisé pour cette agence/);
  await execute('INSERT INTO service_stamp_agencies(stamp_id,agency_id,created_by) VALUES(?,?,?)',[stamp,agency,actor.userId]);
  await execute('UPDATE user_signature_versions SET is_active=FALSE,revoked_at=NOW() WHERE id=?',[signature]);await assert.rejects(resolve(),/signature personnelle inactive ou révoquée/);
- const [persisted]=await query<RowDataPacket[]>('SELECT COUNT(*) n FROM service_stamp_document_types WHERE stamp_id=?',[stamp]);assert.equal(Number(persisted.n),18);
+ const [persisted]=await query<RowDataPacket[]>('SELECT COUNT(*) n FROM service_stamp_document_types WHERE stamp_id=?',[stamp]);assert.equal(Number(persisted.n),20);
 });

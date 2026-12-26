@@ -1,5 +1,109 @@
 # Futures migrations
 
+La migration `201_accounting_statement_note_subtables.sql` ajoute des grilles
+nommées et ordonnées pour une même note, nécessaires notamment à la note 5 du
+système normal (actif et dettes circulants HAO). Elle n'altère ni les tableaux
+uniques créés par la migration 200, ni les états historiques. Un brouillon peut
+choisir le tableau unique historique ou plusieurs grilles distinctes.
+
+La migration `200_accounting_statement_note_tables.sql` permet de définir des
+colonnes typées pour les tableaux des notes annexes, sans remplir ni modifier
+les notes historiques. Ce stockage contient au plus un tableau par section. Le runner
+existant vérifie la définition de la table et de sa contrainte au rejeu.
+
+La migration `199_accounting_statement_formula_lines.sql` ajoute des règles de
+source facultatives aux postes élémentaires du tableau des flux SYSCOHADA normal.
+Ces règles appartiennent au modèle comptable existant, sont modifiables seulement
+sur brouillon non utilisé et ne reclassent aucun modèle ou état historique.
+
+La migration `198_accounting_statement_cash_flow_category.sql` ajoute une
+catégorie facultative aux correspondances du tableau des flux : exploitation,
+investissement ou financement. Les modèles historiques conservent `NULL` et
+aucune classification n'est déduite de leurs codes ou comptes. Les nouveaux
+modèles détaillés doivent être paramétrés et validés explicitement.
+
+La migration `197_accounting_statement_note_reference.sql` ajoute un renvoi
+facultatif aux notes sur les correspondances des états financiers. Les modèles
+et exécutions historiques restent inchangés ; aucun renvoi n'est déduit des
+comptes sans paramétrage professionnel.
+
+La migration `196_accounting_statement_note_sections.sql` ajoute des sections
+configurables aux modèles de notes existants. Une section peut puiser un montant
+dans les correspondances comptables ou exiger une information complémentaire
+sans montant ; son caractère obligatoire et sa source documentaire sont
+explicites. Les anciens modèles et états enregistrés ne sont pas réécrits.
+
+La migration `195_accounting_statement_balance_components.sql` ajoute deux
+attributs optionnels aux correspondances du bilan : côté actif/passif et
+composante brute, amortissement ou dépréciation. Les modèles historiques
+restent sans attribution artificielle ; un modèle détaillé doit être paramétré
+explicitement avant calcul de ses colonnes et de son équilibre.
+
+La migration `194_accounting_fixed_asset_inventory.sql` rattache les constats
+physiques à la fiche d'immobilisation existante. Elle conserve la quantité
+comptable et la quantité affectée au moment du constat, sans corriger
+automatiquement un écart et sans attribuer une identité fictive aux biens
+historiques. Les références de constat sont uniques par fiche.
+
+La migration `193_hr_asset_assignment_link.sql` ajoute un lien optionnel entre
+une affectation de stock interne RH et une fiche d'immobilisation. Les lignes
+historiques restent `NULL` sans attribution artificielle. L'API vérifie que
+l'actif provient du même article et de la même agence, puis borne la quantité
+encore affectée à la quantité de l'actif sous verrou transactionnel. Un retour
+libère cette capacité sans modifier la valeur comptable ni les écritures.
+La qualification utilise une copie fictive niveau 192 sauvegardée et un test
+HTTP/MySQL de dépassement puis de retour ; aucune sauvegarde réelle n'est
+disponible.
+
+La migration `192_accounting_carryforward_detail.sql` ajoute à chaque ligne
+comptable des dimensions de tiers optionnelles et un lien explicite entre un
+report à nouveau et ses écritures d'ouverture par agence et devise. Elle ne
+réécrit aucune écriture antérieure. Les lignes historiques continuent de lire
+le tiers de la pièce ; les nouvelles lignes de report conservent le tiers
+directement. La préparation du report exige deux exercices consécutifs, un
+exercice source clos, un journal d'ouverture actif, une période destination
+ouverte, des soldes équilibrés par agence et devise et l'absence d'écriture
+déjà comptabilisée dans l'exercice destination. L'unicité des liens et de la
+clé source protège le rejeu. La preuve sur sauvegarde historique réelle reste
+indisponible ; la qualification est réalisée sur copie fictive restaurée et
+installation fraîche isolée.
+
+La migration `191_grouped_repair_quote_revisions.sql` attribue la révision 1
+aux devis SAV globaux historiques. Chaque nouvelle émission après révision
+utilise un nouveau numéro et une nouvelle clé d'archive ; la révision ne crée
+ni OR ni mouvement financier.
+
+La migration `190_diagnostic_document_policies.sql` distingue les politiques
+de signature et de cachet du devis de diagnostic et du rapport de diagnostic.
+Elle recopie les autorisations des types SAV antérieurs sans modifier leurs
+archives. La catégorie GED courante porte le code `SAV_ATELIER` ; les deux
+premières étapes compatibles avec un ancien code `WORKSHOP` sont sans effet sur
+ce schéma, et les étapes finales insèrent les deux types dans `SAV_ATELIER`.
+Lors de la qualification sur la base isolée `lca_fin01_test`, une première
+tentative a échoué avant journalisation sur une ambiguïté SQL ; après correction,
+les étapes 1 et 2 ont été journalisées sans insertion. Une autre ambiguïté a
+interrompu l'étape 3 avant journalisation. Seules les étapes non appliquées ont
+ensuite été corrigées et prolongées ; le runner existant a repris jusqu'à la
+fin. Les étapes déjà journalisées n'ont pas été modifiées. Le rejeu a produit
+zéro avertissement, et une installation fraîche isolée a appliqué la version
+finale jusqu'à la migration 190. Les types et politiques copiées ont été
+vérifiés dans la base de qualification ; aucun journal ni checksum n'a été
+contourné.
+
+La migration `189_repair_quote_revisions.sql` ajoute un compteur de révision au
+devis de réparation du diagnostic SAV. Les devis historiques restent en
+révision 1 et leurs archives sont conservées. Une révision ultérieure exige
+l'archive précédente, repasse par le chiffrage puis reçoit une nouvelle
+référence, une nouvelle archive et une nouvelle décision du client. Aucun OR
+ni mouvement financier n'est créé par l'ouverture de la révision.
+
+La migration `186_proforma_direct_recipient.sql` autorise une pro forma sans
+`customer_id` uniquement lorsqu'un instantané JSON de destinataire direct est
+présent. Elle conserve les liens clients historiques et ajoute une contrainte
+de présence du destinataire. La création d'un client reste une action explicite
+à la transformation en vente ; aucune reprise automatique ni modification des
+archives officielles antérieures n'est effectuée.
+
 Ce dossier conserve l'historique d'upgrade additif des bases existantes. La
 baseline fraîche 071 absorbe désormais les migrations 034–071 ; le runner les
 applique encore aux bases historiques selon leur journal `schema_migrations`.
@@ -276,3 +380,21 @@ comptable équilibrée, sans modifier le calcul RH ni reprendre les dossiers
 antérieurs. Les paiements du salaire et des cotisations réutilisent les
 décaissements budgétaires ; le moteur comptable distingue leurs dettes et
 refuse un apurement sans constatation comptable préalable.
+
+La migration `186_proforma_direct_recipient.sql` permet de conserver un
+destinataire saisi directement sur une nouvelle facture pro forma sans créer
+de client ou prospect. Les pro forma historiques gardent leur lien client.
+
+La migration `187_diagnostic_fee_quotes.sql` ajoute les devis de diagnostic
+émis et leurs révisions sans requalifier les diagnostics historiques. Les
+conditions financières, la décision et l'identifiant du document officiel
+sont conservés séparément du devis de réparation. Aucun frais n'est accepté
+par la seule préparation du tarif.
+
+La migration `188_sav_store_pricing_requests.sql` sépare les besoins de pièces
+du diagnostic des prix déterminés par le Magasin. Les lignes historiques
+gardent l'état `PRICED` ; seules les nouvelles lignes SAV commencent à
+`PENDING`. Les demandes et leurs révisions conservent les quantités et prix
+transmis, sans mouvement de stock ni opération financière. Les permissions
+Magasin dérivent des permissions de devis Magasin existantes avec scope
+`AGENCY` uniquement.

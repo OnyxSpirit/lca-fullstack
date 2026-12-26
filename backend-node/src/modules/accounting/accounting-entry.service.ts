@@ -142,16 +142,14 @@ async function assertContext(
   date: string,
   lines: Line[],
 ) {
-  const [[journals], [periods]] = await Promise.all([
-    c.execute<RowDataPacket[]>(
-      "SELECT id,code,is_active FROM accounting_journals WHERE id=?",
-      [journalId],
-    ),
-    c.execute<RowDataPacket[]>(
-      "SELECT p.*,y.status year_status FROM accounting_periods p JOIN accounting_fiscal_years y ON y.id=p.fiscal_year_id WHERE p.id=?",
-      [periodId],
-    ),
-  ]);
+  const [journals] = await c.execute<RowDataPacket[]>(
+    "SELECT id,code,is_active FROM accounting_journals WHERE id=?",
+    [journalId],
+  );
+  const [periods] = await c.execute<RowDataPacket[]>(
+    "SELECT p.*,y.status year_status FROM accounting_periods p JOIN accounting_fiscal_years y ON y.id=p.fiscal_year_id WHERE p.id=? FOR UPDATE",
+    [periodId],
+  );
   if (!journals[0]?.is_active)
     throw new HttpError(422, "Le journal comptable est introuvable ou inactif");
   const p = periods[0];

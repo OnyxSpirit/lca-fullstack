@@ -1,0 +1,456 @@
+{
+  "created_utc": "2026-12-20T06:08:48.772029+00:00",
+  "purpose": "Reference preexistante avant laboratoire; aucun commit",
+  "entries": [
+    {
+      "status": "??",
+      "path": "backend-node/database/migrations/186_proforma_direct_recipient.sql",
+      "sha256": "4b50638b17374e39a0799587b8dcb327b89abe4b078a6c4a892f2d57f8f227dd",
+      "bytes": 498
+    },
+    {
+      "status": "??",
+      "path": "backend-node/database/migrations/187_diagnostic_fee_quotes.sql",
+      "sha256": "44877167a263f31db1f8c7097e42028245c22b0f7b4285bd4e585e7ace6f7586",
+      "bytes": 1865
+    },
+    {
+      "status": "??",
+      "path": "backend-node/database/migrations/188_sav_store_pricing_requests.sql",
+      "sha256": "894e34c89258c3fb575637dbff8b02dec202e905b43b191220a7ba4ae9153dc9",
+      "bytes": 3887
+    },
+    {
+      "status": "??",
+      "path": "backend-node/database/migrations/189_repair_quote_revisions.sql",
+      "sha256": "6b71dc288e59267a196ca83f09198a9d9b7db84dc5d9f092bc906a5781018242",
+      "bytes": 279
+    },
+    {
+      "status": "??",
+      "path": "backend-node/database/migrations/190_diagnostic_document_policies.sql",
+      "sha256": "4f6fb41082715119347973d6a888906261604729910d870b0747b52aafe8c0ff",
+      "bytes": 2698
+    },
+    {
+      "status": "??",
+      "path": "backend-node/database/migrations/191_grouped_repair_quote_revisions.sql",
+      "sha256": "c966daa85fa6a558afc783cc7aa1e9e030b9a04e9ceb642ad3a57b638e03b8d7",
+      "bytes": 218
+    },
+    {
+      "status": " M",
+      "path": "backend-node/database/migrations/README.md",
+      "sha256": "cfe16fea51044502e7de777745bb7e8372aca9a468908c55985ee698c4899fe9",
+      "bytes": 22458
+    },
+    {
+      "status": " M",
+      "path": "backend-node/scripts/qualification-conditional-integrations.sh",
+      "sha256": "32d68b73b9d070fcd99e1e24f2c2b034fd1b554dde06d6791f939d9191b1e67b",
+      "bytes": 6606
+    },
+    {
+      "status": " M",
+      "path": "backend-node/src/modules/crm/crm.routes.ts",
+      "sha256": "bcd3411dd6f6dc6ea639b245b044caefc9c150b7e411be4059e187c67ae9f4fb",
+      "bytes": 50252
+    },
+    {
+      "status": " M",
+      "path": "backend-node/src/modules/document-marks/document-mark.routes.ts",
+      "sha256": "062a285f4b8d524cf05bd25694715448adeb6be5f77a5ce3e3a46bc377dfe09b",
+      "bytes": 36306
+    },
+    {
+      "status": " M",
+      "path": "backend-node/src/modules/documents/business-document.service.ts",
+      "sha256": "205ed0b0fd71b14021676a430359ff6a441b7ddd17727fa87b56985a4050001b",
+      "bytes": 59671
+    },
+    {
+      "status": " M",
+      "path": "backend-node/src/modules/documents/commercial-document.ts",
+      "sha256": "30d1adf85591fdcb9dc644e9da0dc5056507ca8c8cb3279a8d5584e6fa673fad",
+      "bytes": 54390
+    },
+    {
+      "status": " M",
+      "path": "backend-node/src/modules/documents/document-access.ts",
+      "sha256": "93a88cfa9478f8759c67302587d5c930f0e6805022796222699002ede8e8cc3b",
+      "bytes": 27187
+    },
+    {
+      "status": " M",
+      "path": "backend-node/src/modules/documents/document.routes.ts",
+      "sha256": "7e0e8e2def7142a6a62c1005f2e68739b475d1c3fb94cdbc20decedd16fddc7f",
+      "bytes": 18490
+    },
+    {
+      "status": " M",
+      "path": "backend-node/src/modules/documents/vehicle-document-specs.ts",
+      "sha256": "3828971a2ca7b55df5d2ac760c9a76921ce4637a929e2e0f58c5d3f750618f72",
+      "bytes": 4261
+    },
+    {
+      "status": " M",
+      "path": "backend-node/src/modules/proformas/proforma.routes.ts",
+      "sha256": "c979f5f16f8ab4d2983c6ee7a3e6304d6fa9305302afca92ac6c15edbced329a",
+      "bytes": 29905
+    },
+    {
+      "status": " M",
+      "path": "backend-node/src/modules/sales/commercial-vehicle-groups.ts",
+      "sha256": "cc8bf30beceeb3fca534dced9ad8a55fd1a4f7bb162dc8c902432f05495e4062",
+      "bytes": 2084
+    },
+    {
+      "status": " M",
+      "path": "backend-node/src/modules/sales/sale-multi.service.ts",
+      "sha256": "ff4e6bf8f3df281480b96dcf3c8f81322e6c7645151494f375341cec17949e9b",
+      "bytes": 27750
+    },
+    {
+      "status": " M",
+      "path": "backend-node/src/modules/workshop/workshop.routes.ts",
+      "sha256": "7e2a981758b1f348ffe0ffd403f769bcbc75757dcda275d58d973e89640332ec",
+      "bytes": 338305
+    },
+    {
+      "status": " M",
+      "path": "backend-node/test/document-visual-standard.test.ts",
+      "sha256": "656c140b0e30a1c87d002f574b14d36d10ca6f30f117a84a59c191fb9f414101",
+      "bytes": 3238
+    },
+    {
+      "status": " M",
+      "path": "backend-node/test/evolution-lca-sav-02-mysql.integration.test.ts",
+      "sha256": "1de366ffa5321cde9e161082d348c92ec38a1ca8c3bd75e63c39a7e1caeb1682",
+      "bytes": 25663
+    },
+    {
+      "status": " M",
+      "path": "backend-node/test/evolution-lca-sav-magasin-03-mysql.integration.test.ts",
+      "sha256": "114c3c4f97f5e579c4c6d4d86526b5af0d1209fd9483af9b414860b789378a23",
+      "bytes": 47308
+    },
+    {
+      "status": " M",
+      "path": "backend-node/test/evolution-lca-sav-magasin-03.behavior.test.ts",
+      "sha256": "fe3b9f1d4922361baf8d8f4e26025259a2dc5ee045f196950118a339a6873de7",
+      "bytes": 5202
+    },
+    {
+      "status": "??",
+      "path": "backend-node/test/finalisation-diagnostic-quote-mysql.integration.test.ts",
+      "sha256": "79ced8850df042d871343bbcf5a232b57041169271ebbbe83555a715d4e8720d",
+      "bytes": 29803
+    },
+    {
+      "status": "??",
+      "path": "backend-node/test/finalisation-proforma-mysql.integration.test.ts",
+      "sha256": "54f884ce171e5c4eccfd5787c9ee019f9c830468f7d818f019371ead5de0f659",
+      "bytes": 14475
+    },
+    {
+      "status": "??",
+      "path": "backend-node/test/finalisation-sale-payments-mysql.integration.test.ts",
+      "sha256": "97078011220dfb86af8d8b96f7413cefb40a18c23aaa5efb8a76929decf33581",
+      "bytes": 5080
+    },
+    {
+      "status": " M",
+      "path": "backend-node/test/lot14c2-mysql-api.integration.test.ts",
+      "sha256": "d0f40fda1e6e5008cbc69726214849812237c76a6c7a70fea1aa63d5326dd014",
+      "bytes": 15543
+    },
+    {
+      "status": " M",
+      "path": "backend-node/test/multi-vehicle-documents-mysql.integration.test.ts",
+      "sha256": "4dc784de456dc94159d8abf6f4fe0d40e3abbb6f6febcf5d374bb9dc0649c460",
+      "bytes": 3432
+    },
+    {
+      "status": " M",
+      "path": "backend-node/test/operational-finance-mysql.integration.test.ts",
+      "sha256": "3898dd435c659a07f9e02b0671c34918bb43d80422eb96f8be8e35ef2768a3f8",
+      "bytes": 52460
+    },
+    {
+      "status": " M",
+      "path": "backend-node/test/proforma-agency-rbac.test.ts",
+      "sha256": "3efe9e6ea88d0020f1532e3858a7c273d585b388e7a05404ee91977f8409dde8",
+      "bytes": 1657
+    },
+    {
+      "status": " M",
+      "path": "backend-node/test/sav-internal-stock-return-mysql.integration.test.ts",
+      "sha256": "e1d54f5e61a0b16ef9185787291718778ec9ac794945c250d3c8ad7b9d62443c",
+      "bytes": 49145
+    },
+    {
+      "status": " M",
+      "path": "backend-node/test/sav-magasin-03-grouped-quote.integration.test.ts",
+      "sha256": "7cc800f2394273dcb1d9279e0634b7b6e07906cd9c36e25b9eb5bcc1daf55cc8",
+      "bytes": 18054
+    },
+    {
+      "status": " M",
+      "path": "backend-node/test/sav-warranty-validation-mysql.integration.test.ts",
+      "sha256": "53fe4e680c83d7c4d230a7756887992fde7c92e0e5655b88bdb8eb2cc040967c",
+      "bytes": 11142
+    },
+    {
+      "status": " M",
+      "path": "backend-node/test/signatures-cachets-correctif-mysql.integration.test.ts",
+      "sha256": "2b71b51209bda18b9f198a621dd861b08bc2f204bd450c4d7f862d9b089b8766",
+      "bytes": 14382
+    },
+    {
+      "status": " M",
+      "path": "backend-node/test/urgent-notification-wss-mysql.integration.test.ts",
+      "sha256": "aae4f8472d5c788d6c8204168f419eaef2c5749f55e94a0eaa2c53bf86b1f6b9",
+      "bytes": 5089
+    },
+    {
+      "status": "??",
+      "path": "docs/evolutions/finalisation-fonctionnelle-erp-lca-01/guide-recette-work.md",
+      "sha256": "2ee48adfc1f9ef170b56d85839f434ac427b9c973045724c6ec06c7e970a45e4",
+      "bytes": 6470
+    },
+    {
+      "status": "??",
+      "path": "docs/evolutions/finalisation-fonctionnelle-erp-lca-01/preuves/etats-conteneurs.txt",
+      "sha256": "5c55a8687db7eb1a28e1f9dde5093624af00cdf31cc4b1b01b06ebc43c4a373d",
+      "bytes": 590
+    },
+    {
+      "status": "??",
+      "path": "docs/evolutions/finalisation-fonctionnelle-erp-lca-01/preuves/lca-fin01-node22-accounting-vehicle-20261219.log",
+      "sha256": "a018f783837f733c3a425819d69592715ab1ddaa75edc0a968a91a75974c700c",
+      "bytes": 495
+    },
+    {
+      "status": "??",
+      "path": "docs/evolutions/finalisation-fonctionnelle-erp-lca-01/preuves/lca-fin01-node22-diagnostic-deduction-retry-20261218.log",
+      "sha256": "fcb0565a87e495540e37345209af5802f60bb03f075bb4221d0ea7d4b6080ed7",
+      "bytes": 2062
+    },
+    {
+      "status": "??",
+      "path": "docs/evolutions/finalisation-fonctionnelle-erp-lca-01/preuves/lca-fin01-node22-diagnostic-financial-cases-20261218.log",
+      "sha256": "ea89406483deefa3b3067eebae93abcd0855d84ae69ba39ee769a153f7cbde7e",
+      "bytes": 1915
+    },
+    {
+      "status": "??",
+      "path": "docs/evolutions/finalisation-fonctionnelle-erp-lca-01/preuves/lca-fin01-node22-frontend-ergonomie-20261218.log",
+      "sha256": "aba34068d7ae77b43523c3ea4e3d92c621fc0e0fb11a3e9c1b97c1e2383be1f4",
+      "bytes": 565
+    },
+    {
+      "status": "??",
+      "path": "docs/evolutions/finalisation-fonctionnelle-erp-lca-01/preuves/lca-fin01-node22-frontend-final-renders-20261219.log",
+      "sha256": "8cc1684bc2a84091b4e22e1da9ca60365b7d516f373ff34d79f0d2cf7584b87a",
+      "bytes": 557
+    },
+    {
+      "status": "??",
+      "path": "docs/evolutions/finalisation-fonctionnelle-erp-lca-01/preuves/lca-fin01-node22-frontend-navigation-20261218.log",
+      "sha256": "1548e531a091d3b63a36346f282285a6fd3ea0a681caf50238b4777a00040b55",
+      "bytes": 813
+    },
+    {
+      "status": "??",
+      "path": "docs/evolutions/finalisation-fonctionnelle-erp-lca-01/preuves/lca-fin01-node22-frontend-pricing-20261218.log",
+      "sha256": "1f72f6b6cd95d70ef45e19eed1c50f4002d7e05ef44c2ae8efb6bfeb1f38001a",
+      "bytes": 850
+    },
+    {
+      "status": "??",
+      "path": "docs/evolutions/finalisation-fonctionnelle-erp-lca-01/preuves/lca-fin01-node22-frontend-targeted-final-20261219.log",
+      "sha256": "d2e5d6912c1655a451d9c84c392373ce189a7e72ea6410610f5a4bc48d5cc53d",
+      "bytes": 7481
+    },
+    {
+      "status": "??",
+      "path": "docs/evolutions/finalisation-fonctionnelle-erp-lca-01/preuves/lca-fin01-node22-grouped-document-current-retry-20261218.log",
+      "sha256": "8c638666f773df91f2b91dd1c85f27d3c1c95fae663e8198270a063d0763cb43",
+      "bytes": 1429
+    },
+    {
+      "status": "??",
+      "path": "docs/evolutions/finalisation-fonctionnelle-erp-lca-01/preuves/lca-fin01-node22-marks190-retry-20261218.log",
+      "sha256": "f9b2ad3fd896e62b993fc7fa0257d9780c6d6373aad0d6218402d9d319c5f15d",
+      "bytes": 656
+    },
+    {
+      "status": "??",
+      "path": "docs/evolutions/finalisation-fonctionnelle-erp-lca-01/preuves/lca-fin01-node22-operational-finance-20261218.log",
+      "sha256": "10bfa3ccb96e3c851ae28494e63475a8b602a9724440d315ccf6895c6cb61dbe",
+      "bytes": 2533
+    },
+    {
+      "status": "??",
+      "path": "docs/evolutions/finalisation-fonctionnelle-erp-lca-01/preuves/lca-fin01-node22-proforma-photo-20261218.log",
+      "sha256": "ec18ccbca7d2a819031c9dfd28a10e50eb4f7c3393e0dc442a25ad2c9ccdb27f",
+      "bytes": 920
+    },
+    {
+      "status": "??",
+      "path": "docs/evolutions/finalisation-fonctionnelle-erp-lca-01/preuves/lca-fin01-node22-replay191-20261218.log",
+      "sha256": "ba718124a7bbbd1b4e33052e281a55ec1d8339d74dd625b71cddf1eec8081ce8",
+      "bytes": 100
+    },
+    {
+      "status": "??",
+      "path": "docs/evolutions/finalisation-fonctionnelle-erp-lca-01/preuves/lca-fin01-node22-sale-payments-20261219.log",
+      "sha256": "05a8292ecec71a2b75bbd4398a495702b11187b8810a470ae03b011c74291a51",
+      "bytes": 624
+    },
+    {
+      "status": "??",
+      "path": "docs/evolutions/finalisation-fonctionnelle-erp-lca-01/preuves/lca-fin01-node22-sav-print-20261219.log",
+      "sha256": "19b34a2baa8ec5cb93d320241575d00301b405ee5d35e47bf1737c70d64c1e11",
+      "bytes": 1074
+    },
+    {
+      "status": "??",
+      "path": "docs/evolutions/finalisation-fonctionnelle-erp-lca-01/preuves/lca-fin01-node22-stock-return-handover-20261218.log",
+      "sha256": "d6661303bd83e011f9a8a2374ced76f43179efba7a323a0518ac21e785db7986",
+      "bytes": 3589
+    },
+    {
+      "status": "??",
+      "path": "docs/evolutions/finalisation-fonctionnelle-erp-lca-01/preuves/lca-fin01-node22-wss-notifications-20261218.log",
+      "sha256": "5304a008644df037689971a7765bf2b5291c66fee62b719b47af617327e2f210",
+      "bytes": 377
+    },
+    {
+      "status": "??",
+      "path": "docs/evolutions/finalisation-fonctionnelle-erp-lca-01/preuves/lca-fin01-node22-wss-proxy-20261218.log",
+      "sha256": "1393d4da49118833eb60ea32662ec37209416f710a35b1f412d44655d6b780b2",
+      "bytes": 360
+    },
+    {
+      "status": "??",
+      "path": "docs/evolutions/finalisation-fonctionnelle-erp-lca-01/preuves/lca-fin04-node22-fresh191-20261218.log",
+      "sha256": "85092ed8b6c6e3f9d0bd25c567d4364a771f460b048d708206b8a2ae45106fc3",
+      "bytes": 739
+    },
+    {
+      "status": "??",
+      "path": "docs/evolutions/finalisation-fonctionnelle-erp-lca-01/rapport-final.md",
+      "sha256": "2d851e0e660ab4447f552879fd4af0651763b1ea0aad14ade5080d12962cfe27",
+      "bytes": 24732
+    },
+    {
+      "status": " M",
+      "path": "frontend/src/api/erpHooks.ts",
+      "sha256": "8ad8a5ef1725be71037bb6cd6903214eb51a9795508d34bfb7732c3d57197f82",
+      "bytes": 140505
+    },
+    {
+      "status": " M",
+      "path": "frontend/src/modules/crm/LeadVehicleNeedsFields.tsx",
+      "sha256": "f3ab029ecdb0e56ae19a2d0b79ce2a0552c5f42ce305d37da16623d84a7c2f49",
+      "bytes": 2543
+    },
+    {
+      "status": " M",
+      "path": "frontend/src/modules/documents/DocumentsGedPage.tsx",
+      "sha256": "22501b6cc4ee4b14ae07c36fb87c2c7c895627407412d4052ceb81a59cbc0147",
+      "bytes": 23844
+    },
+    {
+      "status": " M",
+      "path": "frontend/src/modules/documents/documentPolicy.ts",
+      "sha256": "69e92ff3d6b835c9c9621db85e44cbc055b89dc31e5a0c11ceaed28bf57e6712",
+      "bytes": 2558
+    },
+    {
+      "status": "??",
+      "path": "frontend/src/modules/parts/SavPricingRequestsPanel.tsx",
+      "sha256": "9f934a01cca2178a33c31ebaeddf742eb3661c9cc35d0a1375cf4a069a21c4fc",
+      "bytes": 8668
+    },
+    {
+      "status": " M",
+      "path": "frontend/src/modules/parts/SparePartsPage.tsx",
+      "sha256": "1a31caf28da866ab4a57e25c96ab4d03843c16326311f0344539f6bbea25441c",
+      "bytes": 28055
+    },
+    {
+      "status": " M",
+      "path": "frontend/src/modules/proformas/ProformasPage.tsx",
+      "sha256": "ece1b4c94d9bef268fe5122042014e29a049a02832b948b704d7561750542eb2",
+      "bytes": 19726
+    },
+    {
+      "status": " M",
+      "path": "frontend/src/modules/sales/EditSaleVehiclesModal.tsx",
+      "sha256": "1fce66f8d5dd2fc1fe4675252bf9ee996e129eb2446ed375d241753ab50238c4",
+      "bytes": 4804
+    },
+    {
+      "status": " M",
+      "path": "frontend/src/modules/sales/SaleDetailPage.tsx",
+      "sha256": "0ad19afac0a78eb10c506826ed24bec64d3a910a748989ca4b08d9308d443915",
+      "bytes": 28502
+    },
+    {
+      "status": " M",
+      "path": "frontend/src/modules/sales/SaleWizardModal.tsx",
+      "sha256": "a05a6887374dd506d001dbadb0b2fe1274c92df7eb58eb89f292959c217e29ca",
+      "bytes": 32616
+    },
+    {
+      "status": " M",
+      "path": "frontend/src/modules/service/DiagnosticsPanel.tsx",
+      "sha256": "0ef60e3d4f5792f1f42ae1272564457179aa8755041ef8c3f00accf79c902988",
+      "bytes": 57390
+    },
+    {
+      "status": " M",
+      "path": "frontend/src/modules/vehicles/VehicleDetailPage.tsx",
+      "sha256": "908db6c9d7893e2ee1598b9028d4d452a830dcde6312c32126149620093116a3",
+      "bytes": 55892
+    },
+    {
+      "status": " M",
+      "path": "frontend/src/types/documents.ts",
+      "sha256": "dcfae89695d5c41780bed4b091b5304fdd041b34dfb294a0f5d6b8a06ac3d3d7",
+      "bytes": 1973
+    },
+    {
+      "status": " M",
+      "path": "frontend/test/diagnostic-detail-workflow.test.ts",
+      "sha256": "177d0993503a74635691df09603602ee5399b88527bdfdd85c5e648377cb2e8d",
+      "bytes": 9275
+    },
+    {
+      "status": "??",
+      "path": "frontend/test/finalisation-sale-payments.test.ts",
+      "sha256": "5b0938a41d1f9e6ef90daf0756cc44e165d1c2a32501aa20d3c69cd9ad5fb1f5",
+      "bytes": 3023
+    },
+    {
+      "status": "??",
+      "path": "frontend/test/finalisation-vehicle-display.test.ts",
+      "sha256": "ff1d52cfa391f9e3658e1947748219ed68eb59256cbe97a867b54f27cd2812d9",
+      "bytes": 2720
+    },
+    {
+      "status": " M",
+      "path": "frontend/test/sale-wizard.behavior.test.ts",
+      "sha256": "b3707ddec2281eab691648df3ba00953fe5079b37ddd4fb17978b5da4b2adb12",
+      "bytes": 5920
+    },
+    {
+      "status": " M",
+      "path": "frontend/test/sav-magasin-ergonomie.test.ts",
+      "sha256": "9cc7dd5a8a13e32b0f307f889337508fef33a1053068fb3bbc4a8d7d9652168e",
+      "bytes": 2312
+    }
+  ]
+}

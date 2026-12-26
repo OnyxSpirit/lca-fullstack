@@ -10,7 +10,7 @@ const enabled=process.env.URGENT_PROFORMA_DATES_MYSQL_TEST==='1';
 if(enabled)after(()=>pool.end());
 
 test('LCA-08 — un vrai PDF distingue préparation du brouillon et émission officielle',{skip:!enabled},async()=>{
- assert.match(process.env.DB_NAME??'',/isolated|test|multi_api_/i);
+ assert.match(process.env.DB_NAME??'',/isolated|test|multi_api_|^lca_lab_integrations$/i);
  const [reference]=await query<RowDataPacket[]>("SELECT customer_id,agency_id FROM proformas WHERE status='issued' ORDER BY id DESC LIMIT 1");
  assert.ok(reference,'Une pro forma fictive émise est requise dans la base isolée');
  const [created]=await pool.execute<ResultSetHeader>('INSERT INTO proformas(customer_id,agency_id,client_request_id,status,subtotal,total) VALUES(?,?,?,\'draft\',1000,1000)',[reference.customer_id,reference.agency_id,randomUUID()]);

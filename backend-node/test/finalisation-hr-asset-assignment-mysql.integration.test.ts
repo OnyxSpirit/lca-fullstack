@@ -1,0 +1,45 @@
+import assert from'node:assert/strict';
+import{randomUUID}from'node:crypto';
+import{after,test}from'node:test';
+import request from'supertest';
+import type{ResultSetHeader,RowDataPacket}from'mysql2/promise';
+import{pool}from'../src/config/database.js';
+import{createApp}from'../src/app.js';
+import{createMysqlActor}from'./helpers/mysql-auth-session-fixture.js';
+
+const enabled=process.env.FINAL_HR_ASSET_ASSIGNMENT_MYSQL_TEST==='1';
+if(enabled)after(()=>pool.end());
+
+test('affectation patrimoniale : même article et agence, capacité, retour et historique',{skip:!enabled},async()=>{
+ const suffix=randomUUID().slice(0,8),insert=async(sql:string,params:unknown[])=>String((await pool.execute<ResultSetHeader>(sql,params))[0].insertId);
+ const concession=await insert('INSERT INTO concessions(name,code) VALUES(?,?)',[`Patrimoine ${suffix}`,`PA${suffix}`]);
+ const agency=await insert('INSERT INTO agencies(concession_id,name,code) VALUES(?,?,?)',[concession,`Agence ${suffix}`,`PAA${suffix}`]);
+ const actor=await createMysqlActor({label:`Patrimoine ${suffix}`,agencyId:agency,permissions:[{code:'hr.stock.assignment.manage',scope:'AGENCY'},{code:'hr.stock.view',scope:'AGENCY'},{code:'accounting.entry.create',scope:'AGENCY'},{code:'accounting.entry.view',scope:'AGENCY'}]});
+ const employee=await insert("INSERT INTO employee_profiles(concession_id,agency_id,first_name,last_name,employee_number,position_title,hire_date,employment_status,created_by,user_id) VALUES(?,?,?,?,?,'Technicien',CURDATE(),'active',?,?)",[concession,agency,'Test','Employé',`PAE${suffix}`,actor.userId,actor.userId]);
+ const item=await insert('INSERT INTO internal_stock_items(agency_id,designation,reference,unit,current_quantity,created_by) VALUES(?,?,?,?,2,?)',[agency,'Matériel fictif',`PAI${suffix}`,'pièce',actor.userId]);
+ const movement=await insert("INSERT INTO internal_stock_movements(item_id,agency_id,movement_type,quantity,quantity_before,quantity_after,unit_acquisition_cost,total_acquisition_cost,movement_date,supporting_document_reference,performed_by) VALUES(?,?,'entry',2,0,2,100,200,'2026-01-01',?,?)",[item,agency,`FAC${suffix}`,actor.userId]);
+ const asset=await insert('INSERT INTO accounting_fixed_assets(acquisition_movement_id,agency_id,asset_code,description,quantity,acquisition_value,depreciable_base,residual_value,created_by) VALUES(?,?,?,?,1,100,100,0,?)',[movement,agency,`PAA${suffix}`,'Actif unitaire',actor.userId]);
+ const api=request(createApp()),auth=(call:request.Test)=>call.set('Authorization',`Bearer ${actor.accessToken}`);
+ const first=await auth(api.post(`/api/hr/internal-stock/${item}/assignments`)).send({employeeId:employee,quantity:1,assignedAt:'2026-01-02',fixedAssetId:asset});
+ assert.equal(first.status,201,first.text);
+ const available=await auth(api.get(`/api/hr/internal-stock/${item}/fixed-assets`));
+ assert.equal(available.status,200,available.text);
+ assert.deepEqual(available.body.map((row:{id:string;assignedQuantity:number})=>[row.id,row.assignedQuantity]),[[asset,1]]);
+ const listed=await auth(api.get(`/api/hr/internal-stock/${item}/assignments`));
+ assert.equal(listed.status,200,listed.text);
+ assert.equal(listed.body[0].fixed_asset_id,asset);
+ assert.equal(listed.body[0].fixed_asset_code,`PAA${suffix}`);
+ const rejected=await auth(api.post(`/api/hr/internal-stock/${item}/assignments`)).send({employeeId:employee,quantity:1,assignedAt:'2026-01-03',fixedAssetId:asset});
+ assert.equal(rejected.status,409,rejected.text);
+ const returned=await auth(api.post(`/api/hr/internal-stock/assignments/${first.body.id}/return`)).send({quantity:1,returnedAt:'2026-01-04'});
+ assert.equal(returned.status,200,returned.text);
+ const second=await auth(api.post(`/api/hr/internal-stock/${item}/assignments`)).send({employeeId:employee,quantity:1,assignedAt:'2026-01-05',fixedAssetId:asset});
+ assert.equal(second.status,201,second.text);
+ const[rows]=await pool.execute<RowDataPacket[]>('SELECT fixed_asset_id,quantity,returned_quantity FROM internal_stock_assignments WHERE id IN (?,?) ORDER BY id',[first.body.id,second.body.id]);
+ assert.deepEqual(rows.map(row=>[String(row.fixed_asset_id),Number(row.quantity),Number(row.returned_quantity)]),[[asset,1,1],[asset,1,0]]);
+ const inventory=await auth(api.post(`/api/accounting/assets/${asset}/inventories`)).send({inventoryDate:'2026-01-06',reference:`INV-${suffix}`,countedQuantity:0,location:'Atelier fictif',conditionCode:'MISSING'});
+ assert.equal(inventory.status,201,inventory.text);assert.equal(inventory.body.status,'DISCREPANCY');assert.equal(inventory.body.difference,-1);
+ const duplicate=await auth(api.post(`/api/accounting/assets/${asset}/inventories`)).send({inventoryDate:'2026-01-06',reference:`INV-${suffix}`,countedQuantity:0,location:'Atelier fictif',conditionCode:'MISSING'});
+ assert.equal(duplicate.status,409,duplicate.text);
+ const history=await auth(api.get(`/api/accounting/assets/${asset}/inventories`));assert.equal(history.status,200,history.text);assert.equal(history.body[0].difference,-1);
+});

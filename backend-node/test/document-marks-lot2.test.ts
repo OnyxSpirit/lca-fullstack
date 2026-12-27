@@ -100,7 +100,7 @@ test('LOT2 interface: import ou dessin, catégories, politiques et rôles', () =
   assert.match(pad, /Effacer|Recommencer/);
   assert.match(settings, /Catégories de cachets/);
   assert.match(settings, /Documents officiels · Règles d’émission/);
-  assert.match(roles, /Cachets autorisés/);
+  assert.match(roles, /Attributions supplémentaires de cachets/);
   assert.match(roles, /useSaveRoleStamps/);
 });
 

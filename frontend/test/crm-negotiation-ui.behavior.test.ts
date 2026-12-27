@@ -20,7 +20,7 @@ globalThis.fetch=(async(input:RequestInfo|URL)=>{
   return new Response(JSON.stringify(body),{status:200,headers:{'Content-Type':'application/json'}});
 }) as typeof fetch;
 
-const scopes=['AGENCY','CONCESSION','GLOBAL'] as const;
+const scopes=['OWN','AGENCY'] as const;
 type Scope=(typeof scopes)[number];
 const permissions=(scope:Scope,without?:'quotations.convert'|'sales.create')=>Object.fromEntries([
   ['crm.prospect.view',scope],['crm.pipeline.advance',scope],['crm.prospect.lose',scope],['quotations.view',scope],['quotations.validate',scope],['quotations.convert',scope],['sales.create',scope],
@@ -39,24 +39,25 @@ async function renderCrm(scope:Scope,without?:'quotations.convert'|'sales.create
 async function openNegotiation(scope:Scope,without?:'quotations.convert'|'sales.create'){
   const context=await renderCrm(scope,without);
   context.fireEvent.click(await context.screen.findByText(/Awa Négociation/));
-  await context.screen.findByText('DEV-CRM-NEG-UI');
   return context;
 }
 
 for(const scope of scopes)test(`CRM-NEG-UI scope ${scope} compatible : bouton visible`,async()=>{
   const{screen,cleanup,client}=await openNegotiation(scope);
-  assert.ok(screen.getByRole('button',{name:'Créer une vente'}));
+  assert.ok(screen.getByRole('button',{name:'Créer une vente directe'}));
+  assert.equal(screen.queryByRole('button',{name:'Créer une vente'}),null);
   cleanup();client.clear();
 });
 
-test('CRM-NEG-UI-01/07 utilisateur autorisé et devis convertible : bouton visible',async()=>{
+test('CRM-NEG-UI-01/07 utilisateur autorisé : vente directe visible et devis historique absent',async()=>{
   const{screen,cleanup,client}=await openNegotiation('AGENCY');
-  const button=screen.getByRole('button',{name:'Créer une vente'}) as HTMLButtonElement;
+  const button=screen.getByRole('button',{name:'Créer une vente directe'}) as HTMLButtonElement;
   assert.equal(button.disabled,false);
+  assert.equal(screen.queryByText('DEV-CRM-NEG-UI'),null);
   cleanup();client.clear();
 });
 
-for(const missing of ['quotations.convert','sales.create'] as const)test(`CRM-NEG-UI permission absente ${missing} : bouton absent`,async()=>{
+for(const missing of ['quotations.convert','sales.create'] as const)test(`CRM-NEG-UI permission absente ${missing} : vente directe contrôlée par sales.create`,async()=>{
   const{screen,cleanup,client}=await openNegotiation('AGENCY',missing);
   try {
     assert.equal(screen.queryByRole('button',{name:/^Créer une vente$/}),null);
@@ -66,28 +67,32 @@ for(const missing of ['quotations.convert','sales.create'] as const)test(`CRM-NE
   }
 });
 
-test('CRM-NEG-UI-08 clic ouvre le parcours de conversion avec les identifiants liés',async()=>{
+test('CRM-NEG-UI-08 clic ouvre le parcours de vente directe lié au prospect',async()=>{
   const{fireEvent,screen,cleanup,client}=await openNegotiation('AGENCY');
-  fireEvent.click(screen.getByRole('button',{name:'Créer une vente'}));
+  fireEvent.click(screen.getByRole('button',{name:'Créer une vente directe'}));
   assert.ok(await screen.findByText('Créer une vente automobile'));
   cleanup();client.clear();
 });
 
-test('LOT1 archive absente : reprise visible, PDF et conversion bloqués',async()=>{
+test('LOT1 archive absente : aucun devis historique exposé dans la fiche CRM',async()=>{
   quotation.archiveAvailable=false;quotation.archiveStatus='MISSING_RECORD';
-  try{const{screen,cleanup,client}=await openNegotiation('AGENCY');assert.ok(screen.getByText('Archive absente'));assert.ok(screen.getByRole('button',{name:'Finaliser l’archivage'}));assert.equal((screen.getByRole('button',{name:'PDF'})as HTMLButtonElement).disabled,true);assert.equal((screen.getByRole('button',{name:'Créer une vente'})as HTMLButtonElement).disabled,true);cleanup();client.clear()}finally{quotation.archiveAvailable=true;quotation.archiveStatus='AVAILABLE'}
+  try{const{screen,cleanup,client}=await openNegotiation('AGENCY');assert.equal(screen.queryByText('DEV-CRM-NEG-UI'),null);assert.equal(screen.queryByRole('button',{name:'PDF'}),null);assert.equal(screen.queryByRole('button',{name:'Créer une vente'}),null);assert.ok(screen.getByRole('button',{name:'Créer une vente directe'}));cleanup();client.clear()}finally{quotation.archiveAvailable=true;quotation.archiveStatus='AVAILABLE'}
 });
 
 test('CRM-NEG-UI F5 réhydrate les permissions serveur avant de décider l’action',async()=>{
-  const context=await renderCrm('AGENCY','quotations.convert');
+  const context=await renderCrm('AGENCY','sales.create');
   context.fireEvent.click(await context.screen.findByText(/Awa Négociation/));
-  await context.screen.findByText('DEV-CRM-NEG-UI');
-  assert.equal(context.screen.queryByRole('button',{name:'Créer une vente'}),null);
+  assert.equal(context.screen.queryByRole('button',{name:'Créer une vente directe'}),null);
   const{useAuthStore}=await import('../src/stores/authStore.js');
   await context.act(()=>useAuthStore.getState().refreshPermissions());
-  assert.ok(await context.screen.findByRole('button',{name:'Créer une vente'}));
+  assert.ok(await context.screen.findByRole('button',{name:'Créer une vente directe'}));
   context.cleanup();context.client.clear();
 });
 
-afterEach(async()=>{const{useUiStore}=await import('../src/stores/uiStore.js');useUiStore.setState({toasts:[]})});
+test('CRM-NEG-UI les anciens scopes ne donnent aucun droit dynamique',async()=>{
+  const{hasDynamicPermission}=await import('../src/navigation/permissions.js');
+  for(const scope of ['CONCESSION','GLOBAL'])assert.equal(hasDynamicPermission({'sales.create':scope},'sales.create'),false);
+});
+
+afterEach(async()=>{const{cleanup}=await import('@testing-library/react');cleanup();const{useUiStore}=await import('../src/stores/uiStore.js');useUiStore.setState({toasts:[]})});
 after(()=>dom.window.close());

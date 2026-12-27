@@ -112,8 +112,14 @@ export const VehicleDetailPage: React.FC = () => {
     undefined,
     "mouvement(s)",
   );
+  const actualPriceHistory = (vehicleQuery.data?.priceHistory ?? []).filter((item: any) =>
+    (item.old_sale_price == null) !== (item.new_sale_price == null) ||
+    (item.old_minimum_price == null) !== (item.new_minimum_price == null) ||
+    Number(item.old_sale_price) !== Number(item.new_sale_price) ||
+    Number(item.old_minimum_price) !== Number(item.new_minimum_price),
+  );
   const priceHistoryPage = useClientPagination(
-    vehicleQuery.data?.priceHistory ?? [],
+    actualPriceHistory,
     undefined,
     "variation(s) de prix",
   );
@@ -298,7 +304,7 @@ export const VehicleDetailPage: React.FC = () => {
           { label: "Stock Véhicules", href: "/vehicles" },
           { label: `${vehicle.brand} ${vehicle.model}` },
         ]}
-        badge={<StatusBadge status={vehicle.status} type="vehicle" />}
+        badge={vehicleQuery.data?.internalWorkshopActive?<Badge variant="warning">En atelier</Badge>:<StatusBadge status={vehicle.status} type="vehicle" />}
         actions={
           <div className="flex flex-wrap items-center gap-2">
             {canEdit && !stockLocked && (
@@ -370,7 +376,7 @@ export const VehicleDetailPage: React.FC = () => {
               Fiche A4
             </Button>
 
-            {canCreateSale && vehicle.status === "DISPONIBLE" && (
+            {canCreateSale && vehicle.status === "DISPONIBLE" && !vehicleQuery.data?.internalWorkshopActive && (
               <Button
                 variant="primary"
                 size="sm"
@@ -385,7 +391,7 @@ export const VehicleDetailPage: React.FC = () => {
           </div>
         }
       />
-      {vehicle.vehicleOrderId&&<div className="rounded-xl border border-blue-200 bg-blue-50 p-3 text-sm text-blue-900">Commande d’origine : <Link className="font-bold underline" to="/vehicles?section=models">consulter les modèles sur commande</Link> · identifiant #{vehicle.vehicleOrderId}</div>}
+      {vehicle.vehicleOrderId && ["COMMANDE", "EN_TRANSIT", "RECEPTIONNE"].includes(vehicle.status) && <div className="rounded-xl border border-blue-200 bg-blue-50 p-3 text-sm text-blue-900">Commande d’origine : <Link className="font-bold underline" to="/vehicles?section=models">consulter les modèles sur commande</Link> · identifiant #{vehicle.vehicleOrderId}</div>}
 
       {/* Top Banner: Photos Gallery & Key Highlights */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -529,7 +535,7 @@ export const VehicleDetailPage: React.FC = () => {
               <div className="flex justify-between py-1 border-b border-slate-100">
                 <span className="text-slate-500">Énergie & Motorisation</span>
                 <span className="font-semibold text-slate-800">
-                  {vehicle.fuel} ({vehicle.realPower} ch)
+                  {vehicle.fuel} ({vehicleQuery.data?.technicalMissing?.realPower ? "Puissance non renseignée" : `${vehicle.realPower} ch`})
                 </span>
               </div>
               <div className="flex justify-between py-1 border-b border-slate-100">
@@ -557,7 +563,7 @@ export const VehicleDetailPage: React.FC = () => {
           </div>
 
           <div className="pt-4 border-t border-slate-100 space-y-2">
-            {canCreateSale && vehicle.status === "DISPONIBLE" && (
+            {canCreateSale && vehicle.status === "DISPONIBLE" && !vehicleQuery.data?.internalWorkshopActive && (
               <Button
                 variant="primary"
                 className="w-full"
@@ -568,7 +574,7 @@ export const VehicleDetailPage: React.FC = () => {
                 Créer Vente
               </Button>
             )}
-            {canCreateRepairOrder && (
+            {canCreateRepairOrder && !vehicleQuery.data?.internalWorkshopActive && (
               <Button
                 variant="outline"
                 className="w-full"
@@ -576,7 +582,7 @@ export const VehicleDetailPage: React.FC = () => {
                   setActiveQuickActionModal("or", { vehicleId: vehicle.id })
                 }
               >
-                Ouvrir OR Atelier (SAV / Prépa)
+                Envoyer à l'atelier
               </Button>
             )}
           </div>
@@ -666,13 +672,13 @@ export const VehicleDetailPage: React.FC = () => {
                   Puissance Fiscale / Réelle
                 </span>
                 <span className="font-semibold text-slate-800">
-                  {vehicle.fiscalPower} CV / {vehicle.realPower} ch
+                  {vehicleQuery.data?.technicalMissing?.fiscalPower ? "Non renseignée" : `${vehicle.fiscalPower} CV`} / {vehicleQuery.data?.technicalMissing?.realPower ? "Non renseignée" : `${vehicle.realPower} ch`}
                 </span>
               </div>
               <div className="py-2.5 flex justify-between">
                 <span className="text-slate-500">Émissions CO2 (WLTP)</span>
                 <span className="font-semibold text-slate-800">
-                  {vehicle.co2Emissions} g/km
+                  {vehicleQuery.data?.technicalMissing?.co2Emissions ? "Non renseignées" : `${vehicle.co2Emissions} g/km`}
                 </span>
               </div>
             </div>
@@ -685,7 +691,7 @@ export const VehicleDetailPage: React.FC = () => {
             {technicalValues ? (
               <>
                 <p className="mb-3 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
-                  Valeurs effectives de {vehicle.version}. Les particularités de
+                  Valeurs effectives de {vehicle.version?.trim() || "ce véhicule"}. Les particularités de
                   ce véhicule remplacent le profil commun sans modifier les
                   autres unités.
                   {(vehicleQuery.data?.vehicle as any)?.technicalFrozenAt
@@ -1086,6 +1092,7 @@ export const VehicleDetailPage: React.FC = () => {
             <CardTitle>Historique et Traçabilité du Véhicule</CardTitle>
           </CardHeader>
           <div className="space-y-4 text-xs">
+            {vehicle.vehicleOrderId && <div className="rounded border p-3">Commande d’origine : <Link className="font-bold underline" to="/vehicles?section=models">consulter les modèles sur commande</Link> · identifiant #{vehicle.vehicleOrderId}</div>}
             {statusHistoryPage.visible.map((event: any) => (
               <div
                 key={`status-${event.id}`}
@@ -1231,6 +1238,7 @@ export const VehicleDetailPage: React.FC = () => {
               </p>
             )}
           </div>
+          {documentPage.controls}
         </Card>
       )}
       {canUploadDocuments && !stockLocked && (
@@ -1299,6 +1307,7 @@ export const VehicleDetailPage: React.FC = () => {
               </Link>
             </div>
           ))}
+          {vehicleQuery.data?.internalInterventions?.map((item:any)=><div key={`lca-${item.id}`} className="rounded border p-3 text-xs"><b>Intervention interne LCA · {item.diagnostic_number}</b><p>{item.returned_to_stock_at?'Restitué au stock':'En atelier'} · {item.order_number||'Sans OR'} · {item.parts_consumed??0} pièce(s) consommée(s) · contrôle qualité : {item.quality_result==='passed'?'validé':item.quality_result==='failed'?'refusé':'à réaliser'}</p><div className="mt-1 flex flex-wrap gap-3"><Link className="font-bold text-[#8f1722]" to={`/service/diagnostics/${item.id}`}>Diagnostic, rapport et chiffrage</Link>{item.repair_order_id&&<Link className="font-bold text-[#8f1722]" to={`/service/repair-orders/${item.repair_order_id}`}>OR, travaux et consommations</Link>}{item.bon_issued&&<button className="font-bold text-[#8f1722]" onClick={()=>void openOfficialPdf(`/repair-orders/${item.repair_order_id}/internal-bon/pdf`)}>Bon d’intervention interne</button>}</div></div>)}
           {vehicleQuery.data?.warranty && (
             <div className="rounded border p-3 text-xs">
               <b>Garantie constructeur</b>
@@ -1318,7 +1327,7 @@ export const VehicleDetailPage: React.FC = () => {
         </div>
       </Card>
       {canViewFinancials &&
-        Boolean(vehicleQuery.data?.priceHistory?.length) && (
+        actualPriceHistory.length > 0 && (
           <Card>
             <CardHeader>
               <CardTitle>Historique des prix</CardTitle>
@@ -1358,7 +1367,6 @@ export const VehicleDetailPage: React.FC = () => {
                 </div>
               ))}
             </div>
-          {documentPage.controls}
             {priceHistoryPage.controls}
           </Card>
         )}

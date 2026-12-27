@@ -269,6 +269,7 @@ export const mapRepairStatus=(status:unknown):RepairOrder['status']=>{
 };
 export const mapRepair = (r: any): RepairOrder => ({
   id: s(r.id),
+  interventionOwner:r.intervention_owner==='LCA'?'LCA':'CUSTOMER',
   orNumber: r.order_number,
   customerId: s(r.customer_id),
   customerName: r.customer_name ?? "",
@@ -765,6 +766,11 @@ export const useVehicle360Query = (id?: string) =>
       const data = await apiRequest<any>(`/vehicles/${id}/360`);
       return {
         ...data,
+        technicalMissing: {
+          fiscalPower: data.vehicle.fiscalPower == null,
+          realPower: data.vehicle.realPower == null,
+          co2Emissions: data.vehicle.co2Emissions == null,
+        },
         vehicle: mapVehicle({
           ...data.vehicle,
           photos: data.images.length?data.images.map((image: any) => image.file_path):data.vehicle.primaryImage?[data.vehicle.primaryImage]:[],
@@ -853,6 +859,8 @@ export interface RepairOrderCustomerOption {id:string;code:string;civility:strin
 export const useRepairOrderCustomersQuery=(actorId?:string,filters:{search?:string;customerType?:'individual'|'company'}={},requestEnabled=true)=>useQuery({queryKey:['repair-order-customer-candidates',actorId,filters],queryFn:()=>{const params=new URLSearchParams();if(filters.search?.trim())params.set('search',filters.search.trim());if(filters.customerType)params.set('customerType',filters.customerType);return apiRequest<RepairOrderCustomerOption[]>(`/repair-orders/customer-candidates${params.size?`?${params}`:''}`)},enabled:enabled()&&requestEnabled&&Boolean(actorId)});
 export const useAdvisorCandidatesQuery=(agencyId?:string,requestEnabled=true)=>useQuery({queryKey:['repair-order-advisors',agencyId],queryFn:()=>apiRequest<AdvisorCandidate[]>(`/repair-orders/advisor-candidates?targetAgency=${encodeURIComponent(agencyId!)}`),enabled:enabled()&&requestEnabled&&Boolean(agencyId)});
 export const useCustomerServiceVehiclesQuery=(customerId?:string,requestEnabled=true)=>useQuery({queryKey:['repair-order-customer-vehicles',customerId],queryFn:()=>apiRequest<ServiceVehicleOption[]>(`/repair-orders/customer-vehicles?customerId=${encodeURIComponent(customerId!)}`),enabled:enabled()&&requestEnabled&&Boolean(customerId)});
+export interface InternalLcaVehicleOption {id:string;vin:string;stockNumber:string;mileage:number|null;agencyId:string;status:string;brand:string;model:string;version:string}
+export const useInternalLcaVehiclesQuery=(search:string,vehicleId?:string,requestEnabled=true)=>useQuery({queryKey:['repair-order-lca-vehicles',search,vehicleId],queryFn:()=>{const params=new URLSearchParams();if(search.trim())params.set('search',search.trim());if(vehicleId)params.set('vehicleId',vehicleId);return apiRequest<InternalLcaVehicleOption[]>(`/repair-orders/concession-vehicles?${params}`)},enabled:enabled()&&requestEnabled});
 export const useExternalWorkshopCustomersQuery=(filters:{search?:string;agencyId?:string;page:number;pageSize:number},requestEnabled=true)=>useQuery({queryKey:[...erpKeys.repairOrders,'external-customers',filters],queryFn:()=>apiRequest<PagedResult<ExternalWorkshopCustomer>>(`/workshop/external-customers?${pageParams(filters)}`),enabled:enabled()&&requestEnabled});
 export const useExternalWorkshopCustomerDetailQuery=(customerId?:string,requestEnabled=true)=>useQuery({queryKey:[...erpKeys.repairOrders,'external-customers','detail',customerId],queryFn:()=>apiRequest<ExternalWorkshopCustomerDetail>(`/workshop/external-customers/${encodeURIComponent(customerId!)}`),enabled:enabled()&&requestEnabled&&Boolean(customerId)});
 export const useWorkshopVehicleSearchQuery=(criteria:WorkshopVehicleSearch,requestEnabled=true)=>useQuery({queryKey:['workshop-vehicle-search',criteria],queryFn:()=>{const params=new URLSearchParams();Object.entries(criteria).forEach(([key,value])=>{if(value?.trim())params.set(key,value.trim())});return apiRequest<WorkshopVehicleSearchResponse>(`/workshop/vehicles/search?${params}`)},enabled:enabled()&&requestEnabled&&Object.values(criteria).some(value=>value?.trim()),staleTime:30_000});

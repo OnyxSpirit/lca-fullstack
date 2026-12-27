@@ -16,8 +16,10 @@ test('PAY-01..06 cumuls, solde et surpaiement restent cohérents',()=>{
 
 test('PAY-DOUBLE la transaction verrouille la facture avant de relire la clé idempotente',()=>{
   const route=read('../src/modules/billing/billing.routes.ts');
-  const payment=route.slice(route.indexOf("post('/invoices/:id/payments'"),route.indexOf("post('/invoices/:id/credit-notes'"));
-  assert.ok(payment.indexOf('access(invoiceId,r,c,true)')<payment.indexOf('WHERE idempotency_key=?'));
+  const payment=route.slice(route.indexOf('billingRouter.post(paymentRoutes'),route.indexOf("post('/invoices/:id/credit-notes'"));
+  assert.ok(payment.indexOf('access(invoiceId,r,collectPermission,c,true)')>=0);
+  assert.ok(payment.indexOf('access(invoiceId,r,collectPermission,c,true)')<payment.indexOf('WHERE idempotency_key=?'));
+  assert.ok(payment.indexOf('assertInvoicePaymentCircuit(r,invoiceId,c)')<payment.indexOf('WHERE idempotency_key=?'));
   assert.match(payment,/invoice_id.*idempotency_key/);
   assert.match(payment,/SELECT status FROM sales WHERE id=\? FOR UPDATE/);
   assert.match(read('../database/baseline/001_initial_schema.sql'),/UNIQUE KEY uk_payment_idempotency \(idempotency_key\)/);

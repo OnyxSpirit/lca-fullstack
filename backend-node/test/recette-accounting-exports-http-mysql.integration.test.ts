@@ -17,6 +17,7 @@ test('exports auxiliaire et journaux : HTTP, RBAC, CSV, Excel et PDF réels', {s
   assert.ok(source,'Une écriture de qualification avec tiers est requise');
   const actor=await createMysqlActor({label:'EXPORT_COMPTABLE',agencyId:String(source.agencyId),permissions:[
     {code:'accounting.advanced.export',scope:'AGENCY'},
+    {code:'accounting.ledger.view',scope:'AGENCY'},
     {code:'accounting.balance.view',scope:'AGENCY'},
     {code:'accounting.journal.advanced.view',scope:'AGENCY'},
     {code:'accounting.entry.view',scope:'AGENCY'},

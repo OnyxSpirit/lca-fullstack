@@ -19,6 +19,7 @@ test('Lot 2: filtres Pièces et mouvements remettent réellement la page à un',
 
 test('Lot 2: KPI Pièces viennent du résumé global et les actions métier restent présentes',()=>{
   const page=read('modules/parts/SparePartsPage.tsx');
-  for(const field of ['referenceCount','stockValue','lowStockCount','pendingOrderQuantity'])assert.match(page,new RegExp(`summary\\.${field}`));
+  for(const field of ['referenceCount','lowStockCount','pendingOrderQuantity'])assert.match(page,new RegExp(`summary\\.${field}`));
+  for(const field of ['knownStockValue','unknownArticleCount','valuationIncomplete','stockValue'])assert.match(page,new RegExp(`stockSummary\\??\\.${field}`));
   for(const action of ['useCreatePart','useCreatePurchaseOrder','usePurchaseOrderStatus','useReceivePurchaseOrder'])assert.match(page,new RegExp(action));
 });

@@ -37,8 +37,10 @@ test('CRM-NEG-12 realtime recharge sans réinjecter un ancien état',()=>{
   assert.doesNotMatch(bootstrap,/setQueryData[\s\S]{0,200}crm:lead-updated/);
 });
 
-test('CRM-NEG permissions et préconditions sont visibles dans le détail',()=>{
-  assert.match(compactPage,/canConvertQuotation=can\("quotations\.convert"\)&&can\("sales\.create"\)/);
+test('CRM-NEG vente directe suit sales.create et le devis historique reste hors de la fiche CRM',()=>{
+  assert.match(compactPage,/canCreateSale=can\("sales\.create"\),canConvertQuotation=false/);
+  assert.match(compactPage,/canViewQuotations=false/);
+  assert.match(compactPage,/canCreateSale&&selectedLead\.opportunityId&&selectedLead\.customerId/);
   assert.match(compactPage,/canUpdateStage&&canLoseLead/);
   assert.match(page,/Un devis émis, archivé, non expiré et non déjà converti est requis/);
 });

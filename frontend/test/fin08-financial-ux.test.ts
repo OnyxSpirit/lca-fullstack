@@ -12,6 +12,8 @@ const billing = read('src/modules/billing/BillingPage.tsx');
 const modal = read('src/components/ui/Modal.tsx');
 const button = read('src/components/ui/Button.tsx');
 const tabs = read('src/components/ui/Tabs.tsx');
+const currencyFormatting = read('src/lib/utils.ts');
+const remunerationLabels = read('src/modules/hr/remunerationHistoryLabels.ts');
 
 test('FIN08-01..07 navigation financière et permissions', () => {
   for (const label of ['Vue d’ensemble', 'Couverture', 'Rapprochement bancaire', 'Comptes', 'Journal', 'Catégories']) assert.match(treasury, new RegExp(label));
@@ -40,8 +42,10 @@ test('FIN08-18..26 filtres, montants, devises et statuts', () => {
   for (const token of ['filters.from', 'filters.to', 'filters.status', 'currency_code', 'balance_due']) assert.ok([treasury, suppliers, reporting].some(source => source.includes(token)), token);
   assert.match(treasury, /setFilters/);
   assert.match(reporting, /sans conversion entre devises/);
-  assert.match(reporting, /new Intl\.NumberFormat\('fr-FR'/);
-  assert.match(remunerations, /Brouillon/);
+  assert.match(reporting, /formatCurrency\(v,currency\|\|'XAF'\)/);
+  assert.match(currencyFormatting, /new Intl\.NumberFormat\("fr-CG"/);
+  assert.match(remunerationLabels, /Brouillon/);
+  assert.match(remunerations, /remunerationValidationLabels/);
   assert.match(remunerations, /Partiellement payée/);
 });
 
@@ -59,7 +63,7 @@ test('FIN08-27..31 formulaires, modales et accessibilité', () => {
 test('FIN08-32..36 responsive, tableaux larges et exports', () => {
   assert.match(reconciliation, /overflow-x-auto/);
   assert.match(suppliers, /overflow-x-auto/);
-  assert.match(reconciliation, /min-w-\[700px\]/);
+  assert.match(reconciliation, /min-w-\[1240px\]/);
   assert.match(reporting, /financial-export/);
   assert.match(reporting, /reporting\.export/);
   assert.match(reporting, /agencyId/);

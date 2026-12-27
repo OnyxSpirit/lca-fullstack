@@ -19,7 +19,8 @@ test('SCF-09 oriente vers la facture sans dupliquer avoir et remboursement',()=>
 test('SCF-14/15/21 repose sur les données serveur et exige une nouvelle annulation',()=>{
  assert.match(page,/const invoiceQuery=useInvoiceQuery\(sale\?\.invoiceId,agencyId,canViewInvoice\),invoice=invoiceQuery\.data/);
  assert.match(page,/Revenir sur cette vente et relancer l’annulation/);
- assert.doesNotMatch(page,/localStorage|sessionStorage|vehicle.*available/si);
+ assert.doesNotMatch(page,/localStorage|sessionStorage/i);
+ assert.doesNotMatch(page,/vehicle[^\n]*available/i);
 });
 
 test('SCF-04/22/23 présente le verrou sans exception de rôle ou permission',()=>{

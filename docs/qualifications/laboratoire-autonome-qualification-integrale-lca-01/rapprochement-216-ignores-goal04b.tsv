@@ -1,0 +1,217 @@
+titre	historique_73	statut	preuve_ou_reserve
+SA4-SA11 et SA13-SA16 provisioning atomique sur MySQL jetable	oui	RÉUSSI	.lab-proofs/admin-provisioning-test.log : 3/3
+PH2C2B LOT2 administration centrale et habilitations locales	non	RÉUSSI	conditionals-r3/journaux/integrations-sans-wss.log
+affectation : annuler, exclure de la paie, supprimer logiquement et réaffecter	oui	RÉUSSI	more-conditionals-r1.log
+PH2A contexte agence, isolation, invalidation et SUPER_ADMIN	non	RÉUSSI	conditionals-r3/journaux/integrations-sans-wss.log
+PH2B socket réelle suit uniquement agence active et révocation	non	RÉUSSI	conditionals-r3/journaux/integrations-sans-wss.log
+AVOIR-REMBOURSEMENT-02 MySQL 8.4 : partiels, idempotence, concurrence et journal	non	RÉUSSI	conditionals-r3/journaux/integrations-sans-wss.log
+image source : aperçu sans écriture, validation MySQL et octets originaux	oui	RÉUSSI	more-conditionals-r1.log
+images JPEG, PNG, TIFF et WebP : OCR réel et empreinte source	oui	RÉUSSI	more-conditionals-r1.log
+T01/T02 : PDF texte et PDF image seule traversent OCR, API, MySQL et source	oui	RÉUSSI	conditionals-r3/journaux/integrations-sans-wss.log
+PDF bancaire image seul sur deux pages : OCR réel, dates, références, débits, crédits et soldes	oui	RÉUSSI	conditionals-r3/journaux/integrations-sans-wss.log
+PDF original de recette : 10 opérations et soldes exacts	oui	DOCUMENT ORIGINAL INDISPONIBLE	Documents bancaires originaux non fournis ; OCR synthétique qualifié séparément
+image extraite du PDF original : dix opérations identiques	oui	DOCUMENT ORIGINAL INDISPONIBLE	Documents bancaires originaux non fournis ; OCR synthétique qualifié séparément
+RB-01..07 profils, aperçu corrigeable, import et intégrité sur MySQL isolé	oui	RÉUSSI	more-conditionals-r1.log
+annulation de règlement: neutralisation avant comptabilisation et contrepassation après	non	RÉUSSI	conditionals-r3/journaux/integrations-sans-wss.log
+BUD-TREAS MySQL 8.4 liaison, concurrence, idempotence, refus de contrepassation non manuelle et scopes	non	RÉUSSI	conditionals-r3/journaux/integrations-sans-wss.log
+relevés : suppression limitée, audit conservé et réimportation possible	oui	RÉUSSI	goal04b-ciblee-r1.log
+allocations groupées : solde partiel, complément et interdiction des doubles rapprochements	oui	RÉUSSI	goal04b-ciblee-r1.log
+rémunérations : répartition par défaut actuelle, suppression limitée et tri de création	oui	RÉUSSI	goal04b-ciblee-r1.log
+CRM-02 MySQL 8.4 sérialise la réservation exclusive des véhicules	non	RÉUSSI	conditionals-r3/journaux/integrations-sans-wss.log
+CORR-ERP-02E MySQL 8.4 sérialise les créneaux futurs et accepte les bornes adjacentes	non	RÉUSSI	conditionals-r3/journaux/integrations-sans-wss.log
+INFRA-135 MySQL 8.4 : substitution de FK fraîche et reprises contrôlées	non	RÉUSSI	conditionals-r3/journaux/integrations-sans-wss.log
+CORRECTIF-LCA-STOCK-01 clôture API/MySQL T024-T040 T067-T068 T072 T078 T083-T090	non	RÉUSSI	conditionals-fixes-r1.log
+API comptes : compte hors page, recherche et RBAC conservé	oui	RÉUSSI	more-conditionals-r1.log
+sélecteurs et imputabilité : qualification MySQL 8.4 sur copie isolée	oui	RÉUSSI	more-conditionals-r1.log
+cotisations : API création, affectation par défaut, préparation et restitution des six combinaisons	oui	RÉUSSI	more-conditionals-r1.log
+RBAC CRM isole les agences et revalide les écritures	non	RÉUSSI	conditionals-r3/journaux/integrations-sans-wss.log
+clôture CRM Client Stock fonctionne réellement sur MySQL et HTTP	non	RÉUSSI	conditionals-r3/journaux/integrations-sans-wss.log
+contacts historisés et archivage CRM persistent via les API réelles	non	RÉUSSI	conditionals-r3/journaux/integrations-sans-wss.log
+C/CC identité customer — invariants réels MySQL 8.4	non	RÉUSSI	conditionals-r3/journaux/integrations-sans-wss.log
+CONC-CHK-01..08 transactions MySQL 8.4 réelles	non	RÉUSSI	conditionals-r3/journaux/integrations-sans-wss.log
+CONC-DEL-01..05 et CLOSE-DEL-01..04 transactions MySQL réelles	non	RÉUSSI	conditionals-r3/journaux/integrations-sans-wss.log
+CONC-SVC-01 double ajout même request ID	non	RÉUSSI	conditionals-r3/journaux/integrations-sans-wss.log
+CONC-SVC-02 ajout vs prix catalogue	non	RÉUSSI	conditionals-r3/journaux/integrations-sans-wss.log
+CONC-SVC-03 facturation sans doublon	non	RÉUSSI	conditionals-r3/journaux/integrations-sans-wss.log
+CONC-SVC-04 ajout vs paiement conserve une exposition exacte	non	RÉUSSI	conditionals-r3/journaux/integrations-sans-wss.log
+CONC-SVC-05 ajout invalide une autorisation Lot 6 trop basse	non	RÉUSSI	conditionals-r3/journaux/integrations-sans-wss.log
+CONC-SVC-06 ajout vs finalisation est sérialisé	non	RÉUSSI	conditionals-r3/journaux/integrations-sans-wss.log
+achat direct sur stock neuf, concurrence, reliquat et rollback	oui	RÉUSSI	goal04b-finres-group-r1.log
+B3.2.1 persistance multi-documents, HTTP, audit et RBAC sur MySQL 8.4	non	RÉUSSI	conditionals-r3/journaux/integrations-sans-wss.log
+LOT13-E2E production HTTP, sécurité, historique et concurrence MySQL	non	RÉUSSI	conditionals-r3/journaux/integrations-sans-wss.log
+BAREME-03..28 référentiel dynamique, surcharge et snapshots sur MySQL 8.4	non	RÉUSSI	conditionals-r3/journaux/integrations-sans-wss.log
+EVOLUTION-LCA-01 MySQL 8.4 et HTTP : commande, réceptions, concurrence, démonstration et pro forma	non	RÉUSSI	conditionals-fixes-r1.log
+EVOLUTION-LCA-SAV-02 MySQL 8.4 : parcours séquentiel D02-D05 et OR01-OR05	non	RÉUSSI	conditionals-fixes-r1.log
+SAV-MAGASIN-03 — devis Magasin HTTP/MySQL, rupture, concurrence, PDF GED et cloisonnement	non	RÉUSSI	conditionals-r3/journaux/integrations-sans-wss.log
+FIN-01 MySQL 8.4 export réel, remboursements et scopes	non	RÉUSSI	conditionals-r3/journaux/integrations-sans-wss.log
+FIN-02 MySQL 8.4 workflows RBAC multi-étapes et concurrence	non	RÉUSSI	conditionals-r3/journaux/integrations-sans-wss.log
+FIN-03 MySQL 8.4 endpoints authentifiés, couverture et concurrence	non	RÉUSSI	conditionals-r3/journaux/integrations-sans-wss.log
+FIN-04 MySQL 8.4 rémunération, budget, réservation et paiement	non	RÉUSSI	conditionals-r3/journaux/integrations-sans-wss.log
+FIN-05 MySQL 8.4 facture, dette, budget, paiements concurrents et avoir	non	RÉUSSI	conditionals-r3/journaux/integrations-sans-wss.log
+FIN-06 MySQL 8.4 API authentifiée et CSV	non	RÉUSSI	conditionals-r3/journaux/integrations-sans-wss.log
+FIN-07 MySQL 8.4 import, rapprochement, concurrence et immutabilité Treasury	non	RÉUSSI	conditionals-r3/journaux/integrations-sans-wss.log
+FIN09 MySQL 8.4 protège les réservations contre les sorties libres concurrentes	non	RÉUSSI	conditionals-r3/journaux/integrations-sans-wss.log
+report N/N+1 : deux agences, tiers conservés, soldes et idempotence	non	RÉUSSI	current-integrations-r1.log
+clôture commune : toutes agences, période exacte, autorisation et anomalie tardive	non	RÉUSSI	current-integrations-r1.log
+grand livre : ouverture, périmètre agence, filtres et ordre stable sur MySQL 8.4	non	RÉUSSI	current-integrations-r1.log
+report agence B : exports HTTP CSV, Excel et PDF cohérents	non	RÉUSSI	current-integrations-r1.log
+résultat N puis report N+1 : ventes, charge, patrimoine et équilibre	non	RÉUSSI	current-integrations-r1.log
+état préparatoire paramétré : couverture complète, doublons refusés, CSV/Excel/PDF relus	non	RÉUSSI	current-integrations-r1.log
+clôture annuelle : périodes fermées, contrôle frais et absence de raccourci	non	RÉUSSI	current-integrations-r1.log
+FIN SAV : devis de diagnostic, accord, refus et révision sur MySQL 8.4	non	RÉUSSI	finalisation-extra-r1.log
+affectation patrimoniale : même article et agence, capacité, retour et historique	non	RÉUSSI	current-integrations-r1.log
+FIN-01/02 MySQL 8.4 : destinataires directs, archives et texte PDF sans VIN	non	RÉUSSI	finalisation-extra-r1.log
+FIN vente : facture soldée et historique paginé des règlements réels	non	RÉUSSI	finalisation-extra-r2.log
+FISCAL MySQL 8.4 : cycle, RBAC, agence, audit et concurrence	non	RÉUSSI	conditionals-r3/journaux/integrations-sans-wss.log
+GED HTTP MySQL : upload, scopes, pagination, versions, archive, restauration et audit	non	RÉUSSI	conditionals-r3/journaux/integrations-sans-wss.log
+GOAL-01 : actif brut, amortissement, dépréciation, net et passif réconciliés	non	RÉUSSI	current-integrations-r1.log
+GOAL-01 : ventilation de flux composites et neutralisation des transferts internes	non	RÉUSSI	current-integrations-r1.log
+GOAL-01 : soldes intermédiaires SYSCOHADA configurés et comparatif N/N-1	non	RÉUSSI	current-integrations-r1.log
+GOAL-01 : notes calculées, complémentaires, sans objet et obligatoires manquantes	non	RÉUSSI	current-integrations-r1.log
+GOAL-01 : configuration permissionnée et validation des modèles financiers	non	RÉUSSI	current-integrations-r1.log
+GOAL-02 : patrimoine RH, amortissement, dépréciation, cession et rebut	non	RÉUSSI	current-integrations-r1.log
+GOAL-03 : lettrage partiel, échéances, régularisation et analytique	non	RÉUSSI	current-integrations-r1.log
+GOAL-03 : personnes physiques et morales, dette et paiement prestataire sans double dépense	non	RÉUSSI	current-integrations-r1.log
+GOAL-03 : ventilation VN/VO mixte, complément de livraison et rejet de nature absente	non	RÉUSSI	current-integrations-r1.log
+GOAL-03B : deux VIN VN/VO, facture unique, paiement, livraison et complément rapprochés	non	RÉUSSI	current-integrations-r1.log
+GOAL-03B MySQL 8.4 : CUMP, PEPS, retour et ouverture historique explicitement régularisée	non	RÉUSSI	current-integrations-r1.log
+RH-BUDGET-AGENCY-01 MySQL 8.4 : cibles et créations respectent les scopes	non	RÉUSSI	conditionals-r3/journaux/integrations-sans-wss.log
+RH-BUDGET-CATEGORIES-02 MySQL 8.4 : référentiel, RBAC, usages et concurrence	non	RÉUSSI	conditionals-r3/journaux/integrations-sans-wss.log
+RH-FIX-04 MySQL 8.4 : rallonges RBAC, auto-décision autorisée, scopes, audit et concurrence	non	RÉUSSI	conditionals-r3/journaux/integrations-sans-wss.log
+LCA-05 : modèles communs, attribution historisée et périmètre agence sur MySQL isolé	oui	RÉUSSI	more-conditionals-r1.log
+MySQL 8.4 : reprise historique, concurrence et unicité des références RH	oui	RÉUSSI	more-conditionals-r1.log
+RH-REC-40 : annulation, reprise et concurrence en MySQL isolé	oui	RÉUSSI	more-conditionals-r1.log
+RH-REPORTING-UI-01 MySQL 8.4 : agrégations réelles, périodes et scopes sources	non	RÉUSSI	conditionals-r3/journaux/integrations-sans-wss.log
+RH-AUDIT-01/07 MySQL 8.4 : le payload Personnel intersecte les scopes employé et salaire	non	RÉUSSI	conditionals-r3/journaux/integrations-sans-wss.log
+API RH : création, qualification, immutabilité et références des deux types de prestataires	oui	RÉUSSI	conditionals-r3/journaux/integrations-sans-wss.log
+RBAC-03 RH-CAT-01..10 MySQL 8.4 : catégories concessionnelles sans bypass système	non	RÉUSSI	conditionals-r3/journaux/integrations-sans-wss.log
+MySQL 8.4 : qualification technicien, rattachements multi-agences et conservation historique	oui	RÉUSSI	more-conditionals-r1.log
+Lot 14C.2 — API authentifiées et invariants réels MySQL 8.4	non	RÉUSSI	conditionals-r3/journaux/integrations-sans-wss.log
+14C5B MySQL 8.4 : origines, dates financières, déduplication et réconciliation	non	RÉUSSI	conditionals-r3/journaux/integrations-sans-wss.log
+LOT3 sérialise numérotation et contrepassation sur MySQL 8	non	RÉUSSI	conditionals-r3/journaux/integrations-sans-wss.log
+LOT4 découvre et comptabilise une opération éligible une seule fois	non	RÉUSSI	conditionals-r3/journaux/integrations-sans-wss.log
+MIG-054 historique publié converge vers 056 sans mismatch ni perte	non	RÉUSSI	conditionals-r3/journaux/integrations-sans-wss.log
+M080 MySQL 8.4: 079, reprise, divergence et données	non	RÉUSSI	conditionals-r3/journaux/integrations-sans-wss.log
+MIG085 — exécution réelle MySQL 8.4 et invariants historiques	non	RÉUSSI	conditionals-r3/journaux/integrations-sans-wss.log
+MIG093 — MySQL 8.4 préserve les emplacements, index et clés étrangères	non	RÉUSSI	conditionals-r3/journaux/integrations-sans-wss.log
+MIG094 — snapshots historiques, reprise et divergence MySQL 8.4	non	RÉUSSI	conditionals-r3/journaux/integrations-sans-wss.log
+MIG094 — baseline déjà conforme reconnue sans perte	non	RÉUSSI	conditionals-r3/journaux/integrations-sans-wss.log
+M097 MySQL 8.4: installation, 096→097, reprises, backfill et divergence	non	RÉUSSI	conditionals-r3/journaux/integrations-sans-wss.log
+MIG101 — schéma financier prestataires et reprise MySQL 8.4	non	RÉUSSI	conditionals-r3/journaux/integrations-sans-wss.log
+VTE-MULTI comptabilité : facture et deux règlements, écritures équilibrées sans doublon sur schémas fictifs	oui	RÉUSSI	goal04b-multi-accounting-r1.log : 1/1
+VTE-MULTI API réelle : trois VIN, une vente, réservations atomiques et idempotence	oui	RÉUSSI	goal04b-multi-api-r2.log : 1/1
+VTE-MULTI avoir partiel ventilé sur un VIN et remboursement partiel sans doublon	oui	RÉUSSI	goal04b-credit-refund-r1.log : 1/1
+VTE-MULTI autorisation de solde : exposition globale, garde et reprise idempotente	oui	RÉUSSI	goal04b-multi-auth-r1.log : 1/1
+VTE-MULTI livraison partielle puis complète : checklist et PV propres à chaque VIN	oui	RÉUSSI	goal04b-multi-finalize-r1.log : 1/1
+VTE-MULTI livraison : la liste API porte tous les VIN de la vente et refuse une autre agence	oui	RÉUSSI	goal04b-multi-list-r1.log : 1/1
+VTE-MULTI planification : trois dossiers de livraison individuels sans facture supplémentaire	oui	RÉUSSI	goal04b-multi-plan-r2.log : 1/1
+VTE-MULTI PV : contenu propre au VIN et rejeu de signature sans doublon	oui	RÉUSSI	goal04b-multi-proof-r1.log : 1/1
+VTE-MULTI livraison : facture complémentaire distincte et solde global contrôlé	oui	RÉUSSI	goal04b-delivery-service-r1.log : 1/1
+VTE-MULTI vrais PDF : commande et facture gardent les VIN, pro forma les masque, quantités groupées	oui	RÉUSSI	goal04b-multi-documents-r1.log : 1/1
+VTE-MULTI facture brouillon : rejet des changements de VIN/prix et métadonnées modifiables	oui	RÉUSSI	goal04b-multi-invoice-guard-r1.log : 1/1
+VTE-MULTI émission : snapshot VN/VO, archive PDF et facture unique	oui	RÉUSSI	goal04b-multi-issue-r2.log : 1/1
+VTE-MULTI API réelle : facture principale unique et montants par VIN identiques à la vente	oui	RÉUSSI	goal04b-multi-invoice-r2.log : 1/1
+VTE-MULTI prospection : besoins 2+1 persistés et relus via API	oui	RÉUSSI	goal04b-multi-lead-r1.log : 1/1
+VTE-MULTI prospect sans client : conversion 2+1 VIN et client créé une seule fois	oui	RÉUSSI	goal04b-multi-lead-sale-r2.log : 1/1
+VTE-MULTI migration 184/185 : base vierge et copie historique conservent les données	oui	RÉUSSI	goal04b-migration-184185-r1.log : 1/1
+VTE-MULTI migration 184 : reprise après DDL appliqué mais journal non validé	oui	RÉUSSI	goal04b-mig184-r1.log : 1/1
+VTE-MULTI facture mixte VN/VO : snapshots et ventilation comptable par nature	oui	RÉUSSI	goal04b-mixed-nature-r1.log : 1/1
+VTE-MULTI règlement partiel : créance globale et reçu unique sans nouvelle facture	oui	RÉUSSI	goal04b-multi-payment-r1.log : 1/1
+VTE-MULTI deux règlements : solde global nul sans seconde facture	oui	RÉUSSI	goal04b-multi-settle-r1.log : 1/1
+VTE-MULTI pro forma émise 2+1 : conversion fidèle, VIN uniques et seconde conversion refusée	oui	RÉUSSI	goal04b-multi-conversion-r1.log : 1/1
+VTE-MULTI restitutions : client 360, ventes/VIN distincts et export CSV français	oui	RÉUSSI	goal04b-multi-report-r2.log : 1/1
+VTE-MULTI progression : trois VIN confirmés puis prêts sans nouvelle créance	oui	RÉUSSI	goal04b-multi-progress-r1.log : 1/1
+VTE-MULTI compatibilité : vente individuelle, annulation et nouvelle réservation du VIN	oui	RÉUSSI	goal04b-multi-single-r1.log : 1/1
+VTE-MULTI TVA 18 % : avoir partiel sur un VIN, remboursement et centimes conservés	oui	RÉUSSI	goal04b-tax-credit-refund-r1.log : 1/1
+VTE-MULTI fiscalité : pro forma quantité 2, TVA 18 %, remise et centimes identiques à la facture	oui	RÉUSSI	goal04b-multi-tax-r1.log : 1/1
+Runner MySQL 8.4 : un DDL échoué sans effet est corrigeable et reprenable	non	RÉUSSI	conditionals-r3/journaux/integrations-sans-wss.log
+Runner MySQL 8.4 actuel : fresh, reprise, checksum, conservation et concurrence	non	RÉUSSI	conditionals-r3/journaux/integrations-sans-wss.log
+PH2C2B LOT1 notifications HTTP, MySQL et Socket.IO	non	RÉUSSI	conditionals-r3/journaux/integrations-sans-wss.log
+Caisses SAV et Magasin : départ, réception, restitution et isolation financière	oui	RÉUSSI	goal04b-finres-group-r1.log
+OPS-UX-01 final: kilométrage strict et conflit Planning concurrent	non	RÉUSSI	conditionals-r3/journaux/integrations-sans-wss.log
+OPS-UX-01 refuse les quantités physiques décimales par API réelle	non	RÉUSSI	conditionals-r3/journaux/integrations-sans-wss.log
+Transit Magasin : réservation concurrente, confirmation comptable unique et isolation	oui	RÉUSSI	goal04b-finres-rbac-r2.log
+PDF GED : une session révoquée perd immédiatement le téléchargement, une nouvelle session légitime le retrouve	non	RÉUSSI	conditionals-r3/journaux/integrations-sans-wss.log
+B3423 LOT3 MySQL 8.4: identité unifiée et trois rattachements réversibles	non	RÉUSSI	conditionals-r3/journaux/integrations-sans-wss.log
+PR-02 et SAV-OR-03 sur MySQL 8.4 isolé	non	RÉUSSI	conditionals-r3/journaux/integrations-sans-wss.log
+PR-03 administration des emplacements sur MySQL 8.4 isolé	non	RÉUSSI	conditionals-r3/journaux/integrations-sans-wss.log
+PR-04 restitue les emplacements de stock dans la liste sans fuite multi-agence	non	RÉUSSI	conditionals-r3/journaux/integrations-sans-wss.log
+PR-06 annule sûrement commandes et reliquats sans inverser le stock	non	RÉUSSI	conditionals-r3/journaux/integrations-sans-wss.log
+PREPROD-MYSQL: facture créée/idempotente et suppression transactionnelle de rôle	non	RÉUSSI	conditionals-r3/journaux/integrations-sans-wss.log
+B3423 LOT2 MySQL 8.4: 096→098, identités, unicité, rattachement et historique salarié	non	RÉUSSI	conditionals-r3/journaux/integrations-sans-wss.log
+CPT-FIN-01 : ouverture isolée sans écriture ni mouvement et refus du chevauchement	oui	RÉUSSI	goal04b-finres-group-r1.log
+CPT-FIN-03 : affectations SAV et Magasin enregistrées, relues, modifiées et isolées	oui	RÉUSSI	goal04b-finres-group-r1.log
+AUD-LCA-013 : pool 2 + file 2 refuse la cinquième requête et rollback une transaction	non	RÉUSSI	conditionals-r3/journaux/integrations-sans-wss.log
+AUD-LCA-014 : deux uploads de 15 Mio restent bornés et le dépassement est rejeté 413	non	RÉUSSI	conditionals-r3/journaux/integrations-sans-wss.log
+cycle statut rôle, permissions, sessions et multi-agences sur MySQL 8.4	non	RÉUSSI	conditionals-fixes-r1.log
+qualification d’une acquisition RH, immobilisation et liaison interne sans double comptabilisation	non	RÉUSSI	conditionals-r3/journaux/integrations-sans-wss.log
+une clôture préparée ne ferme pas une période future	non	RÉUSSI	closure-fix-r2.log
+contrôles comptables : six familles d’anomalies et report préparatoire chronologique	non	RÉUSSI	conditionals-rest-r1.log
+chaque contrôle persiste, détaille les événements non intégrés et reste cloisonné	non	RÉUSSI	accounting-fixtures-r1.log
+amortissement linéaire : échéancier, brouillon unique concurrent, comptabilisation et contrepassation	non	RÉUSSI	conditionals-rest-r1.log
+brouillon manuel : modification, abandon, version et protection des écritures définitives	non	RÉUSSI	conditionals-rest-r1.log
+exports auxiliaire et journaux : HTTP, RBAC, CSV, Excel et PDF réels	non	RÉUSSI	accounting-fixtures-r1.log
+facture 30 M moins 0,5 M, deux règlements et relance après ouverture de période	oui	RÉUSSI	conditionals-rest-r1.log
+migration 170 sur copie historique : DDL appliqué avant journal puis reprise contrôlée	oui	RÉUSSI	goal04b-mig170-r1.log
+migration 173 : reprise après premier DDL appliqué avant journal, postconditions exactes	non	RÉUSSI	conditionals-rest-r1.log
+historiques des journaux et liaisons : création, modification, auteur et cloisonnement	non	RÉUSSI	conditionals-rest-r1.log
+les schémas rejettent doublons et chevauchements et conservent leur historique	non	RÉUSSI	conditionals-rest-r1.log
+facture fournisseur : tiers automatique, dette auxiliaire, agence et contrepassation	non	RÉUSSI	conditionals-rest-r1.log
+rattachement historique client et fournisseur : prévisualisation, agence, audit et idempotence	non	RÉUSSI	conditionals-rest-r1.log
+Pro formas avec snapshot volumineux, quatre statuts, pagination et agences	oui	RÉUSSI	goal04b-rec02-current-r2.log
+REC02 trois départs, double retour idempotent et visite terminée	oui	RÉUSSI	goal04b-rec02-current-r2.log
+REC02 caractéristiques et marques réelles sur une pro forma archivée	oui	RÉUSSI	goal04b-rec02-current-r2.log
+Reporting MySQL 8.4 : réconciliation, scopes et CSV sur données persistées	non	RÉUSSI	conditionals-rest-r1.log
+SAV-FINANCE-03 : facture de septembre, paiements et remboursement à leurs dates réelles	non	RÉUSSI	conditionals-rest-r1.log
+Reporting MySQL 8.4 : ventes, marges, annulations et bornes de période	non	RÉUSSI	conditionals-rest-r1.log
+Reporting MySQL 8.4 : stock actuel et CSV respectent chaque périmètre	non	RÉUSSI	conditionals-rest-r1.log
+Reporting MySQL 8.4 : granularités et dates invalides	non	RÉUSSI	conditionals-rest-r1.log
+VENTE-ANNULATION-02 MySQL 8.4 : atomicité, refus financiers et concurrences	non	RÉUSSI	conditionals-rest-r1.log
+SAV-AB MySQL 8.4 : nettoyage, conservation, session et restitution	non	RÉUSSI	conditionals-rest-r1.log
+SAV de la réception à la restitution — Filtre, TVA et espèces	oui	RÉUSSI	goal04b-sav-internal-r3.log
+SAV de la réception à la restitution — Courroie, TVA et virement	oui	RÉUSSI	goal04b-sav-internal-r3.log
+caisses SAV et Magasin : pluralité, moyens, soldes, retrait et isolation transactionnelle	oui	RÉUSSI	goal04b-finres-group-r1.log
+devis SAV global : émission archivée, décision atomique et un OR par véhicule	oui	RÉUSSI	goal04b-finres-group-r1.log
+facture interne SAV–Magasin : brouillon, prix accepté et paiements atomiques	oui	RÉUSSI	goal04b-finres-group-r1.log
+réception groupée SAV : diagnostics distincts, idempotence, VIN et rollback	oui	RÉUSSI	goal04b-finres-group-r1.log
+SAV-OR-UX-03 persiste et isole les actions one-shot par OR	non	RÉUSSI	conditionals-rest-r1.log
+SAV-OR-04 à 09 : techniciens, stock et main-d’œuvre sur MySQL 8.4	non	RÉUSSI	conditionals-rest-r1.log
+SAV-OR-16 à 18 sur MySQL 8.4 : étapes, annulation et finance séparée	non	RÉUSSI	conditionals-rest-r1.log
+SAV-OR-19 : toutes les interventions restent dans l’historique avec leurs scopes	non	RÉUSSI	conditionals-rest-r1.log
+SAV-OR-20 chiffre côté serveur avant décision sans toucher au stock	non	RÉUSSI	conditionals-rest-r1.log
+SAV-OR-21 relie baseline acceptée et réel sans doublon	non	RÉUSSI	conditionals-rest-r1.log
+PR-01, SAV-OR-01 et SAV-OR-02 sur MySQL isolé	non	RÉUSSI	conditionals-rest-r1.log
+SAV transit destinations respecte scope, agence, mapping, compte et concession	non	RÉUSSI	conditionals-rest-r1.log
+VALIDATION-04 garantie totale, partielle, paiements et persistance MySQL 8.4	non	RÉUSSI	conditionals-rest-r1.log
+DUP-INT-06/07 créations concurrentes et confirmation explicite	non	RÉUSSI	conditionals-rest-r1.log
+CONVERT-INT-10 conversion concurrente atomique	non	RÉUSSI	conditionals-rest-r1.log
+CONVERT-ROLLBACK conserve visite et annule le lead sur erreur opportunité	non	RÉUSSI	conditionals-rest-r1.log
+SCOPE/FK/TRANSITIONS isolent les agences et conservent les relations	non	RÉUSSI	conditionals-rest-r1.log
+DOC — configuration historique sans attribution de rôle, 20 contextes et refus précis	oui	RÉUSSI	more-conditionals-r1.log
+CLOSE-TREAS-01..11 invariants financiers réels MySQL 8.4	non	RÉUSSI	conditionals-rest-r1.log
+CPT-01..07 rattachement, codes, flux centraux et contrepassation sur MySQL isolé	oui	RÉUSSI	more-conditionals-r1.log
+trésorerie : lectures HTTP, cloisonnement et dates techniques sur MySQL isolé	oui	RÉUSSI	more-conditionals-r1.log
+TREAS-FLOW MySQL 8.4 courant, transactions et concurrence	non	RÉUSSI	returns-fresh-r1.log
+TREAS-MAN MySQL 8.4 opérations manuelles, idempotence et concurrence	non	RÉUSSI	conditionals-rest-r1.log
+LCA-10 — reprise d’un reçu absent sans second règlement ni mouvement	oui	RÉUSSI	goal04b-archive-r1.log
+LCA-06 API devis automobile en lecture historique seule, pro forma et vente directe préservées	oui	RÉUSSI	conditionals-rest-r1.log
+LCA-11 — notification persistée, transmise via WSS TLS et récupérée après reconnexion	oui	RÉUSSI	goal04b-urgent-wss-r1.log
+LCA-02 destinations centrales espèces et virement compatibles sur MySQL 8.4	oui	RÉUSSI	goal04b-destinations-r1.log
+LCA-08 — un vrai PDF distingue préparation du brouillon et émission officielle	oui	RÉUSSI	more-conditionals-r1.log
+LCA-03 — trois VIN : 41 500 000 HT et 49 343 500 TTC enregistrés	oui	RÉUSSI	more-conditionals-r1.log
+LCA-05 — devis SAV global de trois véhicules puis trois OR distincts	oui	RÉUSSI	more-conditionals-r1.log
+LCA-04 — huit pièces, reliquat, mouvement et rejeu idempotent	oui	RÉUSSI	more-conditionals-r1.log
+VALID-ERP-02 MySQL 8.4 sérialise deux créations identiques et accepte les bornes adjacentes	non	RÉUSSI	conditionals-rest-r1.log
+CONC-RET-01 double création sérialisée et unique	non	RÉUSSI	conditionals-rest-r1.log
+CONC-RET-02 approve contre reject: un seul décideur gagne	non	RÉUSSI	conditionals-rest-r1.log
+CONC-RET-03A paiement gagne, résolution relit 15M	non	RÉUSSI	conditionals-rest-r1.log
+CONC-RET-03B résolution gagne, paiement tardif refusé	non	RÉUSSI	conditionals-rest-r1.log
+CONC-RET-04 avoir externe gagne, résolution ne recrédite pas son montant	non	RÉUSSI	conditionals-rest-r1.log
+CONC-RET-05 deux refunds de 7M ne dépassent pas 10M	non	RÉUSSI	returns-fresh-r1.log
+CONC-RET-06 double résolution: un avoir et un remboursement uniques	non	RÉUSSI	returns-fresh-r1.log
+CONC-RET-07 double réception: un seul événement	non	RÉUSSI	returns-fresh-r1.log
+CONC-RET-08 décision stock et vraie vente sont sérialisées dans les deux ordres	non	RÉUSSI	returns-fresh-r1.log
+CONC-RET-09 retenue gagne puis résolution la fige	non	RÉUSSI	returns-fresh-r1.log
+CONC-RET-10 CLOSED rend les mutations tardives impossibles	non	RÉUSSI	returns-fresh-r1.log
+CONC-RET-12 rollback puis retry sans artefact orphelin	non	RÉUSSI	returns-fresh-r1.log
+WSS Nginx : upgrade accepté avec session persistée et refusé avec jeton invalide	non	RÉUSSI	wss-tls-r1.log

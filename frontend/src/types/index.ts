@@ -359,6 +359,7 @@ export interface RepairOrderHistory {id:string;oldStatus:string|null;newStatus:s
 
 export interface RepairOrder {
   id: string;
+  interventionOwner?: 'CUSTOMER'|'LCA';
   orNumber: string;
   customerId: string;
   customerName: string;

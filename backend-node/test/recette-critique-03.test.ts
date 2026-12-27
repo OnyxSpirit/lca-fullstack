@@ -6,7 +6,7 @@ const read=(path:string)=>readFileSync(new URL(path,import.meta.url),'utf8');
 
 test('SALE-CANCEL-04/06/12 la facturation directe refuse toujours cancelled',()=>{
   const billing=read('../src/modules/billing/billing.routes.ts');
-  assert.match(billing,/SELECT id,customer_id,agency_id,status,total,tax_mode,price_input_mode,tax_rate_snapshot,currency_code FROM sales WHERE id=\? FOR UPDATE/);
+  assert.match(billing,/SELECT id,customer_id,agency_id,status,subtotal,discount_total,tax_total,total,tax_mode,price_input_mode,tax_rate_snapshot,currency_code FROM sales WHERE id=\? FOR UPDATE/);
   assert.match(billing,/sales\[0\]\.status===['"]cancelled['"]/);
   assert.match(billing,/Une vente annulée ne peut pas être facturée/);
 });

@@ -69,6 +69,11 @@ async function domainQuery(sql:string,params:unknown[]=[]):Promise<any>{
   return [];
 }
 async function connectionQuery(sql:string,params:unknown[]=[]):Promise<any>{
+  if(sql.startsWith('SELECT source_status FROM vehicle_valuation_revisions'))return[];
+  if(sql.startsWith('SELECT vin,purchase_price,refurbishment_cost,transport_cost,administrative_cost,additional_costs FROM vehicles WHERE id=?')){
+    const vehicle=vehicles.find(item=>item.id===String(params[0]));
+    return vehicle?[vehicle]:[];
+  }
   if(sql.startsWith('SELECT agency_id,status')&&sql.includes('FROM vehicles WHERE id=? FOR UPDATE')){
     const v=vehicles.find(x=>x.id===String(params[0]));
     return v?[{agency_id:v.agency_id,status:v.status,version_id:v.version_id,technical_overrides:null,vehicle_location_id:v.vehicle_location_id}]:[];

@@ -9,7 +9,7 @@ import type {ResultSetHeader,RowDataPacket} from 'mysql2/promise';
 import {createApp} from '../src/app.js';
 import {pool} from '../src/config/database.js';
 import {prepareStatement,statementMappings} from '../src/modules/accounting/accounting-statement.service.js';
-import {syscohadaNormalNoteCatalog,syscohadaNormalNoteTablePresets,syscohadaNormalNoteSubtablePresets,validateSyscohadaNoteTable,validateSyscohadaNoteSubtable} from '../src/modules/accounting/accounting-note-tables.js';
+import {syscohadaNormalNoteCatalog,syscohadaNormalNoteTablePresets,syscohadaNormalNoteSubtablePresets,validateNoteTableRows,validateSyscohadaNoteTable,validateSyscohadaRequiredTotals,validateSyscohadaNoteSubtable,validateSyscohadaFinancialProfitability} from '../src/modules/accounting/accounting-note-tables.js';
 import {renderAccountingTable} from '../src/modules/accounting/accounting-document.js';
 import {grantCommonAccountingTestPermissions} from './helpers/common-accounting-grant-fixture.js';
 import {issueMysqlAccessToken} from './helpers/mysql-auth-session-fixture.js';
@@ -58,12 +58,49 @@ test('GOAL-01 : notes calculées, complémentaires, sans objet et obligatoires m
  const provision={rubrique:'Provision fictive',ouverture:100,dotationExploitation:30,dotationFinanciere:4,dotationHao:2,repriseExploitation:10,repriseFinanciere:1,repriseHao:5,cloture:120};
  validateSyscohadaNoteTable('28',syscohadaNormalNoteTablePresets['28']!,[provision]);
  assert.throws(()=>validateSyscohadaNoteTable('28',syscohadaNormalNoteTablePresets['28']!,[{...provision,cloture:121}]),/clôture ne concorde pas/);
+ const depreciation={rubrique:'Dépréciation fictive',ouverture:50,dotationExploitation:10,dotationFinanciere:0,dotationHao:0,repriseExploitation:0,repriseFinanciere:0,repriseHao:0,cloture:60};
+ const provisionTotal={...provision,rubrique:'TOTAL'},depreciationTotal={...depreciation,rubrique:'TOTAL : CHARGES POUR DÉPRÉCIATIONS ET PROVISIONS À COURT TERME'};
+ const grandProvisionTotal={rubrique:'TOTAL PROVISIONS ET DÉPRÉCIATIONS',ouverture:150,dotationExploitation:40,dotationFinanciere:4,dotationHao:2,repriseExploitation:10,repriseFinanciere:1,repriseHao:5,cloture:180};
+ validateSyscohadaNoteTable('28',syscohadaNormalNoteTablePresets['28']!,[provision,provisionTotal,depreciation,depreciationTotal,grandProvisionTotal]);
+ assert.throws(()=>validateSyscohadaRequiredTotals('28',syscohadaNormalNoteTablePresets['28']!,[provision]),/totaux requis/);
+ validateSyscohadaRequiredTotals('28',syscohadaNormalNoteTablePresets['28']!,[provision,provisionTotal,depreciation,depreciationTotal,grandProvisionTotal]);
+ assert.throws(()=>validateSyscohadaNoteTable('28',syscohadaNormalNoteTablePresets['28']!,[provision,{...provisionTotal,ouverture:101,cloture:121},depreciation,depreciationTotal,grandProvisionTotal]),/Note 28 : total incohérent/);
+ assert.throws(()=>validateSyscohadaNoteTable('28',syscohadaNormalNoteTablePresets['28']!,[provision,provisionTotal,depreciation,depreciationTotal,{...grandProvisionTotal,ouverture:151,cloture:181}]),/Note 28 : total incohérent/);
+ const frais={rubrique:'Intérêts fictifs',anneeN:120,anneeN1:100,variation:20};
+ const revenu={rubrique:'Escomptes fictifs',anneeN:60,anneeN1:50,variation:20};
+ const fraisTotal={...frais,rubrique:'SOUS TOTAL : FRAIS FINANCIERS'};
+ const revenuTotal={...revenu,rubrique:'SOUS TOTAL : REVENUS FINANCIERS'};
+ const note29Rows=[frais,fraisTotal,revenu,revenuTotal];
+ validateSyscohadaNoteTable('29',syscohadaNormalNoteTablePresets['29']!,note29Rows);
+ assert.throws(()=>validateSyscohadaNoteTable('29',syscohadaNormalNoteTablePresets['29']!,[frais,{...fraisTotal,anneeN:121,variation:21},revenu,revenuTotal]),/Note 29 : sous-total incohérent pour anneeN/);
+ assert.throws(()=>validateSyscohadaNoteTable('29',syscohadaNormalNoteTablePresets['29']!,[frais,fraisTotal,revenu,{...revenuTotal,anneeN1:51,variation:17.65}]),/Note 29 : sous-total incohérent pour anneeN1/);
+ const produitHao={rubrique:'Produit HAO fictif',anneeN:80,anneeN1:null,variation:null};
+ const produitHaoTotal={...produitHao,rubrique:'SOUS TOTAL : AUTRES PRODUITS HAO'};
+ validateSyscohadaNoteTable('30',syscohadaNormalNoteTablePresets['30']!,[produitHao,produitHaoTotal]);
+ assert.throws(()=>validateSyscohadaNoteTable('30',syscohadaNormalNoteTablePresets['30']!,[produitHao,{...produitHaoTotal,anneeN:81}]),/Note 30 : sous-total incohérent pour anneeN/);
+ assert.throws(()=>validateSyscohadaRequiredTotals('29',syscohadaNormalNoteTablePresets['29']!,[frais,revenu]),/totaux requis/);
+ assert.throws(()=>validateSyscohadaRequiredTotals('30',syscohadaNormalNoteTablePresets['30']!,[produitHao]),/totaux requis/);
+ validateSyscohadaRequiredTotals('29',syscohadaNormalNoteTablePresets['29']!,note29Rows);
+ validateSyscohadaRequiredTotals('30',syscohadaNormalNoteTablePresets['30']!,[produitHao,produitHaoTotal]);
  const personnel={code:'YA',qualification:'Cadres supérieurs fictifs',effectifNationauxM:1,effectifNationauxF:1,effectifOhadaM:0,effectifOhadaF:0,effectifHorsM:1,effectifHorsF:0,effectifTotal:3,salaireNationauxM:1000,salaireNationauxF:1200,salaireOhadaM:0,salaireOhadaF:0,salaireHorsM:1500,salaireHorsF:0,salaireTotal:3700};
  validateSyscohadaNoteTable('27B',syscohadaNormalNoteTablePresets['27B']!,[personnel]);
  assert.throws(()=>validateSyscohadaNoteTable('27B',syscohadaNormalNoteTablePresets['27B']!,[{...personnel,effectifTotal:4}]),/effectifs ou masse salariale incohérents/);
  assert.throws(()=>validateSyscohadaNoteTable('27B',syscohadaNormalNoteTablePresets['27B']!,[{...personnel,salaireTotal:3701}]),/effectifs ou masse salariale incohérents/);
- const personnelPdf=await renderAccountingTable({identity:{},title:'État préparatoire fictif',reference:'Fixture',period:{from:'2017-01-01',to:'2017-12-31'},columns:[{label:'Code',width:50},{label:'Rubrique',width:461}],rows:[['T','Fixture']],noteTables:[{title:'Note 27B — Effectifs et masse salariale',columns:syscohadaNormalNoteTablePresets['27B']!,rows:[personnel]}]});
- const personnelText=execFileSync('pdftotext',['-layout','-','-'],{input:personnelPdf,encoding:'utf8'});assert.match(personnelText,/Cadres supérieurs/);assert.match(personnelText,/\n\s+fictifs\s*\n/);assert.match(personnelText,/3 700 FCFA/);
+ const autresCategories=['YB','YC','YD'].map(code=>({...personnel,code,qualification:`Catégorie fictive ${code}`}));
+ const totalPersonnel={...personnel,code:'YE',qualification:'TOTAL (1)',effectifNationauxM:4,effectifNationauxF:4,effectifHorsM:4,effectifTotal:12,salaireNationauxM:4000,salaireNationauxF:4800,salaireHorsM:6000,salaireTotal:14800};
+ validateSyscohadaNoteTable('27B',syscohadaNormalNoteTablePresets['27B']!,[personnel,...autresCategories,totalPersonnel]);
+ assert.throws(()=>validateSyscohadaNoteTable('27B',syscohadaNormalNoteTablePresets['27B']!,[personnel,...autresCategories,{...totalPersonnel,salaireNationauxM:4001,salaireTotal:14801}]),/total \(1\) incohérent/);
+ assert.throws(()=>validateSyscohadaNoteTable('27B',syscohadaNormalNoteTablePresets['27B']!,[personnel,...autresCategories.slice(1),totalPersonnel]),/catégories et total \(1\) incomplets/);
+ const external=(code:string,qualification:string,nationauxM:number,nationauxF:number,horsM:number):Record<string,string|number|null>=>Object.fromEntries(syscohadaNormalNoteTablePresets['27B']!.map(column=>[column.key,column.key==='code'?code:column.key==='qualification'?qualification:column.key==='effectifNationauxM'?nationauxM:column.key==='effectifNationauxF'?nationauxF:column.key==='effectifHorsM'?horsM:column.key==='effectifTotal'?nationauxM+nationauxF+horsM:column.key.startsWith('salaire')?null:0]));
+ const externalRows=[external('YH','Cadres extérieurs fictifs',1,0,0),external('YI','Techniciens extérieurs fictifs',0,1,0),external('YJ','Ouvriers extérieurs fictifs',0,0,1),external('YK','Employés extérieurs fictifs',0,0,0)];
+ const externalTotal=external('YL','TOTAL (2)',1,1,1),grandTotal=external('YO','TOTAL (1 + 2)',5,5,5);
+ validateSyscohadaNoteTable('27B',syscohadaNormalNoteTablePresets['27B']!,[personnel,...autresCategories,totalPersonnel,...externalRows,externalTotal,grandTotal]);
+ assert.throws(()=>validateSyscohadaRequiredTotals('27B',syscohadaNormalNoteTablePresets['27B']!,[personnel]),/totaux requis/);
+ validateSyscohadaRequiredTotals('27B',syscohadaNormalNoteTablePresets['27B']!,[personnel,...autresCategories,totalPersonnel,...externalRows,externalTotal,grandTotal]);
+ assert.throws(()=>validateSyscohadaNoteTable('27B',syscohadaNormalNoteTablePresets['27B']!,[personnel,...autresCategories,totalPersonnel,...externalRows,{...externalTotal,effectifNationauxM:2,effectifTotal:4},grandTotal]),/total YL incohérent/);
+ assert.throws(()=>validateSyscohadaNoteTable('27B',syscohadaNormalNoteTablePresets['27B']!,[personnel,...autresCategories,totalPersonnel,...externalRows,externalTotal,{...grandTotal,effectifHorsM:6,effectifTotal:16}]),/total YO incohérent/);
+ const personnelPdf=await renderAccountingTable({identity:{},title:'État préparatoire fictif',reference:'Fixture',period:{from:'2017-01-01',to:'2017-12-31'},columns:[{label:'Code',width:50},{label:'Rubrique',width:461}],rows:[['T','Fixture']],noteTables:[{code:'27B',title:'Note 27B — Effectifs et masse salariale',columns:syscohadaNormalNoteTablePresets['27B']!,rows:[personnel]}]});
+ const personnelText=execFileSync('pdftotext',['-layout','-','-'],{input:personnelPdf,encoding:'utf8'});assert.match(personnelText,/Cadres supérieurs/);assert.match(personnelText,/\n\s+fictifs\s*\n/);assert.match(personnelText,/Effectifs en personnes/);assert.match(personnelText,/Masse salariale en FCFA/);assert.match(personnelText,/Autres États OHADA/);assert.match(personnelText,/3 700 FCFA/);
  assert.match(execFileSync('pdfinfo',['-f','2','-l','2','-'],{input:personnelPdf,encoding:'utf8'}),/Page\s+2\s+size:\s+1190/);
  const fiveYearAmounts={rubrique:'Résultat fictif',anneeN:5000,anneeN1:4000,anneeN2:3000,anneeN3:2000,anneeN4:1000};
  const fiveYearCounts={rubrique:'Actions fictives',anneeN:5,anneeN1:4,anneeN2:3,anneeN3:2,anneeN4:1};
@@ -71,12 +108,89 @@ test('GOAL-01 : notes calculées, complémentaires, sans objet et obligatoires m
  const fiveYearText=execFileSync('pdftotext',['-layout','-','-'],{input:fiveYearPdf,encoding:'utf8'});assert.match(fiveYearText,/Exercice N-4/);assert.match(fiveYearText,/5 000 FCFA/);assert.match(fiveYearText,/Actions fictives/);assert.doesNotMatch(fiveYearText,/Actions fictives[^\n]*FCFA/);
  const productionColumns=syscohadaNormalNoteTablePresets['32']!;
  const production=Object.fromEntries(productionColumns.map(column=>[column.key,column.key==='produit'?'Produit fictif':column.key==='unite'?'unité':column.key==='paysValeur'?123456:0]));
- const productionPdf=await renderAccountingTable({identity:{},title:'Note préparatoire fictive',reference:'Fixture',period:{from:'2017-01-01',to:'2017-12-31'},columns:[{label:'Code',width:50},{label:'Rubrique',width:461}],rows:[['T','Fixture']],noteTables:[{title:'Note 32 — Production',columns:productionColumns,rows:[production]}]});
- const productionText=execFileSync('pdftotext',['-layout','-','-'],{input:productionPdf,encoding:'utf8'});assert.match(productionText,/Produit fictif/);assert.match(productionText,/milliers de FCFA/);assert.match(productionText,/123 456/);assert.doesNotMatch(productionText,/123 456 FCFA/);
+ const productionPdf=await renderAccountingTable({identity:{},title:'Note préparatoire fictive',reference:'Fixture',period:{from:'2017-01-01',to:'2017-12-31'},columns:[{label:'Code',width:50},{label:'Rubrique',width:461}],rows:[['T','Fixture']],noteTables:[{code:'32',title:'Note 32 — Production',columns:productionColumns,rows:[production]}]});
+ const productionText=execFileSync('pdftotext',['-layout','-','-'],{input:productionPdf,encoding:'utf8'});assert.match(productionText,/Produit fictif/);assert.match(productionText,/milliers de FCFA/);assert.match(productionText,/Production vendue dans les autres pays OHADA/);assert.match(productionText,/Stock à la clôture/);assert.match(productionText,/123 456/);assert.doesNotMatch(productionText,/123 456 FCFA/);
+ const achatColumns=syscohadaNormalNoteTablePresets['33']!;
+ const achat=Object.fromEntries(achatColumns.map(column=>[column.key,column.key==='matiere'?'Matière fictive':column.key==='unite'?'m³':column.key==='etatValeur'?123456:0]));
+ const achatPdf=await renderAccountingTable({identity:{},title:'Note préparatoire fictive',reference:'Fixture',period:{from:'2017-01-01',to:'2017-12-31'},columns:[{label:'Code',width:50},{label:'Rubrique',width:461}],rows:[['T','Fixture']],noteTables:[{code:'33',title:'Note 33 — Achats',columns:achatColumns,rows:[achat]}]});
+ const achatText=execFileSync('pdftotext',['-layout','-','-'],{input:achatPdf,encoding:'utf8'});assert.match(achatText,/Achats effectués au cours de l’exercice/);assert.match(achatText,/Produits importés/);assert.match(achatText,/Achetés hors de l’État/);assert.match(achatText,/Matière fictive/);assert.match(achatText,/123 456/);
+ for(const [noteCode,labelKey,valueKey] of [['32','produit','paysValeur'],['33','matiere','etatValeur']] as const){
+  const noteColumns=syscohadaNormalNoteTablePresets[noteCode]!;
+  const detail=Object.fromEntries(noteColumns.map(column=>[column.key,column.key===labelKey?'Produit fictif':column.key==='unite'?'unité':column.key===valueKey?125:0]));
+  const total={...detail,[labelKey]:'TOTAL',unite:''};
+  const validRows=validateNoteTableRows([detail,total],noteColumns);
+  validateSyscohadaNoteTable(noteCode,noteColumns,validRows);
+  assert.throws(()=>validateSyscohadaRequiredTotals(noteCode,noteColumns,validateNoteTableRows([detail],noteColumns)),/totaux requis/);
+  validateSyscohadaRequiredTotals(noteCode,noteColumns,validRows);
+  assert.throws(()=>validateSyscohadaNoteTable(noteCode,noteColumns,validateNoteTableRows([detail,{...total,[valueKey]:126}],noteColumns)),/TOTAL incohérent/);
+  assert.throws(()=>validateSyscohadaNoteTable(noteCode,noteColumns,validateNoteTableRows([total,detail],noteColumns)),/TOTAL dupliquée ou mal placée/);
+ }
  assert.match(execFileSync('pdfinfo',['-f','2','-l','2','-'],{input:productionPdf,encoding:'utf8'}),/Page\s+2\s+size:\s+1190/);
  const rentabilite={rubrique:'Rentabilité fictive',anneeN:21,anneeN1:32,variationPoints:-11};
  validateSyscohadaNoteSubtable('34','RENTABILITE',syscohadaNormalNoteSubtablePresets['34']![1]!.columns,[rentabilite]);
  assert.throws(()=>validateSyscohadaNoteSubtable('34','RENTABILITE',syscohadaNormalNoteSubtablePresets['34']![1]!.columns,[{...rentabilite,variationPoints:-10}]),/variation en points ne concorde pas/);
+ const indicateurs34=[
+  {rubrique:'Résultat d’exploitation',anneeN:90,anneeN1:70,variation:null},
+  {rubrique:'Résultat financier',anneeN:10,anneeN1:-5,variation:null},
+  {rubrique:'Résultat des activités ordinaires',anneeN:100,anneeN1:65,variation:null},
+  {rubrique:'Résultat net',anneeN:35,anneeN1:50,variation:null},
+  {rubrique:'= CAPACITE D’AUTOFINANCEMENT D’EXPLOITATION',anneeN:50,anneeN1:35,variation:null},
+  {rubrique:'+ Revenus financiers',anneeN:5,anneeN1:3,variation:null},
+  {rubrique:'+ Produits HAO',anneeN:2,anneeN1:2,variation:null},
+  {rubrique:'- Frais financiers',anneeN:-7,anneeN1:-5,variation:null},
+  {rubrique:'- Impôts sur les résultats',anneeN:-10,anneeN1:-5,variation:null},
+  {rubrique:'= CAPACITE D’AUTOFINANCEMENT GLOBALE (C.A.F.G.)',anneeN:40,anneeN1:30,variation:null},
+  {rubrique:'- Distributions de dividendes opérées durant l’exercice',anneeN:-15,anneeN1:-10,variation:null},
+  {rubrique:'= AUTOFINANCEMENT',anneeN:25,anneeN1:20,variation:null},
+  {rubrique:'+ Capitaux propres et ressources assimilées',anneeN:70,anneeN1:100,variation:null},
+  {rubrique:'+ Dettes financières et autres ressources assimilées',anneeN:30,anneeN1:50,variation:null},
+  {rubrique:'= Ressources stables',anneeN:100,anneeN1:150,variation:null},
+  {rubrique:'- Actif immobilisé',anneeN:5,anneeN1:18,variation:null},
+  {rubrique:'= FONDS DE ROULEMENT (1)',anneeN:95,anneeN1:132,variation:null},
+  {rubrique:'+ Actif circulant d’exploitation',anneeN:130,anneeN1:60,variation:null},
+  {rubrique:'- Passif circulant d’exploitation',anneeN:-3,anneeN1:-2,variation:null},
+  {rubrique:'= BESOIN DE FINANCEMENT D’EXPLOITATION (2)',anneeN:127,anneeN1:58,variation:null},
+  {rubrique:'+ Actif circulant HAO',anneeN:6,anneeN1:5,variation:null},
+  {rubrique:'- Passif circulant HAO',anneeN:-160,anneeN1:-25,variation:null},
+  {rubrique:'= BESOIN DE FINANCEMENT HAO (3)',anneeN:-154,anneeN1:-20,variation:null},
+  {rubrique:'BESOIN DE FINANCEMENT GLOBAL (4)',anneeN:-27,anneeN1:38,variation:null},
+  {rubrique:'TRESORERIE NETTE (5)',anneeN:122,anneeN1:94,variation:null},
+  {rubrique:'CONTROLE : TRESORERIE NETTE = (TRESORERIE - ACTIF) - (TRESORERIE - PASSIF)',anneeN:122,anneeN1:94,variation:null},
+  {rubrique:'Trésorerie - actif',anneeN:130,anneeN1:100,variation:null},
+  {rubrique:'Trésorerie - passif',anneeN:8,anneeN1:6,variation:null},
+  {rubrique:'Flux de trésorerie des activités opérationnelles',anneeN:50,anneeN1:30,variation:null},
+  {rubrique:'-Flux de trésorerie des activités d’investissement',anneeN:-20,anneeN1:-5,variation:null},
+  {rubrique:'+Flux de trésorerie des activités de financement',anneeN:-2,anneeN1:-15,variation:null},
+  {rubrique:'= VARIATION DE LA TRESORERIE NETTE DE LA PERIODE',anneeN:28,anneeN1:10,variation:null},
+  {rubrique:'Endettement financier brut',anneeN:70,anneeN1:50,variation:null},
+  {rubrique:'-Trésorerie - actif',anneeN:-15,anneeN1:-20,variation:null},
+  {rubrique:'= ENDETTEMENT FINANCIER NET',anneeN:55,anneeN1:30,variation:null},
+ ];
+ const indicateurColumns=syscohadaNormalNoteSubtablePresets['34']![0]!.columns;
+ const variations34=[
+  {rubrique:'Flux de trésorerie des activités opérationnelles',anneeN:170235,anneeN1:98149,variation:73},
+  {rubrique:'- Distributions de dividendes opérées durant l’exercice',anneeN:-90000,anneeN1:-40000,variation:125},
+  {rubrique:'-Trésorerie - actif',anneeN:-123097,anneeN1:-74584,variation:65},
+ ];
+ validateSyscohadaNoteSubtable('34','INDICATEURS',indicateurColumns,variations34);
+ assert.throws(()=>validateSyscohadaNoteSubtable('34','INDICATEURS',indicateurColumns,[{...variations34[1]!,variation:-125}]),/variation en pourcentage incohérente/);
+ assert.throws(()=>validateSyscohadaNoteSubtable('34','INDICATEURS',indicateurColumns,[{...variations34[0]!,anneeN1:0}]),/variation en pourcentage incohérente/);
+ validateSyscohadaNoteSubtable('34','INDICATEURS',indicateurColumns,indicateurs34);
+ for(const [rubrique,anneeN] of [['Ressources stables',103],['FONDS DE ROULEMENT (1)',98],['BESOIN DE FINANCEMENT D’EXPLOITATION (2)',130],['BESOIN DE FINANCEMENT HAO (3)',-151],['BESOIN DE FINANCEMENT GLOBAL (4)',-24],['TRESORERIE NETTE (5)',125]] as const){
+  assert.throws(()=>validateSyscohadaNoteSubtable('34','INDICATEURS',indicateurColumns,indicateurs34.map(row=>row.rubrique.includes(rubrique)?{...row,anneeN}:row)),/Note 34 : .* incohérent/);
+ }
+ assert.throws(()=>validateSyscohadaNoteSubtable('34','INDICATEURS',indicateurColumns,indicateurs34.map(row=>row.rubrique.includes('VARIATION DE LA TRESORERIE NETTE DE LA PERIODE')?{...row,anneeN:42}:row)),/VARIATION DE LA TRESORERIE NETTE DE LA PERIODE incohérent/);
+ assert.throws(()=>validateSyscohadaNoteSubtable('34','INDICATEURS',indicateurColumns,indicateurs34.map(row=>row.rubrique.includes('VARIATION DE LA TRESORERIE NETTE DE LA PERIODE')?{...row,anneeN:30}:row.rubrique.includes('activités de financement')?{...row,anneeN:0}:row)),/variation et soldes de trésorerie nette incohérents/);
+ assert.throws(()=>validateSyscohadaNoteSubtable('34','INDICATEURS',indicateurColumns,indicateurs34.map(row=>row.rubrique==='= ENDETTEMENT FINANCIER NET'?{...row,anneeN1:32}:row)),/endettement financier net incohérent/);
+ assert.throws(()=>validateSyscohadaNoteSubtable('34','INDICATEURS',indicateurColumns,indicateurs34.map(row=>row.rubrique==='Résultat des activités ordinaires'?{...row,anneeN:103}:row)),/RESULTAT DES ACTIVITES ORDINAIRES incohérent/);
+ assert.throws(()=>validateSyscohadaNoteSubtable('34','INDICATEURS',indicateurColumns,indicateurs34.map(row=>row.rubrique==='= AUTOFINANCEMENT'?{...row,anneeN1:23}:row)),/AUTOFINANCEMENT incohérent/);
+ assert.throws(()=>validateSyscohadaNoteSubtable('34','INDICATEURS',indicateurColumns,indicateurs34.map(row=>row.rubrique==='+ Produits HAO'?{...row,anneeN:4}:row)),/CAPACITE D’AUTOFINANCEMENT GLOBALE incohérent/);
+ assert.throws(()=>validateSyscohadaNoteSubtable('34','INDICATEURS',indicateurColumns,indicateurs34.map(row=>row.rubrique.startsWith('CONTROLE : TRESORERIE NETTE')?{...row,anneeN1:96}:row)),/contrôle de trésorerie nette incohérent/);
+ assert.throws(()=>validateSyscohadaNoteSubtable('34','INDICATEURS',indicateurColumns,indicateurs34.map(row=>row.rubrique==='Trésorerie - passif'?{...row,anneeN:10}:row)),/contrôle actif-passif de trésorerie incohérent/);
+ const financialRate={rubrique:'Rentabilité financière = Résultat net / Capitaux propres',anneeN:50,anneeN1:50,variationPoints:0};
+ validateSyscohadaFinancialProfitability(new Map([['INDICATEURS',indicateurs34],['RENTABILITE',[financialRate]]]));
+ assert.throws(()=>validateSyscohadaFinancialProfitability(new Map([['INDICATEURS',indicateurs34],['RENTABILITE',[{...financialRate,anneeN:52}]]])),/rentabilité financière incohérente/);
+ assert.throws(()=>validateSyscohadaFinancialProfitability(new Map([['INDICATEURS',indicateurs34.filter(row=>row.rubrique!=='Résultat net')],['RENTABILITE',[financialRate]]])),/sources de rentabilité financière manquantes/);
  const indicateur={rubrique:'Indicateur fictif',anneeN:2000,anneeN1:1000,variation:100};
  const indicateurPdf=await renderAccountingTable({identity:{},title:'Note préparatoire fictive',reference:'Fixture',period:{from:'2017-01-01',to:'2017-12-31'},columns:[{label:'Code',width:50},{label:'Rubrique',width:461}],rows:[['T','Fixture']],noteTables:syscohadaNormalNoteSubtablePresets['34']!.map(table=>({title:`Note 34 — ${table.label}`,columns:table.columns,rows:[table.code==='RENTABILITE'?rentabilite:indicateur]}))});
  const indicateurText=execFileSync('pdftotext',['-layout','-','-'],{input:indicateurPdf,encoding:'utf8'});assert.match(indicateurText,/milliers de FCFA/);assert.match(indicateurText,/2 000/);assert.match(indicateurText,/21 %/);assert.match(indicateurText,/-11/);assert.doesNotMatch(indicateurText,/2 000 FCFA/);
@@ -137,6 +251,50 @@ test('GOAL-01 : notes calculées, complémentaires, sans objet et obligatoires m
  const normalNotes=await prepareStatement(request,normalTemplate,year);assert.equal(normalNotes.notePresentation,'SYSCOHADA_R4');assert.equal(normalNotes.noteRecap?.length,46);assert.equal(normalNotes.missingNotes.length,47);assert.ok(normalNotes.missingNotes.includes('2 : déclaration de conformité PCGO'));
  const normalDisclosures=syscohadaNormalNoteCatalog.map(([code])=>({code,text:`Information fictive documentée pour la note ${code}`,sourceReference:`PIECE-${stamp}-${code}`}));const undeclared=await prepareStatement(request,normalTemplate,year,undefined,normalDisclosures);assert.deepEqual(undeclared.missingNotes,['2 : déclaration de conformité PCGO']);const declared=await prepareStatement(request,normalTemplate,year,undefined,normalDisclosures.map(item=>item.code==='2'?{...item,pcgoConformityDeclared:true}:item));assert.equal(declared.noteStatus,'READY_FOR_REVIEW');assert.deepEqual(declared.missingNotes,[]);
  assert.equal((await authorization(api.post(validatePath(undeclared.runId)))).status,409);assert.equal((await authorization(api.post(validatePath(declared.runId)))).status,200);
+ for(const [code,details,totals] of [['29',[frais,revenu],[fraisTotal,revenuTotal]],['30',[produitHao],[produitHaoTotal]]] as const){
+  const subtotalTemplate=await insert("INSERT INTO accounting_statement_templates(code,name,statement_type,reference_source,validation_status,created_by,validated_by) VALUES(?,?,'NOTES',?,'VALIDATED',?,?)",[`ST${code}${stamp}`,`Note ${code} ${stamp}`,'Guide OHADA',user,user]);
+  const subtotalSection=await insert('INSERT INTO accounting_statement_note_sections(template_id,code,label,source_kind,is_required,reference_source,display_order) VALUES(?,?,?,\'MANUAL\',TRUE,?,1)',[subtotalTemplate,code,`Note ${code}`,'Guide OHADA']);
+  await pool.execute('INSERT INTO accounting_statement_note_tables(section_id,columns) VALUES(?,?)',[subtotalSection,JSON.stringify(syscohadaNormalNoteTablePresets[code]!)]);
+  const disclosure={code,text:`Note ${code} fictive documentée`,sourceReference:`PIECE-${stamp}-${code}`};
+  const absent=await prepareStatement(request,subtotalTemplate,year,undefined,[{...disclosure,tableRows:details}]);
+  assert.equal(absent.noteStatus,'READY_FOR_REVIEW');assert.equal((await authorization(api.post(validatePath(absent.runId)))).status,409);
+  const rows=code==='29'?[details[0]!,totals[0]!,details[1]!,totals[1]!]:[details[0]!,totals[0]!];
+  const present=await prepareStatement(request,subtotalTemplate,year,undefined,[{...disclosure,tableRows:rows}]);
+  assert.equal((await authorization(api.post(validatePath(present.runId)))).status,200);
+ }
+ for(const {code,incomplete,complete:completedRows} of [
+  {code:'27B',incomplete:[personnel],complete:[personnel,...autresCategories,totalPersonnel,...externalRows,externalTotal,grandTotal]},
+  {code:'28',incomplete:[provision],complete:[provision,provisionTotal,depreciation,depreciationTotal,grandProvisionTotal]},
+  {code:'32',incomplete:[production],complete:[production,{...production,produit:'TOTAL',unite:''}]},
+  {code:'33',incomplete:[achat],complete:[achat,{...achat,matiere:'TOTAL',unite:''}]},
+ ] as const){
+  const totalTemplate=await insert("INSERT INTO accounting_statement_templates(code,name,statement_type,reference_source,validation_status,created_by,validated_by) VALUES(?,?,'NOTES',?,'VALIDATED',?,?)",[`TT${code}${stamp}`,`Note ${code} ${stamp}`,'Guide OHADA',user,user]);
+  const totalSection=await insert('INSERT INTO accounting_statement_note_sections(template_id,code,label,source_kind,is_required,reference_source,display_order) VALUES(?,?,?,\'MANUAL\',TRUE,?,1)',[totalTemplate,code,`Note ${code}`,'Guide OHADA']);
+  await pool.execute('INSERT INTO accounting_statement_note_tables(section_id,columns) VALUES(?,?)',[totalSection,JSON.stringify(syscohadaNormalNoteTablePresets[code]!)]);
+  const disclosure={code,text:`Note ${code} fictive documentée`,sourceReference:`PIECE-${stamp}-${code}`};
+  const draft=await prepareStatement(request,totalTemplate,year,undefined,[{...disclosure,tableRows:incomplete}]);
+  assert.equal(draft.noteStatus,'READY_FOR_REVIEW');assert.equal((await authorization(api.post(validatePath(draft.runId)))).status,409);
+  const ready=await prepareStatement(request,totalTemplate,year,undefined,[{...disclosure,tableRows:completedRows}]);
+  assert.equal((await authorization(api.post(validatePath(ready.runId)))).status,200);
+ }
+ const profitabilityTemplate=await insert("INSERT INTO accounting_statement_templates(code,name,statement_type,reference_source,validation_status,created_by,validated_by) VALUES(?,?,'NOTES',?,'VALIDATED',?,?)",[`PR34${stamp}`,`Rentabilité ${stamp}`,'Guide OHADA',user,user]);
+ const profitabilitySection=await insert("INSERT INTO accounting_statement_note_sections(template_id,code,label,source_kind,is_required,reference_source,display_order) VALUES(?,'34','Indicateurs financiers','MANUAL',TRUE,?,1)",[profitabilityTemplate,'Guide OHADA']);
+ for(const table of syscohadaNormalNoteSubtablePresets['34']!)await pool.execute('INSERT INTO accounting_statement_note_subtables(section_id,code,label,display_order,columns) VALUES(?,?,?,?,?)',[profitabilitySection,table.code,table.label,table.displayOrder,JSON.stringify(table.columns)]);
+ const profitDisclosure={code:'34',text:'Indicateurs fictifs documentés',sourceReference:`PIECE-${stamp}-34`,subtables:[{code:'INDICATEURS',rows:indicateurs34},{code:'RENTABILITE',rows:[financialRate]}]};
+ const profitReady=await prepareStatement(request,profitabilityTemplate,year,undefined,[profitDisclosure]);
+ assert.equal((await authorization(api.post(validatePath(profitReady.runId)))).status,200);
+ const profitWrong=await prepareStatement(request,profitabilityTemplate,year,undefined,[{...profitDisclosure,subtables:[profitDisclosure.subtables[0],{code:'RENTABILITE',rows:[{...financialRate,anneeN:52,variationPoints:2}]}]}]);
+ assert.equal((await authorization(api.post(validatePath(profitWrong.runId)))).status,409);
+ const externalTemplate=await insert("INSERT INTO accounting_statement_templates(code,name,statement_type,reference_source,validation_status,created_by,validated_by) VALUES(?,?,'NOTES',?,'VALIDATED',?,?)",[`EX27${stamp}`,`Personnel extérieur ${stamp}`,'Guide OHADA',user,user]);
+ const externalSection=await insert("INSERT INTO accounting_statement_note_sections(template_id,code,label,source_kind,is_required,reference_source,display_order) VALUES(?,'27B','Effectifs et masse salariale','MANUAL',TRUE,?,1)",[externalTemplate,'Guide OHADA']);
+ await pool.execute('INSERT INTO accounting_statement_note_tables(section_id,columns) VALUES(?,?)',[externalSection,JSON.stringify(syscohadaNormalNoteTablePresets['27B']!)]);
+ const externalDisclosure={code:'27B',text:'Personnel extérieur fictif justifié',sourceReference:`PIECE-${stamp}-27B`,tableRows:[personnel,...autresCategories,totalPersonnel,...externalRows,externalTotal,grandTotal],externalPersonnelInvoiceAmount:2500};
+ await assert.rejects(()=>prepareStatement(request,externalTemplate,year,undefined,[{...externalDisclosure,externalPersonnelInvoiceAmount:-1}]),/facturation du personnel extérieur invalide/);
+ const externalRun=await prepareStatement(request,externalTemplate,year,undefined,[externalDisclosure]);
+ assert.equal(externalRun.lines[0]?.externalPersonnelInvoiceAmount,2500);
+ const externalCsv=await authorization(api.get(`/api/accounting/advanced/statements/runs/${externalRun.runId}/export/csv`));assert.equal(externalCsv.status,200);assert.match(externalCsv.text,/Facturation à l’entité du personnel extérieur/);assert.match(externalCsv.text,/2500|2 500/);
+ const externalExcel=await authorization(binary(api.get(`/api/accounting/advanced/statements/runs/${externalRun.runId}/export/xlsx`)));assert.equal(externalExcel.status,200);const externalBook=new ExcelJS.Workbook();await externalBook.xlsx.load(externalExcel.body);const invoiceSheet=externalBook.worksheets.find(sheet=>sheet.name.includes('27B-FACTURATION'));assert.equal(invoiceSheet?.getCell('B2').value,2500);
+ const externalPdf=await authorization(binary(api.get(`/api/accounting/advanced/statements/runs/${externalRun.runId}/export/pdf`)));assert.equal(externalPdf.status,200);assert.match(execFileSync('pdftotext',['-layout','-','-'],{input:externalPdf.body,encoding:'utf8'}),/Facturation à l’entité du personnel extérieur/);
  const recap=await authorization(api.get(`/api/accounting/advanced/statements/runs/${normalNotes.runId}/export/csv`));assert.equal(recap.status,200);assert.match(recap.text,/Fiche récapitulative des notes/);assert.match(recap.text,/Information manquante/);assert.match(recap.text,/Non déclarée/);
  const declaredCsv=await authorization(api.get(`/api/accounting/advanced/statements/runs/${declared.runId}/export/csv`));assert.equal(declaredCsv.status,200);assert.match(declaredCsv.text,/Déclaration de conformité au Plan comptable OHADA/);assert.match(declaredCsv.text,/Déclarée/);
  const multiTemplate=await insert("INSERT INTO accounting_statement_templates(code,name,statement_type,reference_source,validation_status,created_by,validated_by) VALUES(?,?,'NOTES',?,'VALIDATED',?,?)",[`NM${stamp}`,`Notes à grilles ${stamp}`,'Guide OHADA, note 5, p. 366',user,user]);

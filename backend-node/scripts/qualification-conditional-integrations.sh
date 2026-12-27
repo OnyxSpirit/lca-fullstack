@@ -13,8 +13,8 @@ test "${DB_NAME:-}" != "" || { echo "DB_NAME requis" >&2; exit 2; }
 echo "$DB_NAME" | grep -Eq 'test|isolated|isolee|integrations' || { echo "Base isolée de test requise" >&2; exit 2; }
 
 inventory_count="$(node --import tsx scripts/inventory-conditional-integrations.ts | node -e 'let s="";process.stdin.on("data",c=>s+=c).on("end",()=>process.stdout.write(String(JSON.parse(s).count)))')"
-# 195 cas historiques et le test de règlements automobiles ajouté lors de FIN-01.
-test "$inventory_count" = "196" || { echo "196 intégrations attendues, inventaire=$inventory_count" >&2; exit 3; }
+# Inventaire AST des cas conditionnels présents au niveau de migration 208.
+test "$inventory_count" = "215" || { echo "215 intégrations attendues, inventaire=$inventory_count" >&2; exit 3; }
 
 export NODE_ENV=test DATABASE_ROOT="$PWD/database"
 export GED_STORAGE_DIR="$proof_root/runtime/ged" UPLOAD_DIR="$proof_root/runtime/uploads"

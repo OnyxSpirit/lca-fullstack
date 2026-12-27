@@ -194,7 +194,7 @@ export const syscohadaNormalNoteTablePresets:Readonly<Record<string,NoteTableCol
  '30':comparativeColumns,
  '32':[
   {key:'produit',label:'Désignation du produit',type:'TEXT'},
-  {key:'unite',label:'Unité de quantité choisie',type:'TEXT'},
+  {key:'unite',label:'Unité de quantité choisie',type:'TEXT',required:false},
   {key:'paysQuantite',label:'Production vendue dans le pays — quantité',type:'NUMBER'},
   {key:'paysValeur',label:'Production vendue dans le pays — valeur (milliers de FCFA)',type:'NUMBER'},
   {key:'ohadaQuantite',label:'Production vendue dans les autres pays OHADA — quantité',type:'NUMBER'},
@@ -210,7 +210,7 @@ export const syscohadaNormalNoteTablePresets:Readonly<Record<string,NoteTableCol
  ],
  '33':[
   {key:'matiere',label:'Désignation des matières et produits',type:'TEXT'},
-  {key:'unite',label:'Unité de quantité choisie',type:'TEXT'},
+  {key:'unite',label:'Unité de quantité choisie',type:'TEXT',required:false},
   {key:'etatQuantite',label:'Produits de l’État — quantité',type:'NUMBER'},
   {key:'etatValeur',label:'Produits de l’État — valeur (milliers de FCFA)',type:'NUMBER'},
   {key:'importeEtatQuantite',label:'Produits importés achetés dans l’État — quantité',type:'NUMBER'},
@@ -355,7 +355,7 @@ export function validateNoteTableRows(raw:unknown,columns:NoteTableColumn[]):Not
 }
 
 export function validateSyscohadaNoteTable(code:string,columns:NoteTableColumn[],rows:NoteTableRow[]):void{
- if(!['3A','3B','3C','3D','4','6','7','8','9','10','11','14','15A','15B','16A','16C','17','18','19','20','21','22','23','24','25','26','27A','27B','28','29','30'].includes(code)||columns.map(column=>column.key).join('|')!==syscohadaNormalNoteTablePresets[code]?.map(column=>column.key).join('|'))return;
+ if(!['3A','3B','3C','3D','4','6','7','8','9','10','11','14','15A','15B','16A','16C','17','18','19','20','21','22','23','24','25','26','27A','27B','28','29','30','32','33'].includes(code)||columns.map(column=>column.key).join('|')!==syscohadaNormalNoteTablePresets[code]?.map(column=>column.key).join('|'))return;
  for(const row of rows){
   const value=(key:string)=>Number(row[key]??0);
   if(code==='3B'&&row.natureContrat&&!['I','M','A'].includes(String(row.natureContrat)))throw new HttpError(422,`Note 3B : nature du contrat invalide pour ${String(row.rubrique)}`);
@@ -365,6 +365,7 @@ export function validateSyscohadaNoteTable(code:string,columns:NoteTableColumn[]
    if([...counts,'effectifTotal'].some(key=>row[key]!=null&&(!Number.isInteger(value(key))||value(key)<0))||Math.abs(value('effectifTotal')-counts.reduce((sum,key)=>sum+value(key),0))>0.005||wages.some(key=>row[key]!=null&&value(key)<0)||row.salaireTotal!=null&&Math.abs(value('salaireTotal')-wages.reduce((sum,key)=>sum+value(key),0))>0.005)throw new HttpError(422,`Note 27B : effectifs ou masse salariale incohérents pour ${String(row.qualification)}`);
    continue;
   }
+  if(code==='32'||code==='33')continue;
   if(code==='28'){
    if(Math.abs(value('cloture')-(value('ouverture')+value('dotationExploitation')+value('dotationFinanciere')+value('dotationHao')-value('repriseExploitation')-value('repriseFinanciere')-value('repriseHao')))>0.005)throw new HttpError(422,`Note 28 : la clôture ne concorde pas avec les mouvements de ${String(row.rubrique)}`);
    continue;
@@ -381,9 +382,168 @@ export function validateSyscohadaNoteTable(code:string,columns:NoteTableColumn[]
   const checks=code==='3A'||code==='3B'?[['brutCloture',value('brutOuverture')+value('acquisitions')+value('virementsAugmentation')+value('reevaluation')-value('cessions')-value('virementsDiminution')]]:code==='3C'?[['amortissementCloture',value('amortissementOuverture')+value('dotations')-value('sorties')]]:[['valeurNette',value('montantBrut')-value('amortissements')],['plusMoinsValue',value('prixCession')-value('valeurNette')]];
   if(checks.some(([key,expected])=>Math.abs(value(String(key))-Number(expected))>0.005))throw new HttpError(422,`Note ${code} : les montants calculés ne concordent pas avec les mouvements de ${String(row.rubrique)}`);
  }
+ if(code==='27B'){
+  const totalRows=rows.filter(row=>String(row.code).trim().toUpperCase()==='YE');
+  if(totalRows.length){
+   const categories=['YA','YB','YC','YD'];
+   const details=categories.map(category=>rows.filter(row=>String(row.code).trim().toUpperCase()===category));
+   if(totalRows.length!==1||details.some(group=>group.length!==1))throw new HttpError(422,'Note 27B : catégories et total (1) incomplets ou dupliqués');
+   for(const column of columns.filter(column=>column.type!=='TEXT')){
+    const key=column.key,total=totalRows[0]![key];
+    const expected=details.reduce((sum,group)=>sum+Number(group[0]![key]??0),0);
+    if(total==null||Math.abs(Number(total)-expected)>0.005)throw new HttpError(422,`Note 27B : total (1) incohérent pour ${column.label}`);
+   }
+  }
+  const countKeys=['effectifNationauxM','effectifNationauxF','effectifOhadaM','effectifOhadaF','effectifHorsM','effectifHorsF','effectifTotal'];
+  const byCode=(rowCode:string)=>rows.filter(row=>String(row.code).trim().toUpperCase()===rowCode);
+  for(const [totalCode,categories] of [['YL',['YH','YI','YJ','YK']],['YO',['YE','YL']]] as const){
+   const total=byCode(totalCode);if(!total.length)continue;
+   const details=categories.map(category=>byCode(category));
+   if(total.length!==1||details.some(group=>group.length!==1))throw new HttpError(422,`Note 27B : catégories et total ${totalCode} incomplets ou dupliqués`);
+   for(const key of countKeys){const actual=total[0]![key],expected=details.reduce((sum,group)=>sum+Number(group[0]![key]??0),0);if(actual==null||Math.abs(Number(actual)-expected)>0.005)throw new HttpError(422,`Note 27B : total ${totalCode} incohérent pour ${key}`)}
+  }
+ }
+ if(code==='28'){
+  const label=(row:NoteTableRow)=>String(row.rubrique).trim().toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  if(rows.filter(row=>label(row)==='TOTAL').length>1||rows.filter(row=>label(row).startsWith('TOTAL : CHARGES POUR DEPRECIATIONS')).length>1||rows.filter(row=>label(row).startsWith('TOTAL PROVISIONS ET DEPRECIATIONS')).length>1)throw new HttpError(422,'Note 28 : sous-totaux ou total général dupliqués');
+  const positions=[rows.findIndex(row=>label(row)==='TOTAL'),rows.findIndex(row=>label(row).startsWith('TOTAL : CHARGES POUR DEPRECIATIONS')),rows.findIndex(row=>label(row).startsWith('TOTAL PROVISIONS ET DEPRECIATIONS'))] as const;
+  if(positions[0]>=0||positions[1]>=0||positions[2]>=0){
+   if(positions[0]<1||positions[1]>=0&&positions[1]<=positions[0]||positions[2]>=0&&(positions[1]<0||positions[2]<=positions[1]||positions[2]!==rows.length-1))throw new HttpError(422,'Note 28 : sous-totaux et total général incomplets ou mal ordonnés');
+   for(const [index,position] of positions.entries()){
+    if(position<0)continue;
+    const details=index===2?[rows[positions[0]!]!,rows[positions[1]!]!]:rows.slice(index===0?0:positions[0]!+1,position);
+    if(!details.length)throw new HttpError(422,'Note 28 : groupe de total sans détail');
+    for(const column of columns.filter(column=>column.type!=='TEXT')){
+     const key=column.key,actual=rows[position]![key],expected=details.reduce((sum,row)=>sum+Number(row[key]??0),0);
+     if(actual==null||Math.abs(Number(actual)-expected)>0.005)throw new HttpError(422,`Note 28 : total incohérent pour ${column.label}`);
+    }
+   }
+  }
+ }
+ if(code==='29'||code==='30'){
+  const normalize=(row:NoteTableRow)=>String(row.rubrique).trim().toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ');
+  const labels=code==='29'?['SOUS TOTAL : FRAIS FINANCIERS','SOUS TOTAL : REVENUS FINANCIERS']:['SOUS TOTAL : AUTRES PRODUITS HAO'];
+  const subtotals=rows.map((row,index)=>normalize(row).startsWith('SOUS TOTAL')?index:-1).filter(index=>index>=0);
+  if(subtotals.length){
+   if(subtotals.length>labels.length||subtotals.some((index,position)=>normalize(rows[index]!)!==labels[position]))throw new HttpError(422,`Note ${code} : sous-totaux dupliqués ou mal ordonnés`);
+   let start=0;
+   for(const index of subtotals){
+    if(index===start)throw new HttpError(422,`Note ${code} : sous-total sans détail`);
+    for(const key of ['anneeN','anneeN1']){
+     const details=rows.slice(start,index),actual=rows[index]![key],expected=details.reduce((sum,row)=>sum+Number(row[key]??0),0);
+     if(details.some(row=>row[key]!=null)?actual==null||Math.abs(Number(actual)-expected)>0.005:actual!=null&&Math.abs(Number(actual))>0.005)throw new HttpError(422,`Note ${code} : sous-total incohérent pour ${key}`);
+    }
+    start=index+1;
+   }
+  }
+ }
+ if(code==='32'||code==='33'){
+  const labelKey=code==='32'?'produit':'matiere';
+  const totalRows=rows.filter(row=>String(row[labelKey]).trim().toUpperCase()==='TOTAL');
+  if(totalRows.length){
+   if(totalRows.length!==1||rows[rows.length-1]!==totalRows[0])throw new HttpError(422,`Note ${code} : ligne TOTAL dupliquée ou mal placée`);
+   for(const column of columns.filter(column=>column.type!=='TEXT')){
+    const expected=rows.slice(0,-1).reduce((sum,row)=>sum+Number(row[column.key]??0),0);
+    const actual=totalRows[0]![column.key];
+    if(actual==null||Math.abs(Number(actual)-expected)>0.005)throw new HttpError(422,`Note ${code} : TOTAL incohérent pour ${column.label}`);
+   }
+  }
+ }
+}
+
+export function validateSyscohadaRequiredTotals(code:string,columns:NoteTableColumn[],rows:NoteTableRow[]):void{
+ if(!['27B','28','29','30','32','33'].includes(code)||columns.map(column=>column.key).join('|')!==syscohadaNormalNoteTablePresets[code]?.map(column=>column.key).join('|'))return;
+ const normalize=(value:unknown)=>String(value??'').trim().toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ');
+ const labels=code==='27B'?['YE','YL','YO']:code==='28'?['TOTAL','TOTAL : CHARGES POUR DEPRECIATIONS','TOTAL PROVISIONS ET DEPRECIATIONS']:code==='29'?['SOUS TOTAL : FRAIS FINANCIERS','SOUS TOTAL : REVENUS FINANCIERS']:code==='30'?['SOUS TOTAL : AUTRES PRODUITS HAO']:['TOTAL'];
+ const key=code==='27B'?'code':code==='32'?'produit':code==='33'?'matiere':'rubrique';
+ const matches=(row:NoteTableRow,label:string)=>{const value=normalize(row[key]);return code==='28'&&label!=='TOTAL'?value.startsWith(label):value===label};
+ const positions=labels.map(label=>rows.findIndex(row=>matches(row,label)));
+ if(positions.some((position,index)=>position<1||index>0&&position<=positions[index-1]!)||positions[positions.length-1]!==rows.length-1||labels.some(label=>rows.filter(row=>matches(row,label)).length!==1))throw new HttpError(409,`Note ${code} : totaux requis avant validation`);
+ validateSyscohadaNoteTable(code,columns,rows);
+}
+
+export function validateSyscohadaFinancialProfitability(tables:Map<string,NoteTableRow[]>):void{
+ const indicators=tables.get('INDICATEURS')??[],profitability=tables.get('RENTABILITE')??[];
+ const normalize=(value:unknown)=>String(value??'').toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[’]/g,"'");
+ const financial=profitability.filter(row=>normalize(row.rubrique).includes('RENTABILITE FINANCIERE'));
+ if(!financial.length)return;
+ const result=indicators.filter(row=>normalize(row.rubrique).trim()==='RESULTAT NET');
+ const equity=indicators.filter(row=>normalize(row.rubrique).includes('CAPITAUX PROPRES ET RESSOURCES ASSIMILEES'));
+ if(financial.length!==1||result.length!==1||equity.length!==1)throw new HttpError(409,'Note 34 : sources de rentabilité financière manquantes ou dupliquées');
+ for(const key of ['anneeN','anneeN1']){
+  const actual=financial[0]![key],net=result[0]![key],capital=equity[0]![key];
+  if(actual==null||net==null||capital==null||Number(capital)===0||Math.abs(Number(actual)-100*Number(net)/Number(capital))>0.51)throw new HttpError(409,`Note 34 : rentabilité financière incohérente pour ${key}`);
+ }
 }
 
 export function validateSyscohadaNoteSubtable(noteCode:string,tableCode:string,columns:NoteTableColumn[],rows:NoteTableRow[]):void{
+ if(noteCode==='34'&&tableCode==='INDICATEURS'&&columns.map(column=>column.key).join('|')===syscohadaNormalNoteSubtablePresets['34']?.[0]?.columns.map(column=>column.key).join('|')){
+  const normalized=(value:string)=>value.toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[’]/g,"'");
+  const find=(label:string)=>rows.filter(row=>normalized(String(row.rubrique)).includes(normalized(label)));
+  for(const row of rows)if(row.variation!=null){
+   if(row.anneeN==null||row.anneeN1==null||Number(row.anneeN1)===0||Math.abs(Number(row.variation)-100*(Number(row.anneeN)-Number(row.anneeN1))/Number(row.anneeN1))>0.51)throw new HttpError(422,`Note 34 : variation en pourcentage incohérente pour ${String(row.rubrique)}`);
+  }
+  for(const [target,first,second,sign] of [
+   ['RESSOURCES STABLES','CAPITAUX PROPRES ET RESSOURCES ASSIMILEES','DETTES FINANCIERES',1],
+   ['FONDS DE ROULEMENT (1)','RESSOURCES STABLES','ACTIF IMMOBILISE',-1],
+   ['BESOIN DE FINANCEMENT D’EXPLOITATION (2)','ACTIF CIRCULANT D’EXPLOITATION','PASSIF CIRCULANT D’EXPLOITATION',1],
+   ['BESOIN DE FINANCEMENT HAO (3)','ACTIF CIRCULANT HAO','PASSIF CIRCULANT HAO',1],
+   ['BESOIN DE FINANCEMENT GLOBAL (4)','BESOIN DE FINANCEMENT D’EXPLOITATION (2)','BESOIN DE FINANCEMENT HAO (3)',1],
+   ['TRESORERIE NETTE (5)','FONDS DE ROULEMENT (1)','BESOIN DE FINANCEMENT GLOBAL (4)',-1],
+  ] as const){
+   const result=find(target);if(!result.length)continue;
+   const left=find(first),right=find(second);
+   if(result.length!==1||left.length!==1||right.length!==1)throw new HttpError(422,`Note 34 : lignes de calcul incomplètes pour ${target}`);
+   for(const key of ['anneeN','anneeN1']){
+    const values=[result[0]![key],left[0]![key],right[0]![key]];
+    if(values.some(value=>value==null)||Math.abs(Number(values[0])-Number(values[1])-sign*Number(values[2]))>1.005)throw new HttpError(422,`Note 34 : ${target} incohérent pour ${key}`);
+   }
+  }
+  const checkSignedSum=(target:string,parts:string[])=>{
+   const result=find(target);if(!result.length)return;
+   const sources=parts.map(part=>find(part));
+   if(result.length!==1||sources.some(source=>source.length!==1))throw new HttpError(422,`Note 34 : lignes de calcul incomplètes pour ${target}`);
+   for(const key of ['anneeN','anneeN1']){
+    const values=[result[0]![key],...sources.map(source=>source[0]![key])];
+    if(values.some(value=>value==null)||Math.abs(Number(values[0])-values.slice(1).reduce<number>((sum,value)=>sum+Number(value),0))>1.005)throw new HttpError(422,`Note 34 : ${target} incohérent pour ${key}`);
+   }
+  };
+  checkSignedSum('VARIATION DE LA TRESORERIE NETTE DE LA PERIODE',['FLUX DE TRESORERIE DES ACTIVITES OPERATIONNELLES','FLUX DE TRESORERIE DES ACTIVITES D’INVESTISSEMENT','FLUX DE TRESORERIE DES ACTIVITES DE FINANCEMENT']);
+  checkSignedSum('RESULTAT DES ACTIVITES ORDINAIRES',['RESULTAT D’EXPLOITATION','RESULTAT FINANCIER']);
+  const cafSources=['CAPACITE D’AUTOFINANCEMENT D’EXPLOITATION','REVENUS FINANCIERS','PRODUITS HAO','FRAIS FINANCIERS','IMPOTS SUR LES RESULTATS'];
+  if(cafSources.every(source=>find(source).length))checkSignedSum('CAPACITE D’AUTOFINANCEMENT GLOBALE',cafSources);
+  checkSignedSum('= AUTOFINANCEMENT',['CAPACITE D’AUTOFINANCEMENT GLOBALE (C.A.F.G.)','DISTRIBUTIONS DE DIVIDENDES OPEREES DURANT L’EXERCICE']);
+  const cashChange=find('VARIATION DE LA TRESORERIE NETTE DE LA PERIODE');
+  const cashBalance=find('TRESORERIE NETTE (5)');
+  if(cashChange.length&&cashBalance.length){
+   if(cashChange.length!==1||cashBalance.length!==1||cashChange[0]!.anneeN==null||cashBalance[0]!.anneeN==null||cashBalance[0]!.anneeN1==null||Math.abs(Number(cashChange[0]!.anneeN)-(Number(cashBalance[0]!.anneeN)-Number(cashBalance[0]!.anneeN1)))>1.005)throw new HttpError(422,'Note 34 : variation et soldes de trésorerie nette incohérents');
+  }
+  const cashControl=find('CONTROLE : TRESORERIE NETTE');
+  if(cashControl.length){
+   if(cashControl.length!==1||cashBalance.length!==1)throw new HttpError(422,'Note 34 : contrôle et solde de trésorerie nette incomplets');
+   for(const key of ['anneeN','anneeN1'])if(cashControl[0]![key]==null||cashBalance[0]![key]==null||Math.abs(Number(cashControl[0]![key])-Number(cashBalance[0]![key]))>1.005)throw new HttpError(422,`Note 34 : contrôle de trésorerie nette incohérent pour ${key}`);
+   const cashAsset=rows.filter(row=>normalized(String(row.rubrique)).trim()==='TRESORERIE - ACTIF');
+   const cashLiability=rows.filter(row=>normalized(String(row.rubrique)).trim()==='TRESORERIE - PASSIF');
+   if(cashAsset.length||cashLiability.length){
+    if(cashAsset.length!==1||cashLiability.length!==1)throw new HttpError(422,'Note 34 : trésorerie actif ou passif manquante pour le contrôle');
+    for(const key of ['anneeN','anneeN1']){
+     const values=[cashControl[0]![key],cashAsset[0]![key],cashLiability[0]![key]];
+     if(values.some(value=>value==null)||Math.abs(Number(values[0])-(Number(values[1])-Number(values[2])))>1.005)throw new HttpError(422,`Note 34 : contrôle actif-passif de trésorerie incohérent pour ${key}`);
+    }
+   }
+  }
+  const netDebt=rows.filter(row=>normalized(String(row.rubrique)).trim()==='= ENDETTEMENT FINANCIER NET');
+  if(netDebt.length){
+   const gross=find('ENDETTEMENT FINANCIER BRUT');
+   const cashAsset=rows.filter(row=>normalized(String(row.rubrique)).trim()==='-TRESORERIE - ACTIF');
+   if(netDebt.length!==1||gross.length!==1||cashAsset.length!==1)throw new HttpError(422,'Note 34 : lignes d’endettement financier net incomplètes');
+   for(const key of ['anneeN','anneeN1']){
+    const values=[netDebt[0]![key],gross[0]![key],cashAsset[0]![key]];
+    if(values.some(value=>value==null)||Math.abs(Number(values[0])-Number(values[1])-Number(values[2]))>1.005)throw new HttpError(422,`Note 34 : endettement financier net incohérent pour ${key}`);
+   }
+  }
+  return;
+ }
  if(noteCode==='1'&&tableCode==='SURETES'&&columns.map(column=>column.key).join('|')===syscohadaNormalNoteSubtablePresets['1']?.[0]?.columns.map(column=>column.key).join('|')){
   const labels=['SOUS TOTAL (1)','SOUS TOTAL (2)','SOUS TOTAL (3)','TOTAL (1) + (2) + (3)'];
   const positions=labels.map(label=>rows.findIndex(row=>String(row.rubrique).trim().toUpperCase().replace(/\s+/g,' ')===label));

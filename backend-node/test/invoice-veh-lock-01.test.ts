@@ -11,19 +11,19 @@ test('LOCK-16 rejette un client incompatible avec la vente',()=>{
 });
 
 test('LOCK-17 impose une ligne de quantité 1',()=>{
-  assert.match(creation,/items\.length!==1\|\|items\[0\]\?\.quantity!==1/);
+  assert.match(creation,/saleItems\.some\(row=>Number\(row\.quantity\)!==1\)/);
+  assert.match(creation,/if\(!saleItems\.length\)/);
 });
 
 test('LOCK-18/19 neutralise prix et remise forgés avec la ligne autoritative de vente',()=>{
-  assert.match(creation,/SELECT vehicle_id,description,unit_price,discount FROM sale_items/);
-  assert.match(creation,/unitPrice:Number\(saleItem\.unit_price\)\*factor/);
-  assert.match(creation,/discount:Number\(saleItem\.discount\)\*factor/);
-  assert.ok(creation.indexOf('items=lines(r.body.items,taxMode,priceInputMode,taxRate)')<creation.indexOf('items=lines([{vehicleId:saleItem.vehicle_id'));
+  assert.match(creation,/SELECT vehicle_id,description,quantity,unit_price,discount,tax_rate,line_total FROM sale_items/);
+  assert.match(creation,/items=linesFromSaleSnapshots\(saleItems,taxMode,priceInputMode\)/);
+  assert.ok(creation.indexOf('items=lines(r.body.items,taxMode,priceInputMode,taxRate)')<creation.indexOf('items=linesFromSaleSnapshots(saleItems,taxMode,priceInputMode)'));
 });
 
 test('LOCK-20 conserve le snapshot fiscal et vérifie le total de la vente',()=>{
   assert.match(creation,/taxMode=sales\[0\]\.tax_mode;priceInputMode=sales\[0\]\.price_input_mode;taxRate=Number\(sales\[0\]\.tax_rate_snapshot\)/);
-  assert.match(creation,/Math\.abs\(Number\(sales\[0\]\.total\)-sum\.total\)>\.01/);
+  assert.match(creation,/Math\.round\(Number\(sales\[0\]!\[key==='discount'\?'discount_total':key==='tax'\?'tax_total':key\]\)\*100\)!==Math\.round\(Number\(sum\[key as keyof typeof sum\]\)\*100\)/);
 });
 
 test('LOCK-21/22 limite les nouvelles protections aux factures rattachées à une vente',()=>{

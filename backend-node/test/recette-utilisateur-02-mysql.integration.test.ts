@@ -38,7 +38,7 @@ before(async()=>{
  const [schema]=await query<RowDataPacket[]>('SELECT DATABASE() schema_name, VERSION() version, (SELECT MAX(version) FROM schema_migrations) migration');
  assert.equal(schema.schema_name,process.env.DB_NAME);
  assert.match(schema.version,/^8\.4\./);
- assert.equal(Number(schema.migration),144);
+ assert.equal(Number(schema.migration),Number(process.env.LCA_REC02_EXPECTED_SCHEMA_VERSION??144));
  concession=await insert('INSERT INTO concessions(name,code) VALUES(?,?)',['Concession fictive REC02',`R2${suffix}`]);
  agency=await insert('INSERT INTO agencies(concession_id,name,code) VALUES(?,?,?)',[concession,'Agence fictive A',`R2A${suffix}`]);
  otherAgency=await insert('INSERT INTO agencies(concession_id,name,code) VALUES(?,?,?)',[concession,'Agence fictive B',`R2B${suffix}`]);

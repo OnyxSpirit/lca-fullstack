@@ -21,6 +21,7 @@ import{pageMeta,pageRequest,paged}from'../../shared/pagination.js';
 import{createDeliveryChecklistSnapshot,lockAndAssertDeliveryChecklistComplete,readDeliveryChecklist}from'./delivery-checklist.service.js';
 import{freezeVehicleTechnicalSnapshot}from'../vehicles/vehicle-technical-profile.js';
 import{withCurrentAgencyBusinessAuthorization}from'../rbac/agency-authorization.js';
+import{assertNoInternalLcaImmobilization}from'../workshop/internal-lca-vehicle.js';
 
 export const deliveryRouter = Router();
 const requirePermission=requireAgencyBusinessPermission;
@@ -388,6 +389,8 @@ deliveryRouter.post(
       if(!lockedSale)throw new HttpError(404,'Vente ou véhicule introuvable');
       if(String(lockedSale.agency_id)!==agencyId)throw new HttpError(403,'Vente rattachée à une autre agence');
       if(lockedSale.status!=='ready_for_delivery')throw new HttpError(409,'La vente doit être prête à livrer');
+      await connection.execute('SELECT id FROM vehicles WHERE id=? FOR UPDATE',[lockedSale.vehicle_id]);
+      await assertNoInternalLcaImmobilization(connection,String(lockedSale.vehicle_id));
       await lockActiveSaleInvoice(connection,saleId,'delivery');
       const[lockedUsers]=await connection.execute<RowDataPacket[]>(`SELECT u.id FROM users u JOIN user_agencies ua ON ua.user_id=u.id AND ua.agency_id=? AND ua.status='ACTIVE' JOIN user_agency_roles uar ON uar.user_agency_id=ua.id JOIN roles r ON r.id=uar.role_id AND r.is_active=TRUE AND r.is_system=FALSE JOIN role_permissions rp ON rp.role_id=r.id AND rp.scope IN('OWN','AGENCY') JOIN permissions p ON p.id=rp.permission_id AND p.code='delivery.prepare' AND p.is_active=TRUE WHERE u.id=? AND u.is_active=TRUE AND ${operationalCandidateSql('u')} FOR UPDATE`,[agencyId,specialist]);
       if(!lockedUsers[0])throw new HttpError(400,'Responsable livraison invalide pour cette agence');
@@ -698,6 +701,8 @@ deliveryRouter.post(
       if(String(delivery.agency_id)!==String(scopedRow.agency_id))throw new HttpError(403,'Livraison rattachée à une autre agence');
       if(delivery.status==='delivered')return{duplicate:true,agencyId:String(delivery.agency_id),deliveryNumber:String(delivery.delivery_number)};
       if(delivery.status!=='ready')throw new HttpError(409,'La livraison doit être prête avant signature');
+      await connection.execute('SELECT id FROM vehicles WHERE id=? FOR UPDATE',[delivery.vehicle_id]);
+      await assertNoInternalLcaImmobilization(connection,String(delivery.vehicle_id));
       if(delivery.sale_status!=='ready_for_delivery')throw new HttpError(409,`Le statut de la vente (${delivery.sale_status}) est incompatible avec la remise`);
       let userSignatureVersionId:string|null=null,serviceStampVersionId:string|null=null;
       if(request.rbac?.permissions.has('document.signature.apply')){const[signature]=await connection.execute<RowDataPacket[]>('SELECT sv.id FROM user_signature_versions sv JOIN users u ON u.id=sv.user_id AND u.is_active=TRUE WHERE sv.user_id=? AND sv.is_active=TRUE FOR UPDATE',[request.user!.sub]);userSignatureVersionId=signature[0]?String(signature[0].id):null}

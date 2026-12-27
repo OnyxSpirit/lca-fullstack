@@ -1,5 +1,45 @@
 # État d'avancement — finalisation Comptabilité, Trésorerie et RH
 
+**Clôture de la campagne GOAL-04B, 27 décembre 2026 : verdict réservé.** QUAL-FIN-01, 02 et 04 sont qualifiées ; QUAL-FIN-03 est qualifiée sur 214 cas conditionnels avec deux originaux bancaires indisponibles ; QUAL-FIN-05 reste techniquement partielle pour la preuve détaillée de toutes les grilles SYSCOHADA, en plus des décisions réglementaires et professionnelles non fournies ; QUAL-FIN-06 a consolidé les quatre livrables et les 35 statuts RES-FIN. La qualification technique finale sans réserve et la mention « prêt pour recette utilisateur » ne sont pas établies. Les développements ciblés réussis et les états historiques sont conservés.
+
+## GOAL-04B — état de reprise au 26 décembre 2026
+
+Complément courant 27B : montant facturé à l'entité pour le personnel extérieur désormais facultatif et séparé de la masse salariale dans la saisie, l'état préparatoire et les exports CSV/XLSX/PDF. Suite `lca-lab-goal04b-note27b-invoice-r1` 1/1 sur Node 22/MySQL 8.4, fichiers réels relus ; TypeScript et builds backend/frontend réussis. Les paragraphes ci-dessous retracent les réserves avant cette correction. La présentation réglementaire définitive et le paramétrage professionnel demeurent ouverts.
+
+Le formulaire est qualifié par `accounting-note27b-invoice.behavior.test.tsx` : 1/1, transmission numérique et reprise du dernier montant ; TypeScript frontend réussi. Aucun test global frontend n'a été relancé.
+
+Complément du 27 décembre : les sous-totaux N/N−1 fournis des notes 29 et 30 sont contrôlés, avec cas divergents rejetés. Suite ciblée Node 22/MySQL 8.4 1/1 sans ignore (`goal04b-notes-2930-totals-r1`), TypeScript et build réussis. La qualification globale reste partielle pour les réserves techniques distinctes documentées.
+
+Le contrôle de validation finale impose en plus les sous-totaux des grilles SYSCOHADA 29 et 30, sans bloquer les brouillons. Preuve HTTP/MySQL `goal04b-notes-2930-final-r1` : refus 409 sans lignes requises, succès 200 avec lignes concordantes, 1/1 sans ignore. Les autres notes ne sont pas couvertes par cette preuve.
+
+Extension ciblée : la présence des totaux des notes 27B, 28, 32 et 33 est également exigée à la validation finale des grilles SYSCOHADA. Le test HTTP/MySQL `goal04b-notes-required-totals-r1` passe 1/1, refus 409 puis succès 200 pour chacune des six notes contrôlées ; TypeScript et build backend réussissent. Les autres réserves techniques restent ouvertes.
+
+Note 34 : CAFG et contrôle de trésorerie N/N−1 rapprochés lorsque les lignes sources sont présentes ; cas divergents rejetés. Suite ciblée `goal04b-note34-caf-cash-r2` 1/1 sur Node 22/MySQL 8.4. La présentation et les formules restantes demeurent réservées.
+
+Le contrôle de trésorerie de la note 34 compare aussi les composantes actif et passif quand elles sont fournies. Suite `lca-lab-goal04b-note34-control-components-r1` 1/1 sur Node 22/MySQL 8.4, TypeScript et build réussis. Les réserves distinctes restent documentées.
+
+La rentabilité financière de la note 34 est rapprochée du résultat net et des capitaux propres à la validation finale, pour N/N−1. Test HTTP/MySQL `lca-lab-goal04b-note34-profitability-r1` 1/1, refus 409 si divergent et succès 200 si concordant. La rentabilité économique reste réservée faute de taux d'impôt théorique applicable validé.
+
+La donnée « Facturation à l'entité » de la note 27B reste bloquée par la divergence de présentation entre le guide OHADA p. 386 (encadré extérieur) et la DSF Gabon p. 51 (autre grille). Son montant ne peut être déduit des colonnes salariales sans décision de modèle approuvée.
+
+Complément QUAL-FIN-05 : les totaux fournis de la note 27B (`YE` sur `YA` à `YD`, `YL` sur `YH` à `YK`, `YO` sur `YE` et `YL`) et des notes 32/33 (`TOTAL` de chaque colonne chiffrée) sont désormais contrôlés sur fixtures valides et divergentes. Les PDF de 27B et des notes 32/33 présentent leurs en-têtes groupés, vérifiés par génération et relecture automatique (`goal04b-notes-27b-layout-r1.log` et `goal04b-notes-3233-layout-r2.log`, 1/1 chacun). Six identités de structure financière, deux identités de trésorerie/endettement, la concordance de trésorerie N/N-1, deux égalités d'activité/autofinancement et les pourcentages renseignés de la note 34 sont vérifiés. Les suites ciblées Node 22/MySQL 8.4 passent 1/1 chacune (`goal04b-notes-27b-external-r1.log`, `goal04b-notes-3233-r1.log`, `goal04b-notes-34-r6.log`), avec TypeScript et build backend réussis. La facturation du personnel extérieur à l'entité et les autres formules et présentations restent des réserves techniques ; le verdict global demeure partiel.
+
+La note 28 contrôle à présent ses deux sous-totaux et son total général sur toutes les colonnes chiffrées lorsqu'ils sont fournis ; divergences refusées, suite Node 22/MySQL 8.4 1/1 (`goal04b-notes-28-totals-r1.log`), TypeScript et build réussis. La facturation du personnel extérieur de 27B ne peut être confondue avec la masse salariale ; son modèle chiffré reste à arrêter sans modifier l'historique. Le verdict global demeure partiel.
+
+Les 25 échecs backend historiques sont rapprochés individuellement et réussis dans les journaux actuels ; les deux tests urgents ont des fixtures autonomes et passent 2/2. Sur les 216 ignores actuels, dont les 73 historiques, **214** ont une preuve distincte de réussite ; seuls deux exigent les originaux bancaires non disponibles. Les 26 anciens cas multivéhicules sont autonomes et réussis, dont la migration 184/185 sur bases fictives vierge et historique. REC02 passe 3/3 au niveau 208 avec TLS ; au niveau 144, deux cas ne sont pas compatibles avec les colonnes attendues par le code courant. La reprise contrôlée de migration 170 passe 1/1 sur une base fictive au niveau 169. TypeScript backend passe. Les tableaux nominatifs sont dans `docs/qualifications/laboratoire-autonome-qualification-integrale-lca-01/`.
+
+Le test multivéhicules de ventilation mixte VN/VO passe 1/1 sur MySQL 8.4 et Node 22. Les autres anciens cas encore ouverts avant cette reprise (avoir/remboursement, TVA, livraison complémentaire, migration 184/185) passent chacun 1/1 ; les cinq journaux sont conservés dans `goal04-results`. Le catalogue des notes compte 46 codes, dont 42 structurés et quatre manuels ou documentaires (2, 3F, 35, 36) ; l’ambiguïté 3F/8A demeure.
+
+Le scénario transversal unique N/N+1 passe 1/1 sur une base fictive neuve au niveau 208 (`goal04b-integrated-r5.log`) : sources VN/VO, SAV, Magasin, fournisseurs, RH et trésorerie, stock, immobilisation et rapprochement bancaire liés, résultat calculé, clôture et soldes par compte avec tiers repris en N+1, sans double écriture. Le catalogue HTTP/MySQL des notes passe 1/1 avec 46 références, 42 structures et quatre sections documentaires contrôlées (`goal04b-note-catalog-r1.log`). Les assertions de formules et de regroupements réglementaires détaillés demeurent ouvertes ; l'ambiguïté 3F/8A subsiste. Les paramètres comptables professionnels de LCA et la sauvegarde historique réelle sont indisponibles. La qualification technique globale reste partielle ; aucun verdict de recette utilisateur n'est formulé.
+
+## GOAL-04 — état technique au 26 décembre 2026
+
+La copie fictive MySQL 8.4 atteint la migration 208 sans avertissement. Suite frontend Node 22 : 1 150 réussis, zéro échec et zéro ignore. Suite backend Node 22 : 2 374 réussis, un échec statique corrigé puis repassé dans son fichier 9/9, 216 ignorés. Les 27 fichiers backend initialement en échec dans cette exécution passent 215/215 après correction ciblée et rétablissement des outils PDF. TypeScript, build frontend, immuabilité des migrations et `git diff --check` passent. WSS/TLS passe 1/1.
+
+Une installation fraîche 208 supplémentaire sur `lca_goal04_isolated_returns` a réussi sans avertissement, puis les suites de trésorerie et de retour véhicule ont réussi 13/13, zéro ignore.
+
+Les 73 ignores historiques sont rapprochés comme suit : 23 réussis, 2 échoués faute du jeu de données fictives historique et 48 encore ignorés. Deux des 48 dépendent de documents bancaires originaux non fournis. La qualification intégrale et le verdict « prêt pour recette utilisateur » restent donc ouverts. Voir l'addendum GOAL-04 du rapport consolidé pour les journaux et les réserves distinctes.
+
 ## GOAL-01 — états financiers SYSCOHADA (en cours)
 
 **Situation courante au 24 décembre 2026.** Les migrations additives du Goal atteignent 201 dans le laboratoire MySQL 8.4 ; montée, rejeu et installation fraîche de 201 ont réussi sur données fictives. Les cinq suites ciblées couvrent bilan normal, résultat normal, flux FA–FQ/ZA–ZH, notes et gestion des modèles ; les notes 16B, 16B bis et 16C ont en outre été qualifiées de bout en bout jusqu'aux exports. L'habilitation `AGENCY` sur toutes les agences actives est démontrée par un refus HTTP 403 puis un accès HTTP 200. Les six références restent des états préparatoires tant que les réserves techniques de présentation et la discordance de numérotation 3F/8A ne sont pas levées. Le paramétrage professionnel propre à LCA demeure ultérieur et ne bloque pas le développement.

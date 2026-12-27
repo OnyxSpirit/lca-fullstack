@@ -10,7 +10,7 @@ test('ERG-01 à ERG-04 : onze sous-onglets dans quatre sections, sans duplicatio
   const labels = [
     'Plan des comptes', 'Gestion des comptes comptables', 'Journaux comptables', 'Gestion des journaux',
     'Liaisons comptables', 'Gestion des liaisons', 'Contrôles comptables', 'Clôtures de périodes',
-    'Journal des clôtures', 'Clôture annuelle et report à nouveau', 'Préparer le report à nouveau',
+    'Journal des clôtures', 'Clôture annuelle et résultat', 'Préparer le report à nouveau',
   ];
   for (const label of labels) {
     const occurrences = (page + controls).split(`label: '${label}'`).length - 1 + (page + controls).split(`label: "${label}"`).length - 1;

@@ -13,9 +13,9 @@ test("la pagination cliente partage les tailles 10, 20, 50 et 100 et borne la pa
   assert.match(controls, /Dernière page/);
 });
 
-test("les cartes budgets RH sont limitées à quatre et indépendantes des dépenses", () => {
+test("les cartes budgets RH ont leur propre pagination indépendante des dépenses", () => {
   const source = read("modules/hr/HrAdministrationPage.tsx");
-  assert.match(source, /useClientPagination\(budgets\.data \?\? \[\], 4/);
+  assert.match(source, /useClientPagination\(budgets\.data \?\? \[\], undefined, "budget\(s\)"\)/);
   assert.match(source, /budgetPage\.visible/);
   assert.match(source, /useAllExpensesQuery/);
 });

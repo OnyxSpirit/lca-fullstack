@@ -16,12 +16,12 @@ const enabled=process.env.SAV_INTERNAL_RETURN_MYSQL_TEST==='1';
 if(enabled)test.after(()=>pool.end());
 
 const cases=[
-  {title:'Filtre, TVA et espèces',taxable:false,actualHours:1.5,quoteTotal:708,invoiceTotal:413,accountType:'CASH',paymentLabel:'Espèces'},
-  {title:'Courroie, TVA et virement',taxable:true,actualHours:2,quoteTotal:708,invoiceTotal:472,accountType:'BANK',paymentLabel:'Virement'},
+  {title:'Filtre, TVA et espèces — véhicule extérieur',origin:'EXTERNAL',taxable:false,actualHours:1.5,quoteTotal:708,invoiceTotal:413,accountType:'CASH',paymentLabel:'Espèces'},
+  {title:'Courroie, TVA et virement — véhicule client de la concession',origin:'CONCESSION',taxable:true,actualHours:2,quoteTotal:708,invoiceTotal:472,accountType:'BANK',paymentLabel:'Virement'},
 ] as const;
 
 for(const scenario of cases)test(`SAV de la réception à la restitution — ${scenario.title}`,{skip:!enabled},async()=>{
-  assert.match(process.env.DB_NAME??'',/^(?:lca_int_sm_|lca_finres_integrations_test$|lca_finres_fresh_20261209$|lca_doc_signatures_20261211$|lca_fin01_test$|lca_lab_integrations$)/);
+  assert.match(process.env.DB_NAME??'',/^(?:lca_int_sm_|lca_finres_integrations_test$|lca_finres_fresh_20261209$|lca_doc_signatures_20261211$|lca_fin01_test$|lca_lab_integrations$|lca_01b_fresh$)/);
   const suffix=randomUUID().slice(0,8);
   const insert=async(sql:string,params:unknown[])=>String((await execute(sql,params)).insertId);
   const concession=await insert('INSERT INTO concessions(code,name) VALUES(?,?)',[`RS${suffix}`,'Concession fictive']);
@@ -29,7 +29,7 @@ for(const scenario of cases)test(`SAV de la réception à la restitution — ${s
   const actor=await createMysqlActor({label:'Logistique SAV fictive',agencyId:agency,permissions:[
     'document.signature.apply','stamp.use','parts.reservation.consume','parts.internal_request.view',
     'service.diagnostic.create','service.diagnostic.prepare','service.diagnostic.view','service.diagnostic.decide','service.tax.override','service.order.receive','service.order.advance','service.order.ready','service.order.assign_technician','workshop.plan','workshop.assign_technician','workshop.assign_bay','workshop.bay.manage','workshop.session.track','service.order.view','service.documents.view','service.order.quality_control','service.order.handover','service.parts.receive','service.parts.return','service.order.invoice','billing.invoice.create','billing.invoice.issue',
-    'billing.invoice.view','billing.payment.view','billing.payment.collect','billing.payment.cancel','service.transit.view','service.transit.configure','service.transit.initiate','service.transit.confirm','parts.transit.view','parts.transit.configure','parts.sale.create','service.journal.view','service.reporting.view',
+    'billing.invoice.view','billing.payment.view','billing.payment.collect','service.billing.collect','parts.sale.collect','billing.payment.cancel','service.transit.view','service.transit.configure','service.transit.initiate','service.transit.confirm','parts.transit.view','parts.transit.configure','parts.sale.create','service.journal.view','service.reporting.view',
   ].map(code=>({code,scope:'AGENCY' as const}))});
   const initialStamp=await insert('INSERT INTO service_stamps(concession_id,agency_id,name,document_context,created_by) VALUES(?,?,?,?,?)',[concession,agency,'Cachet SAV de qualification','WORKSHOP_ESTIMATE',actor.userId]);
   await execute('INSERT INTO service_stamp_agencies(stamp_id,agency_id,created_by) VALUES(?,?,?)',[initialStamp,agency,actor.userId]);
@@ -56,8 +56,8 @@ for(const scenario of cases)test(`SAV de la réception à la restitution — ${s
   const customer=await insert('INSERT INTO customers(customer_code,agency_id,first_name,last_name,created_by) VALUES(?,?,?,?,?)',
     [`RSC${suffix}`,agency,'Client','Fictif',actor.userId]);
   const vehicle=await insert(`INSERT INTO vehicles(agency_id,stock_number,vin,registration_number,commercial_origin,
-    identity_brand,identity_model,is_commercial_stock) VALUES(?,?,?,?,'EXTERNAL',?,?,FALSE)`,
-    [agency,`RSV${suffix}`,`VF1SAV999${suffix.toUpperCase()}`,`REC-${suffix}`,'Marque fictive','Modèle fictif']);
+    identity_brand,identity_model,is_commercial_stock,status) VALUES(?,?,?,?,?,?,?,FALSE,?)`,
+    [agency,`RSV${suffix}`,`VF1SAV999${suffix.toUpperCase()}`,`REC-${suffix}`,scenario.origin,'Marque fictive','Modèle fictif',scenario.origin==='CONCESSION'?'sold':'available']);
   const technician=await insert(`INSERT INTO employee_profiles(concession_id,agency_id,first_name,last_name,employee_number,
     position_title,hire_date,employment_status,is_workshop_technician,created_by,user_id)
     VALUES(?,?,?, ?,?,'Technicien Atelier',CURDATE(),'active',TRUE,?,?)`,

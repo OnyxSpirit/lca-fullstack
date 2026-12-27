@@ -46,14 +46,14 @@ test('SALE-RBAC-TRANSACTION : les mutations revalident le contexte agence frais 
 test('SALE-09/13/14/15 : confirmation verrouille vente et véhicule, SOLD vient de confirmed',()=>{
   assert.match(service,/WHERE s\.id=\? AND \$\{scoped\.sql\} FOR UPDATE/);
   assert.match(service,/SELECT id,agency_id,status,archived_at,is_commercial_stock,vin,stock_number,catalog_price,sale_price[^']* FROM vehicles WHERE id=\? FOR UPDATE/);
-  assert.match(service,/status==='confirmed'/);assert.match(service,/nextVehicleStatus='sold'/);
+  assert.match(service,/status==='confirmed'/);assert.match(service,/nextVehicleStatus=status==='confirmed'\?'sold'/);
   assert.match(service,/UPDATE vehicles SET status=\? WHERE id=\? AND status=\?/);
   assert.doesNotThrow(()=>assertSaleTransition('ordered','confirmed'));
   assert.throws(()=>assertSaleTransition('delivered','confirmed'));
 });
 
 test('SALE-17/18/19 : annulation exige motif et refuse paiement ou livraison',()=>{
-  assert.match(service,/motif d’annulation est obligatoire/);assert.match(service,/amount_paid/);assert.match(service,/livraison est planifiée/);assert.match(service,/prête à livrer ou livrée/);assert.match(service,/nextVehicleStatus='available'/);
+  assert.match(service,/motif d’annulation est obligatoire/);assert.match(service,/amount_paid/);assert.match(service,/livraison est planifiée/);assert.match(service,/prête à livrer ou livrée/);assert.match(service,/status==='cancelled'&&\['reserved','sold'\]\.includes\(String\(vehicle\.vehicle_status\)\)\?'available'/);
 });
 
 test('SALE-07/08 : client et véhicule sont verrouillés et rattachés à l’agence de la vente',()=>{

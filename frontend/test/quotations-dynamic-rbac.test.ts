@@ -3,16 +3,17 @@ import {readContractFileSync as readFileSync} from './helpers/source-contract';
 import {test} from 'node:test';
 const read=(path:string)=>readFileSync(new URL(path,import.meta.url),'utf8');
 
-test('QUOTE-FE-01/02 : lecture Devis et requêtes sont conditionnées par quotations.view',()=>{
+test('QUOTE-FE-01/02 : devis historiques masqués dans CRM, consultation centrale conditionnée par quotations.view',()=>{
   const crm=read('../src/modules/crm/CrmPage.tsx'),quotations=read('../src/modules/sales/QuotationsSection.tsx'),hooks=read('../src/api/erpHooks.ts');
-  assert.match(crm,/can\('quotations\.view'\)/);assert.match(crm,/useLeadQuotationsQuery\(selectedLead\?\.opportunityId,canViewQuotations,?\)/);
+  assert.match(crm,/canViewQuotations = false/);assert.match(crm,/useLeadQuotationsQuery\(selectedLead\?\.opportunityId,canViewQuotations,?\)/);
   assert.match(quotations,/useQuotationsPageQuery\(\{ page, pageSize, sortBy, sortOrder \}, canView\)/);assert.match(hooks,/requestEnabled&&Boolean\(opportunityId\)/);
 });
 
-test('QUOTE-FE-03/04/05/06 : pro forma, validation, annulation et conversion utilisent des permissions indépendantes',()=>{
+test('QUOTE-FE-03/04/05/06 : pro forma et vente directe ont des permissions indépendantes du devis historique',()=>{
   const crm=read('../src/modules/crm/CrmPage.tsx');
-  for(const permission of ['proformas.create','quotations.validate','quotations.cancel','quotations.convert','sales.create'])assert.ok(crm.includes(`can('${permission}')`),permission);
-  assert.match(crm,/canConvertQuotation=can\('quotations\.convert'\)&&can\('sales\.create'\)/);
+  for(const permission of ['proformas.create','sales.create'])assert.match(crm,new RegExp(`can\\(["']${permission.replaceAll('.','\\.')}["']\\)`),permission);
+  assert.match(crm,/canConvertQuotation = false/);
+  assert.match(crm,/canCreateSale\s*&&\s*selectedLead\.opportunityId/);
   assert.doesNotMatch(crm,/crm\.offer\.prepare/);
 });
 

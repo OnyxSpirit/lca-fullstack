@@ -15,13 +15,14 @@ test('VENTE-ANNULATION-02 neutralise chaque facture active dans la transaction V
 
 test('VENTE-ANNULATION-02 refuse de facturer une vente annulée sous verrou',()=>{
  const creation=billing.slice(billing.indexOf("post('/invoices'"),billing.indexOf("patch('/invoices/:id'"));
- assert.match(creation,/SELECT id,customer_id,agency_id,status,total.*FROM sales WHERE id=\? FOR UPDATE/);
+ assert.match(creation,/SELECT id,customer_id,agency_id,status,subtotal,discount_total,tax_total,total.*FROM sales WHERE id=\? FOR UPDATE/);
  assert.match(creation,/status==='cancelled'.*Une vente annulée ne peut pas être facturée/);
 });
 
 test('VENTE-ANNULATION-02 aligne paiement et annulation sur verrou Vente puis Facture',()=>{
- const payment=billing.slice(billing.indexOf("post('/invoices/:id/payments'"),billing.indexOf("post('/invoices/:id/credit-notes'"));
- assert.ok(payment.indexOf('SELECT status FROM sales WHERE id=? FOR UPDATE')<payment.indexOf("access(invoiceId,r,'billing.payment.collect',c,true)"));
+ const payment=billing.slice(billing.indexOf('billingRouter.post(paymentRoutes'),billing.indexOf("post('/invoices/:id/credit-notes'"));
+ assert.ok(payment.indexOf('SELECT status FROM sales WHERE id=? FOR UPDATE')>=0);
+ assert.ok(payment.indexOf('SELECT status FROM sales WHERE id=? FOR UPDATE')<payment.indexOf('access(invoiceId,r,collectPermission,c,true)'));
 });
 
 test('VENTE-ANNULATION-02 conserve une seule primitive de neutralisation Billing',()=>{

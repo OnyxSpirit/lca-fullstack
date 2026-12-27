@@ -36,5 +36,5 @@ test('STOCK-KPI-01/02/04/06 seul available est compté par MySQL dans le scope c
 test('STOCK-KPI-03 la vente réserve puis vend le véhicule au moment métier existant',()=>{
   assert.match(sales,/vehicle\.status!=='available'/);
   assert.match(sales,/UPDATE vehicles SET status='reserved'/);
-  assert.match(sales,/status==='confirmed'[\s\S]*nextVehicleStatus='sold'/);
+  assert.match(sales,/for\(const vehicle of saleVehicles\)\{const nextVehicleStatus=status==='confirmed'\?'sold'/);
 });

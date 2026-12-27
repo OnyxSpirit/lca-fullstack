@@ -25,7 +25,7 @@ function pdfText(buffer:Buffer){
 }
 
 test('FIN SAV : devis de diagnostic, accord, refus et révision sur MySQL 8.4',{skip:!enabled,timeout:120000},async()=>{
-  assert.match(String(process.env.DB_NAME),/test|isolated|isolee|integrations|fin01/i,'Base isolée de qualification requise');
+  assert.match(String(process.env.DB_NAME),/test|isolated|isolee|integrations|fin01|^lca_01b_fresh$/i,'Base isolée de qualification requise');
   const suffix=randomUUID().replaceAll('-','').slice(0,10);
   const concession=await insert('INSERT INTO concessions(name,code) VALUES(?,?)',[`Qualification diagnostic ${suffix}`,`FDC${suffix}`]);
   const agency=await insert('INSERT INTO agencies(concession_id,name,code) VALUES(?,?,?)',[concession,'Agence de qualification',`FDA${suffix}`]);
@@ -33,7 +33,7 @@ test('FIN SAV : devis de diagnostic, accord, refus et révision sur MySQL 8.4',{
   const email=`diagnostic-${suffix}@test.invalid`;
   const user=await insert('INSERT INTO users(agency_id,first_name,last_name,email,password_hash,is_active) VALUES(?,?,?,?,?,TRUE)',[agency,'Agent','SAV',email,'inutilisé']);
   await assignMysqlAgencyRole({userId:user,agencyId:agency,roleId:role});
-  const permissions=['service.diagnostic.view','service.diagnostic.prepare','service.diagnostic.decide','document.signature.apply','stamp.use','billing.diagnostic.invoice','billing.invoice.create','billing.invoice.issue','service.order.invoice','parts.sav_pricing.view','parts.sav_pricing.price'];
+  const permissions=['service.diagnostic.view','service.diagnostic.prepare','service.diagnostic.decide','document.signature.apply','stamp.use','billing.diagnostic.invoice','billing.invoice.create','billing.invoice.issue','service.order.invoice','parts.sav_pricing.view','parts.sav_pricing.price','notifications.view'];
   await pool.execute(`INSERT INTO role_permissions(role_id,permission_id,scope) SELECT ?,id,'AGENCY' FROM permissions WHERE code IN (${permissions.map(()=>'?').join(',')})`,[role,...permissions]);
   const stamp=await insert('INSERT INTO service_stamps(concession_id,agency_id,name,document_context,created_by) VALUES(?,?,?,?,?)',[concession,agency,`Cachet ${suffix}`,'WORKSHOP_ESTIMATE',user]);
   await pool.execute('INSERT INTO service_stamp_agencies(stamp_id,agency_id,created_by) VALUES(?,?,?)',[stamp,agency,user]);
@@ -103,7 +103,7 @@ test('FIN SAV : devis de diagnostic, accord, refus et révision sur MySQL 8.4',{
   const savRole=await insert('INSERT INTO roles(name,code,is_system) VALUES(?,?,FALSE)',[`SAV seul ${suffix}`,`FDS${suffix}`]);
   const savEmail=`sav-seul-${suffix}@test.invalid`,savUser=await insert('INSERT INTO users(agency_id,first_name,last_name,email,password_hash,is_active) VALUES(?,?,?,?,?,TRUE)',[agency,'SAV','Seul',savEmail,'inutilisé']);
   await assignMysqlAgencyRole({userId:savUser,agencyId:agency,roleId:savRole});
-  await pool.execute("INSERT INTO role_permissions(role_id,permission_id,scope) SELECT ?,id,'AGENCY' FROM permissions WHERE code IN ('service.diagnostic.view','service.diagnostic.prepare')",[savRole]);
+  await pool.execute("INSERT INTO role_permissions(role_id,permission_id,scope) SELECT ?,id,'AGENCY' FROM permissions WHERE code IN ('service.diagnostic.view','service.diagnostic.prepare','notifications.view')",[savRole]);
   const savToken=(await issueMysqlAccessToken({userId:savUser,email:savEmail,agencyId:agency})).accessToken,savAuth=(request:supertest.Test)=>request.set('Authorization',`Bearer ${savToken}`);
   const catalog=await savAuth(api.get(`${base}/quotation-parts`));assert.equal(catalog.status,200,catalog.text);
   const selectedPart=catalog.body.find((candidate:{id:string})=>candidate.id===part);assert.ok(selectedPart);assert.equal(Object.hasOwn(selectedPart,'sellingPriceHT'),false);
@@ -115,7 +115,13 @@ test('FIN SAV : devis de diagnostic, accord, refus et révision sur MySQL 8.4',{
   const sent=await savAuth(api.post(`${base}/store-pricing/send`)).send({technicalNote:'Batterie sans stock à commander'});assert.equal(sent.status,201,sent.text);
   const duplicate=await savAuth(api.post(`${base}/store-pricing/send`)).send({});assert.equal(duplicate.status,200,duplicate.text);assert.equal(duplicate.body.id,sent.body.id);
   const requestId=String(sent.body.id),storeDetail=await auth(api.get(`/api/sav-pricing-requests/${requestId}`));assert.equal(storeDetail.status,200,storeDetail.text);assert.equal(storeDetail.body.items.length,2);
-  const [requestNotifications]=await query<RowDataPacket[]>('SELECT COUNT(*) total FROM notifications WHERE event_key LIKE ? AND operation_agency_id=?',[`sav-pricing-request:${requestId}:user:%`,agency]);assert.ok(Number(requestNotifications.total)>0,'Le Magasin doit recevoir la demande de chiffrage');
+  let requestNotifications=0;
+  for(let attempt=0;attempt<20;attempt++){
+    requestNotifications=Number((await query<RowDataPacket[]>('SELECT COUNT(*) total FROM notifications WHERE event_key LIKE ? AND operation_agency_id=?',[`sav-pricing-request:${requestId}:user:%`,agency]))[0]?.total??0);
+    if(requestNotifications>0)break;
+    await new Promise(resolve=>setTimeout(resolve,100));
+  }
+  assert.ok(requestNotifications>0,'Le Magasin doit recevoir la demande de chiffrage');
   assert.equal(Number(storeDetail.body.items[0].available_stock),0);assert.equal(Number(storeDetail.body.items[0].sale_price),25000);
   assert.equal((await savAuth(api.get(`/api/sav-pricing-requests/${requestId}`))).status,403);
   const storeItemId=String(storeDetail.body.items[0].id);

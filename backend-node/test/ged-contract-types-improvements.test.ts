@@ -21,11 +21,12 @@ test('GED : les modifications catégorie/type utilisent les modales accessibles'
 });
 
 test('RH : le référentiel existant est administrable sans liste juridique codée en dur', () => {
-  for (const label of ['Types de contrats', 'Nouveau type de contrat', 'Modifier', 'Désactiver', 'Réactiver']) assert.match(contractManager, new RegExp(label));
+  for (const label of ['Types de contrats', 'Nouveau modèle de contrat', 'Modifier', 'Désactiver', 'Réactiver']) assert.match(contractManager, new RegExp(label));
   assert.doesNotMatch(contractManager, /\bCDI\b|\bCDD\b|Apprentissage|Prestation/);
   assert.match(contractManager, /type\.is_used/);
   assert.doesNotMatch(contractManager, /value=\{form\.code\}/);
-  assert.match(contractManager, /actions\.contractType\.isPending/);
+  assert.match(contractManager, /if \(pending \|\| !form\.name\.trim\(\)\) return/);
+  assert.match(contractManager, /loading=\{pending\}/);
   assert.match(routes, /hr\.contract\.type\.manage/);
   assert.match(routes, /scope==='AGENCY'.*agency_id=\?/s);
   assert.match(routes, /scope==='OWN'.*user_id=\?/s);
@@ -35,7 +36,7 @@ test('RH : le référentiel existant est administrable sans liste juridique cod�
 test('RH : création utilise seulement un type actif et préserve les snapshots historiques', () => {
   assert.match(contractForm, /Aucun type de contrat actif n’est disponible/);
   assert.match(contractForm, /types\.data\?\.map/);
-  assert.match(routes, /concession_id=\? AND is_active=TRUE FOR UPDATE/);
+  assert.match(routes, /concession_id=\? AND is_active=TRUE AND applicability IN \('EMPLOYEE','BOTH'\) FOR UPDATE/);
   assert.match(routes, /type_code_snapshot,type_name_snapshot/);
   assert.match(migration, /type_code_snapshot VARCHAR\(50\) NOT NULL/);
   assert.match(migration, /type_name_snapshot VARCHAR\(120\) NOT NULL/);

@@ -1,5 +1,12 @@
 # Futures migrations
 
+La migration `209_internal_lca_workshop_ownership.sql` identifie les diagnostics
+et OR dont le propriétaire est LCA, sans client, et conserve le propriétaire
+`CUSTOMER` et le client obligatoire pour tous les dossiers historiques. Elle
+ajoute l'origine du service et la date de restitution effective au stock.
+La clé de réception interne empêche la duplication des réceptions groupées.
+Une intervention LCA ne doit pas être assimilée à une vente client.
+
 La migration `208_part_movement_valuation_snapshots.sql` conserve les coûts
 calculés des mouvements prospectifs sans réécrire `part_movements` ni les
 données historiques. Le statut `UNKNOWN` reste explicite ; une régularisation

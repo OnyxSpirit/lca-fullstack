@@ -7,14 +7,14 @@ const source=readFileSync(new URL('../src/modules/billing/NewInvoiceModal.tsx',i
 test('LOCK-01 à LOCK-10 présente les données commerciales de la vente en lecture seule',()=>{
   assert.match(source,/linkedVehicleSaleReady=form\.invoiceType===['"]vehicle['"]&&Boolean\(form\.saleId\),linkedVehicleSale=Boolean\(initialSaleId\)\|\|linkedVehicleSaleReady/);
   const start=source.indexOf('{linkedVehicleSale&&'),locked=source.slice(start,source.indexOf('</dl>}',start));
-  for(const label of['Client','Type','Vente','Véhicule / description','Quantité','Prix unitaire','Remise','Régime fiscal','Mode de saisie','Taux TVA'])assert.match(locked,new RegExp(label));
+  for(const label of['Client','Type','Vente','Véhicules facturés','form.items.length','line.description','line.unitPrice','line.discount','Régime fiscal','Mode de saisie','Taux TVA'])assert.match(locked,new RegExp(label));
   assert.doesNotMatch(locked,/<input|<select/);
-  assert.match(locked,/<dd>1<\/dd>/);
+  assert.match(locked,/1 × \{money\(Number\(line\.unitPrice\)\)\}/);
 });
 
 test('LOCK-11 à LOCK-13 conserve dates et notes éditables',()=>{
-  assert.match(source,/Date émission<input required type="date"/);
-  assert.match(source,/Échéance<input type="date"/);
+  assert.match(source,/Date émission<FrenchNativeDateField required/);
+  assert.match(source,/Échéance<FrenchNativeDateField/);
   assert.match(source,/<textarea[^>]*placeholder="Notes"[^>]*value=\{form\.notes\}/);
 });
 

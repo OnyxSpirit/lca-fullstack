@@ -1,13 +1,11 @@
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
 import {test} from 'node:test';
 import mysql,{type RowDataPacket} from 'mysql2/promise';
 
 const enabled=process.env.MULTI_VEHICLE_MIGRATION_RECOVERY_TEST==='1';
 test('VTE-MULTI migration 184 : reprise après DDL appliqué mais journal non validé',{skip:!enabled,timeout:120000},async()=>{
- assert.equal(process.env.DB_NAME,'lca_multi_resume_20261210');
- assert.equal(process.env.MULTI_QUAL_PASSWORD_FILE,'/tmp/lca-finres-qual-root-20261209');
- process.env.DB_PASSWORD=readFileSync(process.env.MULTI_QUAL_PASSWORD_FILE,'utf8').trim();
+ assert.match(process.env.DB_NAME??'',/^lca_[a-z0-9_]+$/);
+ assert.ok(process.env.DB_PASSWORD,'Mot de passe de la base fictive requis');
  const {bootstrapDatabase}=await import('../src/scripts/database-bootstrap.js');
  const {SimulatedMigrationInterruption}=await import('../src/scripts/mysql-migration-runner.js');
  const connection=await mysql.createConnection({host:process.env.DB_HOST,port:Number(process.env.DB_PORT),user:process.env.DB_USER,password:process.env.DB_PASSWORD,database:process.env.DB_NAME});

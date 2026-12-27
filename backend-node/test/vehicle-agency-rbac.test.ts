@@ -4,9 +4,9 @@ import {test} from 'node:test';
 
 const source=readFileSync(new URL('../src/modules/vehicles/vehicle.routes.ts',import.meta.url),'utf8');
 
-test('VEHICLE-AGENCY-01 les 28 routes ont une garde métier agence',()=>{
-  assert.equal([...source.matchAll(/vehicleRouter\.(?:get|post|patch|put|delete)\(/g)].length,28);
-  assert.equal([...source.matchAll(/requireAgencyBusinessPermission\(|requireAnyAgencyBusinessPermission\(/g)].length,28);
+test('VEHICLE-AGENCY-01 les 30 routes ont une garde métier agence',()=>{
+  assert.equal([...source.matchAll(/vehicleRouter\.(?:get|post|patch|put|delete)\(/g)].length,30);
+  assert.equal([...source.matchAll(/requireAgencyBusinessPermission\(|requireAnyAgencyBusinessPermission\(/g)].length,30);
   assert.doesNotMatch(source,/requirePermission\(|request\.rbac|request\.user\?\.agencyId/);
 });
 

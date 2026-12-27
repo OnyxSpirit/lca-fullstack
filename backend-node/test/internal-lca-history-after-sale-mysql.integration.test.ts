@@ -1,0 +1,60 @@
+import assert from 'node:assert/strict';
+import {createHash,randomUUID} from 'node:crypto';
+import {after,test} from 'node:test';
+import supertest from 'supertest';
+import type {ResultSetHeader,RowDataPacket} from 'mysql2/promise';
+import {createApp} from '../src/app.js';
+import {pool,query} from '../src/config/database.js';
+import {historicalBusinessPdf,internalInterventionBonSource} from '../src/modules/documents/business-document.service.js';
+import {createMysqlActor} from './helpers/mysql-auth-session-fixture.js';
+
+const enabled=process.env.LCA_INTERNAL_HISTORY_SALE_TEST==='1';
+if(enabled)after(async()=>pool.end());
+const rows=(sql:string,params:unknown[]=[])=>query<RowDataPacket[]>(sql,params);
+
+test('SAV interne LCA : vente ultérieure sans altération du dossier ni du bon',{skip:!enabled,timeout:60000},async()=>{
+ const [order]=await rows("SELECT ro.id order_id,ro.vehicle_id,ro.agency_id,ro.estimated_total,ro.customer_id order_customer,d.id diagnostic_id,d.customer_id diagnostic_customer,d.intervention_owner FROM repair_orders ro JOIN service_diagnostics d ON d.repair_order_id=ro.id JOIN vehicles v ON v.id=ro.vehicle_id WHERE ro.intervention_owner='LCA' AND ro.status='closed' AND ro.returned_to_stock_at IS NOT NULL AND v.status='available' AND NOT EXISTS(SELECT 1 FROM sale_items si JOIN sales s ON s.id=si.sale_id WHERE si.vehicle_id=v.id AND s.status<>'cancelled') ORDER BY ro.id DESC LIMIT 1");
+ assert.ok(order,'Le scénario B doit être exécuté au préalable dans cette base fictive');
+ const agency=String(order.agency_id),vehicle=String(order.vehicle_id),diagnostic=String(order.diagnostic_id),repairOrder=String(order.order_id),source=internalInterventionBonSource(repairOrder);
+ const [archiveBefore]=await rows('SELECT id,file_hash FROM documents WHERE source_key=?',[source]);assert.ok(archiveBefore);
+ const pdfBefore=await historicalBusinessPdf(source);assert.ok(pdfBefore);
+ const hashBefore=createHash('sha256').update(pdfBefore).digest('hex');
+ const [costBefore]=await rows("SELECT COUNT(*) movement_count,COALESCE(SUM(s.total_cost),0) actual_cost FROM part_movement_valuation_snapshots s JOIN part_movements m ON m.id=s.movement_id JOIN sav_part_delivery_notes dn ON m.reference_type='sav_delivery' AND m.reference_id=dn.id JOIN sav_part_requests request ON request.id=dn.request_id WHERE request.repair_order_id=?",[repairOrder]);
+ const actor=await createMysqlActor({label:'Vente après atelier LCA',agencyId:agency,permissions:[{code:'sales.create',scope:'AGENCY'},{code:'sales.confirm',scope:'AGENCY'},{code:'service.diagnostic.create',scope:'AGENCY'},{code:'service.order.receive',scope:'AGENCY'},{code:'service.diagnostic.view',scope:'AGENCY'},{code:'vehicles.view',scope:'AGENCY'},{code:'delivery.schedule',scope:'AGENCY'},{code:'delivery.prepare',scope:'AGENCY'}]});
+ const api=supertest(createApp()),auth=(request:supertest.Test)=>request.set('Authorization',`Bearer ${actor.accessToken}`),suffix=randomUUID().replaceAll('-','').slice(0,10);
+ const [createdCustomer]=await pool.execute<ResultSetHeader>('INSERT INTO customers(customer_code,agency_id,first_name,last_name,created_by)VALUES(?,?,?,?,?)',[`SALE${suffix}`,agency,'Client','Après atelier',actor.userId]),customer=String(createdCustomer.insertId);
+ await pool.execute('UPDATE vehicles SET catalog_price=25000000,sale_price=25000000,minimum_price=24000000 WHERE id=?',[vehicle]);
+ const saleBody=(vehicleId:string)=>({customerId:customer,vehicleId,agencyId:agency,salespersonId:actor.userId,discount:0,depositAmount:0,taxMode:'TAXABLE',priceInputMode:'HT',idempotencyKey:randomUUID(),warranty:{decision:'NOT_APPLICABLE'}});
+ const [originalVehicle]=await rows('SELECT version_id FROM vehicles WHERE id=?',[vehicle]);
+ const [createdVehicle]=await pool.execute<ResultSetHeader>("INSERT INTO vehicles(version_id,agency_id,vin,stock_number,mileage,status,is_commercial_stock,commercial_origin,commercial_origin_source,catalog_price,sale_price,minimum_price)VALUES(?,?,?,?,100,'available',TRUE,'CONCESSION','MANUAL',25000000,25000000,24000000)",[originalVehicle.version_id,agency,`LCAH${suffix}`.padEnd(17,'7'),`ST-HIST-${suffix}`]),activeVehicle=String(createdVehicle.insertId);
+ const active=await auth(api.post('/api/service-diagnostics')).send({interventionOwner:'LCA',originService:'STOCK_VNVO',vehicleId:activeVehicle,advisorId:actor.userId,mileage:100,complaint:'Immobilisation fictive',requestKey:`history-${suffix}`});assert.equal(active.status,201,active.text);
+ const blocked=await auth(api.post('/api/sales')).send(saleBody(activeVehicle));assert.equal(blocked.status,409,blocked.text);
+ assert.equal(Number((await rows('SELECT COUNT(*) total FROM sale_items WHERE vehicle_id=?',[activeVehicle]))[0]!.total),0);
+ const [reserved]=await pool.execute<ResultSetHeader>("INSERT INTO reservations(reservation_number,customer_id,vehicle_id,created_by,status)VALUES(?,?,?,?,'confirmed')",[`RES-HIST-${suffix}`,customer,activeVehicle,actor.userId]);
+ const sold=await auth(api.post('/api/sales')).send(saleBody(vehicle));assert.equal(sold.status,201,sold.text);
+ const confirmation=await auth(api.patch(`/api/sales/${sold.body.id}/status`)).send({status:'confirmed'});assert.equal(confirmation.status,200,confirmation.text);
+ const [saleRecord]=await rows('SELECT s.customer_id,s.status FROM sales s JOIN sale_items si ON si.sale_id=s.id WHERE si.vehicle_id=? ORDER BY s.id DESC LIMIT 1',[vehicle]);assert.equal(String(saleRecord.customer_id),customer);
+ assert.equal(saleRecord.status,'confirmed');assert.equal((await rows('SELECT status FROM vehicles WHERE id=?',[vehicle]))[0]!.status,'sold');
+ const [afterOrder]=await rows('SELECT customer_id,intervention_owner,estimated_total FROM repair_orders WHERE id=?',[repairOrder]);
+ const [afterDiagnostic]=await rows('SELECT customer_id,intervention_owner,repair_order_id FROM service_diagnostics WHERE id=?',[diagnostic]);
+ assert.equal(afterOrder.customer_id,null);assert.equal(afterDiagnostic.customer_id,null);assert.equal(afterDiagnostic.intervention_owner,'LCA');assert.equal(afterOrder.intervention_owner,'LCA');assert.equal(String(afterDiagnostic.repair_order_id),repairOrder);assert.equal(Number(afterOrder.estimated_total),Number(order.estimated_total));
+ const [archiveAfter]=await rows('SELECT id,file_hash FROM documents WHERE source_key=?',[source]);assert.deepEqual([String(archiveAfter.id),archiveAfter.file_hash],[String(archiveBefore.id),archiveBefore.file_hash]);
+ const pdfAfter=await historicalBusinessPdf(source);assert.ok(pdfAfter);assert.equal(createHash('sha256').update(pdfAfter).digest('hex'),hashBefore);
+ const [costAfter]=await rows("SELECT COUNT(*) movement_count,COALESCE(SUM(s.total_cost),0) actual_cost FROM part_movement_valuation_snapshots s JOIN part_movements m ON m.id=s.movement_id JOIN sav_part_delivery_notes dn ON m.reference_type='sav_delivery' AND m.reference_id=dn.id JOIN sav_part_requests request ON request.id=dn.request_id WHERE request.repair_order_id=?",[repairOrder]);assert.deepEqual([Number(costAfter.movement_count),Number(costAfter.actual_cost)],[Number(costBefore.movement_count),Number(costBefore.actual_cost)]);
+ const overview=await auth(api.get(`/api/vehicles/${vehicle}/360`));assert.equal(overview.status,200,overview.text);assert.ok(overview.body.internalInterventions.some((item:{id:unknown;bon_issued:unknown})=>String(item.id)===diagnostic&&Number(item.bon_issued)===1));
+ // A deliberately inconsistent fictitious sale proves the delivery endpoint checks
+ // the persisted internal immobilization even if another write path has created a sale.
+ const [createdBlockedSale]=await pool.execute<ResultSetHeader>("INSERT INTO sales(sale_number,customer_id,agency_id,salesperson_id,status,subtotal,total,currency_code,deposit_amount,balance_due,sold_at,created_by)VALUES(?,?,?,?,'ready_for_delivery',25000000,25000000,'XAF',0,25000000,NOW(),?)",[`VTE-HIST-${suffix}`,customer,agency,actor.userId,actor.userId]);
+ const blockedSale=String(createdBlockedSale.insertId);
+ await pool.execute('INSERT INTO sale_items(sale_id,vehicle_id,description,quantity,catalog_price,unit_price,line_total)VALUES(?,?,?,1,25000000,25000000,25000000)',[blockedSale,activeVehicle,'Véhicule fictif immobilisé']);
+ const blockedDelivery=await auth(api.post('/api/deliveries')).send({saleId:blockedSale,vehicleId:activeVehicle,deliverySpecialistId:actor.userId,scheduledAt:'2026-12-28 10:00:00',deliveryLocation:'Parc fictif'});assert.equal(blockedDelivery.status,409,blockedDelivery.text);
+ assert.equal(Number((await rows('SELECT COUNT(*) total FROM deliveries WHERE sale_id=?',[blockedSale]))[0]!.total),0);
+ const [reservationAfter]=await rows('SELECT status,customer_id,vehicle_id FROM reservations WHERE id=?',[reserved.insertId]);assert.deepEqual([reservationAfter.status,String(reservationAfter.customer_id),String(reservationAfter.vehicle_id)],['confirmed',customer,activeVehicle]);
+ const [agencyRecord]=await rows('SELECT concession_id FROM agencies WHERE id=?',[agency]);
+ const [foreignCreated]=await pool.execute<ResultSetHeader>('INSERT INTO agencies(concession_id,name,code)VALUES(?,?,?)',[agencyRecord.concession_id,'Agence étrangère fictive',`EXT${suffix}`]);
+ const foreign=await createMysqlActor({label:'Lecture autre agence',agencyId:String(foreignCreated.insertId),permissions:[{code:'service.diagnostic.view',scope:'AGENCY'},{code:'vehicles.view',scope:'AGENCY'}]});
+ const foreignRead=await api.get(`/api/service-diagnostics/${diagnostic}`).set('Authorization',`Bearer ${foreign.accessToken}`);assert.ok([403,404].includes(foreignRead.status),foreignRead.text);
+ const own=await createMysqlActor({label:'Lecture propre agence',agencyId:agency,permissions:[{code:'service.diagnostic.view',scope:'OWN'}]});
+ const ownRead=await api.get(`/api/service-diagnostics/${diagnostic}`).set('Authorization',`Bearer ${own.accessToken}`);assert.ok([403,404].includes(ownRead.status),ownRead.text);
+ console.log('LCA_HISTORY_SALE_EVIDENCE',JSON.stringify({vehicle,saleStatus:saleRecord.status,diagnostic,repairOrder,bonHash:hashBefore,actualCost:Number(costAfter.actual_cost)}));
+});

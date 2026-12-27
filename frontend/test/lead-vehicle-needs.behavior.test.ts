@@ -13,7 +13,7 @@ const catalog=[{id:'8',versionId:'80',brand:'Toyota',model:'Hilux',version:'Prem
 let saved:Record<string,unknown>|null=null;
 globalThis.fetch=(async(input:RequestInfo|URL,init?:RequestInit)=>{
  const url=String(input),method=init?.method??'GET';let body:unknown=[];
- if(url.includes('/commercial-models'))body=catalog;
+ if(url.includes('/crm/vehicle-need-models')||url.includes('/commercial-models'))body=catalog;
  if(url.includes('/vehicles'))body={items:[],total:0,page:1,pageSize:50};
  if(url.includes('/quotations/config'))body={defaultVatRate:18,currencyCode:'XAF',defaultTaxMode:'TAXABLE',defaultPriceInputMode:'HT'};
  if(url.includes('/leads/duplicates'))body=[];

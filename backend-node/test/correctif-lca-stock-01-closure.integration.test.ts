@@ -14,7 +14,7 @@ const add = async (sql: string, params: unknown[] = []) => String((await pool.ex
 const rows = (sql: string, params: unknown[] = []) => query<RowDataPacket[]>(sql, params);
 
 test('CORRECTIF-LCA-STOCK-01 clôture API/MySQL T024-T040 T067-T068 T072 T078 T083-T090', { skip: !enabled, timeout: 300_000 }, async () => {
-  assert.match(process.env.DB_NAME ?? process.env.MYSQL_DATABASE ?? '', /lca_recette|integrations/);
+  assert.match(process.env.DB_NAME ?? process.env.MYSQL_DATABASE ?? '', /lca_recette|lca_goal04_upgrade_test|integrations/);
   const bootstrapBefore = await bootstrapDatabase();
   assert.ok(bootstrapBefore.version >= 138);
   const suffix = randomUUID().replaceAll('-', '').slice(0, 10);

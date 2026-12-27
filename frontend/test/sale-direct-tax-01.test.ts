@@ -23,7 +23,7 @@ test('SALE-TAX-05/06/09 réutilise HT TTC et sales.tax.override',()=>{
 
 test('SALE-TAX-07/08 masque la fiscalité directe pour une conversion de devis',()=>{
   assert.match(wizard,/!initialQuotationId&&<div[^>]*>[\s\S]*Fiscalité de la vente directe/);
-  assert.match(wizard,/quotationId:initialQuotationId/);
+  assert.match(wizard,/quotationId:sourceProformaId\?undefined:\(sourceQuotation\?\.id\?\?initialQuotationId\)/);
 });
 
 test('INVOICE-VEH-01/02 quantité véhicule préremplie à 1 depuis saleId',()=>{

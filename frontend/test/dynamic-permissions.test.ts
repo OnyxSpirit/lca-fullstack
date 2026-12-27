@@ -47,9 +47,9 @@ test('RBAC-FE-02 ajout et retrait de permission actualisent immédiatement la na
   assert.equal(canNavigateWithPermissions(permissions,'/parts'),false);
 });
 
-test('RBAC-FE-03 GLOBAL ne crée pas de bypass Super Admin',()=>{
+test('RBAC-FE-03 un scope historique GLOBAL ne crée aucun droit',()=>{
   const permissions={'parts.stock.view':'GLOBAL'};
-  assert.equal(hasDynamicPermission(permissions,'parts.stock.view'),true);
+  assert.equal(hasDynamicPermission(permissions,'parts.stock.view'),false);
   assert.equal(hasDynamicPermission(permissions,'roles.permissions.manage'),false);
 });
 

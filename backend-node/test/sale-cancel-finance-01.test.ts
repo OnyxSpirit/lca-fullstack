@@ -7,7 +7,7 @@ const sales=read('../src/modules/sales/sale.service.ts'),routes=read('../src/mod
 
 test('SCF-01/02/03/16/17 conserve l’annulation transactionnelle sans paiement',()=>{
  assert.match(sales,/withCurrentAgencyBusinessAuthorization\(request,permission,async connection=>/);assert.match(sales,/for\(const invoice of invoices\)await cancelUnpaidInvoice/);
- assert.match(sales,/status==='cancelled'.*nextVehicleStatus='available'/);assert.match(sales,/UPDATE sales SET status=/);assert.match(sales,/UPDATE reservations SET status='cancelled'/);
+ assert.match(sales,/for\(const vehicle of saleVehicles\)\{const nextVehicleStatus=status==='confirmed'\?'sold':status==='cancelled'&&\['reserved','sold'\]\.includes\(String\(vehicle\.vehicle_status\)\)\?'available'/);assert.match(sales,/UPDATE sales SET status=/);assert.match(sales,/UPDATE reservations SET status='cancelled'/);
 });
 
 test('SCF-04/05/06/07/22/23/24 bloque tout encaissement net avant mutation',()=>{

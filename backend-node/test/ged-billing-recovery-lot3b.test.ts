@@ -66,7 +66,7 @@ test('LOT3B expose des reprises documentaires RBAC et refuse le rejeu métier',a
  const{readFileSync}=await import('node:fs');
  const source=readFileSync(new URL('../src/modules/billing/billing.routes.ts',import.meta.url),'utf8');
  const invoiceRoute=source.slice(source.indexOf("billingRouter.post('/invoices/:id/archive'"),source.indexOf("billingRouter.post('/payments/:id/receipt/archive'"));
- const receiptRoute=source.slice(source.indexOf("billingRouter.post('/payments/:id/receipt/archive'"),source.indexOf("billingRouter.post('/invoices/:id/payments'"));
+ const receiptRoute=source.slice(source.indexOf("billingRouter.post('/payments/:id/receipt/archive'"),source.indexOf("billingRouter.post(paymentRoutes"));
  assert.match(invoiceRoute,/requirePermission\('billing\.invoice\.issue'\)/);assert.match(invoiceRoute,/access\(invoiceId,r,'billing\.invoice\.issue'\)/);
  assert.match(receiptRoute,/collectPermissionForInvoice\(r,String\(payment\.invoice_id\)\)/);assert.match(receiptRoute,/access\(String\(payment\.invoice_id\),r,collectPermission\)/);
  for(const route of[invoiceRoute,receiptRoute]){

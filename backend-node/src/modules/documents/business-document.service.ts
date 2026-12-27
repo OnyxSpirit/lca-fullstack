@@ -13,9 +13,10 @@ import {formatDocumentAmount} from './document-money.js';
 import {renderBankReconciliationPdf} from './bank-reconciliation-document.js';
 import {documentDate} from './vehicle-document-specs.js';
 import{documentPresentationValue}from'../../shared/business-labels.js';
+import{partValuationReport}from'../parts/part-valuation.service.js';
 
 type Field=[string,unknown,boolean?];
-type ArchiveInput={sourceKey:string;documentType:string;entityType:'customer'|'proforma'|'sale'|'invoice'|'delivery'|'vehicle_return'|'repair_order'|'showroom_test_drive'|'vehicle_movement'|'purchase_order_receipt'|'part_movement'|'accounting_entry'|'bank_statement';entityId:string;fileName:string;agencyId:string;createdBy:string|null;buffer:Buffer;afterInsert?:(connection:PoolConnection,documentId:string)=>Promise<void>;afterInsertOnly?:boolean};
+type ArchiveInput={sourceKey:string;documentType:string;entityType:'customer'|'vehicle'|'proforma'|'sale'|'invoice'|'delivery'|'vehicle_return'|'repair_order'|'showroom_test_drive'|'vehicle_movement'|'purchase_order_receipt'|'part_movement'|'accounting_entry'|'bank_statement';entityId:string;fileName:string;agencyId:string;createdBy:string|null;buffer:Buffer;afterInsert?:(connection:PoolConnection,documentId:string)=>Promise<void>;afterInsertOnly?:boolean};
 export const businessArchiveTestHooks:{afterDeliveryFileStored?:(absolutePath:string)=>Promise<void>;beforeBusinessPdfRender?:(title:string)=>Promise<void>}={};
 const safe=(value:unknown)=>String(value??'—');
 export async function renderBusinessPdf(title:string,fields:Field[],lines:string[]=[]){await businessArchiveTestHooks.beforeBusinessPdfRender?.(title);return new Promise<Buffer>((resolve,reject)=>{const doc=new PDFDocument({size:'A4',margin:45}),chunks:Buffer[]=[];doc.on('data',(x:Buffer)=>chunks.push(x));doc.on('end',()=>resolve(Buffer.concat(chunks)));doc.on('error',reject);doc.fontSize(20).fillColor('#8f1722').text(title).moveDown().fillColor('#111');for(const[label,value]of fields)doc.fontSize(10).text(`${label} : ${safe(documentPresentationValue(label,value))}`);if(lines.length){doc.moveDown().fontSize(12).text('Détails');for(const line of lines)doc.fontSize(9).text(line)}doc.moveDown(2).fontSize(8).fillColor('#64748b').text(`Document généré le ${new Date().toLocaleString('fr-CG')}`,{align:'center'});doc.end()})}
@@ -43,12 +44,58 @@ export async function archivePartQuotation(id:string,createdBy:string|null,prepa
 export const diagnosticQuoteSource = (id: string, revision=1) => `service-diagnostic:${id}:quote-issued:v${revision}`;
 export const diagnosticFeeQuoteSource = (id: string) => `service-diagnostic-fee-quote:${id}:issued:v1`;
 export const diagnosticReportSource = (id:string) => `service-diagnostic:${id}:report-issued:v1`;
+export const internalInterventionBonSource=(repairOrderId:string)=>`repair-order:${repairOrderId}:internal-intervention:v1`;
+export async function archiveInternalInterventionBon(repairOrderId:string,actorId:string,preparedMarks?:ResolvedDocumentMarks|null){
+  const sourceKey=internalInterventionBonSource(repairOrderId),existing=await existingArchive(sourceKey);
+  if(existing)return existing;
+  const[order]=await query<RowDataPacket[]>(`SELECT ro.*,d.diagnostic_number,d.quotation_number,a.name agency_name,v.vin,v.stock_number,v.registration_number
+    FROM repair_orders ro JOIN service_diagnostics d ON d.repair_order_id=ro.id AND d.intervention_owner='LCA'
+    JOIN agencies a ON a.id=ro.agency_id JOIN vehicles v ON v.id=ro.vehicle_id WHERE ro.id=?`,[repairOrderId]);
+  if(!order||order.intervention_owner!=='LCA'||order.status!=='closed'||!order.returned_to_stock_at)throw new HttpError(409,'Intervention interne non restituée ou non clôturée');
+  const valuedParts=await query<RowDataPacket[]>(`SELECT DISTINCT request_item.part_id FROM sav_part_request_items request_item
+    JOIN sav_part_requests request ON request.id=request_item.request_id
+    JOIN part_valuation_policies policy ON policy.part_id=request_item.part_id AND policy.agency_id=request.agency_id
+    WHERE request.repair_order_id=? AND request_item.quantity_consumed>0`,[repairOrderId]);
+  for(const part of valuedParts)await partValuationReport(String(order.agency_id),String(part.part_id));
+  const[quality]=await query<RowDataPacket[]>('SELECT result,observations,controlled_at FROM repair_quality_controls WHERE repair_order_id=? ORDER BY controlled_at DESC LIMIT 1',[repairOrderId]);
+  if(quality?.result!=='passed')throw new HttpError(409,'Contrôle qualité validé obligatoire');
+  const[interventions,parts,movements]=await Promise.all([
+    query<RowDataPacket[]>('SELECT description,actual_hours,status FROM interventions WHERE repair_order_id=? ORDER BY id',[repairOrderId]),
+    query<RowDataPacket[]>(`SELECT p.reference,p.name,ri.quantity_consumed,e.unit_price,e.discount,e.quantity quoted_quantity
+      FROM sav_part_request_items ri JOIN sav_part_requests request ON request.id=ri.request_id
+      JOIN repair_order_estimate_items e ON e.id=ri.estimate_item_id JOIN parts p ON p.id=ri.part_id
+      WHERE request.repair_order_id=? AND ri.quantity_consumed>0 ORDER BY ri.id`,[repairOrderId]),
+    query<RowDataPacket[]>(`SELECT pm.movement_type,vs.cost_status,vs.total_cost
+      FROM part_movements pm JOIN sav_part_delivery_notes dn ON pm.reference_type='sav_delivery' AND pm.reference_id=dn.id
+      JOIN sav_part_requests request ON request.id=dn.request_id LEFT JOIN part_movement_valuation_snapshots vs ON vs.movement_id=pm.id
+      WHERE request.repair_order_id=?
+      UNION ALL
+      SELECT pm.movement_type,vs.cost_status,vs.total_cost FROM part_movements pm
+      JOIN sav_part_returns ret ON pm.reference_type='sav_return' AND pm.reference_id=ret.id
+      JOIN sav_part_delivery_items di ON di.id=ret.delivery_item_id JOIN sav_part_delivery_notes dn ON dn.id=di.delivery_id
+      JOIN sav_part_requests request ON request.id=dn.request_id LEFT JOIN part_movement_valuation_snapshots vs ON vs.movement_id=pm.id
+      WHERE request.repair_order_id=?`,[repairOrderId,repairOrderId]),
+  ]);
+  const agencyId=String(order.agency_id),identity=await getBusinessIdentity(agencyId),amount=(value:unknown)=>formatDocumentAmount(value,identity.currencyCode);
+  const partEstimate=parts.reduce((sum,item)=>sum+Number(item.quantity_consumed)*(Number(item.unit_price)-Number(item.discount)/Number(item.quoted_quantity)),0);
+  const actualCostKnown=(!parts.length||movements.length>0)&&movements.every(item=>item.cost_status==='KNOWN'&&item.total_cost!=null);
+  const actualPartCost=actualCostKnown?movements.reduce((sum,item)=>sum+(item.movement_type==='sav_return'?-1:1)*Number(item.total_cost),0):null;
+  const actualHours=interventions.filter(item=>item.status==='completed').reduce((sum,item)=>sum+Number(item.actual_hours??0),0);
+  const marks=preparedMarks===undefined?await resolveMandatoryDocumentMarks({documentType:'WORKSHOP_HANDOVER',agencyId,actorId}):preparedMarks;
+  const buffer=await renderOfficialRecord({identity,title:'Bon d’intervention interne',reference:String(order.order_number),marks,
+    fields:[{label:'Diagnostic',value:order.diagnostic_number},{label:'Ordre de réparation',value:order.order_number},{label:'Agence',value:order.agency_name},{label:'Service d’origine',value:order.origin_service==='STOCK_VNVO'?'Stock VN/VO':'SAV & Atelier'},{label:'Propriétaire',value:'La Congolaise de l’Automobile (LCA)'},{label:'Référence de stock',value:order.stock_number},{label:'VIN',value:order.vin},{label:'Immatriculation',value:order.registration_number},{label:'Chiffrage interne',value:order.quotation_number},{label:'Résultat du contrôle qualité',value:'Validé'},{label:'Observations du contrôle',value:quality.observations},{label:'Temps de main-d’œuvre',value:`${actualHours.toLocaleString('fr-CG')} h`},{label:'Clôturé le',value:order.closed_at}],
+    longText:{title:'TRAVAUX ET PIÈCES EFFECTIVEMENT UTILISÉES',text:[...interventions.filter(item=>item.status==='completed').map(item=>`Travaux : ${item.description} · ${item.actual_hours} h`),...parts.map(item=>`Pièce : ${item.reference} — ${item.name} · ${item.quantity_consumed} × ${amount(item.unit_price)} HT`)].join('\n')||'Aucune pièce consommée'},
+    financialSummary:[{label:'Chiffrage initial HT',value:amount(order.estimated_total)},{label:'Pièces effectivement consommées, prix HT estimatif',value:amount(partEstimate)},{label:'Coût comptable réel des pièces',value:actualPartCost==null?'Non déterminé par la valorisation':amount(actualPartCost)}],
+    notice:'Document d’intervention interne hors vente. Les prix estimatifs HT ne constituent pas le coût comptable réel.',
+  });
+  return archiveBusinessDocument({sourceKey,documentType:'Bon d’intervention interne',entityType:'repair_order',entityId:repairOrderId,fileName:`bon-intervention-interne-${order.order_number}.pdf`,agencyId,createdBy:actorId,buffer,afterInsert:marks?(c,documentId)=>snapshotResolvedMarks(c,documentId,marks,actorId):undefined,afterInsertOnly:true});
+}
 export async function archiveDiagnosticReport(id:string,actorId:string,preparedMarks?:ResolvedDocumentMarks|null){
   const sourceKey=diagnosticReportSource(id),existing=await existingArchive(sourceKey);
   if(existing)return existing;
   const [row]=await query<RowDataPacket[]>(`SELECT d.*,COALESCE(c.company_name,CONCAT_WS(' ',c.first_name,c.last_name)) customer_name,
     v.vin,v.registration_number,CONCAT_WS(' ',COALESCE(NULLIF(v.identity_brand,''),b.name),COALESCE(NULLIF(v.identity_model,''),m.name),COALESCE(NULLIF(v.identity_version,''),ve.name)) vehicle_name
-    FROM service_diagnostics d JOIN customers c ON c.id=d.customer_id JOIN vehicles v ON v.id=d.vehicle_id LEFT JOIN versions ve ON ve.id=v.version_id LEFT JOIN models m ON m.id=ve.model_id LEFT JOIN brands b ON b.id=m.brand_id WHERE d.id=?`,[id]);
+    FROM service_diagnostics d LEFT JOIN customers c ON c.id=d.customer_id JOIN vehicles v ON v.id=d.vehicle_id LEFT JOIN versions ve ON ve.id=v.version_id LEFT JOIN models m ON m.id=ve.model_id LEFT JOIN brands b ON b.id=m.brand_id WHERE d.id=?`,[id]);
   if(!row||!row.diagnostic_completed_at)throw new HttpError(409,'Le bilan technique doit être finalisé avant le rapport officiel');
   const agencyId=String(row.agency_id),marks=preparedMarks===undefined?await resolveMandatoryDocumentMarks({documentType:'WORKSHOP_DIAGNOSTIC_REPORT',agencyId,actorId}):preparedMarks;
   const [technicians,recommendations]=await Promise.all([
@@ -58,10 +105,10 @@ export async function archiveDiagnosticReport(id:string,actorId:string,preparedM
   const identity=await getBusinessIdentity(agencyId),amount=(value:unknown)=>formatDocumentAmount(value,identity.currencyCode);
   const cause=row.cause_status==='CONFIRMED'?'Confirmée':row.cause_status==='SUSPECTED'?'Suspectée':'Non déterminée';
   const buffer=await renderOfficialRecord({identity,title:'RAPPORT DE DIAGNOSTIC',reference:String(row.diagnostic_number),dateLabel:`Émis le ${documentDate(new Date())}`,marks,
-    fields:[{label:'Client',value:row.customer_name},{label:'Véhicule',value:row.vehicle_name},{label:'VIN',value:row.vin},{label:'Immatriculation',value:row.registration_number},{label:'Techniciens',value:technicians.map(t=>t.name).join(', ')},{label:'Problème signalé',value:row.complaint},{label:'Observations à la réception',value:row.reception_observations},{label:'Contrôles effectués',value:row.controls_performed},{label:'Constats techniques',value:row.diagnostic_results},{label:'Anomalies constatées',value:row.anomalies_found},{label:'État de la cause',value:cause},{label:'Cause identifiée',value:row.cause_details},{label:'Conclusion',value:row.diagnosis_summary},{label:'Observations techniques',value:row.technical_observations},{label:'Diagnostic',value:row.pricing_mode==='FREE'?'Gratuit':row.pricing_mode==='PAID'?'Payant':'Conditions historiques'},{label:'Frais de diagnostic TTC',value:row.pricing_mode==='UNKNOWN'?'—':amount(row.diagnostic_fee_total)},{label:'Déductible des réparations',value:row.diagnostic_fee_deductible?'Oui':'Non'}],
+    fields:[{label:row.intervention_owner==='LCA'?'Propriétaire':'Client',value:row.intervention_owner==='LCA'?'La Congolaise de l’Automobile (LCA)':row.customer_name},{label:'Véhicule',value:row.vehicle_name},{label:'VIN',value:row.vin},{label:'Immatriculation',value:row.registration_number},{label:'Techniciens',value:technicians.map(t=>t.name).join(', ')},{label:'Problème signalé',value:row.complaint},{label:'Observations à la réception',value:row.reception_observations},{label:'Contrôles effectués',value:row.controls_performed},{label:'Constats techniques',value:row.diagnostic_results},{label:'Anomalies constatées',value:row.anomalies_found},{label:'État de la cause',value:cause},{label:'Cause identifiée',value:row.cause_details},{label:'Conclusion',value:row.diagnosis_summary},{label:'Observations techniques',value:row.technical_observations},{label:'Diagnostic',value:row.pricing_mode==='FREE'?'Gratuit':row.pricing_mode==='PAID'?'Payant':'Conditions historiques'},{label:'Frais de diagnostic TTC',value:row.pricing_mode==='UNKNOWN'?'—':amount(row.diagnostic_fee_total)},{label:'Déductible des réparations',value:row.diagnostic_fee_deductible?'Oui':'Non'}],
     longText:{title:'PRÉCONISATIONS',text:recommendations.map(item=>`${item.kind==='PART'?'Pièce':item.kind==='LABOR'?'Intervention':'Observation'} : ${item.description}${item.quantity==null?'':` · quantité ${item.quantity}`}`).join('\n')||String(row.recommendations??'Aucune préconisation')}
   });
-  return archiveBusinessDocument({sourceKey,documentType:'Rapport de diagnostic',entityType:'customer',entityId:String(row.customer_id),fileName:`rapport-diagnostic-${row.diagnostic_number}.pdf`,agencyId,createdBy:actorId,buffer,afterInsert:marks?(c,documentId)=>snapshotResolvedMarks(c,documentId,marks,actorId):undefined,afterInsertOnly:true});
+  return archiveBusinessDocument({sourceKey,documentType:'Rapport de diagnostic',entityType:row.intervention_owner==='LCA'?'vehicle':'customer',entityId:String(row.intervention_owner==='LCA'?row.vehicle_id:row.customer_id),fileName:`rapport-diagnostic-${row.diagnostic_number}.pdf`,agencyId,createdBy:actorId,buffer,afterInsert:marks?(c,documentId)=>snapshotResolvedMarks(c,documentId,marks,actorId):undefined,afterInsertOnly:true});
 }
 export async function archiveDiagnosticFeeQuote(id:string,actorId:string,preparedMarks?:ResolvedDocumentMarks|null){
   const sourceKey=diagnosticFeeQuoteSource(id),existing=await existingArchive(sourceKey);
@@ -158,7 +205,7 @@ export async function archiveDiagnosticQuote(id: string, actorId: string, prepar
     SELECT d.*,COALESCE(c.company_name,CONCAT_WS(' ',c.first_name,c.last_name)) customer_name,
            v.vin,v.registration_number
     FROM service_diagnostics d
-    JOIN customers c ON c.id=d.customer_id
+    LEFT JOIN customers c ON c.id=d.customer_id
     JOIN vehicles v ON v.id=d.vehicle_id
     WHERE d.id=?`, [id]);
   if (!diagnostic || !['QUOTED', 'ACCEPTED', 'REFUSED'].includes(diagnostic.status)) {
@@ -179,22 +226,23 @@ export async function archiveDiagnosticQuote(id: string, actorId: string, prepar
   const commercialDiscount=Number(issueAmounts.commercialDiscount??0);
   const identity = await getBusinessIdentity(agencyId);
   const amount = (value: unknown) => formatDocumentAmount(value, identity.currencyCode);
-  await businessArchiveTestHooks.beforeBusinessPdfRender?.('Devis SAV');
+  const internal=diagnostic.intervention_owner==='LCA';
+  await businessArchiveTestHooks.beforeBusinessPdfRender?.(internal?'Chiffrage d’intervention interne':'Devis SAV');
   const buffer = await renderOfficialRecord({
     identity,
-    title: 'Devis SAV',
+    title: internal?'Chiffrage d’intervention interne':'Devis SAV',
     dateLabel: `Émis le ${documentDate(diagnostic.quoted_at)}`,
     reference: diagnostic.quotation_number,
     fields: [
       { label: 'Diagnostic', value: diagnostic.diagnostic_number },
-      { label: 'Client', value: diagnostic.customer_name },
+      { label: internal?'Destinataire':'Client', value: internal?'La Congolaise de l’Automobile (LCA)':diagnostic.customer_name },
       { label: 'VIN', value: diagnostic.vin },
       { label: 'Immatriculation', value: diagnostic.registration_number },
       { label: 'Problème signalé', value: diagnostic.complaint },
       { label: 'Conclusion technique', value: diagnostic.diagnosis_summary },
       { label: 'Réparations préconisées', value: diagnostic.recommendations },
       ...recommendations.map(item => ({label:item.kind==='PART'?'Pièce préconisée':item.kind==='LABOR'?'Réparation préconisée':'Observation préconisée',value:`${item.description}${item.quantity==null?'':` · ${item.quantity}`}`})),
-      { label: 'Régime fiscal', value: diagnostic.tax_mode === 'TAXABLE' ? 'Avec TVA' : 'Sans TVA' },
+      { label: internal?'Nature':'Régime fiscal', value: internal?'Intervention interne hors vente':diagnostic.tax_mode === 'TAXABLE' ? 'Avec TVA' : 'Sans TVA' },
       ...(diagnostic.tax_justification ? [{ label: 'Justification fiscale', value: diagnostic.tax_justification }] : []),
     ],
     columns: [
@@ -216,19 +264,18 @@ export async function archiveDiagnosticQuote(id: string, actorId: string, prepar
       line_total: amount(item.line_total),
     })),
     financialSummary: [
-      {label:'Total HT avant remise globale',value:amount(Number(diagnostic.subtotal)+commercialDiscount)},
-      {label:'Remise commerciale globale',value:amount(commercialDiscount)},
+      {label:internal?'Total estimatif HT':'Total HT avant remise globale',value:amount(Number(diagnostic.subtotal)+commercialDiscount)},
+      ...(!internal?[{label:'Remise commerciale globale',value:amount(commercialDiscount)}]:[]),
       ...(Number(diagnostic.quoted_diagnostic_deduction_ht)>0?[{label:'Déduction du diagnostic HT',value:amount(diagnostic.quoted_diagnostic_deduction_ht)}]:[]),
       {label:'Net HT',value:amount(Number(diagnostic.subtotal)-Number(diagnostic.quoted_diagnostic_deduction_ht??0))},
-      {label:'TVA applicable',value:amount(diagnostic.tax_total)},
-      {label:'TOTAL TTC',value:amount(diagnostic.total)},
+      ...(!internal?[{label:'TVA applicable',value:amount(diagnostic.tax_total)},{label:'TOTAL TTC',value:amount(diagnostic.total)}]:[]),
     ],
     marks,
   });
   return archiveBusinessDocument({
-    sourceKey, documentType: 'Devis / chiffrage SAV', entityType: 'customer',
-    entityId: String(diagnostic.customer_id), agencyId, createdBy: actorId,
-    fileName: `devis-sav-${diagnostic.quotation_number}.pdf`, buffer,
+    sourceKey, documentType: internal?'Chiffrage d’intervention interne':'Devis / chiffrage SAV', entityType: internal?'vehicle':'customer',
+    entityId: String(internal?diagnostic.vehicle_id:diagnostic.customer_id), agencyId, createdBy: actorId,
+    fileName: `${internal?'chiffrage-interne':'devis-sav'}-${diagnostic.quotation_number}.pdf`, buffer,
     afterInsert: marks ? (connection, documentId) => snapshotResolvedMarks(connection, documentId, marks, actorId) : undefined,
     afterInsertOnly: true,
   });

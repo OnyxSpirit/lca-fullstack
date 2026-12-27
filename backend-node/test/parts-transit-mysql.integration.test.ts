@@ -28,7 +28,7 @@ test('Transit Magasin : réservation concurrente, confirmation comptable unique 
   const concession=await insert('INSERT INTO concessions(code,name) VALUES(?,?)',[`TS${suffix}`,'Transit fictif']);
   const agency=await insert('INSERT INTO agencies(concession_id,code,name) VALUES(?,?,?)',[concession,`TA${suffix}`,'Agence fictive']);
   const otherAgency=await insert('INSERT INTO agencies(concession_id,code,name) VALUES(?,?,?)',[concession,`TB${suffix}`,'Autre agence fictive']);
-  const permissions=['parts.transit.view','parts.transit.initiate','parts.transit.confirm','parts.transit.resolve','parts.transit.configure','billing.payment.collect','billing.payment.cancel','billing.payment.refund','billing.invoice.cancel','service.transit.view','service.billing.collect','service.transit.configure','document.signature.apply','stamp.use'].map(code=>({code,scope:'AGENCY' as const}));
+  const permissions=['parts.transit.view','parts.transit.initiate','parts.transit.confirm','parts.transit.resolve','parts.transit.configure','parts.sale.collect','billing.payment.collect','billing.payment.cancel','billing.payment.refund','billing.invoice.cancel','service.transit.view','service.billing.collect','service.transit.configure','document.signature.apply','stamp.use'].map(code=>({code,scope:'AGENCY' as const}));
   const actor=await createMysqlActor({label:'Qualification transit',agencyId:agency,permissions});
   const stamp=await insert("INSERT INTO service_stamps(concession_id,agency_id,name,document_context,created_by) VALUES(?,?,'Cachet transit fictif','INVOICE',?)",[concession,agency,actor.userId]);
   await execute('INSERT INTO service_stamp_agencies(stamp_id,agency_id,created_by) VALUES(?,?,?)',[stamp,agency,actor.userId]);

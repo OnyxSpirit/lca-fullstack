@@ -16,6 +16,8 @@ import{StatusBadge}from'../../components/common/StatusBadge';
 import{formatCurrency,formatDateTime}from'../../lib/utils';
 import{repairWorkflowActionLabel,repairWorkflowDate,repairWorkflowNote,repairWorkflowStepLabel}from'./repairWorkflowLabels';
 import{openBusinessPdf,openOfficialPdf}from'../../services/businessPdf';
+import{apiDownload}from'../../services/apiClient';
+import{printAuthenticatedPdf}from'../../services/pdfActions';
 import{CommercialDiscountField,commercialDiscountPayload,noCommercialDiscount}from'../../components/common/CommercialDiscountField';
 import{generateUuid}from'../../lib/uuid';
 import{numberOrUndefined,requiredNumber}from'../../lib/numericInput';
@@ -36,6 +38,7 @@ const repairHistoryStatusLabels:Record<string,string>={planned:'Planifié',recei
 const translatedStatus=(status:string,translations:Record<string,string>)=>translations[status]??`Statut inconnu (${status})`;
 const field='w-full rounded-md border border-slate-300 p-2 text-sm';
 const workflowNotice=(message:string)=><p className="rounded border border-slate-200 bg-slate-50 p-3 text-sm text-slate-600">{message}</p>;
+const InternalBonActions=({id,number}:{id:string;number:string})=>{const path=`/repair-orders/${id}/internal-bon/pdf`;return <div className="flex flex-wrap gap-2"><Button variant="outline" size="sm" onClick={()=>void openOfficialPdf(path)}>Consulter le bon interne</Button><Button variant="outline" size="sm" onClick={()=>void apiDownload(path).then(blob=>{const url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download=`bon-intervention-interne-${number}.pdf`;link.click();window.setTimeout(()=>URL.revokeObjectURL(url),60000)})}>Télécharger</Button><Button variant="outline" size="sm" onClick={()=>void printAuthenticatedPdf(path)}>Imprimer</Button></div>};
 
 const RepairCommercialDiscountForm=({order,notify}:{order:RepairOrder;notify:(toast:any)=>void})=>{
  const {commercialDiscount}=useRepairOrderActions();
@@ -80,14 +83,14 @@ const SequentialRepairOrder=({ro,onBack,can,notify}:{ro:RepairOrder;onBack:()=>v
  const[team,setTeam]=useState<string[]>(ro.workflowTechnicians?.map(item=>item.id)??[]),[notes,setNotes]=useState(''),[hours,setHours]=useState<Record<string,string>>({});
  const [mileageOut,setMileageOut]=useState('');
  const [handoverNotes,setHandoverNotes]=useState('');
- const canRelease=ro.financiallyCleared||can('service.order.handover_unpaid');
+ const canRelease=ro.interventionOwner==='LCA'||ro.financiallyCleared||can('service.order.handover_unpaid');
  useEffect(()=>setTeam(ro.workflowTechnicians?.map(item=>item.id)??[]),[ro.id,ro.workflowTechnicians]);
  const execute=async(mutation:{mutateAsync:(value:any)=>Promise<unknown>},value:any,title:string)=>{try{await mutation.mutateAsync(value);notify({type:'success',title})}catch(error){notify({type:'error',title:'Opération impossible',description:error instanceof Error?error.message:'Erreur API'})}};
  const step=ro.workflowStep!;
  const next=()=>step==='OR01'?execute(workflow.prepare,{repairOrderId:ro.id,notes},'Travaux ouverts'):step==='OR02'?execute(workflow.completeWork,{repairOrderId:ro.id,notes},'Travaux terminés'):step==='OR03'?execute(workflow.reconcile,{repairOrderId:ro.id,notes},'Rapprochement validé'):execute(workflow.finalize,{repairOrderId:ro.id,notes},'Ordre finalisé');
  return <div className="space-y-5">
-  <PageHeader title={`Ordre de réparation ${ro.orNumber}`} subtitle={`${ro.customerName} · ${ro.vehicleModel} · ${ro.vehiclePlate||ro.vehicleVin}`} breadcrumbs={[{label:'SAV',href:'/service'},{label:ro.orNumber}]} badge={<Badge>{repairWorkflowStepLabel(step)}</Badge>} actions={<Button variant="outline" size="sm" icon={<ArrowLeft className="h-4 w-4"/>} onClick={onBack}>Retour</Button>}/>
-  <Card><div className="grid gap-3 text-sm md:grid-cols-4"><div>Client<p className="font-semibold">{ro.customerName}</p></div><div>Kilométrage<p className="font-semibold">{ro.mileage}</p></div><div>Véhicule<p className="font-semibold">{ro.vehicleModel}</p></div><div>Total accepté<p className="font-semibold">{formatCurrency(ro.estimatedTotalTTC)}</p></div></div></Card>
+  <PageHeader title={`Ordre de réparation ${ro.orNumber}`} subtitle={`${ro.customerName} · ${ro.vehicleModel} · ${ro.vehiclePlate||ro.vehicleVin}`} breadcrumbs={[{label:'SAV',href:'/service'},{label:ro.orNumber}]} badge={<Badge>{repairWorkflowStepLabel(step)}</Badge>} actions={<div className="flex gap-2"><Button variant="outline" size="sm" icon={<ArrowLeft className="h-4 w-4"/>} onClick={onBack}>Retour</Button>{ro.interventionOwner==='LCA'&&ro.status==='CLOTURE'&&can('service.order.view')&&<InternalBonActions id={ro.id} number={ro.orNumber}/>}</div>}/>
+  <Card><div className="grid gap-3 text-sm md:grid-cols-4"><div>{ro.interventionOwner==='LCA'?'Propriétaire':'Client'}<p className="font-semibold">{ro.customerName}</p></div><div>Kilométrage<p className="font-semibold">{ro.mileage}</p></div><div>Véhicule<p className="font-semibold">{ro.vehicleModel}</p></div><div>{ro.interventionOwner==='LCA'?'Chiffrage interne HT':'Total accepté'}<p className="font-semibold">{formatCurrency(ro.estimatedTotalTTC)}</p></div></div></Card>
   {ro.priorDiagnostic && <Card><CardHeader><CardTitle>Diagnostic préalable {ro.priorDiagnostic.diagnosticNumber}</CardTitle></CardHeader><div className="space-y-1 text-sm"><p>Problème signalé : {ro.priorDiagnostic.complaint}</p><p>Réception : {ro.priorDiagnostic.receptionObservations || 'Aucune observation'}</p><p>Contrôles : {ro.priorDiagnostic.controlsPerformed || 'Non renseignés'}</p><p>Anomalies : {ro.priorDiagnostic.anomaliesFound || 'Aucune'}</p><p>Résultats : {ro.priorDiagnostic.diagnosticResults || 'Non renseignés'}</p><p>Cause : {ro.priorDiagnostic.causeStatus === 'CONFIRMED' ? 'confirmée' : ro.priorDiagnostic.causeStatus === 'SUSPECTED' ? 'suspectée' : 'indéterminée'} — {ro.priorDiagnostic.causeDetails}</p><p>Conclusion : {ro.priorDiagnostic.diagnosisSummary}</p><p>Préconisations : {ro.priorDiagnostic.recommendations || 'Aucune'}</p>{ro.priorDiagnostic.structuredRecommendations?.map((item,index)=><p key={index}>{item.kind==='PART'?'Pièce':item.kind==='LABOR'?'Prestation':'Note'} : {item.description}{item.quantity?` · ${item.quantity}`:''}</p>)}<p>Observations : {ro.priorDiagnostic.technicalObservations || 'Aucune'}</p></div><Button variant="outline" onClick={() => window.location.assign(`/service/diagnostics/${ro.priorDiagnostic!.id}`)}>Ouvrir le dossier de diagnostic</Button></Card>}
   <Card><CardHeader><CardTitle>{repairWorkflowStepLabel(step)}</CardTitle><CardDescription>Une seule carte opérationnelle est active. Les étapes terminées restent consultables dans l’historique.</CardDescription></CardHeader>
    {step==='OR01'&&<div className="space-y-3"><div className="grid gap-2 sm:grid-cols-2">{candidates.map(employee=><label key={employee.id} className="flex gap-2 rounded border p-2 text-xs"><input type="checkbox" checked={team.includes(employee.id)} onChange={event=>setTeam(current=>event.target.checked?[...current,employee.id]:current.filter(id=>id!==employee.id))}/>{employee.name}</label>)}</div><Button variant="outline" onClick={()=>void execute(assignTeam,{repairOrderId:ro.id,employeeIds:team},'Équipe enregistrée')}>Enregistrer l’équipe</Button></div>}
@@ -97,15 +100,15 @@ const SequentialRepairOrder=({ro,onBack,can,notify}:{ro:RepairOrder;onBack:()=>v
    {step==='OR05'&&<div className="grid grid-cols-2 gap-2 text-sm"><span>Sous-total HT</span><b>{formatCurrency(ro.financialSummary.subtotal)}</b><span>TVA</span><b>{formatCurrency(ro.financialSummary.tax)}</b><span>Total TTC</span><b>{formatCurrency(ro.financialSummary.total)}</b></div>}
    {step==='COMPLETED'?<p className="text-sm text-emerald-700">Parcours opérationnel finalisé.</p>:!['OR04'].includes(step)&&<><textarea className={`${field} mt-4`} placeholder="Notes de l’étape" value={notes} onChange={event=>setNotes(event.target.value)}/>{step!=='OR02'&&<Button className="mt-3" onClick={()=>void next()}>{step==='OR01'?'Lancer les travaux':step==='OR03'?'Valider le rapprochement':'Finaliser l’ordre'}</Button>}</>}
   </Card>
-  {ro.status==='EN_COURS'&&ro.financialSummary.subtotal>0&&can('service.order.invoice')&&<RepairCommercialDiscountForm key={ro.id} order={ro} notify={notify}/>}
+  {ro.interventionOwner!=='LCA'&&ro.status==='EN_COURS'&&ro.financialSummary.subtotal>0&&can('service.order.invoice')&&<RepairCommercialDiscountForm key={ro.id} order={ro} notify={notify}/>}
   {step==='OR02'&&<Button onClick={()=>void next()}>Terminer les travaux</Button>}
-  {(ro.handover||(step==='COMPLETED'&&ro.status==='FACTURE'&&can('service.order.handover')))&&<Card>
+  {(ro.handover||(step==='COMPLETED'&&(ro.interventionOwner==='LCA'?ro.status==='PRET':ro.status==='FACTURE')&&can('service.order.handover')))&&<Card>
    <CardHeader><CardTitle>Restitution du véhicule</CardTitle></CardHeader>
    {ro.handover?<p className="text-sm text-emerald-700">Véhicule remis à {ro.handover.customerName}, à {ro.handover.mileageOut??'—'} km.</p>:
     <form className="grid gap-3 sm:grid-cols-2" onSubmit={event=>{
      event.preventDefault();
      if(!canRelease||mileageOut===''||!Number.isInteger(Number(mileageOut))||Number(mileageOut)<ro.mileage)return;
-     void execute(actions.handover,{repairOrderId:ro.id,customerName:ro.customerName,mileageOut:Number(mileageOut),observations:handoverNotes},'Véhicule remis');
+     void execute(actions.handover,{repairOrderId:ro.id,customerName:ro.customerName,mileageOut:Number(mileageOut),observations:handoverNotes,...(ro.interventionOwner==='LCA'?{vehicleReturned:true}:{})},'Véhicule remis');
     }}>
      <label className="text-sm">Kilométrage de sortie<input className={field} type="number" min={ro.mileage} step="1" required value={mileageOut} onChange={event=>setMileageOut(event.target.value)}/></label>
      <label className="text-sm">Observations<textarea className={field} value={handoverNotes} onChange={event=>setHandoverNotes(event.target.value)}/></label>

@@ -14,7 +14,7 @@ if(enabled)after(()=>pool.end());
 const insert=async(sql:string,values:unknown[])=>String((await pool.execute<ResultSetHeader>(sql,values))[0].insertId);
 
 test('FIN vente : facture soldée et historique paginé des règlements réels',{skip:!enabled,timeout:120000},async()=>{
-  assert.match(String(process.env.DB_NAME),/lca_fin01_test|isolated|integrations/i);
+  assert.match(String(process.env.DB_NAME),/lca_fin01_test|lca_goal04_upgrade_test|isolated|integrations/i);
   const suffix=randomUUID().slice(0,8),concession=await insert('INSERT INTO concessions(code,name) VALUES(?,?)',[`V${suffix}`,'Concession de qualification vente']),agency=await insert('INSERT INTO agencies(concession_id,code,name) VALUES(?,?,?)',[concession,`VA${suffix}`,'Agence de qualification vente']);
   const actor=await createMysqlActor({label:'Qualification règlements vente',agencyId:agency,permissions:['sales.view','billing.invoice.view','billing.payment.view','billing.payment.collect','document.signature.apply','stamp.use'].map(code=>({code,scope:'AGENCY' as const}))});
   await installFictitiousDocumentMarks({agencyId:agency,actorId:actor.userId,roleId:actor.roleId,types:[['INVOICE','issued'],['PAYMENT_RECEIPT','confirmed']]});

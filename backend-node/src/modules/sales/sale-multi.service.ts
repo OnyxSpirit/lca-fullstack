@@ -13,6 +13,7 @@ import {writeAudit} from '../activity/audit-writer.js';
 import {requiredHistoricalBusinessPdf} from '../documents/business-document.service.js';
 import {ensureCustomer} from '../quotations/quotation.service.js';
 import {emitToAgency} from '../../realtime/socket.js';
+import{assertNoInternalLcaImmobilization}from'../workshop/internal-lca-vehicle.js';
 
 /** The existing reservation moment is preserved: each selected physical VIN is
  * locked and reserved in the same transaction as the commercial sale. */
@@ -101,6 +102,7 @@ export async function createMultiSale(body:unknown,request:Request){
    const vehicle=byId.get(item.vehicleId)!;
    if(String(vehicle.agency_id)!==agencyId)throw new HttpError(403,'Véhicule hors agence');
    if(Number(vehicle.is_commercial_stock)!==1||vehicle.archived_at||vehicle.status!=='available')throw new HttpError(409,`Le véhicule ${vehicle.stock_number} n’est pas disponible`);
+   await assertNoInternalLcaImmobilization(connection,item.vehicleId);
    const[active]=await connection.execute<RowDataPacket[]>(`SELECT id FROM showroom_test_drives WHERE vehicle_id=? AND status IN('planned','in_progress') LIMIT 1 FOR UPDATE`,[item.vehicleId]);if(active[0])throw new HttpError(409,'Véhicule réservé pour un essai');
    const[other]=await connection.execute<RowDataPacket[]>(`SELECT s.id FROM sales s JOIN sale_items si ON si.sale_id=s.id WHERE si.vehicle_id=? AND s.status NOT IN('cancelled','delivered') LIMIT 1 FOR UPDATE`,[item.vehicleId]);if(other[0])throw new HttpError(409,'Véhicule déjà dans une vente active');
    const[reservation]=await connection.execute<RowDataPacket[]>(`SELECT id FROM reservations WHERE vehicle_id=? AND status IN('pending','confirmed') AND (expires_at IS NULL OR expires_at>NOW()) LIMIT 1 FOR UPDATE`,[item.vehicleId]);if(reservation[0])throw new HttpError(409,'Véhicule déjà réservé');
@@ -155,6 +157,7 @@ export async function updateSaleVehicles(saleId:string,body:unknown,request:Requ
   const prepared=[];
   for(const item of selected){
    const vehicle=byId.get(item.vehicleId)!;if(String(vehicle.agency_id)!==agencyId||Number(vehicle.is_commercial_stock)!==1||vehicle.archived_at)throw new HttpError(403,'Véhicule hors périmètre');
+   await assertNoInternalLcaImmobilization(connection,item.vehicleId);
    const previous=oldByVehicle.get(item.vehicleId);
    if(previous){if(vehicle.status!=='reserved')throw new HttpError(409,'Un véhicule de cette vente n’est plus réservé');}
    else{

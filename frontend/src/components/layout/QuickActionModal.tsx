@@ -124,6 +124,7 @@ export const QuickActionModal: React.FC = () => {
         initialVehicleId={quickActionContext?.vehicleId}
       />
       <NewRepairOrderModal
+        key={activeQuickActionModal === 'or' ? `or:${quickActionContext?.customerId ?? ''}:${quickActionContext?.vehicleId ?? ''}` : 'or:closed'}
         isOpen={can('service.order.create') && activeQuickActionModal === 'or'}
         onClose={() => setActiveQuickActionModal(null)}
         initialCustomerId={quickActionContext?.customerId}

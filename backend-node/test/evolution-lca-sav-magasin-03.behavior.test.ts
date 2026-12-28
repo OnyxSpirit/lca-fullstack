@@ -82,7 +82,7 @@ test('SAV-MAG-03 interface catalogue, disponibilité, recherche et refus motivé
  assert.match(diagnosticsUi,/Recherche par référence ou désignation/);
  assert.match(diagnosticsUi,/disponible : \{part\.availableStock\}/);
  assert.doesNotMatch(diagnosticsUi,/Identifiant de la pièce/);
- assert.match(quotationsUi,/Rechercher par devis ou client/);
+ assert.match(quotationsUi,/Rechercher par devis ou destinataire/);
  assert.match(quotationsUi,/Rechercher une pièce/);
  assert.match(quotationsUi,/Enregistrer le refus/);
 });

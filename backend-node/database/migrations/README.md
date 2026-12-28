@@ -1,5 +1,15 @@
 # Futures migrations
 
+La migration `210_part_quotation_recipients_and_prices.sql` permet au devis
+Magasin de porter un client enregistré ou l'identité propre d'un tiers. Elle
+conserve les références client historiques et rend optionnel le lien client
+de la commande issue du devis tiers. Elle ajoute l'historique des dérogations
+au prix HT et le prix catalogue applicable aux nouvelles lignes. La valeur
+historique non connue reste NULL. La permission
+`parts.quotation.price_override` doit être attribuée explicitement par agence
+avec un scope `OWN` ou `AGENCY` ; aucun rôle n'est élargi automatiquement.
+Le prix catalogue et les écritures historiques ne sont pas réécrits.
+
 La migration `209_internal_lca_workshop_ownership.sql` identifie les diagnostics
 et OR dont le propriétaire est LCA, sans client, et conserve le propriétaire
 `CUSTOMER` et le client obligatoire pour tous les dossiers historiques. Elle

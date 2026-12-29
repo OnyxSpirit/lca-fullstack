@@ -9,21 +9,28 @@ const value=(raw:unknown)=>documentText(raw)||'—';
 
 export async function renderOfficialRecord(input:OfficialRecordInput){
  return new Promise<Buffer>((resolve,reject)=>{const doc=createDocument(input.title),chunks:Buffer[]=[];doc.on('data',(chunk:Buffer)=>chunks.push(chunk));doc.on('error',reject);doc.on('end',()=>resolve(Buffer.concat(chunks)));
+  const compact=/^(RAPPORT DE DIAGNOSTIC|DEVIS SAV(?: GLOBAL)?|DEVIS MAGASIN|DEVIS DE DIAGNOSTIC|BON DE COMMANDE PIÈCES|VENTE DIRECTE DE PIÈCES|ACHAT DIRECT DE PIÈCES|INVENTAIRE DES PIÈCES)$/i.test(input.title);
   const header=()=>{drawDocumentHeader(doc,input.identity,input.title,input.reference,input.dateLabel??`Édité le ${new Intl.DateTimeFormat('fr-CG',{dateStyle:'short',timeStyle:'short',timeZone:input.identity.timezone??'Africa/Brazzaville'}).format(new Date())}`);return 180};
   const newPage=()=>{doc.addPage();return header()};let y=header();
   const ensure=(height:number)=>{if(y+height>725)y=newPage()};
   const fields=(title:string,items:OfficialField[])=>{
    if(!items.length)return;ensure(50);y=drawSection(doc,title,y);
-   for(const item of items){
+   for(let index=0;index<items.length;index++){
+    const item=items[index]!;
     const content=value(item.formatted?item.value:/^(date|créé le|modifié le|clôturé le|émis le)/i.test(item.label)?documentDate(item.value):documentPresentationValue(item.label,item.value));
+    const next=items[index+1];
+    const nextContent=next?value(next.formatted?next.value:/^(date|créé le|modifié le|clôturé le|émis le)/i.test(next.label)?documentDate(next.value):documentPresentationValue(next.label,next.value)):'';
+    if(compact&&next&&item.label.length<=18&&next.label.length<=18&&content.length<=28&&nextContent.length<=28){
+     ensure(23);for(const [column,entry,shown] of [[0,item,content],[1,next,nextContent]] as const){const x=42+column*255.5;doc.rect(x,y,255.5,22).strokeColor('#e2e8f0').lineWidth(.4).stroke();doc.fillColor('#64748b').font('Helvetica-Bold').fontSize(6.5).text(entry.label.toUpperCase(),x+7,y+7,{width:77,height:12,ellipsis:true});doc.fillColor('#111827').font('Helvetica').fontSize(7.5).text(shown,x+88,y+6,{width:158,height:13,ellipsis:true})}y+=22;index++;continue;
+    }
     const wrapped=Boolean(input.wrapRows);
     doc.font('Helvetica').fontSize(8);
-    const height=wrapped?Math.max(27,Math.ceil(doc.heightOfString(content,{width:353})+14)):27;
+    const height=wrapped||compact?Math.max(compact?22:27,Math.ceil(doc.heightOfString(content,{width:353})+12)):27;
     ensure(height+1);doc.rect(42,y,511,height).strokeColor('#e2e8f0').lineWidth(.4).stroke();
-    doc.fillColor('#64748b').font('Helvetica-Bold').fontSize(6.8).text(item.label.toUpperCase(),50,y+7,{width:135,height:wrapped?height-10:15,ellipsis:!wrapped});
-    doc.fillColor('#111827').font('Helvetica').fontSize(8).text(content,190,y+7,{width:353,height:wrapped?height-10:15,ellipsis:!wrapped});
+    doc.fillColor('#64748b').font('Helvetica-Bold').fontSize(6.8).text(item.label.toUpperCase(),50,y+7,{width:135,height:wrapped||compact?height-10:15,ellipsis:!wrapped&&!compact});
+    doc.fillColor('#111827').font('Helvetica').fontSize(8).text(content,190,y+7,{width:353,height:wrapped||compact?height-10:15,ellipsis:!wrapped&&!compact});
     y+=height;
-   }y+=10
+   }y+=compact?5:10
   };
   fields('INFORMATIONS',input.fields??[]);for(const section of input.sections??[])fields(section.title,section.fields);
   if(input.columns?.length){
@@ -43,7 +50,7 @@ export async function renderOfficialRecord(input:OfficialRecordInput){
    y+=10;
   }
   if(input.notice){ensure(42);doc.roundedRect(42,y,511,34,3).fill('#f8fafc');doc.fillColor('#475569').font('Helvetica').fontSize(7).text(value(input.notice),51,y+9,{width:493,height:18});y+=44}
-  if(input.signatureLabels?.length){ensure(111);y=drawSection(doc,'VALIDATIONS',y);const width=511/input.signatureLabels.length;input.signatureLabels.forEach((label,index)=>{const x=42+index*width;doc.rect(x,y,width,78).strokeColor('#cbd5e1').stroke();doc.fillColor('#64748b').font('Helvetica-Bold').fontSize(7).text(label,x+5,y+9,{width:width-10,align:'center'});doc.font('Helvetica').fontSize(6.5).text('Nom, date et signature',x+5,y+59,{width:width-10,align:'center'})});y+=88}
+  if(input.signatureLabels?.length){const boxHeight=compact?62:78;ensure(boxHeight+33);y=drawSection(doc,'VALIDATIONS',y);const width=511/input.signatureLabels.length;input.signatureLabels.forEach((label,index)=>{const x=42+index*width;doc.rect(x,y,width,boxHeight).strokeColor('#cbd5e1').stroke();doc.fillColor('#64748b').font('Helvetica-Bold').fontSize(7).text(label,x+5,y+9,{width:width-10,align:'center'});doc.font('Helvetica').fontSize(6.5).text('Nom, date et signature',x+5,y+boxHeight-19,{width:width-10,align:'center'})});y+=boxHeight+10}
   if(input.longText){
    ensure(55);
    y=drawSection(doc,input.longText.title,y)+10;
@@ -81,7 +88,7 @@ export async function renderOfficialRecord(input:OfficialRecordInput){
    y+=7;
   }
   if(input.marks?.signatureBuffer||input.marks?.stampBuffer){
-   ensure(180);
+   ensure(compact?152:180);
    y=drawSection(doc,'VALIDATION OFFICIELLE',y);
    drawOfficialMarksInZone(doc,input.marks,{x:303,y:y+6,width:250,height:145});
   }

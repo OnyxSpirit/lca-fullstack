@@ -1,5 +1,14 @@
 # Futures migrations
 
+La migration `212_sav_part_need_cancellation.sql` conserve les besoins de
+pièces acceptés et ajoute la quantité annulée ainsi que chaque justification
+individuelle. Elle ne déduit aucun mouvement physique : seuls les reliquats
+non livrés peuvent être annulés, après libération des réservations actives.
+Le contrôle OR03 exige ensuite que la quantité reçue et la quantité annulée
+couvrent le besoin accepté, que chaque livraison soit reçue et que chaque
+pièce reçue soit consommée ou retournée. La clé de requête rend l’annulation
+idempotente. Les migrations 210 et 211 restent inchangées.
+
 La migration `210_part_quotation_recipients_and_prices.sql` permet au devis
 Magasin de porter un client enregistré ou l'identité propre d'un tiers. Elle
 conserve les références client historiques et rend optionnel le lien client

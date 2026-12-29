@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
+import {createServer as createSecureServer} from 'node:https';
 import {randomUUID} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {after,test} from 'node:test';
@@ -24,7 +25,7 @@ function waitMessage(socket:WebSocket,predicate:(message:string)=>boolean,timeou
 })}
 
 test('LCA-11 — notification persistée, transmise via WSS TLS et récupérée après reconnexion',{skip:!enabled,timeout:30000},async()=>{
- assert.match(process.env.DB_NAME??'',/isolated|test|multi_api_|integrations/i);
+ assert.match(process.env.DB_NAME??'',/isolated|test|multi_api_|integrations|lca_stab03/i);
  const caPath=process.env.LCA_WSS_CA_PATH,url=process.env.LCA_WSS_URL;
  assert.ok(caPath&&url,'Certificat CA et URL WSS de qualification requis');
  const [agency]=await query<RowDataPacket[]>('SELECT id FROM agencies ORDER BY id LIMIT 1');assert.ok(agency);
@@ -33,7 +34,8 @@ test('LCA-11 — notification persistée, transmise via WSS TLS et récupérée 
  const [created]=await pool.execute<ResultSetHeader>("INSERT INTO users(agency_id,first_name,last_name,email,password_hash,is_active) VALUES(?,'WSS','Qualification',?,'unused',TRUE)",[agency.id,email]);
  const user=String(created.insertId);await pool.execute('INSERT INTO user_roles(user_id,role_id) VALUES(?,?)',[user,role.id]);
  const session=await issueMysqlAccessToken({userId:user,email,agencyId:String(agency.id),twoFactorVerified:true});
- const http=createServer(createApp()),realtime=createRealtimeServer(http);
+ const certPath=process.env.LCA_WSS_CERT_PATH,keyPath=process.env.LCA_WSS_KEY_PATH;
+ const http=certPath&&keyPath?createSecureServer({cert:readFileSync(certPath),key:readFileSync(keyPath)},createApp()):createServer(createApp()),realtime=createRealtimeServer(http);
  const backendPort=Number(process.env.LCA_WSS_BACKEND_PORT??39101);
  assert.ok(Number.isInteger(backendPort)&&backendPort>0&&backendPort<65536,'Port backend WSS invalide');
  await new Promise<void>(resolve=>http.listen(backendPort,process.env.LCA_WSS_BIND_HOST??'127.0.0.1',resolve));

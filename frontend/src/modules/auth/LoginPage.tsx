@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Eye, EyeOff, LockKeyhole, Mail, ShieldCheck, ArrowRight,Copy,Download } from 'lucide-react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../../stores/authStore';
+import { armNotificationSound } from '../../services/notificationSound';
 
 export const LoginPage: React.FC = () => {
   const { currentUser, isAuthenticated, login,pendingTwoFactor,verifyTwoFactor,recoverTwoFactor,beginRequiredTwoFactorSetup,confirmRequiredTwoFactorSetup,finishRequiredTwoFactorSetup,cancelTwoFactorChallenge } = useAuthStore();
@@ -27,14 +28,14 @@ export const LoginPage: React.FC = () => {
   }
 
   const handleSubmit = async (event: React.FormEvent) => {
-    event.preventDefault(); setError(''); setLoading(true);
+    event.preventDefault(); armNotificationSound(); setError(''); setLoading(true);
       const result = await login(email, password);
       if (result.success) navigate(destination, { replace: true });
       else if(!result.next)setError(result.message || 'Impossible de vous connecter.');
       setLoading(false);
   };
-  const verifySecondFactor=async(event:React.FormEvent)=>{event.preventDefault();setError('');setLoading(true);const result=useRecovery?await recoverTwoFactor(twoFactorCode):await verifyTwoFactor(twoFactorCode,trustDevice,'Ce navigateur');if(result.success)navigate(destination,{replace:true});else setError(result.message??'Vérification impossible.');setLoading(false)};
-  const confirmSetup=async(event:React.FormEvent)=>{event.preventDefault();setError('');setLoading(true);const result=await confirmRequiredTwoFactorSetup(twoFactorCode,trustDevice,'Ce navigateur');if(result.success)setRecoveryCodes(result.recoveryCodes??[]);else setError(result.message??'Activation impossible.');setLoading(false)};
+  const verifySecondFactor=async(event:React.FormEvent)=>{event.preventDefault();armNotificationSound();setError('');setLoading(true);const result=useRecovery?await recoverTwoFactor(twoFactorCode):await verifyTwoFactor(twoFactorCode,trustDevice,'Ce navigateur');if(result.success)navigate(destination,{replace:true});else setError(result.message??'Vérification impossible.');setLoading(false)};
+  const confirmSetup=async(event:React.FormEvent)=>{event.preventDefault();armNotificationSound();setError('');setLoading(true);const result=await confirmRequiredTwoFactorSetup(twoFactorCode,trustDevice,'Ce navigateur');if(result.success)setRecoveryCodes(result.recoveryCodes??[]);else setError(result.message??'Activation impossible.');setLoading(false)};
   const downloadCodes=()=>{if(!recoveryCodes)return;const blob=new Blob([`Codes de récupération ERP LCA\n\n${recoveryCodes.join('\n')}\n`],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='codes-recuperation-erp-lca.txt';link.click();URL.revokeObjectURL(url)};
 
   return (

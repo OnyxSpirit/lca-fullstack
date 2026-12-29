@@ -11,7 +11,7 @@ export function formatCurrency(amount: number, currency = "XAF"): string {
     style: "currency",
     currency,
     maximumFractionDigits: 2,
-  }).format(amount);
+  }).format(amount).replace(/[\u00a0\u202f]/g," ");
 }
 
 export function currencyLabel(currency: string): string {
@@ -19,8 +19,11 @@ export function currencyLabel(currency: string): string {
 }
 
 export function formatNumber(value: number): string {
-  return new Intl.NumberFormat("fr-FR").format(value);
+  return new Intl.NumberFormat("fr-FR",{maximumFractionDigits:2}).format(value).replace(/[\u00a0\u202f]/g," ");
 }
+
+export function formatPartQuantity(value:number):string {return new Intl.NumberFormat('fr-FR',{maximumFractionDigits:0}).format(value).replace(/[\u00a0\u202f]/g,' ')}
+export function formatTaxRate(value:number):string {return `${new Intl.NumberFormat('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2}).format(value).replace(/[\u00a0\u202f]/g,' ')} %`}
 
 export function formatDate(dateString: string): string {
   try {

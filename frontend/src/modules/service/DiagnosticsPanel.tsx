@@ -165,6 +165,8 @@ export function DiagnosticsPanel({ mode = 'diagnostics', selectedId }: { mode?: 
   useEffect(() => {
     setTechnicianIds(detail.data?.technicians?.map((technician) => technician.id) ?? []);
   }, [detail.data?.id, detail.data?.technicians]);
+  const savedTechnicianIds = detail.data?.technicians?.map((technician) => technician.id) ?? [];
+  const teamSaved = technicianIds.length > 0 && technicianIds.length === savedTechnicianIds.length && technicianIds.every((id) => savedTechnicianIds.includes(id));
   const run = useMutation({
     mutationFn: ({
       path,
@@ -460,7 +462,7 @@ export function DiagnosticsPanel({ mode = 'diagnostics', selectedId }: { mode?: 
                 <label className="text-xs font-semibold">État de la cause *<select className="mt-1 w-full rounded border p-2" value={report.causeStatus} onChange={event => { setReportDirty(true); setReport(current => ({ ...current, causeStatus: event.target.value })); }}><option value="">Sélectionner</option><option value="CONFIRMED">Confirmée</option><option value="SUSPECTED">Suspectée</option><option value="UNDETERMINED">Indéterminée</option></select></label>
                 {(detail.data.anomalies_found || detail.data.recommendations || detail.data.technical_observations) && <p className="text-xs text-slate-600">Informations historiques conservées : {detail.data.anomalies_found && `Anomalies : ${detail.data.anomalies_found}. `}{detail.data.recommendations && `Préconisations : ${detail.data.recommendations}. `}{detail.data.technical_observations && `Observations : ${detail.data.technical_observations}.`}</p>}
               </div>
-              {can('service.diagnostic.prepare') && <div className="mt-3 flex gap-2"><Button variant="outline" disabled={run.isPending || !reportValid} onClick={() => void saveReport()}>Enregistrer le brouillon</Button><Button disabled={run.isPending || !reportValid} onClick={() => void finalize()}>Finaliser le diagnostic</Button></div>}
+              {can('service.diagnostic.prepare') && <div className="mt-3 flex gap-2"><Button variant="outline" disabled={run.isPending || !reportValid} onClick={() => void saveReport()}>Enregistrer le brouillon</Button><Button disabled={run.isPending || !reportValid || !teamSaved} onClick={() => void finalize()}>Finaliser le diagnostic</Button></div>}
             </Card>}
             {detail.data.active_step === 'D03' && Boolean(detail.data.controls_performed?.trim() && detail.data.diagnostic_results?.trim() && detail.data.diagnosis_summary?.trim()) && <Card>
               <h2 className="font-semibold">Préconisations structurées</h2>
@@ -554,7 +556,7 @@ export function DiagnosticsPanel({ mode = 'diagnostics', selectedId }: { mode?: 
                 </div>
                 {!technicianCandidates.isLoading && !technicianCandidates.data?.length && <p className="mt-2 text-xs text-amber-700">Aucun technicien RH éligible dans cette agence.</p>}
                 {technicianCandidates.isError && <p role="alert" className="mt-2 text-xs text-red-700">Chargement des techniciens impossible.</p>}
-                <div className="mt-3"><Button variant="outline" disabled={run.isPending} onClick={() => void saveTechnicians()}>Enregistrer l’équipe</Button></div>
+                <div className="mt-3"><Button variant="outline" disabled={run.isPending || !technicianIds.length || teamSaved} onClick={() => void saveTechnicians()}>Enregistrer l’équipe</Button></div>
                 <fieldset className="mt-4 rounded border p-3">
                   <legend className="px-1 text-xs font-semibold">Conditions tarifaires du diagnostic</legend>
                   {detail.data.intervention_owner==='LCA'?<div className="text-xs"><b>Diagnostic gratuit · 0 FCFA HT · 0 FCFA TVA · 0 FCFA TTC</b><p>Autorisation interne obligatoire avant D03.</p></div>:detail.data.pricing_accepted_at ? <div className="text-xs"><b>{detail.data.pricing_mode==='FREE'?'Diagnostic gratuit':'Diagnostic payant'}</b>{detail.data.pricing_mode==='PAID'&&<p>{formatCurrency(Number(detail.data.diagnostic_fee_ht))} HT · {formatCurrency(Number(detail.data.diagnostic_fee_total))} TTC · {detail.data.tax_mode==='TAX_EXEMPT'?'sans TVA':'avec TVA'} · {detail.data.diagnostic_fee_deductible?'déductible si réparation acceptée':'indépendant de la réparation'}</p>}</div> : detail.data.diagnosticQuote?.status==='ISSUED' ? <p className="text-xs">Les conditions sont figées jusqu’à la décision du client.</p> : <div className="space-y-3"><div className="flex gap-5 text-xs"><label><input type="radio" checked={pricingMode==='FREE'} onChange={()=>setPricingMode('FREE')}/> Gratuit</label><label><input type="radio" checked={pricingMode==='PAID'} onChange={()=>setPricingMode('PAID')}/> Payant</label></div>{pricingMode==='PAID'&&<><label className="block text-xs font-semibold">Tarif HT<input aria-label="Tarif diagnostic HT" type="number" min="0.01" step="0.01" className="mt-1 w-full rounded border p-2" value={diagnosticFee} onChange={event=>setDiagnosticFee(event.target.value)}/></label><label className="block text-xs font-semibold">Fiscalité<select className="mt-1 w-full rounded border p-2" value={diagnosticTaxMode} onChange={event=>setDiagnosticTaxMode(event.target.value as 'TAXABLE'|'TAX_EXEMPT')}><option value="TAXABLE">Avec TVA</option>{can('service.tax.override')&&<option value="TAX_EXEMPT">Sans TVA — dérogation</option>}</select></label>{diagnosticTaxMode==='TAX_EXEMPT'&&<label className="block text-xs font-semibold">Justification fiscale<textarea required className="mt-1 w-full rounded border p-2" value={diagnosticTaxJustification} onChange={event=>setDiagnosticTaxJustification(event.target.value)}/></label>}<label className="flex items-center gap-2 text-xs"><input type="checkbox" checked={deductible} onChange={event=>setDeductible(event.target.checked)}/> Déduire les frais du montant de la réparation acceptée</label></>}<Button variant="outline" disabled={run.isPending || pricingMode==='PAID' && (!Number(diagnosticFee) || diagnosticTaxMode==='TAX_EXEMPT' && !diagnosticTaxJustification.trim())} onClick={()=>void savePricing()}>Enregistrer les conditions</Button></div>}
@@ -570,14 +572,14 @@ export function DiagnosticsPanel({ mode = 'diagnostics', selectedId }: { mode?: 
             <div className="flex flex-wrap gap-2">
               {mode === 'diagnostics' && detail.data.intervention_owner==='LCA' && can('service.diagnostic.decide') && detail.data.active_step === 'D02' && !detail.data.pricing_accepted_at && <Button disabled={run.isPending} onClick={()=>void authorizeInternal()}>Autoriser le diagnostic interne</Button>}
               {mode === 'diagnostics' && can('service.diagnostic.prepare') && detail.data.active_step === 'D02' && (
-                <><p className="w-full text-xs text-amber-700">Préconditions : conditions tarifaires acceptées et au moins un technicien affecté.</p><Button disabled={run.isPending || !detail.data.pricing_accepted_at || !detail.data.technicians?.length} onClick={() => void openDiagnostic()}>Ouvrir le diagnostic</Button></>
+                <><p className="w-full text-xs text-amber-700">Préconditions : conditions tarifaires acceptées et au moins un technicien affecté.</p><Button disabled={run.isPending || !detail.data.pricing_accepted_at || !teamSaved} onClick={() => void openDiagnostic()}>Ouvrir le diagnostic</Button></>
               )}
               {mode === 'diagnostics' && detail.data.intervention_owner!=='LCA' && detail.data.pricing_mode==='PAID' && detail.data.diagnostic_completed_at && !detail.data.diagnosticInvoice && can('billing.diagnostic.invoice') && (
                 <Button variant="outline" disabled={run.isPending} onClick={() => void invoiceDiagnostic()}>Facturer le diagnostic</Button>
               )}
               {mode === 'diagnostics' && can('service.diagnostic.prepare') && detail.data.active_step === 'D04' && (
                 <>
-                  <Button disabled={run.isPending || !detail.data.items?.length} onClick={() => void validatePricing()}>Valider le chiffrage</Button>
+                  <Button disabled={run.isPending || !detail.data.items?.length || detail.data.items.some(item => item.item_type === 'part' && item.pricing_state !== 'PRICED')} onClick={() => void validatePricing()}>Valider le chiffrage</Button>{detail.data.items?.some(item => item.item_type === 'part' && item.pricing_state !== 'PRICED') && <p className="text-xs text-amber-700">Toutes les pièces doivent être chiffrées et transmises par le Magasin.</p>}
                 </>
               )}
               {mode === 'diagnostics' && can('service.diagnostic.prepare') && detail.data.active_step === 'D05' && (

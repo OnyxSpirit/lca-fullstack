@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
+import {spawnSync} from 'node:child_process';
 import {writeFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {PNG} from 'pngjs';
@@ -16,18 +17,18 @@ const enabled=process.env.SAV_INTERNAL_RETURN_MYSQL_TEST==='1';
 if(enabled)test.after(()=>pool.end());
 
 const cases=[
-  {title:'Filtre, TVA et espèces — véhicule extérieur',origin:'EXTERNAL',taxable:false,actualHours:1.5,quoteTotal:708,invoiceTotal:413,accountType:'CASH',paymentLabel:'Espèces'},
-  {title:'Courroie, TVA et virement — véhicule client de la concession',origin:'CONCESSION',taxable:true,actualHours:2,quoteTotal:708,invoiceTotal:472,accountType:'BANK',paymentLabel:'Virement'},
+  {title:'Filtre, TVA et espèces — véhicule extérieur',origin:'EXTERNAL',taxable:false,actualHours:1.5,quoteTotal:708,invoiceTotal:413,accountType:'CASH',paymentLabel:'Espèces',cancelOne:true},
+  {title:'Courroie, TVA et virement — véhicule client de la concession',origin:'CONCESSION',taxable:true,actualHours:3,quoteTotal:708,invoiceTotal:472,accountType:'BANK',paymentLabel:'Virement',cancelOne:false},
 ] as const;
 
 for(const scenario of cases)test(`SAV de la réception à la restitution — ${scenario.title}`,{skip:!enabled},async()=>{
-  assert.match(process.env.DB_NAME??'',/^(?:lca_int_sm_|lca_finres_integrations_test$|lca_finres_fresh_20261209$|lca_doc_signatures_20261211$|lca_fin01_test$|lca_lab_integrations$|lca_01b_fresh$)/);
+  assert.match(process.env.DB_NAME??'',/^(?:lca_int_sm_|lca_stab03$|lca_finres_integrations_test$|lca_finres_fresh_20261209$|lca_doc_signatures_20261211$|lca_fin01_test$|lca_lab_integrations$|lca_01b_fresh$)/);
   const suffix=randomUUID().slice(0,8);
   const insert=async(sql:string,params:unknown[])=>String((await execute(sql,params)).insertId);
   const concession=await insert('INSERT INTO concessions(code,name) VALUES(?,?)',[`RS${suffix}`,'Concession fictive']);
   const agency=await insert('INSERT INTO agencies(concession_id,code,name) VALUES(?,?,?)',[concession,`RS${suffix}`,'Agence fictive']);
   const actor=await createMysqlActor({label:'Logistique SAV fictive',agencyId:agency,permissions:[
-    'document.signature.apply','stamp.use','parts.reservation.consume','parts.internal_request.view',
+    'document.signature.apply','stamp.use','parts.reservation.consume','parts.reservation.release','parts.internal_request.view',
     'service.diagnostic.create','service.diagnostic.prepare','service.diagnostic.view','service.diagnostic.decide','service.tax.override','service.order.receive','service.order.advance','service.order.ready','service.order.assign_technician','workshop.plan','workshop.assign_technician','workshop.assign_bay','workshop.bay.manage','workshop.session.track','service.order.view','service.documents.view','service.order.quality_control','service.order.handover','service.parts.receive','service.parts.return','service.order.invoice','billing.invoice.create','billing.invoice.issue',
     'billing.invoice.view','billing.payment.view','billing.payment.collect','service.billing.collect','parts.sale.collect','billing.payment.cancel','service.transit.view','service.transit.configure','service.transit.initiate','service.transit.confirm','parts.transit.view','parts.transit.configure','parts.sale.create','service.journal.view','service.reporting.view',
   ].map(code=>({code,scope:'AGENCY' as const}))});
@@ -138,18 +139,19 @@ for(const scenario of cases)test(`SAV de la réception à la restitution — ${s
   await post(`${orderPath}/workflow/complete-work`,{},409);
   const reserve=await auth(api.post(`/api/repair-orders/${order}/estimate-items/${estimate}/reserve`),warehouseActor).send({partStockId:stock});
   assert.equal(reserve.status,201,reserve.text);
-  const dispatch=()=>auth(api.post(`/api/parts-internal-requests/${need}/deliveries`),warehouseActor).send({
-    idempotencyKey:randomUUID(),items:[{requestItemId:needLine,reservationId:String(reserve.body.id),quantity:2}],
+  const dispatch=(quantity:number)=>auth(api.post(`/api/parts-internal-requests/${need}/deliveries`),warehouseActor).send({
+    idempotencyKey:randomUUID(),items:[{requestItemId:needLine,reservationId:String(reserve.body.id),quantity}],
   });
   const deliveredItems=[];
   const deliveryIds:string[]=[];
   for(let index=0;index<2;index++){
-    const dispatched=await dispatch();
+    const deliveredQuantity=scenario.cancelOne&&index===1?1:2;
+    const dispatched=await dispatch(deliveredQuantity);
     assert.equal(dispatched.status,201,dispatched.text);
     deliveryIds.push(String(dispatched.body.id));
     const [item]=await query<RowDataPacket[]>('SELECT id FROM sav_part_delivery_items WHERE delivery_id=?',[dispatched.body.id]);
     const received=await auth(api.post(`/api/parts-internal-deliveries/${dispatched.body.id}/receive`))
-      .send({idempotencyKey:randomUUID(),items:[{deliveryItemId:String(item.id),quantityReceived:2}]});
+      .send({idempotencyKey:randomUUID(),items:[{deliveryItemId:String(item.id),quantityReceived:deliveredQuantity}]});
     assert.equal(received.status,201,received.text);
     deliveredItems.push(String(item.id));
   }
@@ -158,20 +160,19 @@ for(const scenario of cases)test(`SAV de la réception à la restitution — ${s
   assert.equal(beforeReturn.status,200,beforeReturn.text);
   const declare=(deliveryItemId:string,conditionCode:string)=>auth(api.post(`/api/parts-internal-delivery-items/${deliveryItemId}/returns`))
     .send({idempotencyKey:randomUUID(),quantity:1,conditionCode});
-  const returns=await Promise.all([declare(deliveredItems[0],'GOOD'),declare(deliveredItems[1],'DAMAGED')]);
-  assert.deepEqual(returns.map(result=>result.status),[201,201],returns.map(result=>result.text).join('\n'));
+  const returns=await Promise.all(scenario.cancelOne?[declare(deliveredItems[0],'GOOD')]:[declare(deliveredItems[0],'GOOD'),declare(deliveredItems[1],'DAMAGED')]);
+  assert.deepEqual(returns.map(result=>result.status),scenario.cancelOne?[201]:[201,201],returns.map(result=>result.text).join('\n'));
   const excessive=await consume(1);
   assert.equal(excessive.status,409,excessive.text);
   const decide=(returnId:string,decision:string)=>auth(api.post(`/api/parts-internal-returns/${returnId}/receive`),warehouseActor).send({decision});
-  assert.equal((await decide(returns[1].body.id,'RESTOCKED')).status,409);
-  assert.equal((await decide(returns[1].body.id,'QUARANTINED')).status,200);
+  if(!scenario.cancelOne){assert.equal((await decide(returns[1].body.id,'RESTOCKED')).status,409);assert.equal((await decide(returns[1].body.id,'QUARANTINED')).status,200)}
   assert.equal((await decide(returns[0].body.id,'RESTOCKED')).status,200);
   assert.equal((await decide(returns[0].body.id,'RESTOCKED')).body.duplicate,true);
   const [remaining]=await query<RowDataPacket[]>('SELECT current_stock,reserved_stock FROM part_stocks WHERE id=?',[stock]);
-  assert.deepEqual([Number(remaining.current_stock),Number(remaining.reserved_stock)],[7,0]);
+  assert.deepEqual([Number(remaining.current_stock),Number(remaining.reserved_stock)],scenario.cancelOne?[8,1]:[7,0]);
   const [quantities]=await query<RowDataPacket[]>(
     'SELECT quantity_delivered,quantity_received,quantity_consumed,quantity_returned FROM sav_part_request_items WHERE id=?',[needLine]);
-  assert.deepEqual(Object.values(quantities).map(Number),[4,4,2,2]);
+  assert.deepEqual(Object.values(quantities).map(Number),scenario.cancelOne?[3,3,2,1]:[4,4,2,2]);
 
   if(process.env.GED_STORAGE_DIR){
     const context='PARTS_INTERNAL_REQUEST';
@@ -219,7 +220,7 @@ for(const scenario of cases)test(`SAV de la réception à la restitution — ${s
       permissions:[{code:'parts.internal_request.view',scope:'AGENCY'}]});
     const documents=[
       {type:'PARTS_INTERNAL_DELIVERY',path:`/api/parts-internal-deliveries/${deliveryIds[0]}/pdf`,file:'livraison-interne-sav-marques.pdf'},
-      {type:'PARTS_INTERNAL_RETURN',path:`/api/parts-internal-returns/${returns[1].body.id}/pdf`,file:'retour-interne-sav-marques.pdf'},
+      {type:'PARTS_INTERNAL_RETURN',path:`/api/parts-internal-returns/${returns[scenario.cancelOne?0:1].body.id}/pdf`,file:'retour-interne-sav-marques.pdf'},
     ];
     for(const doc of documents){
       await execute('INSERT INTO service_stamp_document_types(stamp_id,document_type,created_by) VALUES(?,?,?)',[stamp,doc.type,actor.userId]);
@@ -314,6 +315,23 @@ for(const scenario of cases)test(`SAV de la réception à la restitution — ${s
   const [slot]=await query<RowDataPacket[]>('SELECT status,bay_id FROM schedules WHERE id=?',[schedule.id]);
   assert.deepEqual([slot.status,String(slot.bay_id)],['completed',String(bay.id)]);
   await post(`${orderPath}/workflow/complete-work`,{notes:'Remplacement du filtre terminé'},200);
+  if(scenario.cancelOne){
+    await post(`${orderPath}/workflow/reconcile`,{},409);
+    const cancelPath=`${orderPath}/workflow/part-needs/${needLine}/cancel`,requestKey=randomUUID(),body={quantity:1,reason:'Besoin devenu inutile après diagnostic',requestKey};
+    const forbidden=await auth(api.post(cancelPath),warehouseActor).send(body);
+    assert.equal(forbidden.status,403,forbidden.text);
+    await post(cancelPath,body,409);
+    const release=await auth(api.patch(`${orderPath}/parts/reservations/${reserve.body.id}`)).send({status:'released'});
+    assert.equal(release.status,200,release.text);
+    await post(cancelPath,body,200);
+    await post(cancelPath,body,200);
+    await post(cancelPath,{...body,reason:'Motif modifié'},409);
+    const [cancelled]=await query<RowDataPacket[]>('SELECT quantity_cancelled FROM sav_part_request_items WHERE id=?',[needLine]);
+    assert.equal(Number(cancelled.quantity_cancelled),1);
+    const [trace]=await query<RowDataPacket[]>('SELECT COUNT(*) total FROM sav_part_need_cancellations WHERE request_item_id=?',[needLine]);
+    assert.equal(Number(trace.total),1);
+    await assert.rejects(()=>execute('UPDATE sav_part_request_items SET quantity_cancelled=quantity_requested WHERE id=?',[needLine]));
+  }
   await post(`${orderPath}/workflow/reconcile`,{notes:'Deux pièces utilisées et deux retournées'},200);
   const quality=()=>auth(api.post(`/api/repair-orders/${order}/quality-control`)).send({
     result:'passed',plannedWorkCompleted:true,defectCorrected:true,noLeaks:true,levelsChecked:true,cleanlinessChecked:true,
@@ -341,6 +359,23 @@ for(const scenario of cases)test(`SAV de la réception à la restitution — ${s
   }
   const validated=await quality();
   assert.equal(validated.status,201,validated.text);
+  const [officialArchive]=await query<RowDataPacket[]>(`SELECT d.file_url,d.file_hash,s.signature_version_id,s.stamp_version_id FROM documents d JOIN document_mark_snapshots s ON s.document_id=d.id WHERE d.source_key LIKE ?`,[`repair-order:${order}:official-summary:quality-control:%:v1`]);
+  assert.ok(officialArchive?.signature_version_id&&officialArchive.stamp_version_id,'La fiche OR doit conserver signature et cachet officiels');
+  const officialPdf=await readDocumentFile(officialArchive.file_url,officialArchive.file_hash);
+  assert.equal(officialPdf.subarray(0,5).toString(),'%PDF-');
+  const officialView=await auth(api.get(`${orderPath}/official-summary/pdf`));
+  assert.equal(officialView.status,200,officialView.text);
+  assert.deepEqual(officialView.body,officialPdf);
+  const officialText=spawnSync('pdftotext',['-','-'],{input:officialPdf,encoding:'utf8'});
+  assert.equal(officialText.status,0,officialText.stderr);
+  for(const label of ['ÉQUIPE TECHNIQUE','DURÉES PRÉVUES ET RÉELLES','RAPPROCHEMENT DES PIÈCES','CONTRÔLE QUALITÉ','VALIDATION OFFICIELLE'])assert.ok(officialText.stdout.includes(label),label);
+  if(scenario.actualHours>2)assert.match(officialText.stdout,/réelle 3 h/);
+  if(scenario.cancelOne)assert.match(officialText.stdout,/Besoin devenu inutile après diagnostic/);
+  const officialPages=spawnSync('pdfinfo',['-'],{input:officialPdf,encoding:'utf8'});
+  assert.equal(officialPages.status,0,officialPages.stderr);
+  assert.match(officialPages.stdout,/Pages:\s+[1-9]\d*/);
+  const [officialCount]=await query<RowDataPacket[]>('SELECT COUNT(*) total FROM documents WHERE source_key LIKE ?',[`repair-order:${order}:official-summary:quality-control:%:v1`]);
+  assert.equal(Number(officialCount.total),1);
   if(process.env.GED_STORAGE_DIR){
     const [archive]=await query<RowDataPacket[]>(`SELECT d.file_url,d.file_hash,s.signature_version_id,s.stamp_id FROM documents d
       JOIN document_mark_snapshots s ON s.document_id=d.id WHERE d.source_key LIKE ?`,[`repair-order:${order}:quality-control:%:v1`]);
@@ -361,7 +396,9 @@ for(const scenario of cases)test(`SAV de la réception à la restitution — ${s
   const [laborLine]=await query<RowDataPacket[]>(`SELECT ii.quantity,ii.unit_price
     FROM invoice_items ii JOIN repair_order_items item ON item.id=ii.repair_order_item_id
     WHERE ii.invoice_id=? AND item.item_type='labor'`,[issued[0].id]);
-  assert.deepEqual([Number(laborLine.quantity),Number(laborLine.unit_price)],[scenario.actualHours,100]);
+  assert.deepEqual([Number(laborLine.quantity),Number(laborLine.unit_price)],[Math.min(scenario.actualHours,2),100]);
+  const [worked]=await query<RowDataPacket[]>('SELECT actual_hours FROM interventions WHERE id=?',[task.id]);
+  assert.equal(Number(worked.actual_hours),scenario.actualHours);
   const [unchangedQuote]=await query<RowDataPacket[]>('SELECT quotation_number,total FROM service_diagnostics WHERE id=?',[diagnosticId]);
   assert.deepEqual([unchangedQuote.quotation_number,Number(unchangedQuote.total)],[estimateIssued.quotationNumber,scenario.quoteTotal]);
   await post(`${orderPath}/workflow/finalize`,{notes:'Récapitulatif vérifié'},200);

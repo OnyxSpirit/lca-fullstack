@@ -354,6 +354,7 @@ export interface RepairEstimateSupplement {id:string;supplementNumber:string;sta
 export interface RepairIntervention {id:string;technicianId:string;technicianName:string;description:string;interventionType:string;plannedHours:number;actualHours:number;unitPrice:number;lineTotal:number;status:'planned'|'assigned'|'in_progress'|'completed'|'cancelled';technicianAssignments?:Array<{employeeId:string;name:string}>;}
 export interface WorkSession {id:string;technicianId:string;technicianName:string;interventionId:string;bayId:string;startedAt:string;endedAt:string|null;status:'running'|'paused'|'completed'|'cancelled';}
 export interface PartReservation {id:string;partId:string;partReference:string;partName:string;locationName:string;quantity:number;status:'reserved'|'consumed'|'released';createdAt:string;}
+export interface RepairPartReconciliation {id:string;requestId:string;estimateItemId:string;partId:string;reference:string;name:string;requested:number;delivered:number;received:number;consumed:number;returned:number;cancelled:number;activeReserved:number;}
 export interface RepairQualityControl {id:string;plannedWorkCompleted:boolean;defectCorrected:boolean;roadTestPerformed:boolean;noLeaks:boolean;levelsChecked:boolean;cleanlinessChecked:boolean;result:'passed'|'failed';reason:string;observations:string;controlledByName:string;controlledAt:string;}
 export interface RepairOrderHistory {id:string;oldStatus:string|null;newStatus:string;reason:string;changedByName:string;changedAt:string;}
 
@@ -378,6 +379,7 @@ export interface RepairOrder {
   status: RepairOrderStatus;
   workflowStep?: 'OR01'|'OR02'|'OR03'|'OR04'|'OR05'|'COMPLETED'|null;
   workflowTechnicians?: Array<{id:string;name:string;assignedAt:string}>;
+  preparationNotes?: string|null;
   priorDiagnostic?: {id:string;diagnosticNumber:string;complaint:string;receptionObservations?:string;controlsPerformed?:string;anomaliesFound?:string;diagnosticResults?:string;causeStatus?:string;causeDetails?:string;diagnosisSummary?:string;recommendations?:string;technicalObservations?:string;structuredRecommendations?:Array<{kind:string;description:string;quantity:number|null}>} | null;
   workflowHistory?: Array<{id:string;fromStep:string|null;toStep:string;actionCode:string;note:string|null;changedByName:string;changedAt:string}>;
   appointmentDate: string;
@@ -402,6 +404,7 @@ export interface RepairOrder {
   interventions?: RepairIntervention[];
   sessions?: WorkSession[];
   reservations?: PartReservation[];
+  partReconciliation?: RepairPartReconciliation[];
   qualityControls?: RepairQualityControl[];
   history?: RepairOrderHistory[];
   handover?: {customerName:string;mileageOut:number|null;observations:string;signatureData:string;handedOverAt:string}|null;

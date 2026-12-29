@@ -50,6 +50,9 @@ test('EVOLUTION-LCA-SAV-02 MySQL 8.4 : parcours séquentiel D02-D05 et OR01-OR05
   response=await auth(api.put(route('/pricing'))).send({mode:'FREE',amountHT:0,deductible:false,taxMode:'TAXABLE'});assert.equal(response.status,200,JSON.stringify(response.body));
   await acceptDiagnosticQuote(diagnosticId);
   response=await auth(api.post(route('/open'))).send({});assert.equal(response.status,200,JSON.stringify(response.body));assert.equal(response.body.activeStep,'D03');
+  response=await auth(api.put(route('/technicians'))).send({employeeIds:[]});assert.equal(response.status,200,response.text);
+  response=await auth(api.post(route('/complete'))).send({});assert.equal(response.status,409,response.text);
+  response=await auth(api.put(route('/technicians'))).send({employeeIds:[employee]});assert.equal(response.status,200,response.text);
   await pool.execute("UPDATE service_diagnostics SET anomalies_found='Anomalie historique',recommendations='Préconisation historique',technical_observations='Observation historique' WHERE id=?",[diagnosticId]);
   response=await auth(api.post(route('/complete'))).send({controlsPerformed:'Lecture défauts',diagnosticResults:'Défaut confirmé',diagnosisSummary:'Réparation nécessaire',causeStatus:'CONFIRMED'});assert.equal(response.status,400);
   const draft=await auth(api.get(route('')));assert.equal(draft.status,200);const draftVersion=Number(draft.body.workflow_version);
@@ -103,6 +106,9 @@ test('EVOLUTION-LCA-SAV-02 MySQL 8.4 : parcours séquentiel D02-D05 et OR01-OR05
   const linkedOrder=await auth(api.get(`/api/repair-orders/${orderId}`));assert.equal(linkedOrder.status,200);assert.equal(String(linkedOrder.body.priorDiagnostic.id),diagnosticId);assert.equal(linkedOrder.body.priorDiagnostic.cause_status,'CONFIRMED');
   assert.deepEqual(await historicalBusinessPdf(diagnosticQuoteSource(diagnosticId)),issuedPdf);
   const orderRoute=(tail:string)=>`/api/repair-orders/${orderId}${tail}`;
+  response=await auth(api.put(orderRoute('/technicians'))).send({employeeIds:[]});assert.equal(response.status,200,response.text);
+  response=await auth(api.post(orderRoute('/workflow/prepare'))).send({notes:'Équipe absente'});assert.equal(response.status,409,response.text);
+  response=await auth(api.put(orderRoute('/technicians'))).send({employeeIds:[employee]});assert.equal(response.status,200,response.text);
   response=await auth(api.post(orderRoute('/workflow/prepare'))).send({notes:'Préparation qualifiée'});assert.equal(response.status,200,JSON.stringify(response.body));assert.equal(response.body.workflow_step,'OR02');
   const intervention=response.body.interventions?.[0];assert.ok(intervention?.id,'Intervention de main-d’œuvre absente');assert.equal(intervention.status,'assigned');assert.ok(intervention.technician_assignments?.some((item:{employeeId:number|string})=>String(item.employeeId)===employee),'L’équipe OR01 ne s’est pas propagée à la tâche');
   response=await auth(api.post(orderRoute(`/workflow/tasks/${intervention.id}/complete`))).send({actualHours:2});assert.equal(response.status,200,JSON.stringify(response.body));assert.equal(response.body.interventions[0].status,'completed');

@@ -23,7 +23,7 @@ const hidden = new Set(['catalog_price','currency_code','is_commercially_availab
 const booleanFields = new Set(['ventilated_front_discs','ventilated_rear_discs','remote_app_control']);
 
 export function documentNumber(value:number){
-  return new Intl.NumberFormat('fr-CG',{maximumFractionDigits:20}).format(value).replace(/[\u00a0\u202f]/g,' ');
+  return new Intl.NumberFormat('fr-CG',{maximumFractionDigits:2}).format(value).replace(/[\u00a0\u202f]/g,' ');
 }
 
 export function documentDate(value:unknown):string{

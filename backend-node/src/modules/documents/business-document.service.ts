@@ -8,11 +8,12 @@ import {documentHash,inspectDocumentFile,readDocumentFile,storeDocument} from '.
 import {HttpError} from '../../shared/http-error.js';
 import{resolveMandatoryDocumentMarks,resolveDocumentMarks,snapshotResolvedMarks,type ResolvedDocumentMarks}from'../document-marks/document-mark-policy.service.js';
 import{getBusinessIdentity}from'../settings/setting-resolver.js';
+import {quoteValidityFields} from '../../shared/quote-validity.js';
 import{renderOfficialRecord}from'./official-record-document.js';
 import {formatDocumentAmount} from './document-money.js';
 import {renderBankReconciliationPdf} from './bank-reconciliation-document.js';
-import {documentDate} from './vehicle-document-specs.js';
-import{documentPresentationValue}from'../../shared/business-labels.js';
+import {documentDate,documentNumber} from './vehicle-document-specs.js';
+import{documentPresentationValue,documentPercent}from'../../shared/business-labels.js';
 import{partValuationReport}from'../parts/part-valuation.service.js';
 
 type Field=[string,unknown,boolean?];
@@ -40,7 +41,21 @@ export async function requiredHistoricalBusinessPdf(canonicalKey:string,legacyPr
 async function existingArchive(sourceKey:string){const[row]=await query<RowDataPacket[]>('SELECT id FROM documents WHERE source_key=? LIMIT 1',[sourceKey]);return row?{id:String(row.id),created:false as const}:null}
 
 export async function archiveQuotation(id:string,createdBy:string|null){const sourceKey=`quotation:${id}:issued:v2`,existing=await existingArchive(sourceKey);if(existing)return existing;const[row]=await query<RowDataPacket[]>('SELECT id,customer_id,quotation_number,agency_id,status,document_identity_snapshot FROM quotations WHERE id=?',[id]);if(!row||!row.document_identity_snapshot)throw new HttpError(409,'Devis émis introuvable');const marks=createdBy?await resolveDocumentMarks({documentType:'QUOTATION',agencyId:String(row.agency_id),actorId:createdBy}):null;return archiveBusinessDocument({sourceKey,documentType:'Devis',entityType:'customer',entityId:String(row.customer_id),fileName:`devis-${row.quotation_number}.pdf`,agencyId:String(row.agency_id),createdBy,buffer:await renderQuotationDocument(id,marks),afterInsert:marks?async(c,documentId)=>snapshotResolvedMarks(c,documentId,marks,createdBy!):undefined,afterInsertOnly:true})}
-export async function archivePartQuotation(id:string,createdBy:string|null,preparedMarks?:ResolvedDocumentMarks|null){const sourceKey=`part-quotation:${id}:issued:v1`,existing=await existingArchive(sourceKey);if(existing)return existing;const[row]=await query<RowDataPacket[]>(`SELECT q.*,COALESCE(c.company_name,NULLIF(CONCAT_WS(' ',c.first_name,c.last_name),''),CONCAT_WS(' ',q.third_party_first_name,q.third_party_last_name)) customer_name FROM part_quotations q LEFT JOIN customers c ON c.id=q.customer_id WHERE q.id=?`,[id]);if(!row||!['ISSUED','ACCEPTED','REFUSED'].includes(String(row.status)))throw new HttpError(409,'Devis Magasin émis introuvable');const marks=preparedMarks===undefined&&createdBy?await resolveMandatoryDocumentMarks({documentType:'PARTS_QUOTATION',agencyId:String(row.agency_id),actorId:createdBy}):preparedMarks;const items=await query<RowDataPacket[]>(`SELECT p.reference,p.name,i.quantity,i.unit_price,i.discount,i.tax_rate,i.line_total FROM part_quotation_items i JOIN parts p ON p.id=i.part_id WHERE i.quotation_id=? ORDER BY i.id`,[id]),buffer=await renderAgencyBusinessPdf(String(row.agency_id),'DEVIS MAGASIN',[['Référence',row.quotation_number],['Destinataire',row.customer_name],['Régime fiscal',row.tax_mode==='TAXABLE'?'Avec TVA':'Sans TVA'],['Montant brut HT',formatDocumentAmount(items.reduce((sum,item)=>sum+Number(item.quantity)*Number(item.unit_price),0),row.currency_code)],['Montant net HT',formatDocumentAmount(row.subtotal,row.currency_code)],['Remises',formatDocumentAmount(row.discount_total,row.currency_code)],['TVA',formatDocumentAmount(row.tax_total,row.currency_code)],['Total TTC',formatDocumentAmount(row.total,row.currency_code)],['Notes',row.notes]],items.map(item=>`${item.reference} — ${item.name} — ${item.quantity} × ${formatDocumentAmount(item.unit_price,row.currency_code)} — remise ${formatDocumentAmount(item.discount,row.currency_code)} — TVA ${item.tax_rate} % — total HT ${formatDocumentAmount(item.line_total,row.currency_code)}`),marks);return archiveBusinessDocument({sourceKey,documentType:'Devis Magasin',entityType:row.customer_id?'customer':'part_quotation',entityId:String(row.customer_id??row.id),fileName:`devis-magasin-${row.quotation_number}.pdf`,agencyId:String(row.agency_id),createdBy,buffer,afterInsert:marks&&createdBy?(c,documentId)=>snapshotResolvedMarks(c,documentId,marks,createdBy):undefined,afterInsertOnly:true})}
+export async function archivePartQuotation(id:string,createdBy:string|null,preparedMarks?:ResolvedDocumentMarks|null){
+ const sourceKey=`part-quotation:${id}:issued:v1`,existing=await existingArchive(sourceKey);if(existing)return existing;
+ const[row]=await query<RowDataPacket[]>(`SELECT q.*,COALESCE(c.company_name,NULLIF(CONCAT_WS(' ',c.first_name,c.last_name),''),CONCAT_WS(' ',q.third_party_first_name,q.third_party_last_name)) customer_name FROM part_quotations q LEFT JOIN customers c ON c.id=q.customer_id WHERE q.id=?`,[id]);
+ if(!row||!['ISSUED','ACCEPTED','REFUSED'].includes(String(row.status)))throw new HttpError(409,'Devis Magasin émis introuvable');
+ const agencyId=String(row.agency_id),marks=preparedMarks===undefined&&createdBy?await resolveMandatoryDocumentMarks({documentType:'PARTS_QUOTATION',agencyId,actorId:createdBy}):preparedMarks;
+ const items=await query<RowDataPacket[]>(`SELECT p.reference,p.name,i.quantity,i.unit_price,i.discount,i.tax_rate,i.line_total FROM part_quotation_items i JOIN parts p ON p.id=i.part_id WHERE i.quotation_id=? ORDER BY i.id`,[id]);
+ const identity=await getBusinessIdentity(agencyId),amount=(value:unknown)=>formatDocumentAmount(value,row.currency_code),gross=Number(row.subtotal)+Number(row.discount_total);
+ await businessArchiveTestHooks.beforeBusinessPdfRender?.('DEVIS MAGASIN');
+ const buffer=await renderOfficialRecord({identity,title:'DEVIS MAGASIN',reference:String(row.quotation_number),dateLabel:`Émis le ${quoteValidityFields(row.issued_at,identity.timezone)[0]?.value??documentDate(row.issued_at??row.created_at)}`,marks,
+  fields:[{label:'Destinataire',value:row.customer_name},{label:'Régime fiscal',value:row.tax_mode==='TAXABLE'?'Avec TVA':'Sans TVA'},...quoteValidityFields(row.issued_at,identity.timezone).slice(1),...(row.notes?[{label:'Observations',value:row.notes}]:[])],
+  columns:[{label:'Référence',key:'reference',width:66},{label:'Désignation',key:'name',width:171},{label:'Qté',key:'quantity',width:39,align:'right',formatted:true},{label:'PU HT',key:'unit_price',width:69,align:'right',formatted:true},{label:'Remise',key:'discount',width:57,align:'right',formatted:true},{label:'TVA',key:'tax_rate',width:46,align:'right',formatted:true},{label:'Total HT',key:'line_total',width:63,align:'right',formatted:true}],
+  rows:items.map(item=>({reference:item.reference,name:item.name,quantity:documentNumber(Number(item.quantity)),unit_price:amount(item.unit_price),discount:amount(item.discount),tax_rate:row.tax_mode==='TAX_EXEMPT'?'—':documentPercent(item.tax_rate),line_total:amount(item.line_total)})),
+  financialSummaryStyle:'invoice',financialSummary:[{label:'Sous-total HT',value:amount(gross)},{label:'Remise commerciale',value:amount(row.discount_total)},{label:'Net HT',value:amount(row.subtotal)},{label:row.tax_mode==='TAX_EXEMPT'?'TVA — exonérée':`TVA ${documentPercent(row.tax_rate_snapshot)}`,value:amount(row.tax_total)},{label:'TOTAL TTC',value:amount(row.total)}]});
+ return archiveBusinessDocument({sourceKey,documentType:'Devis Magasin',entityType:row.customer_id?'customer':'part_quotation',entityId:String(row.customer_id??row.id),fileName:`devis-magasin-${row.quotation_number}.pdf`,agencyId,createdBy,buffer,afterInsert:marks&&createdBy?(c,documentId)=>snapshotResolvedMarks(c,documentId,marks,createdBy):undefined,afterInsertOnly:true});
+}
 export const diagnosticQuoteSource = (id: string, revision=1) => `service-diagnostic:${id}:quote-issued:v${revision}`;
 export const diagnosticFeeQuoteSource = (id: string) => `service-diagnostic-fee-quote:${id}:issued:v1`;
 export const diagnosticReportSource = (id:string) => `service-diagnostic:${id}:report-issued:v1`;
@@ -121,14 +136,12 @@ export async function archiveDiagnosticFeeQuote(id:string,actorId:string,prepare
   if(!row)throw new HttpError(404,'Devis de diagnostic introuvable');
   const agencyId=String(row.agency_id),marks=preparedMarks===undefined?await resolveMandatoryDocumentMarks({documentType:'WORKSHOP_DIAGNOSTIC_QUOTE',agencyId,actorId}):preparedMarks;
   const identity=await getBusinessIdentity(agencyId),amount=(value:unknown)=>formatDocumentAmount(value,identity.currencyCode);
-  const buffer=await renderAgencyBusinessPdf(agencyId,'DEVIS DE DIAGNOSTIC',[
-    ['Référence',row.quote_number],['Date d’émission',documentDate(row.issued_at)],['Client',row.customer_name],
-    ['Véhicule',row.vehicle_name],['VIN',row.vin],['Immatriculation',row.registration_number],
-    ['Nature du diagnostic',row.complaint],['Mode',row.pricing_mode==='FREE'?'Gratuit':'Payant'],
-    ['Montant HT',amount(row.amount_ht)],['Taux de TVA',`${row.tax_rate} %`],['TVA',amount(row.tax_amount)],
-    ['Total TTC',amount(row.amount_total)],['Déductible des réparations',row.deductible?'Oui':'Non'],
-    ['Conditions particulières',row.special_conditions]
-  ],[],marks);
+  await businessArchiveTestHooks.beforeBusinessPdfRender?.('DEVIS DE DIAGNOSTIC');
+  const buffer=await renderOfficialRecord({identity,title:'DEVIS DE DIAGNOSTIC',reference:String(row.quote_number),dateLabel:`Émis le ${quoteValidityFields(row.issued_at,identity.timezone)[0]?.value??documentDate(row.issued_at)}`,marks,
+    fields:[{label:'Client',value:row.customer_name},{label:'Véhicule',value:row.vehicle_name},{label:'VIN',value:row.vin},{label:'Immatriculation',value:row.registration_number},...quoteValidityFields(row.issued_at,identity.timezone).slice(1),{label:'Nature du diagnostic',value:row.complaint},{label:'Mode',value:row.pricing_mode==='FREE'?'Gratuit':'Payant'},{label:'Déductible des réparations',value:row.deductible?'Oui':'Non'},...(row.special_conditions?[{label:'Conditions particulières',value:row.special_conditions}]:[])],
+    columns:[{label:'Désignation',key:'description',width:221},{label:'Qté',key:'quantity',width:42,align:'right',formatted:true},{label:'PU HT',key:'unit_price',width:75,align:'right',formatted:true},{label:'Remise',key:'discount',width:65,align:'right',formatted:true},{label:'TVA',key:'tax_rate',width:48,align:'right',formatted:true},{label:'Total HT',key:'line_total',width:60,align:'right',formatted:true}],
+    rows:[{description:row.complaint||'Diagnostic',quantity:'1',unit_price:amount(row.amount_ht),discount:amount(0),tax_rate:row.pricing_mode==='FREE'?'—':documentPercent(row.tax_rate),line_total:amount(row.amount_ht)}],
+    financialSummaryStyle:'invoice',financialSummary:[{label:'Sous-total HT',value:amount(row.amount_ht)},{label:'Net HT',value:amount(row.amount_ht)},{label:row.pricing_mode==='FREE'?'TVA — non applicable':`TVA ${documentPercent(row.tax_rate)}`,value:amount(row.tax_amount)},{label:'TOTAL TTC',value:amount(row.amount_total)}]});
   return archiveBusinessDocument({sourceKey,documentType:'Devis de diagnostic',entityType:'customer',entityId:String(row.customer_id),fileName:`devis-diagnostic-${row.quote_number}.pdf`,agencyId,createdBy:actorId,buffer,afterInsert:marks?(c,documentId)=>snapshotResolvedMarks(c,documentId,marks,actorId):undefined,afterInsertOnly:true});
 }
 export const serviceReceptionQuoteSource = (id: string,revision=1) => `service-reception:${id}:quote-issued:v${revision}`;
@@ -172,22 +185,17 @@ export async function archiveServiceReceptionQuote(id:string,actorId:string,prep
     v.vin,v.registration_number,COALESCE(NULLIF(CONCAT_WS(' ',COALESCE(NULLIF(v.identity_brand,''),b.name),COALESCE(NULLIF(v.identity_model,''),m.name),COALESCE(NULLIF(v.identity_version,''),ve.name)),''),v.vin) vehicle_label
     FROM service_diagnostics d JOIN vehicles v ON v.id=d.vehicle_id LEFT JOIN versions ve ON ve.id=v.version_id LEFT JOIN models m ON m.id=ve.model_id LEFT JOIN brands b ON b.id=m.brand_id WHERE d.reception_group_id=? ORDER BY d.reception_position`,[id]);
   const identity=await getBusinessIdentity(agencyId),amount=(value:unknown)=>formatDocumentAmount(value,identity.currencyCode);
-  const fields=[{label:'Client',value:group.customer_name},{label:'Véhicules',value:diagnostics.length},
-    ...diagnostics.flatMap((d,index)=>[{label:`Véhicule ${index+1}`,value:`${d.vehicle_label} · ${d.registration_number??'—'} · VIN ${d.vin}`},{label:`Diagnostic ${index+1}`,value:`${d.diagnostic_number} · ${d.diagnosis_summary??d.complaint}`}])];
-  const lines:string[]=[],vehicleBlocks:string[]=[];
+  const fields=[{label:'Client',value:group.customer_name},{label:'Véhicules',value:diagnostics.length},...quoteValidityFields(group.quoted_at,identity.timezone).slice(1),
+    ...diagnostics.map((d,index)=>({label:`Véhicule ${index+1}`,value:`${d.vehicle_label} · ${d.registration_number??'—'} · VIN ${d.vin} · ${d.diagnostic_number}`}))];
+  const tableRows:Array<Record<string,unknown>>=[];
   for(const [index,d] of diagnostics.entries()){
-    const block=[`VÉHICULE ${index+1} — ${d.vehicle_label} — ${d.registration_number??'—'} — VIN ${d.vin}`];
     const items=await query<RowDataPacket[]>('SELECT item_type,description,quantity,unit_price,discount,tax_rate,line_total FROM service_diagnostic_items WHERE diagnostic_id=? ORDER BY id',[d.id]);
-    for(const item of items)block.push(`${item.item_type==='part'?'Pièce':'Main-d’œuvre'} — ${item.description} — ${item.quantity} × ${amount(item.unit_price)} — remise ${amount(item.discount)} — TVA ${item.tax_rate} % — total HT ${amount(item.line_total)}`);
-    block.push(`Sous-total HT : ${amount(d.subtotal)} · Déduction diagnostic HT : ${amount(d.quoted_diagnostic_deduction_ht??0)} · TVA : ${amount(d.tax_total)}`);
-    block.push(`Total TTC : ${amount(d.total)}`);
-    vehicleBlocks.push(block.join('\n'));
-    lines.push(...block);
+    for(const item of items)tableRows.push({reference:d.diagnostic_number,description:`Véhicule ${index+1} · ${item.item_type==='part'?'Pièce':'Main-d’œuvre'} · ${item.description}`,quantity:documentNumber(Number(item.quantity)),unit_price:amount(item.unit_price),discount:amount(item.discount),tax_rate:documentPercent(item.tax_rate),line_total:amount(item.line_total)});
   }
   const deduction=diagnostics.reduce((sum,d)=>sum+Number(d.quoted_diagnostic_deduction_ht??0),0);
-  const buffer=await renderOfficialRecord({identity,title:'Devis SAV global',reference:String(group.quotation_number),marks,fields,longText:{title:'DÉTAIL PAR VÉHICULE',text:lines.join('\n'),blocks:vehicleBlocks},financialSummary:[
-    {label:'Total HT avant remise globale',value:amount(group.subtotal)},
-    {label:'Remise commerciale globale',value:amount(0)},
+  const buffer=await renderOfficialRecord({identity,title:'Devis SAV global',reference:String(group.quotation_number),dateLabel:`Émis le ${quoteValidityFields(group.quoted_at,identity.timezone)[0]?.value??documentDate(group.quoted_at)}`,marks,fields,
+    columns:[{label:'Référence',key:'reference',width:74},{label:'Désignation',key:'description',width:164},{label:'Qté',key:'quantity',width:39,align:'right',formatted:true},{label:'PU HT',key:'unit_price',width:68,align:'right',formatted:true},{label:'Remise',key:'discount',width:56,align:'right',formatted:true},{label:'TVA',key:'tax_rate',width:48,align:'right',formatted:true},{label:'Total HT',key:'line_total',width:62,align:'right',formatted:true}],rows:tableRows,wrapRows:true,financialSummaryStyle:'invoice',financialSummary:[
+    {label:'Sous-total HT',value:amount(group.subtotal)},
     ...(deduction>0?[{label:'Déduction du diagnostic HT',value:amount(deduction)}]:[]),
     {label:'Net HT',value:amount(Number(group.subtotal)-deduction)},
     {label:'TVA applicable',value:amount(group.tax_total)},
@@ -231,44 +239,46 @@ export async function archiveDiagnosticQuote(id: string, actorId: string, prepar
   const buffer = await renderOfficialRecord({
     identity,
     title: internal?'Chiffrage d’intervention interne':'Devis SAV',
-    dateLabel: `Émis le ${documentDate(diagnostic.quoted_at)}`,
+    dateLabel: `Émis le ${quoteValidityFields(diagnostic.quoted_at,identity.timezone)[0]?.value??documentDate(diagnostic.quoted_at)}`,
     reference: diagnostic.quotation_number,
     fields: [
       { label: 'Diagnostic', value: diagnostic.diagnostic_number },
+      ...(!internal?quoteValidityFields(diagnostic.quoted_at,identity.timezone).slice(1):[]),
       { label: internal?'Destinataire':'Client', value: internal?'La Congolaise de l’Automobile (LCA)':diagnostic.customer_name },
       { label: 'VIN', value: diagnostic.vin },
       { label: 'Immatriculation', value: diagnostic.registration_number },
       { label: 'Problème signalé', value: diagnostic.complaint },
       { label: 'Conclusion technique', value: diagnostic.diagnosis_summary },
       { label: 'Réparations préconisées', value: diagnostic.recommendations },
-      ...recommendations.map(item => ({label:item.kind==='PART'?'Pièce préconisée':item.kind==='LABOR'?'Réparation préconisée':'Observation préconisée',value:`${item.description}${item.quantity==null?'':` · ${item.quantity}`}`})),
+      ...recommendations.map(item => ({label:item.kind==='PART'?'Pièce préconisée':item.kind==='LABOR'?'Réparation préconisée':'Observation préconisée',value:`${item.description}${item.quantity==null?'':` · ${documentNumber(Number(item.quantity))}`}`})),
       { label: internal?'Nature':'Régime fiscal', value: internal?'Intervention interne hors vente':diagnostic.tax_mode === 'TAXABLE' ? 'Avec TVA' : 'Sans TVA' },
       ...(diagnostic.tax_justification ? [{ label: 'Justification fiscale', value: diagnostic.tax_justification }] : []),
     ],
     columns: [
       { label: 'Type', key: 'type', width: 72, formatted: true },
       { label: 'Désignation', key: 'description', width: 171 },
-      { label: 'Quantité', key: 'quantity', width: 45, align: 'right' },
+      { label: 'Quantité', key: 'quantity', width: 45, align: 'right', formatted:true },
       { label: 'Prix unitaire HT', key: 'unit_price', width: 62, align: 'right' },
       { label: 'Remise', key: 'discount', width: 49, align: 'right' },
-      { label: 'TVA (%)', key: 'tax_rate', width: 48, align: 'right' },
+      { label: 'TVA', key: 'tax_rate', width: 48, align: 'right', formatted:true },
       { label: 'Total HT', key: 'line_total', width: 64, align: 'right' },
     ],
     rows: items.map(item => ({
       ...item,
       type: item.item_type === 'part' ? 'Pièce' : 'Main-d’œuvre',
-      quantity: Number(item.quantity).toLocaleString('fr-CG'),
-      tax_rate: Number(item.tax_rate).toLocaleString('fr-CG', { maximumFractionDigits: 4 }),
+      quantity: documentNumber(Number(item.quantity)),
+      tax_rate: internal||diagnostic.tax_mode === 'TAX_EXEMPT'?'—':documentPercent(item.tax_rate),
       unit_price: amount(item.unit_price),
       discount: amount(item.discount),
       line_total: amount(item.line_total),
     })),
+    financialSummaryStyle:'invoice',
     financialSummary: [
       {label:internal?'Total estimatif HT':'Total HT avant remise globale',value:amount(Number(diagnostic.subtotal)+commercialDiscount)},
-      ...(!internal?[{label:'Remise commerciale globale',value:amount(commercialDiscount)}]:[]),
+      ...(!internal&&commercialDiscount>0?[{label:'Remise commerciale globale',value:amount(commercialDiscount)}]:[]),
       ...(Number(diagnostic.quoted_diagnostic_deduction_ht)>0?[{label:'Déduction du diagnostic HT',value:amount(diagnostic.quoted_diagnostic_deduction_ht)}]:[]),
       {label:'Net HT',value:amount(Number(diagnostic.subtotal)-Number(diagnostic.quoted_diagnostic_deduction_ht??0))},
-      ...(!internal?[{label:'TVA applicable',value:amount(diagnostic.tax_total)},{label:'TOTAL TTC',value:amount(diagnostic.total)}]:[]),
+      ...(!internal?[{label:diagnostic.tax_mode==='TAX_EXEMPT'?'TVA — exonérée':items.length&&items.every(item=>Number(item.tax_rate)===Number(items[0]!.tax_rate))?`TVA ${documentPercent(items[0]!.tax_rate)}`:'TVA applicable',value:amount(diagnostic.tax_total)},{label:'TOTAL TTC',value:amount(diagnostic.total)}]:[]),
     ],
     marks,
   });

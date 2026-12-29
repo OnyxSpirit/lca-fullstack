@@ -12,6 +12,7 @@ import type {RowDataPacket} from 'mysql2/promise';
 import {createApp} from '../src/app.js';
 import {execute,pool,query} from '../src/config/database.js';
 import {createMysqlActor} from './helpers/mysql-auth-session-fixture.js';
+import {createPartValuationPolicy,partValuationReport,regularizePartValuationOpening} from '../src/modules/parts/part-valuation.service.js';
 
 const enabled=process.env.SAV_INTERNAL_RETURN_MYSQL_TEST==='1';
 if(enabled)test.after(()=>pool.end());
@@ -68,6 +69,7 @@ for(const scenario of cases)test(`SAV de la réception à la restitution — ${s
   const laborRate=await insert('INSERT INTO workshop_labor_rates(concession_id,code,label,hourly_rate,created_by) VALUES(?,?,?,?,?)',[concession,`RSL${suffix}`,'Main-d’œuvre fictive',100,actor.userId]);
   const warehouse=await insert("INSERT INTO locations(agency_id,name,type) VALUES(?,?,'warehouse')",[agency,'Magasin fictif']);
   const stock=await insert('INSERT INTO part_stocks(part_id,agency_id,location_id,current_stock) VALUES(?,?,?,10)',[part,agency,warehouse]);
+  const valuationConnection=await pool.getConnection();try{await valuationConnection.beginTransaction();const policy=await createPartValuationPolicy(valuationConnection,agency,part,actor.userId,{method:'FIFO',inventoryRegime:'PERIODIC'});const[opening]=await valuationConnection.execute<RowDataPacket[]>('SELECT id FROM part_valuation_openings WHERE policy_id=?',[policy.policyId]);await regularizePartValuationOpening(valuationConnection,agency,part,String(opening[0]!.id),actor.userId,50,`Justificatif fictif ${suffix}`);await valuationConnection.commit()}catch(error){await valuationConnection.rollback();throw error}finally{valuationConnection.release()}
   const api=request(createApp());
   const auth=(call:request.Test,session=actor)=>call.set('Authorization',`Bearer ${session.accessToken}`);
   const post=async(path:string,body:Record<string,unknown>,status:number)=>{
@@ -168,6 +170,7 @@ for(const scenario of cases)test(`SAV de la réception à la restitution — ${s
   if(!scenario.cancelOne){assert.equal((await decide(returns[1].body.id,'RESTOCKED')).status,409);assert.equal((await decide(returns[1].body.id,'QUARANTINED')).status,200)}
   assert.equal((await decide(returns[0].body.id,'RESTOCKED')).status,200);
   assert.equal((await decide(returns[0].body.id,'RESTOCKED')).body.duplicate,true);
+  const valuedReturn=await partValuationReport(agency,part);const returnMovements=valuedReturn.movements.filter(row=>Number(row.quantity)>0);assert.equal(returnMovements.length,1);assert.equal(returnMovements[0]!.totalCost,50);
   const [remaining]=await query<RowDataPacket[]>('SELECT current_stock,reserved_stock FROM part_stocks WHERE id=?',[stock]);
   assert.deepEqual([Number(remaining.current_stock),Number(remaining.reserved_stock)],scenario.cancelOne?[8,1]:[7,0]);
   const [quantities]=await query<RowDataPacket[]>(

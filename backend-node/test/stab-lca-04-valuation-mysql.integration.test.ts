@@ -1,0 +1,106 @@
+import assert from 'node:assert/strict';
+import {randomUUID} from 'node:crypto';
+import {spawnSync} from 'node:child_process';
+import {mkdir,writeFile} from 'node:fs/promises';
+import {join} from 'node:path';
+import test,{after} from 'node:test';
+import supertest from 'supertest';
+import {PNG} from 'pngjs';
+import type {ResultSetHeader,RowDataPacket} from 'mysql2/promise';
+import {createApp} from '../src/app.js';
+import {pool,query} from '../src/config/database.js';
+import {partValuationReport,linkPartValuationReturn} from '../src/modules/parts/part-valuation.service.js';
+import {createMysqlActor} from './helpers/mysql-auth-session-fixture.js';
+import {documentHash,storeDocument} from '../src/modules/documents/document-storage.js';
+import {archivePartMovement} from '../src/modules/documents/business-document.service.js';
+import {resolveMandatoryDocumentMarks} from '../src/modules/document-marks/document-mark-policy.service.js';
+
+const enabled=process.env.STAB_LCA04_VALUATION_MYSQL_TEST==='1';
+if(enabled)after(()=>pool.end());
+
+test('STAB-LCA-04 : 100 filtres et 25 huiles, 1 940 000 FCFA après mouvements physiques',{skip:!enabled,timeout:120000},async()=>{
+  assert.match(process.env.DB_NAME??'',/^lca_stab04$/);
+  const tag=randomUUID().slice(0,8).toUpperCase(),api=supertest(createApp());
+  const add=async(sql:string,params:unknown[])=>String((await pool.execute<ResultSetHeader>(sql,params))[0].insertId);
+  const concession=await add('INSERT INTO concessions(code,name) VALUES(?,?)',[`ST4${tag}`,'Concession fictive STAB04']);
+  const agency=await add('INSERT INTO agencies(concession_id,code,name) VALUES(?,?,?)',[concession,`A${tag}`,'Agence fictive STAB04']);
+  const otherAgency=await add('INSERT INTO agencies(concession_id,code,name) VALUES(?,?,?)',[concession,`B${tag}`,'Autre agence fictive']);
+  const location=await add("INSERT INTO locations(agency_id,name,type) VALUES(?,'Magasin fictif','warehouse')",[agency]);
+  const actor=await createMysqlActor({label:'Gestionnaire fictif STAB04',agencyId:agency,permissions:['parts.inventory.view','parts.inventory.manage','parts.reporting.view','parts.stock.view','parts.catalog.view'].map(code=>({code,scope:'AGENCY' as const}))});
+  const outsider=await createMysqlActor({label:'Autre agence fictive STAB04',agencyId:otherAgency,permissions:[{code:'parts.reporting.view',scope:'AGENCY'}]});
+  const auth=(request:supertest.Test)=>request.set('Authorization',`Bearer ${actor.accessToken}`);
+  const part=async(reference:string,quantity:number,cost:number,salePrice:number)=>{
+    const id=await add('INSERT INTO parts(reference,name,purchase_price,sale_price) VALUES(?,?,?,?)',[`${reference}${tag}`,reference==='LCA_F001'?'Filtre à huile':'Huile moteur',cost,salePrice]);
+    const stock=await add('INSERT INTO part_stocks(part_id,agency_id,location_id,current_stock) VALUES(?,?,?,?)',[id,agency,location,quantity]);
+    await add("INSERT INTO part_movements(part_id,agency_id,location_id,movement_type,quantity,stock_before,stock_after,unit_cost,reference_type,reference_id,reason,performed_by) VALUES(?,?,?,'inventory',?,0,?,?,'part',?,'Ouverture documentée',?)",[id,agency,location,quantity,quantity,cost,id,actor.userId]);
+    return{id,stock};
+  };
+  const filter=await part('LCA_F001',100,15000,20000),oil=await part('LCA_H001',25,20000,26000);
+  const inventory=()=>auth(api.get('/api/parts-inventory').query({agencyId:agency}));
+  const before=await inventory();assert.equal(before.status,200,before.text);
+  assert.equal(before.body.totals.known_stock_value,0);assert.equal(before.body.totals.unknown_article_count,2);
+  assert.equal(Number(before.body.totals.quantity_in),125);
+  for(const item of [{...filter,cost:15000,reference:'OUV-F001'},{...oil,cost:20000,reference:'OUV-H001'}]){
+    const configured=await auth(api.post(`/api/parts/${item.id}/valuation-policy`).send({agencyId:agency,method:'FIFO',inventoryRegime:'PERIODIC'}));
+    assert.equal(configured.status,201,configured.text);
+    const opening=(await query<RowDataPacket[]>('SELECT id FROM part_valuation_openings WHERE policy_id=?',[configured.body.policyId]))[0];
+    const documented=await auth(api.post(`/api/parts/${item.id}/valuation-openings/${opening.id}/regularize`).send({agencyId:agency,unitCost:item.cost,documentReference:`Justificatif fictif ${item.reference} ${tag}`}));
+    assert.equal(documented.status,200,documented.text);
+  }
+  const afterOpening=await inventory();assert.equal(afterOpening.body.totals.stock_value,2000000);
+  await add("INSERT INTO part_movements(part_id,agency_id,location_id,movement_type,quantity,stock_before,stock_after,reference_type,reference_id,performed_by) VALUES(?,?,?,'reservation',2,100,100,'repair_order',?,?)",[filter.id,agency,location,filter.id,actor.userId]);
+  const outgoing=await add("INSERT INTO part_movements(part_id,agency_id,location_id,movement_type,quantity,stock_before,stock_after,reference_type,reference_id,performed_by) VALUES(?,?,?,'internal_delivery',-2,100,98,'sav_delivery',?,?)",[filter.id,agency,location,filter.id,actor.userId]);
+  await pool.execute('UPDATE part_stocks SET current_stock=98 WHERE id=?',[filter.stock]);
+  await add("INSERT INTO part_movements(part_id,agency_id,location_id,movement_type,quantity,stock_before,stock_after,reference_type,reference_id,performed_by) VALUES(?,?,?,'adjustment',-2,98,96,'adjustment',?,?)",[filter.id,agency,location,filter.id,actor.userId]);
+  await pool.execute('UPDATE part_stocks SET current_stock=96 WHERE id=?',[filter.stock]);
+  const after=await inventory();assert.equal(after.status,200,after.text);
+  assert.equal(Number(after.body.totals.current_stock),121);
+  assert.equal(Number(after.body.totals.quantity_in),125,'une réservation ne constitue pas une entrée physique');
+  assert.equal(after.body.totals.stock_value,1940000);
+  assert.equal(after.body.totals.known_stock_value,1940000);
+  assert.equal(after.body.totals.unknown_article_count,0);
+  assert.equal(Number(after.body.totals.valuation_amount),2060000,'les réservations n’ajoutent aucune valeur de mouvement');
+  assert.equal(Number(after.body.totals.commercial_amount),0,'le prix SAV ne crée pas de chiffre d’affaires réalisé');
+  const valued=await partValuationReport(agency,filter.id);assert.equal(valued.stockValue,1440000);
+  assert.deepEqual(valued.movements.map(row=>row.totalCost),[30000,30000]);
+  const denied=await api.get(`/api/parts/${filter.id}/valuation`).query({agencyId:agency}).set('Authorization',`Bearer ${outsider.accessToken}`);
+  assert.equal(denied.status,403,denied.text);
+  const returning=await add("INSERT INTO part_movements(part_id,agency_id,location_id,movement_type,quantity,stock_before,stock_after,reference_type,reference_id,performed_by) VALUES(?,?,?,'sav_return',1,96,97,'sav_return',?,?)",[filter.id,agency,location,filter.id,actor.userId]);
+  await pool.execute('UPDATE part_stocks SET current_stock=97 WHERE id=?',[filter.stock]);
+  const connection=await pool.getConnection();try{await connection.beginTransaction();await linkPartValuationReturn(connection,agency,filter.id,returning,outgoing,actor.userId);await connection.commit()}catch(error){await connection.rollback();throw error}finally{connection.release()}
+  const afterReturn=await partValuationReport(agency,filter.id);assert.equal(afterReturn.stockValue,1455000);assert.equal(afterReturn.movements.at(-1)?.totalCost,15000);
+  const inventoryAfterReturn=await inventory();assert.equal(inventoryAfterReturn.body.totals.stock_value,1955000);
+  const extra:string[]=[];for(let index=0;index<60;index++)extra.push(await add("INSERT INTO part_movements(part_id,agency_id,location_id,movement_type,quantity,stock_before,stock_after,reference_type,reference_id,performed_by) VALUES(?,?,?,'reservation',1,97,97,'repair_order',?,?)",[filter.id,agency,location,filter.id,actor.userId]));
+  const history=await auth(api.get(`/api/parts/${filter.id}/movements/pdf`).query({agencyId:agency,type:'reservation'}));
+  assert.equal(history.status,200,history.text);assert.equal(history.headers['content-type'],'application/pdf');
+  const historyText=spawnSync('pdftotext',['-','-'],{input:history.body,encoding:'utf8'});assert.equal(historyText.status,0);
+  assert.match(historyText.stdout,/LCA_F001/);assert.match(historyText.stdout,/Filtre à huile/);
+  for(const movementId of extra)assert.match(historyText.stdout,new RegExp(`MVT-PR-${movementId}\\b`),'le PDF doit inclure les résultats hors de la première page');
+  const historyPages=historyText.stdout.split('\f').filter(page=>page.trim());assert.ok(historyPages.length>1&&historyPages.length<=4,'un historique long doit être paginé sans page presque vide');for(const page of historyPages)assert.ok(page.trim().length>100,'aucune page blanche');
+  if(process.env.LCA_DOCUMENT_CONTROL_DIR){await mkdir(process.env.LCA_DOCUMENT_CONTROL_DIR,{recursive:true});await writeFile(join(process.env.LCA_DOCUMENT_CONTROL_DIR,'historique-mouvements.pdf'),history.body)}
+  assert.doesNotMatch(historyText.stdout,new RegExp(`MVT-PR-${outgoing}\\b`),'le filtre de type doit être appliqué');
+  const dateFilter=await auth(api.get(`/api/parts/${filter.id}/movements/pdf`).query({agencyId:agency,from:'2099-01-01',to:'2099-12-31'}));
+  assert.equal(dateFilter.status,200);const dateText=spawnSync('pdftotext',['-','-'],{input:dateFilter.body,encoding:'utf8'});assert.match(dateText.stdout,/NOMBRE DE MOUVEMENTS\s+0/);
+  const foreignHistory=await api.get(`/api/parts/${filter.id}/movements/pdf`).query({agencyId:agency}).set('Authorization',`Bearer ${outsider.accessToken}`);assert.equal(foreignHistory.status,403);
+
+  const signer=await createMysqlActor({label:'Signataire fictif STAB04',agencyId:agency,permissions:['parts.stock.view','document.signature.apply','stamp.use'].map(code=>({code,scope:'AGENCY' as const}))});
+  const stamp=await add("INSERT INTO service_stamps(concession_id,agency_id,name,document_context,created_by) VALUES(?,?,'Cachet fictif STAB04','PARTS_MOVEMENT',?)",[concession,agency,signer.userId]);
+  await pool.execute('INSERT INTO service_stamp_agencies(stamp_id,agency_id,created_by) VALUES(?,?,?)',[stamp,agency,signer.userId]);
+  await pool.execute("INSERT INTO service_stamp_document_types(stamp_id,document_type,created_by) VALUES(?,'PARTS_MOVEMENT',?)",[stamp,signer.userId]);
+  await pool.execute("INSERT INTO document_mark_policies(concession_id,agency_id,document_type,trigger_status,signature_required,stamp_required,default_stamp_id,created_by) VALUES(?,?,'PARTS_MOVEMENT','posted',TRUE,TRUE,?,?)",[concession,agency,stamp,signer.userId]);
+  const image=(channel:number)=>{const png=new PNG({width:64,height:32});for(let y=7;y<25;y++)for(let x=8;x<55;x++){const offset=(y*png.width+x)*4;png.data[offset+channel]=190;png.data[offset+3]=255}return PNG.sync.write(png)};
+  const signature=image(2),stampImage=image(0),storedSignature=await storeDocument({originalName:'signature-fictive.png',mimeType:'image/png',buffer:signature},agency),storedStamp=await storeDocument({originalName:'cachet-fictif.png',mimeType:'image/png',buffer:stampImage},agency);
+  await pool.execute("INSERT INTO user_signature_versions(user_id,version,file_url,mime_type,file_size,file_hash,created_by) VALUES(?,1,?,'image/png',?,?,?)",[signer.userId,`ged:${storedSignature.storageKey}`,signature.length,documentHash(signature),signer.userId]);
+  await pool.execute("INSERT INTO service_stamp_versions(stamp_id,version,file_url,mime_type,file_size,file_hash,created_by) VALUES(?,1,?,'image/png',?,?,?)",[stamp,`ged:${storedStamp.storageKey}`,stampImage.length,documentHash(stampImage),signer.userId]);
+  const unauthorizedIssue=await auth(api.get(`/api/parts/movements/${outgoing}/pdf`).query({agencyId:agency}));assert.equal(unauthorizedIssue.status,403);assert.match(unauthorizedIssue.body.message,/signature insuffisante/);
+  const authorizedIssue=await api.get(`/api/parts/movements/${outgoing}/pdf`).query({agencyId:agency}).set('Authorization',`Bearer ${signer.accessToken}`);assert.equal(authorizedIssue.status,200,authorizedIssue.text);assert.equal(Buffer.from(authorizedIssue.body).subarray(0,4).toString(),'%PDF');
+  const marks=await resolveMandatoryDocumentMarks({documentType:'PARTS_MOVEMENT',agencyId:agency,actorId:signer.userId});await archivePartMovement(outgoing,signer.userId,marks);
+  const archivedRead=await auth(api.get(`/api/parts/movements/${outgoing}/pdf`).query({agencyId:agency}));assert.equal(archivedRead.status,200,archivedRead.text);assert.equal(Buffer.from(archivedRead.body).subarray(0,4).toString(),'%PDF');
+  await pool.execute("INSERT INTO service_stamp_document_types(stamp_id,document_type,created_by) VALUES(?,'PARTS_INVENTORY',?)",[stamp,signer.userId]);
+  await pool.execute("INSERT INTO document_mark_policies(concession_id,agency_id,document_type,trigger_status,signature_required,stamp_required,default_stamp_id,created_by) VALUES(?,?,'PARTS_INVENTORY','issued',TRUE,TRUE,?,?)",[concession,agency,stamp,signer.userId]);
+  const unsignedHistory=await auth(api.get(`/api/parts/${filter.id}/movements/pdf`).query({agencyId:agency,type:'reservation'}));assert.equal(unsignedHistory.status,403);
+  const signedHistory=await api.get(`/api/parts/${filter.id}/movements/pdf`).query({agencyId:agency,type:'reservation'}).set('Authorization',`Bearer ${signer.accessToken}`);assert.equal(signedHistory.status,200,signedHistory.text);
+  assert.ok((Buffer.from(signedHistory.body).toString('latin1').match(/\/Subtype \/Image/g)??[]).length>=2,'signature et cachet requis présents dans le PDF');
+  const signedText=spawnSync('pdftotext',['-','-'],{input:signedHistory.body,encoding:'utf8'});assert.equal(signedText.status,0);const signedPages=signedText.stdout.split('\f').filter(page=>page.trim());assert.ok((signedPages.at(-1)?.match(/MVT-PR-/g)??[]).length>=6,'la page de validation conserve plusieurs lignes d’historique');
+  if(process.env.LCA_DOCUMENT_CONTROL_DIR)await writeFile(join(process.env.LCA_DOCUMENT_CONTROL_DIR,'historique-mouvements-signe.pdf'),signedHistory.body);
+});

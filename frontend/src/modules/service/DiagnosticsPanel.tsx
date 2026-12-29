@@ -31,7 +31,10 @@ type DiagnosticItem = {
   recommendation_id?: string | null;
 };
 type Recommendation = { id: string; kind: 'LABOR' | 'PART' | 'NOTE'; part_id?: string | null; labor_rate_id?: string | null; part_reference?: string; labor_rate_code?: string; description: string; quantity?: number | null };
+type QuoteValidity={issuedDate:string|null;validUntilDate:string|null;validityDays:number;isExpired:boolean};
+const displayValidityDate=(date:string|null|undefined)=>date?new Intl.DateTimeFormat('fr-CG',{day:'2-digit',month:'2-digit',year:'numeric',timeZone:'UTC'}).format(new Date(`${date}T00:00:00Z`)):'—';
 type Diagnostic = {
+  quoteValidity?:QuoteValidity;
   id: string;
   intervention_owner?: 'CUSTOMER' | 'LCA';
   returned_to_stock_at?: string | null;
@@ -68,7 +71,7 @@ type Diagnostic = {
   diagnostic_fee_total?: number | null;
   diagnostic_fee_deductible?: boolean | null;
   pricing_accepted_at?: string | null;
-  diagnosticQuote?: { id: string; quote_number: string; status: 'ISSUED' | 'ACCEPTED' | 'REFUSED' | 'SUPERSEDED'; issued_at: string; decided_at?: string | null; decision_note?: string | null } | null;
+  diagnosticQuote?: { id: string; quote_number: string; status: 'ISSUED' | 'ACCEPTED' | 'REFUSED' | 'SUPERSEDED'; issued_at: string; quoteValidity?:QuoteValidity; decided_at?: string | null; decision_note?: string | null } | null;
   reportIssued?: boolean;
   pricingRequest?: {id:string;request_number:string;status:'PENDING'|'IN_PROGRESS'|'RETURNED'|'SUPERSEDED'} | null;
   diagnostic_completed_at?: string | null;
@@ -142,7 +145,7 @@ export function DiagnosticsPanel({ mode = 'diagnostics', selectedId }: { mode?: 
   });
   const group = useQuery({
     queryKey: ['service-reception', detail.data?.reception_group_id],
-    queryFn: () => apiRequest<{id:string;quotation_number:string|null;quotation_status:string;quotation_revision:number;subtotal:number|null;tax_total:number|null;total:number|null;diagnostics:Array<{id:string;diagnostic_number:string;status:string;active_step:string;repair_order_id:string|null;vin:string;registration_number:string;subtotal:number}>}>(`/service-receptions/${detail.data!.reception_group_id}`),
+    queryFn: () => apiRequest<{id:string;quoteValidity?:QuoteValidity;quotation_number:string|null;quotation_status:string;quotation_revision:number;subtotal:number|null;tax_total:number|null;total:number|null;diagnostics:Array<{id:string;diagnostic_number:string;status:string;active_step:string;repair_order_id:string|null;vin:string;registration_number:string;subtotal:number}>}>(`/service-receptions/${detail.data!.reception_group_id}`),
     enabled: Boolean(detail.data?.reception_group_id),
   });
   const laborRates = useQuery({
@@ -408,7 +411,7 @@ export function DiagnosticsPanel({ mode = 'diagnostics', selectedId }: { mode?: 
                   <td>{item.vehicle_label || item.registration_number || item.vin}</td>
                   <td>{item.quotation_number || 'Non émis'}</td>
                   <td>{item.quotation_number || ['D04', 'D05'].includes(item.active_step ?? '') ? formatCurrency(Number(item.total)) : 'Non chiffré'}</td>
-                  <td><Badge>{item.no_repair_closed_at ? 'Clôturé sans réparation' : diagnosticStatusLabel(item.status)}</Badge></td>
+                  <td><Badge>{item.no_repair_closed_at ? 'Clôturé sans réparation' : item.status==='QUOTED'&&item.quoteValidity?.isExpired?'Expiré':diagnosticStatusLabel(item.status)}</Badge></td>
                   <td><Button size="xs" variant="outline" onClick={() => navigate(`/service/diagnostics/${item.id}`)}>Ouvrir</Button></td>
                 </tr>
               ))}
@@ -437,7 +440,7 @@ export function DiagnosticsPanel({ mode = 'diagnostics', selectedId }: { mode?: 
             <div className="grid gap-3 sm:grid-cols-3">
               <Card><b>Client</b><p>{detail.data.customer_name}</p></Card>
               <Card><b>Véhicule</b><p>{detail.data.vehicle_label}</p></Card>
-              <Card><b>Statut</b><p>{detail.data.no_repair_closed_at ? 'Clôturé sans réparation' : diagnosticStatusLabel(detail.data.status)}</p></Card>
+              <Card><b>Statut</b><p>{detail.data.no_repair_closed_at ? 'Clôturé sans réparation' : detail.data.status==='QUOTED'&&(detail.data.reception_group_id?group.data?.quoteValidity:detail.data.quoteValidity)?.isExpired?'Expiré':diagnosticStatusLabel(detail.data.status)}</p></Card>
             </div>
             <Card><div className="grid gap-2 text-sm sm:grid-cols-4"><p>Immatriculation : <b>{detail.data.registration_number || 'Non renseignée'}</b></p><p>VIN : <b>{detail.data.vin || 'Non renseigné'}</b></p><p>Kilométrage de réception : <b>{detail.data.mileage_in == null ? 'Non renseigné' : `${Number(detail.data.mileage_in).toLocaleString('fr-CG')} km`}</b></p><p>Date de réception : <b>{detail.data.created_at ? formatDate(detail.data.created_at) : 'Non renseignée'}</b></p></div></Card>
             <Card>
@@ -561,10 +564,10 @@ export function DiagnosticsPanel({ mode = 'diagnostics', selectedId }: { mode?: 
                   <legend className="px-1 text-xs font-semibold">Conditions tarifaires du diagnostic</legend>
                   {detail.data.intervention_owner==='LCA'?<div className="text-xs"><b>Diagnostic gratuit · 0 FCFA HT · 0 FCFA TVA · 0 FCFA TTC</b><p>Autorisation interne obligatoire avant D03.</p></div>:detail.data.pricing_accepted_at ? <div className="text-xs"><b>{detail.data.pricing_mode==='FREE'?'Diagnostic gratuit':'Diagnostic payant'}</b>{detail.data.pricing_mode==='PAID'&&<p>{formatCurrency(Number(detail.data.diagnostic_fee_ht))} HT · {formatCurrency(Number(detail.data.diagnostic_fee_total))} TTC · {detail.data.tax_mode==='TAX_EXEMPT'?'sans TVA':'avec TVA'} · {detail.data.diagnostic_fee_deductible?'déductible si réparation acceptée':'indépendant de la réparation'}</p>}</div> : detail.data.diagnosticQuote?.status==='ISSUED' ? <p className="text-xs">Les conditions sont figées jusqu’à la décision du client.</p> : <div className="space-y-3"><div className="flex gap-5 text-xs"><label><input type="radio" checked={pricingMode==='FREE'} onChange={()=>setPricingMode('FREE')}/> Gratuit</label><label><input type="radio" checked={pricingMode==='PAID'} onChange={()=>setPricingMode('PAID')}/> Payant</label></div>{pricingMode==='PAID'&&<><label className="block text-xs font-semibold">Tarif HT<input aria-label="Tarif diagnostic HT" type="number" min="0.01" step="0.01" className="mt-1 w-full rounded border p-2" value={diagnosticFee} onChange={event=>setDiagnosticFee(event.target.value)}/></label><label className="block text-xs font-semibold">Fiscalité<select className="mt-1 w-full rounded border p-2" value={diagnosticTaxMode} onChange={event=>setDiagnosticTaxMode(event.target.value as 'TAXABLE'|'TAX_EXEMPT')}><option value="TAXABLE">Avec TVA</option>{can('service.tax.override')&&<option value="TAX_EXEMPT">Sans TVA — dérogation</option>}</select></label>{diagnosticTaxMode==='TAX_EXEMPT'&&<label className="block text-xs font-semibold">Justification fiscale<textarea required className="mt-1 w-full rounded border p-2" value={diagnosticTaxJustification} onChange={event=>setDiagnosticTaxJustification(event.target.value)}/></label>}<label className="flex items-center gap-2 text-xs"><input type="checkbox" checked={deductible} onChange={event=>setDeductible(event.target.checked)}/> Déduire les frais du montant de la réparation acceptée</label></>}<Button variant="outline" disabled={run.isPending || pricingMode==='PAID' && (!Number(diagnosticFee) || diagnosticTaxMode==='TAX_EXEMPT' && !diagnosticTaxJustification.trim())} onClick={()=>void savePricing()}>Enregistrer les conditions</Button></div>}
                   {detail.data.intervention_owner!=='LCA' && detail.data.pricing_mode !== 'UNKNOWN' && <div className="mt-3 space-y-2 text-xs">
-                    {detail.data.diagnosticQuote && <p>Devis {detail.data.diagnosticQuote.quote_number} — {detail.data.diagnosticQuote.status==='ISSUED'?'En attente de décision':detail.data.diagnosticQuote.status==='ACCEPTED'?'Accepté':detail.data.diagnosticQuote.status==='REFUSED'?'Refusé':'Remplacé'}</p>}
+                    {detail.data.diagnosticQuote && <p>Devis {detail.data.diagnosticQuote.quote_number} — {detail.data.diagnosticQuote.status==='ISSUED'?(detail.data.diagnosticQuote.quoteValidity?.isExpired?'Expiré':'En attente de décision'):detail.data.diagnosticQuote.status==='ACCEPTED'?'Accepté':detail.data.diagnosticQuote.status==='REFUSED'?'Refusé':'Remplacé'}</p>}
                     {detail.data.diagnosticQuote && <div className="flex gap-2"><Button variant="outline" onClick={()=>void showDiagnosticQuote('view')}>Consulter le devis</Button><Button variant="outline" onClick={()=>void showDiagnosticQuote('download')}>Télécharger le devis</Button></div>}
                     {can('service.diagnostic.prepare') && !detail.data.pricing_accepted_at && (!detail.data.diagnosticQuote || detail.data.diagnosticQuote.status==='REFUSED') && <Button disabled={run.isPending} onClick={()=>void issueDiagnosticQuote()}>Émettre le devis de diagnostic</Button>}
-                    {can('service.diagnostic.prepare') && detail.data.diagnosticQuote?.status==='ISSUED' && <div className="flex gap-2"><Button disabled={run.isPending} onClick={()=>void decideDiagnosticQuote('ACCEPTED')}>Enregistrer l’acceptation du client</Button><Button variant="outline" disabled={run.isPending} onClick={()=>void decideDiagnosticQuote('REFUSED')}>Enregistrer le refus</Button></div>}
+                    {detail.data.diagnosticQuote?.quoteValidity?.issuedDate&&<p className="text-xs text-slate-600">Émis le {displayValidityDate(detail.data.diagnosticQuote.quoteValidity.issuedDate)} · Validité : 30 jours · Valable jusqu’au {displayValidityDate(detail.data.diagnosticQuote.quoteValidity.validUntilDate)} inclus</p>}{can('service.diagnostic.prepare')&&detail.data.diagnosticQuote?.status==='ISSUED'&&detail.data.diagnosticQuote.quoteValidity?.isExpired&&<Button variant="outline" disabled={run.isPending} onClick={()=>void issueDiagnosticQuote()}>Émettre une nouvelle révision</Button>}{can('service.diagnostic.prepare') && detail.data.diagnosticQuote?.status==='ISSUED' && <div className="flex gap-2"><Button disabled={run.isPending||detail.data.diagnosticQuote.quoteValidity?.isExpired} onClick={()=>void decideDiagnosticQuote('ACCEPTED')}>Enregistrer l’acceptation du client</Button><Button variant="outline" disabled={run.isPending} onClick={()=>void decideDiagnosticQuote('REFUSED')}>Enregistrer le refus</Button></div>}
                   </div>}
                 </fieldset>
               </Card>
@@ -591,10 +594,11 @@ export function DiagnosticsPanel({ mode = 'diagnostics', selectedId }: { mode?: 
                   </div>
                 </div>
               )}
+              {detail.data.intervention_owner!=='LCA'&&(detail.data.reception_group_id?group.data?.quoteValidity:detail.data.quoteValidity)?.issuedDate&&<p className="text-xs text-slate-600">Émis le {displayValidityDate((detail.data.reception_group_id?group.data?.quoteValidity:detail.data.quoteValidity)?.issuedDate)} · Validité : 30 jours · Valable jusqu’au {displayValidityDate((detail.data.reception_group_id?group.data?.quoteValidity:detail.data.quoteValidity)?.validUntilDate)} inclus</p>}
               {['QUOTED','REFUSED'].includes(detail.data.reception_group_id?group.data?.quotation_status??'':detail.data.status)&&!detail.data.repair_order_id&&can('service.diagnostic.prepare')&&<Button variant="outline" disabled={run.isPending} onClick={()=>void reviseRepairQuote()}>{detail.data.intervention_owner==='LCA'?'Réviser le chiffrage interne':'Réviser le devis'}</Button>}
               {detail.data.status === 'QUOTED' && can('service.diagnostic.decide') && (
                 <>
-                  <Button variant="success" disabled={run.isPending} onClick={() => void accept()}>{detail.data.intervention_owner==='LCA'?'Validation interne':'Enregistrer l’acceptation du devis'}</Button>
+                  <Button variant="success" disabled={run.isPending||(detail.data.intervention_owner!=='LCA'&&Boolean((detail.data.reception_group_id?group.data?.quoteValidity:detail.data.quoteValidity)?.isExpired))} onClick={() => void accept()}>{detail.data.intervention_owner==='LCA'?'Validation interne':'Enregistrer l’acceptation du devis'}</Button>
                   <Button variant="danger" disabled={run.isPending} onClick={() => void refuse()}>{detail.data.intervention_owner==='LCA'?'Refus interne':'Enregistrer le refus'}</Button>
                 </>
               )}

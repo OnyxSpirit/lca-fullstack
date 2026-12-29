@@ -50,13 +50,21 @@ test('devis SAV global : émission archivée, décision atomique et un OR par v�
   const issued=await auth(api.post(`/api/service-receptions/${groupId}/issue`)).send({taxMode:'TAXABLE'});assert.equal(issued.status,200,issued.text);
   assert.equal((await auth(api.post(`/api/service-receptions/${groupId}/issue`)).send({taxMode:'TAXABLE'})).status,200);
   const pdf=await auth(api.get(`/api/service-receptions/${groupId}/document`));assert.equal(pdf.status,200,pdf.text);assert.equal(pdf.headers['content-type'],'application/pdf');
-  const quoteText=execFileSync('pdftotext',['-','-'],{input:pdf.body}).toString();assert.match(quoteText,/Devis SAV global/);for(const index of [1,2])assert.match(quoteText,new RegExp(`GQ-${index}-${suffix}`));assert.match(quoteText,/RÉCAPITULATIF FINANCIER/);assert.match(quoteText,/TOTAL TTC/);assert.ok(quoteText.indexOf('RÉCAPITULATIF FINANCIER')>quoteText.indexOf('DÉTAIL PAR VÉHICULE'));assert.ok(quoteText.indexOf('VALIDATION OFFICIELLE')>quoteText.indexOf('RÉCAPITULATIF FINANCIER'));
+  const quoteText=execFileSync('pdftotext',['-','-'],{input:pdf.body}).toString();assert.match(quoteText,/Devis SAV global/);for(const index of [1,2])assert.match(quoteText,new RegExp(`GQ-${index}-${suffix}`));assert.match(quoteText,/DÉTAIL\s+Référence\s+Désignation/);assert.match(quoteText,/RÉCAPITULATIF FINANCIER/);assert.match(quoteText,/TOTAL TTC/);assert.ok(quoteText.indexOf('RÉCAPITULATIF FINANCIER')>quoteText.indexOf('DÉTAIL'));assert.ok(quoteText.indexOf('VALIDATION OFFICIELLE')>quoteText.indexOf('RÉCAPITULATIF FINANCIER'));
   const quotePages=quoteText.split('\f').filter(page=>page.trim());
+  assert.equal(quotePages.length,1,'deux véhicules et deux lignes doivent tenir sur une page A4, validation comprise');
+  assert.match(quoteText,/VALIDITÉ\s+30 jours calendaires/);assert.match(quoteText,/VALABLE JUSQU’AU/);
   for(const page of quotePages){for(const heading of page.matchAll(/VÉHICULE ([12]) —/g))assert.match(page.slice(heading.index),/Total TTC :/,'le titre du véhicule doit rester avec son contenu');assert.ok(page.trim().length>50,'aucune page blanche injustifiée')}
   if(process.env.LCA_DOCUMENT_CONTROL_DIR){await mkdir(process.env.LCA_DOCUMENT_CONTROL_DIR,{recursive:true});await writeFile(join(process.env.LCA_DOCUMENT_CONTROL_DIR,'devis-sav-multivehicules.pdf'),pdf.body)}
   const [documents]=await query<RowDataPacket[]>('SELECT COUNT(*) total FROM documents WHERE source_key=?',[`service-reception:${groupId}:quote-issued:v1`]);assert.equal(Number(documents.total),1);
   const [snapshots]=await query<RowDataPacket[]>('SELECT COUNT(*) total FROM document_mark_snapshots s JOIN documents d ON d.id=s.document_id WHERE d.source_key=?',[`service-reception:${groupId}:quote-issued:v1`]);assert.equal(Number(snapshots.total),1);
   const [original]=await query<RowDataPacket[]>('SELECT file_hash FROM documents WHERE source_key=?',[`service-reception:${groupId}:quote-issued:v1`]);assert.ok(original);
+  await pool.execute('UPDATE service_reception_groups SET quoted_at=DATE_SUB(UTC_TIMESTAMP(),INTERVAL 31 DAY) WHERE id=?',[groupId]);
+  const expiredGroup=await auth(api.get(`/api/service-receptions/${groupId}`));assert.equal(expiredGroup.body.quoteValidity.isExpired,true);
+  const expiredAcceptance=await auth(api.post(`/api/service-receptions/${groupId}/accept`)).send({});assert.equal(expiredAcceptance.status,409);assert.match(expiredAcceptance.body.message,/Ce devis a expiré/);
+  const [ordersAfterExpiry]=await query<RowDataPacket[]>('SELECT COUNT(*) total FROM service_diagnostics WHERE reception_group_id=? AND repair_order_id IS NOT NULL',[groupId]);assert.equal(Number(ordersAfterExpiry.total),0);
+  assert.equal((await auth(api.get(`/api/service-receptions/${groupId}/document`))).status,200);
+  await pool.execute('UPDATE service_reception_groups SET quoted_at=UTC_TIMESTAMP() WHERE id=?',[groupId]);
   const refused=await auth(api.post(`/api/service-receptions/${groupId}/refuse`)).send({reason:'Conditions à revoir'});assert.equal(refused.status,200,refused.text);
   const [beforeRevisionOrders]=await query<RowDataPacket[]>('SELECT COUNT(*) total FROM service_diagnostics WHERE reception_group_id=? AND repair_order_id IS NOT NULL',[groupId]);assert.equal(Number(beforeRevisionOrders.total),0);
   const revised=await auth(api.post(`/api/service-receptions/${groupId}/quote/revise`)).send({reason:'Nouvelle présentation du chiffrage'});assert.equal(revised.status,200,revised.text);assert.equal(revised.body.revision,2);
@@ -69,7 +77,11 @@ test('devis SAV global : émission archivée, décision atomique et un OR par v�
   const currentThroughDiagnostic=await auth(api.get(`/api/service-diagnostics/${diagnostics[0].id}/document`));assert.equal(currentThroughDiagnostic.status,200,currentThroughDiagnostic.text);assert.match(execFileSync('pdftotext',['-','-'],{input:currentThroughDiagnostic.body}).toString(),new RegExp(String(reissued.body.quotationNumber)));
   const [newArchive]=await query<RowDataPacket[]>('SELECT file_hash FROM documents WHERE source_key=?',[`service-reception:${groupId}:quote-issued:v2`]);assert.ok(newArchive);
   const [preserved]=await query<RowDataPacket[]>('SELECT file_hash FROM documents WHERE source_key=?',[`service-reception:${groupId}:quote-issued:v1`]);assert.equal(preserved.file_hash,original.file_hash);
+  const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Brazzaville',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());const lastDayIssue=new Date(`${today}T00:00:00Z`);lastDayIssue.setUTCDate(lastDayIssue.getUTCDate()-30);
+  await pool.execute('UPDATE service_reception_groups SET quoted_at=? WHERE id=?',[`${lastDayIssue.toISOString().slice(0,10)} 12:00:00`,groupId]);
+  const lastDayGroup=await auth(api.get(`/api/service-receptions/${groupId}`));assert.equal(lastDayGroup.body.quoteValidity.validUntilDate,today);assert.equal(lastDayGroup.body.quoteValidity.isExpired,false);
   const accepted=await auth(api.post(`/api/service-receptions/${groupId}/accept`)).send({});assert.equal(accepted.status,201,accepted.text);assert.equal(accepted.body.repairOrders.length,2);
+  await pool.execute('UPDATE service_reception_groups SET quoted_at=DATE_SUB(UTC_TIMESTAMP(),INTERVAL 31 DAY) WHERE id=?',[groupId]);
   assert.equal((await auth(api.post(`/api/service-receptions/${groupId}/accept`)).send({})).status,200);
   const [orders]=await query<RowDataPacket[]>('SELECT COUNT(DISTINCT repair_order_id) total FROM service_diagnostics WHERE reception_group_id=?',[groupId]);assert.equal(Number(orders.total),2);
   for(const diagnostic of diagnostics)assert.equal((await auth(api.post(`/api/service-diagnostics/${diagnostic.id}/accept`)).send({})).status,409);

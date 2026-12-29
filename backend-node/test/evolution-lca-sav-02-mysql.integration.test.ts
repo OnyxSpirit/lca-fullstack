@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
 import {spawnSync} from 'node:child_process';
+import {mkdir,writeFile} from 'node:fs/promises';
+import {join} from 'node:path';
 import {after,test} from 'node:test';
 import supertest from 'supertest';
 import {PNG} from 'pngjs';
@@ -42,7 +44,21 @@ test('EVOLUTION-LCA-SAV-02 MySQL 8.4 : parcours séquentiel D02-D05 et OR01-OR05
   const signature=await mark('signature-sav-fictive.png',2),stampImage=await mark('cachet-sav-fictif.png',0);
   await pool.execute("INSERT INTO user_signature_versions(user_id,version,file_url,mime_type,file_size,file_hash,created_by) VALUES(?,1,?,'image/png',?,?,?)",[administrator.userId,...signature,administrator.userId]);
   await pool.execute("INSERT INTO service_stamp_versions(stamp_id,version,file_url,mime_type,file_size,file_hash,created_by) VALUES(?,1,?,'image/png',?,?,?)",[stamp,...stampImage,administrator.userId]);
-  const acceptDiagnosticQuote=async(diagnosticId:string)=>{const base=`/api/service-diagnostics/${diagnosticId}`;const issued=await auth(api.post(`${base}/diagnostic-quote/issue`)).send({});assert.ok([200,201].includes(issued.status),issued.text);const decision=await auth(api.post(`${base}/diagnostic-quote/decide`)).send({decision:'ACCEPTED'});assert.equal(decision.status,200,decision.text)};
+  let feeExpiryQualified=false;
+  const acceptDiagnosticQuote=async(diagnosticId:string)=>{
+    const base=`/api/service-diagnostics/${diagnosticId}`;
+    const issued=await auth(api.post(`${base}/diagnostic-quote/issue`)).send({});assert.ok([200,201].includes(issued.status),issued.text);
+    if(!feeExpiryQualified){
+      feeExpiryQualified=true;
+      const firstId=String(issued.body.id),firstPdf=await historicalBusinessPdf(`service-diagnostic-fee-quote:${firstId}:issued:v1`);assert.ok(firstPdf);
+      const firstText=spawnSync('pdftotext',['-','-'],{input:firstPdf,encoding:'utf8'});assert.equal(firstText.status,0);assert.match(firstText.stdout,/VALIDITÉ\s+30 jours calendaires/);
+      await pool.execute('UPDATE service_diagnostic_fee_quotes SET issued_at=DATE_SUB(UTC_TIMESTAMP(),INTERVAL 31 DAY) WHERE id=?',[firstId]);
+      const expired=await auth(api.post(`${base}/diagnostic-quote/decide`)).send({decision:'ACCEPTED'});assert.equal(expired.status,409);assert.match(expired.body.message,/Ce devis a expiré/);
+      const revised=await auth(api.post(`${base}/diagnostic-quote/issue`)).send({});assert.equal(revised.status,201,revised.text);assert.notEqual(String(revised.body.id),firstId);
+      const [old]=await rows('SELECT status FROM service_diagnostic_fee_quotes WHERE id=?',[firstId]);assert.equal(old.status,'SUPERSEDED');assert.deepEqual(await historicalBusinessPdf(`service-diagnostic-fee-quote:${firstId}:issued:v1`),firstPdf);
+    }
+    const decision=await auth(api.post(`${base}/diagnostic-quote/decide`)).send({decision:'ACCEPTED'});assert.equal(decision.status,200,decision.text);
+  };
   const requestKey=`sav02-${suffix}`,created=await create(requestKey),replayed=await create(requestKey);assert.equal(String(replayed.id),String(created.id));
   const diagnosticId=String(created.id),route=(tail:string)=>`/api/service-diagnostics/${diagnosticId}${tail}`;
   let response=await auth(api.post(route('/open'))).send({});assert.equal(response.status,409);
@@ -97,9 +113,17 @@ test('EVOLUTION-LCA-SAV-02 MySQL 8.4 : parcours séquentiel D02-D05 et OR01-OR05
   response=await auth(api.post(route('/issue'))).send({taxMode:'TAX_EXEMPT',taxJustification:'Dérogation interdite'});assert.equal(response.status,400);assert.match(response.text,/TVA est obligatoire/);
   response=await auth(api.post(route('/issue'))).send({taxMode:'TAXABLE'});assert.equal(response.status,200,JSON.stringify(response.body));
   const issuedPdf=await historicalBusinessPdf(diagnosticQuoteSource(diagnosticId));assert.ok(issuedPdf);assert.equal(issuedPdf.subarray(0,5).toString(),'%PDF-');
+  if(process.env.LCA_DOCUMENT_CONTROL_DIR){await mkdir(process.env.LCA_DOCUMENT_CONTROL_DIR,{recursive:true});await writeFile(join(process.env.LCA_DOCUMENT_CONTROL_DIR,'devis-sav-individuel.pdf'),issuedPdf)}
   assert.ok((issuedPdf.toString('latin1').match(/\/Subtype \/Image/g)??[]).length>=2);
   const [markSnapshot]=await rows("SELECT ms.signer_user_id,ms.stamp_id,d.agency_id FROM documents d JOIN document_mark_snapshots ms ON ms.document_id=d.id WHERE d.source_key=?",[diagnosticQuoteSource(diagnosticId)]);assert.equal(String(markSnapshot.signer_user_id),administrator.userId);assert.equal(String(markSnapshot.stamp_id),stamp);assert.equal(String(markSnapshot.agency_id),agency);
-  const extracted=spawnSync('pdftotext',['-','-'],{input:issuedPdf,encoding:'utf8'});assert.equal(extracted.status,0);assert.match(extracted.stdout,/Réparation nécessaire/);assert.match(extracted.stdout,/Intervenir/);assert.match(extracted.stdout,/Connecteur de contrôle/);assert.match(extracted.stdout,/50 000 FCFA/);assert.match(extracted.stdout,/RÉCAPITULATIF FINANCIER/);assert.match(extracted.stdout,/TOTAL TTC/);assert.ok(extracted.stdout.indexOf('RÉCAPITULATIF FINANCIER')>extracted.stdout.indexOf('DÉTAIL'));assert.ok(extracted.stdout.indexOf('VALIDATION OFFICIELLE')>extracted.stdout.indexOf('RÉCAPITULATIF FINANCIER'));
+  const extracted=spawnSync('pdftotext',['-','-'],{input:issuedPdf,encoding:'utf8'});assert.equal(extracted.status,0);assert.match(extracted.stdout,/Réparation nécessaire/);assert.match(extracted.stdout,/Intervenir/);assert.match(extracted.stdout,/Connecteur de contrôle/);assert.match(extracted.stdout,/50 000 FCFA/);assert.match(extracted.stdout,/VALIDITÉ\s+30 jours calendaires/);assert.match(extracted.stdout,/VALABLE JUSQU’AU/);assert.match(extracted.stdout,/RÉCAPITULATIF FINANCIER/);assert.match(extracted.stdout,/TOTAL TTC/);assert.ok(extracted.stdout.indexOf('RÉCAPITULATIF FINANCIER')>extracted.stdout.indexOf('DÉTAIL'));assert.ok(extracted.stdout.indexOf('VALIDATION OFFICIELLE')>extracted.stdout.indexOf('RÉCAPITULATIF FINANCIER'));
+  await pool.execute('UPDATE service_diagnostics SET quoted_at=DATE_SUB(UTC_TIMESTAMP(),INTERVAL 31 DAY) WHERE id=?',[diagnosticId]);
+  const expiredDiagnostic=await auth(api.get(route('')));assert.equal(expiredDiagnostic.body.quoteValidity.isExpired,true);
+  const expiredDecision=await auth(api.post(route('/accept'))).send({});assert.equal(expiredDecision.status,409);assert.match(expiredDecision.body.message,/Ce devis a expiré/);
+  const [noOrderAfterExpiry]=await rows('SELECT repair_order_id FROM service_diagnostics WHERE id=?',[diagnosticId]);assert.equal(noOrderAfterExpiry.repair_order_id,null);
+  const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Brazzaville',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());const lastDayIssue=new Date(`${today}T00:00:00Z`);lastDayIssue.setUTCDate(lastDayIssue.getUTCDate()-30);
+  await pool.execute('UPDATE service_diagnostics SET quoted_at=? WHERE id=?',[`${lastDayIssue.toISOString().slice(0,10)} 12:00:00`,diagnosticId]);
+  const lastDayDiagnostic=await auth(api.get(route('')));assert.equal(lastDayDiagnostic.body.quoteValidity.validUntilDate,today);assert.equal(lastDayDiagnostic.body.quoteValidity.isExpired,false);
   const decisions=await Promise.all([auth(api.post(route('/accept'))).send({}),auth(api.post(route('/accept'))).send({})]);assert.deepEqual(decisions.map(item=>item.status).sort(),[200,201]);assert.equal(String(decisions[0].body.id),String(decisions[1].body.id));
   const orderId=String(decisions[0].body.id),[order]=await rows('SELECT status,workflow_step FROM repair_orders WHERE id=?',[orderId]);assert.equal(order.status,'received');assert.equal(order.workflow_step,'OR01');
   const [transferredRate]=await rows("SELECT labor_rate_id,rate_code_snapshot FROM repair_order_estimate_items WHERE repair_order_id=? AND item_type='labor' LIMIT 1",[orderId]);assert.equal(String(transferredRate.labor_rate_id),laborRate);assert.equal(transferredRate.rate_code_snapshot,`DIA${suffix}`);
@@ -134,6 +158,12 @@ test('EVOLUTION-LCA-SAV-02 MySQL 8.4 : parcours séquentiel D02-D05 et OR01-OR05
   response=await auth(api.post(orderRoute('/workflow/finalize'))).send({notes:'Récapitulatif validé'});assert.equal(response.status,200,JSON.stringify(response.body));assert.equal(response.body.workflow_step,'COMPLETED');
   const[history]=await rows("SELECT COUNT(*) total FROM service_workflow_history WHERE entity_type='DIAGNOSTIC' AND entity_id=?",[diagnosticId]);assert.ok(Number(history.total)>=6);
   const rejected=await create(`reject-${suffix}`),rejectedRoute=(tail:string)=>`/api/service-diagnostics/${rejected.id}${tail}`;await auth(api.put(rejectedRoute('/technicians'))).send({employeeIds:[employee]});await auth(api.put(rejectedRoute('/pricing'))).send({mode:'FREE',amountHT:0,deductible:false,taxMode:'TAXABLE'});await acceptDiagnosticQuote(String(rejected.id));await auth(api.post(rejectedRoute('/open'))).send({});await auth(api.post(rejectedRoute('/complete'))).send({diagnosisSummary:'Réparation refusée',controlsPerformed:'Contrôle du défaut',diagnosticResults:'Réparation proposée',causeStatus:'UNDETERMINED'});await auth(api.post(rejectedRoute('/items'))).send({itemType:'labor',laborRateId:laborRate,description:'Réparation refusée',quantity:1,unitPrice:25000});await auth(api.post(rejectedRoute('/pricing/validate'))).send({});await auth(api.post(rejectedRoute('/issue'))).send({taxMode:'TAXABLE',globalDiscount:500});const discountedPdf=await historicalBusinessPdf(diagnosticQuoteSource(String(rejected.id)));assert.ok(discountedPdf);const discountedText=spawnSync('pdftotext',['-','-'],{input:discountedPdf,encoding:'utf8'});assert.equal(discountedText.status,0);assert.match(discountedText.stdout,/Total HT avant remise globale\s+25 000 FCFA/);assert.match(discountedText.stdout,/Remise commerciale globale\s+500 FCFA/);assert.match(discountedText.stdout,/Net HT\s+24 500 FCFA/);response=await auth(api.post(rejectedRoute('/refuse'))).send({reason:'Décision client'});assert.equal(response.status,200);const[refused]=await rows('SELECT status,repair_order_id FROM service_diagnostics WHERE id=?',[rejected.id]);assert.equal(refused.status,'REFUSED');assert.equal(refused.repair_order_id,null);
+  const revisedIndividual=await auth(api.post(rejectedRoute('/quote/revise'))).send({reason:'Nouvelle proposition après refus'});assert.equal(revisedIndividual.status,200,revisedIndividual.text);
+  const draftRevision=await auth(api.get(rejectedRoute('')));assert.equal(draftRevision.body.quoteValidity.validUntilDate,null);
+  assert.equal((await auth(api.post(rejectedRoute('/pricing/validate'))).send({})).status,200);
+  const reissuedIndividual=await auth(api.post(rejectedRoute('/issue'))).send({taxMode:'TAXABLE'});assert.equal(reissuedIndividual.status,200,reissuedIndividual.text);
+  const newRevision=await auth(api.get(rejectedRoute('')));assert.equal(newRevision.body.quoteValidity.isExpired,false);assert.ok(newRevision.body.quoteValidity.validUntilDate);
+  assert.deepEqual(await historicalBusinessPdf(diagnosticQuoteSource(String(rejected.id),1)),discountedPdf);
   const withoutRepair=await create(`closed-${suffix}`),withoutRepairRoute=(tail:string)=>`/api/service-diagnostics/${withoutRepair.id}${tail}`;
   response=await auth(api.put(withoutRepairRoute('/technicians'))).send({employeeIds:[employee]});assert.equal(response.status,200);
   response=await auth(api.put(withoutRepairRoute('/pricing'))).send({mode:'PAID',amountHT:50000,deductible:false,taxMode:'TAXABLE'});assert.equal(response.status,200);

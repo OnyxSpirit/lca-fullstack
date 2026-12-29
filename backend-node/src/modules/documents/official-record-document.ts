@@ -4,12 +4,12 @@ import{documentPresentationValue}from'../../shared/business-labels.js';
 
 export type OfficialField={label:string;value:unknown;formatted?:boolean};
 export type OfficialColumn={label:string;key:string;width:number;align?:'left'|'right';formatted?:boolean};
-export type OfficialRecordInput={identity:any;title:string;reference:string;dateLabel?:string;fields?:OfficialField[];sections?:Array<{title:string;fields:OfficialField[]}>;financialSummary?:OfficialField[];columns?:OfficialColumn[];rows?:Array<Record<string,unknown>>;signatureLabels?:string[];marks?:OfficialMarks|null;notice?:string;longText?:{title:string;text:string;blocks?:string[]};wrapRows?:boolean};
+export type OfficialRecordInput={identity:any;title:string;reference:string;dateLabel?:string;fields?:OfficialField[];sections?:Array<{title:string;fields:OfficialField[]}>;financialSummary?:OfficialField[];financialSummaryStyle?:'invoice';columns?:OfficialColumn[];rows?:Array<Record<string,unknown>>;signatureLabels?:string[];marks?:OfficialMarks|null;notice?:string;longText?:{title:string;text:string;blocks?:string[]};wrapRows?:boolean};
 const value=(raw:unknown)=>documentText(raw)||'—';
 
 export async function renderOfficialRecord(input:OfficialRecordInput){
  return new Promise<Buffer>((resolve,reject)=>{const doc=createDocument(input.title),chunks:Buffer[]=[];doc.on('data',(chunk:Buffer)=>chunks.push(chunk));doc.on('error',reject);doc.on('end',()=>resolve(Buffer.concat(chunks)));
-  const compact=/^(RAPPORT DE DIAGNOSTIC|DEVIS SAV(?: GLOBAL)?|DEVIS MAGASIN|DEVIS DE DIAGNOSTIC|BON DE COMMANDE PIÈCES|VENTE DIRECTE DE PIÈCES|ACHAT DIRECT DE PIÈCES|INVENTAIRE DES PIÈCES)$/i.test(input.title);
+  const compact=/^(RAPPORT DE DIAGNOSTIC|DEVIS SAV(?: GLOBAL)?|DEVIS MAGASIN|DEVIS DE DIAGNOSTIC|BON DE COMMANDE PIÈCES|VENTE DIRECTE DE PIÈCES|ACHAT DIRECT DE PIÈCES|INVENTAIRE DES PIÈCES|HISTORIQUE DES MOUVEMENTS DE PIÈCE)$/i.test(input.title);
   const header=()=>{drawDocumentHeader(doc,input.identity,input.title,input.reference,input.dateLabel??`Édité le ${new Intl.DateTimeFormat('fr-CG',{dateStyle:'short',timeStyle:'short',timeZone:input.identity.timezone??'Africa/Brazzaville'}).format(new Date())}`);return 180};
   const newPage=()=>{doc.addPage();return header()};let y=header();
   const ensure=(height:number)=>{if(y+height>725)y=newPage()};
@@ -38,10 +38,17 @@ export async function renderOfficialRecord(input:OfficialRecordInput){
    const wrapped=Boolean(input.wrapRows),headerHeight=wrapped?33:24;
    const tableHeader=()=>{doc.rect(42,y,511,headerHeight).fill('#f1f5f9');let x=42;for(const column of input.columns!){doc.fillColor('#334155').font('Helvetica-Bold').fontSize(6.2).text(column.label,x+3,y+(wrapped?5:8),{width:column.width-6,...(wrapped?{height:headerHeight-8}:{}),align:column.align??'left',lineBreak:wrapped});x+=column.width}y+=headerHeight};
    tableHeader();
-   for(const row of input.rows??[]){
-    const cells=input.columns.map(column=>value(column.formatted?row[column.key]:documentPresentationValue(column.label,row[column.key])));
+   const preparedRows=(input.rows??[]).map(row=>{
+    const cells=input.columns!.map(column=>value(column.formatted?row[column.key]:documentPresentationValue(column.label,row[column.key])));
     doc.font('Helvetica').fontSize(6.3);
     const rowHeight=wrapped?Math.max(22,...cells.map((cell,index)=>Math.ceil(doc.heightOfString(cell,{width:input.columns![index]!.width-6,lineGap:1})+10))):22;
+    return{cells,rowHeight};
+   });
+   for(const [rowIndex,{cells,rowHeight}] of preparedRows.entries()){
+    if(input.title==='HISTORIQUE DES MOUVEMENTS DE PIÈCE'&&(input.marks?.signatureBuffer||input.marks?.stampBuffer)&&preparedRows.length>6&&rowIndex===preparedRows.length-6){
+      const tailHeight=preparedRows.slice(rowIndex).reduce((sum,item)=>sum+item.rowHeight,0);
+      if(y+tailHeight+44+152>725){y=newPage();y=drawSection(doc,'DÉTAIL — SUITE',y);tableHeader()}
+    }
     if(y+rowHeight>725){y=newPage();y=drawSection(doc,'DÉTAIL — SUITE',y);tableHeader()}
     let x=42;
     input.columns.forEach((column,index)=>{doc.fillColor('#111827').font('Helvetica').fontSize(6.3).text(cells[index]!,x+3,y+(wrapped?5:6),{width:column.width-6,height:wrapped?rowHeight-8:13,align:column.align??'left',ellipsis:!wrapped,...(wrapped?{lineGap:1}:{})});x+=column.width});
@@ -76,7 +83,25 @@ export async function renderOfficialRecord(input:OfficialRecordInput){
    for(let index=0;index<pages.count;index++){doc.switchToPage(index);doc.page.margins.top=top;doc.page.margins.bottom=bottom;}
    y=nextSectionY;
   }
+  let marksDrawn=false;
   if(input.financialSummary?.length){
+   if(input.financialSummaryStyle==='invoice'){
+    const rowHeight=22,boxHeight=16+input.financialSummary.length*rowHeight;
+    const marksPresent=Boolean(input.marks?.signatureBuffer||input.marks?.stampBuffer);
+    const adjacentMarks=compact&&marksPresent&&y+boxHeight+42+96>725;
+    ensure(boxHeight+42);y=drawSection(doc,'RÉCAPITULATIF FINANCIER',y)+8;
+    doc.roundedRect(330,y,223,boxHeight,4).fillAndStroke('#f8fafc','#cbd5e1');
+    input.financialSummary.forEach((item,index)=>{const total=index===input.financialSummary!.length-1,top=y+9+index*rowHeight;
+      doc.fillColor(total?'#8f1722':'#334155').font(total?'Helvetica-Bold':'Helvetica').fontSize(total?9:7.2).text(item.label,340,top,{width:99,height:rowHeight-3});
+      doc.fillColor(total?'#8f1722':'#111827').font('Helvetica-Bold').fontSize(total?9:7.8).text(value(item.value),441,top,{width:102,height:rowHeight-3,align:'right'});
+    });
+    if(adjacentMarks){
+      doc.fillColor('#64748b').font('Helvetica-Bold').fontSize(7).text('VALIDATION OFFICIELLE',42,y+7,{width:250});
+      drawOfficialMarksInZone(doc,input.marks,{x:43,y:y+25,width:245,height:Math.max(68,boxHeight-28)});
+      marksDrawn=true;
+    }
+    y+=boxHeight+10;
+   }else{
    ensure(36);y=drawSection(doc,'RÉCAPITULATIF FINANCIER',y);
    for(const [index,item] of input.financialSummary.entries()){
     const last=index===input.financialSummary.length-1,height=last?27:20;
@@ -86,11 +111,13 @@ export async function renderOfficialRecord(input:OfficialRecordInput){
     y+=height;
    }
    y+=7;
+   }
   }
-  if(input.marks?.signatureBuffer||input.marks?.stampBuffer){
-   ensure(compact?152:180);
+  if(!marksDrawn&&(input.marks?.signatureBuffer||input.marks?.stampBuffer)){
+   const compactMarks=compact&&input.financialSummaryStyle==='invoice';
+   ensure(compactMarks?96:compact?152:180);
    y=drawSection(doc,'VALIDATION OFFICIELLE',y);
-   drawOfficialMarksInZone(doc,input.marks,{x:303,y:y+6,width:250,height:145});
+   drawOfficialMarksInZone(doc,input.marks,{x:303,y:y+6,width:250,height:compactMarks?84:145});
   }
   drawDocumentFooter(doc,input.identity);doc.end()})
 }

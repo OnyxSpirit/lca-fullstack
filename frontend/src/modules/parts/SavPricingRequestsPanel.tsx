@@ -13,10 +13,10 @@ type RequestRow={id:string;request_number:string;status:'PENDING'|'IN_PROGRESS'|
 type RequestItem={id:string;reference:string;name:string;quantity:number;available_stock:number;sale_price:number;unit_price_ht:number|null;tax_rate:number|null;availability_note:string|null;lead_time_note:string|null;observation:string|null};
 type RequestDetail=RequestRow&{complaint:string;diagnosis_summary:string;technical_note:string|null;tax_mode:'TAXABLE'|'TAX_EXEMPT';vat_rate_snapshot:number;items:RequestItem[]};
 const labels={PENDING:'En attente de chiffrage',IN_PROGRESS:'Chiffrage en cours',RETURNED:'Chiffrage reçu',SUPERSEDED:'À rechiffrer'} as const;
-export function SavPricingRequestsPanel(){
+export function SavPricingRequestsPanel({initialRequestId=''}:{initialRequestId?:string}={}){
   const agencyId=useAuthStore(s=>s.currentAgency?.id),permissions=useAuthStore(s=>s.currentUser?.permissions),canPrice=permissions?.['parts.sav_pricing.price']==='AGENCY';
   const toast=useUiStore(s=>s.addToast),qc=useQueryClient();
-  const[page,setPage]=useState(1),[pageSize,setPageSize]=useState(10),[search,setSearch]=useState(''),[status,setStatus]=useState(''),[selected,setSelected]=useState('');
+  const[page,setPage]=useState(1),[pageSize,setPageSize]=useState(10),[search,setSearch]=useState(''),[status,setStatus]=useState(''),[selected,setSelected]=useState(initialRequestId);
   const[edit,setEdit]=useState({itemId:'',unitPriceHT:'',taxRate:'',availabilityNote:'',leadTimeNote:'',observation:''});
   const list=useQuery({queryKey:['sav-pricing-requests',agencyId,page,pageSize,search,status],queryFn:()=>apiRequest<{items:RequestRow[];total:number;totalPages:number}>(`/sav-pricing-requests?page=${page}&pageSize=${pageSize}&search=${encodeURIComponent(search)}&status=${status}`),enabled:Boolean(agencyId)});
   const detail=useQuery({queryKey:['sav-pricing-request',selected],queryFn:()=>apiRequest<RequestDetail>(`/sav-pricing-requests/${selected}`),enabled:Boolean(selected)});

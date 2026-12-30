@@ -1,5 +1,17 @@
 # Futures migrations
 
+La migration `213_parts_third_party_payments.sql` rend optionnel le lien client
+du règlement et de l'avoir d'une facture Magasin destinée à un tiers, comme
+le lien déjà optionnel de la facture et de la vente directe. Le destinataire reste porté
+par le snapshot de facture. Les paiements et clients historiques conservent
+leur relation et la clé étrangère demeure active. La nouvelle facture issue
+d'une commande client Magasin utilise la clé unique existante
+`invoices.idempotency_key = part-order:<id>` : aucune facture ni référence
+historique n'est réécrite.
+Elle ajoute les droits de lecture et d'export du journal Magasin ; seuls les
+rôles détenant déjà `parts.sale.view` à l'échelle `AGENCY` reçoivent ces droits
+à la mise à niveau, sans octroi inter-agence ni portée supplémentaire.
+
 La migration `212_sav_part_need_cancellation.sql` conserve les besoins de
 pièces acceptés et ajoute la quantité annulée ainsi que chaque justification
 individuelle. Elle ne déduit aucun mouvement physique : seuls les reliquats

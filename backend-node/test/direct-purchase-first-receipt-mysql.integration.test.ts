@@ -26,7 +26,7 @@ test('achat direct sur stock neuf, concurrence, reliquat et rollback',{skip:!ena
  const makeLocation=(site:string,name:string)=>insert("INSERT INTO locations(agency_id,name,type) VALUES(?,?,'warehouse')",[site,name]);
  const location=await makeLocation(agency,'Magasin de recette'),otherLocation=await makeLocation(foreign,'Magasin hors agence');
  const part=await insert('INSERT INTO parts(reference,name) VALUES(?,?)',[`MC${suffix}`,'Filtre fictif']);
- const permissions=['parts.direct_purchase.create','parts.direct_purchase.receive','parts.direct_purchase.view','parts.inventory.view','parts.stock.view','parts.stock.adjust','parts.purchase_order.receive','parts.purchase_order.view','parts.quotation.create','parts.quotation.view','parts.quotation.decide','document.signature.apply','stamp.use','stamp.manage','stamp.view'].map(code=>({code,scope:'AGENCY' as const}));
+ const permissions=['parts.direct_purchase.create','parts.direct_purchase.receive','parts.direct_purchase.view','parts.inventory.view','parts.stock.view','parts.stock.adjust','parts.purchase_order.receive','parts.purchase_order.view','parts.quotation.create','parts.quotation.view','parts.quotation.decide','parts.quotation.price_override','document.signature.apply','stamp.use','stamp.manage','stamp.view'].map(code=>({code,scope:'AGENCY' as const}));
  const actor=await createMysqlActor({label:'Réception fictive Magasin',agencyId:agency,permissions});
  const http=request(createApp());
  const auth=(call:request.Test)=>call.set('Authorization',`Bearer ${actor.accessToken}`);
@@ -67,7 +67,7 @@ test('achat direct sur stock neuf, concurrence, reliquat et rollback',{skip:!ena
  assert.equal(inventory.status,200,inventory.text);
  assert.equal(inventory.body.total,2);
  assert.equal(Number(inventory.body.totals.quantity_in),30);
- const filtered=(format:string)=>auth(http.get(`/api/parts-inventory/export-filtered/${format}`).query(filters));
+ const filtered=(format:string)=>auth(http.get(`/api/parts-inventory/export-filtered/${format}`).query({...filters,scope:'history'}));
  const csv=await filtered('csv');
  assert.equal(csv.status,200,csv.text);
  assert.equal(csv.text.split('\n').length,3);

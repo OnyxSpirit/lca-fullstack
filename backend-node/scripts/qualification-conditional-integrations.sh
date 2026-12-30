@@ -13,8 +13,8 @@ test "${DB_NAME:-}" != "" || { echo "DB_NAME requis" >&2; exit 2; }
 echo "$DB_NAME" | grep -Eq 'test|isolated|isolee|integrations' || { echo "Base isolée de test requise" >&2; exit 2; }
 
 inventory_count="$(node --import tsx scripts/inventory-conditional-integrations.ts | node -e 'let s="";process.stdin.on("data",c=>s+=c).on("end",()=>process.stdout.write(String(JSON.parse(s).count)))')"
-# Inventaire AST des cas conditionnels présents au niveau de migration 208.
-test "$inventory_count" = "215" || { echo "215 intégrations attendues, inventaire=$inventory_count" >&2; exit 3; }
+# Inventaire AST des cas conditionnels présents au niveau de migration 213.
+test "$inventory_count" = "227" || { echo "227 intégrations attendues, inventaire=$inventory_count" >&2; exit 3; }
 
 export NODE_ENV=test DATABASE_ROOT="$PWD/database"
 export GED_STORAGE_DIR="$proof_root/runtime/ged" UPLOAD_DIR="$proof_root/runtime/uploads"
@@ -39,6 +39,7 @@ export LOT14C2_MYSQL_TEST=1 LCA_14C5B_DB_TEST=1 RUN_LOT3_MYSQL=1 RUN_LOT4_MYSQL=
 export MIGRATION_054_MYSQL_TEST=1 MIGRATION_080_MYSQL_TEST=1 MIGRATION_085_MYSQL_TEST=1 MIGRATION_093_MYSQL_TEST=1 MIGRATION_094_MYSQL_TEST=1 MIGRATION_097_MYSQL_TEST=1 MIGRATION_101_MYSQL_TEST=1
 export NOTIFICATIONS_AGENCY_MYSQL_TEST=1 LCA_OPS_UX01_FINAL_DB_TEST=1 LCA_OPS_UX01_DB_TEST=1 LCA_PDF_SESSION_DB_TEST=1
 export PROVIDER_LOT3_MYSQL_TEST=1 LCA_PR02_SAV03_DB_TEST=1 LCA_PR03_DB_TEST=1 LCA_PR04_DB_TEST=1 LCA_PR06_DB_TEST=1
+export RUN_STAB_LCA_06_MYSQL=1
 export LCA_PREPROD_DB_TEST=1 PROVIDER_LOT2_MYSQL_TEST=1 LCA_RESERVES_TEST=1 RBAC_ROLES_MYSQL_TEST=1 LCA_REPORT_DB_TEST=1
 export LCA_SALE_CANCEL_DB_TEST=1 LCA_SAV_ABANDON_DB_TEST=1 LCA_SAV_OR_UX03_DB_TEST=1 LCA_SAV0409_DB_TEST=1
 export LCA_SAV1618_DB_TEST=1 LCA_SAV19_DB_TEST=1 LCA_SAV20_DB_TEST=1 LCA_SAV21_DB_TEST=1 LCA_TARGETED_DB_TEST=1

@@ -33,7 +33,7 @@ test('FIN SAV : devis de diagnostic, accord, refus et révision sur MySQL 8.4',{
   const email=`diagnostic-${suffix}@test.invalid`;
   const user=await insert('INSERT INTO users(agency_id,first_name,last_name,email,password_hash,is_active) VALUES(?,?,?,?,?,TRUE)',[agency,'Agent','SAV',email,'inutilisé']);
   await assignMysqlAgencyRole({userId:user,agencyId:agency,roleId:role});
-  const permissions=['service.diagnostic.view','service.diagnostic.prepare','service.diagnostic.decide','document.signature.apply','stamp.use','billing.diagnostic.invoice','billing.invoice.create','billing.invoice.issue','service.order.invoice','parts.sav_pricing.view','parts.sav_pricing.price','notifications.view'];
+  const permissions=['service.diagnostic.view','service.diagnostic.prepare','service.diagnostic.decide','document.signature.apply','stamp.use','billing.diagnostic.invoice','billing.invoice.create','billing.invoice.issue','service.order.invoice','service.order.quality_control','parts.sav_pricing.view','parts.sav_pricing.price','notifications.view'];
   await pool.execute(`INSERT INTO role_permissions(role_id,permission_id,scope) SELECT ?,id,'AGENCY' FROM permissions WHERE code IN (${permissions.map(()=>'?').join(',')})`,[role,...permissions]);
   const stamp=await insert('INSERT INTO service_stamps(concession_id,agency_id,name,document_context,created_by) VALUES(?,?,?,?,?)',[concession,agency,`Cachet ${suffix}`,'WORKSHOP_ESTIMATE',user]);
   await pool.execute('INSERT INTO service_stamp_agencies(stamp_id,agency_id,created_by) VALUES(?,?,?)',[stamp,agency,user]);
@@ -165,6 +165,13 @@ test('FIN SAV : devis de diagnostic, accord, refus et révision sur MySQL 8.4',{
   const repairOrderId=String(acceptedRepair.body.id);
   const [orderDeduction]=await query<RowDataPacket[]>('SELECT diagnostic_deduction_ht,diagnostic_deduction_source_id FROM repair_orders WHERE id=?',[repairOrderId]);assert.equal(Number(orderDeduction.diagnostic_deduction_ht),10000);assert.equal(String(orderDeduction.diagnostic_deduction_source_id),id);
   await pool.execute("INSERT INTO repair_order_items(repair_order_id,item_type,description,quantity,unit_price,tax_rate,line_total) VALUES(?,'labor','Travaux réalisés',1,20000,18,20000)",[repairOrderId]);
+  await pool.execute("UPDATE repair_orders SET status='in_progress',workflow_step='OR03' WHERE id=?",[repairOrderId]);
+  const openNeeds=await query<RowDataPacket[]>(`SELECT item.id,item.quantity_requested FROM sav_part_request_items item JOIN sav_part_requests request ON request.id=item.request_id WHERE request.repair_order_id=?`,[repairOrderId]);
+  assert.equal(openNeeds.length,2);
+  for(const need of openNeeds){
+    const cancellation=await auth(api.post(`/api/repair-orders/${repairOrderId}/workflow/part-needs/${need.id}/cancel`)).send({quantity:Number(need.quantity_requested),reason:'Pièce non utilisée dans les travaux de cette qualification',requestKey:randomUUID()});
+    assert.equal(cancellation.status,200,cancellation.text);
+  }
   await pool.execute("UPDATE repair_orders SET status='ready' WHERE id=?",[repairOrderId]);
   const repairBill=await auth(api.post(`/api/repair-orders/${repairOrderId}/invoice`)).send({});assert.equal(repairBill.status,201,repairBill.text);
   const [repairInvoice]=await query<RowDataPacket[]>('SELECT subtotal,discount_total,tax_total,total FROM invoices WHERE id=?',[repairBill.body.id]);assert.deepEqual([Number(repairInvoice.subtotal),Number(repairInvoice.discount_total),Number(repairInvoice.tax_total),Number(repairInvoice.total)],[20000,10000,1800,11800]);

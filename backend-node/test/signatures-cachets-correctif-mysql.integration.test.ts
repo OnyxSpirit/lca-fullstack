@@ -23,7 +23,7 @@ if(enabled)after(()=>pool.end());
 const insert=async(sql:string,params:unknown[])=>String((await pool.execute<ResultSetHeader>(sql,params))[0].insertId);
 
 test('DOC — configuration historique sans attribution de rôle, 20 contextes et refus précis',{skip:!enabled,timeout:120000},async()=>{
- assert.match(process.env.DB_NAME??'',/isolated|test|multi_api_|lca_doc_|^lca_lab_integrations$/i);
+ assert.match(process.env.DB_NAME??'',/isolated|test|multi_api_|lca_doc_|^lca_lab_integrations$|^lca_stab05$/i);
  const suffix=randomUUID().slice(0,8),concession=await insert('INSERT INTO concessions(name,code) VALUES(?,?)',[`Concession ${suffix}`,`DC${suffix}`]);
  const agency=await insert('INSERT INTO agencies(concession_id,name,code) VALUES(?,?,?)',[concession,'Agence principale',`DA${suffix}`]);
  const actor=await createMysqlActor({label:'Rôle agence documentaire',agencyId:agency,permissions:['stamp.use','stamp.view','stamp.manage','document.signature.apply'].map(code=>({code,scope:'AGENCY' as const}))});
@@ -46,7 +46,7 @@ test('DOC — configuration historique sans attribution de rôle, 20 contextes e
  for(const type of types){const marks=await resolve(type.code);assert.equal(marks?.stampId,stamp,type.code);assert.equal(marks?.stampVersionId,version,type.code);assert.equal(marks?.signatureVersionId,signature,type.code);assert.deepEqual(marks?.stampBuffer,bytes,type.code);
   const pdf=await renderOfficialRecord({identity,title:type.label,reference:`DOC-${suffix}`,fields:[{label:'Agence',value:'Agence principale'}],marks});
   assert.equal(pdf.subarray(0,5).toString(),'%PDF-');const pdfPath=path.join(pdfDir,`${type.code}.pdf`);await writeFile(pdfPath,pdf);
-  const text=execFileSync('pdftotext',[pdfPath,'-']).toString();assert.match(text,/VALIDATION OFFICIELLE/);assert.match(text,/Agence principale/);
+  const text=execFileSync('pdftotext',[pdfPath,'-']).toString();assert.doesNotMatch(text,/VALIDATION OFFICIELLE/i);assert.match(text,/Agence principale/);
   const images=execFileSync('pdfimages',['-list',pdfPath]).toString().split('\n').filter(line=>/^\s*\d+\s+\d+\s+image\s/.test(line));assert.ok(images.length>=2,`${type.code}: images de signature et cachet absentes`);
  }
  const [systemRole]=await query<RowDataPacket[]>("SELECT id FROM roles WHERE code='SUPER_ADMIN' AND is_system=TRUE AND is_active=TRUE");assert.ok(systemRole);

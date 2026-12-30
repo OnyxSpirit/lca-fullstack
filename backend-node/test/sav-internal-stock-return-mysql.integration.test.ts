@@ -371,7 +371,7 @@ for(const scenario of cases)test(`SAV de la réception à la restitution — ${s
   assert.deepEqual(officialView.body,officialPdf);
   const officialText=spawnSync('pdftotext',['-','-'],{input:officialPdf,encoding:'utf8'});
   assert.equal(officialText.status,0,officialText.stderr);
-  for(const label of ['ÉQUIPE TECHNIQUE','DURÉES PRÉVUES ET RÉELLES','RAPPROCHEMENT DES PIÈCES','CONTRÔLE QUALITÉ','VALIDATION OFFICIELLE'])assert.ok(officialText.stdout.includes(label),label);
+  for(const label of ['ÉQUIPE TECHNIQUE','DURÉES PRÉVUES ET RÉELLES','RAPPROCHEMENT DES PIÈCES','CONTRÔLE QUALITÉ'])assert.ok(officialText.stdout.includes(label),label);
   if(scenario.actualHours>2)assert.match(officialText.stdout,/réelle 3 h/);
   if(scenario.cancelOne)assert.match(officialText.stdout,/Besoin devenu inutile après diagnostic/);
   const officialPages=spawnSync('pdfinfo',['-'],{input:officialPdf,encoding:'utf8'});

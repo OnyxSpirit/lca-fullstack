@@ -24,9 +24,12 @@ export async function openDeliveryPlanningPdf(date: string) {
 }
 
 export async function openOfficialPdf(endpoint:string,_downloadName='document-officiel.pdf'){
-  const blob=await apiDownload(endpoint),url=URL.createObjectURL(blob);
-  window.open(url,'_blank','noopener,noreferrer');
-  setTimeout(()=>URL.revokeObjectURL(url),60000);
+  const preview=window.open('','_blank');if(preview)preview.opener=null;
+  try{
+    const blob=await apiDownload(endpoint),url=URL.createObjectURL(blob);
+    if(preview){preview.location.replace(url);preview.addEventListener('pagehide',()=>URL.revokeObjectURL(url),{once:true})}
+    else{const anchor=document.createElement('a');anchor.href=url;anchor.download=_downloadName;anchor.click();setTimeout(()=>URL.revokeObjectURL(url),60000)}
+  }catch(error){preview?.close();throw error}
 }
 
 export async function downloadOfficialPdf(endpoint:string,fileName:string){

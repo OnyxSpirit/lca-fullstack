@@ -204,6 +204,7 @@ export const ServiceDashboardPage: React.FC = () => {
       <NewRepairOrderModal
         isOpen={isNewOrOpen}
         initialCustomerId={newOrderCustomerId}
+        initialExternalCustomer={Boolean(newOrderCustomerId)}
         onClose={() => {setIsNewOrOpen(false);setNewOrderCustomerId(undefined)}}
       />
     </div>

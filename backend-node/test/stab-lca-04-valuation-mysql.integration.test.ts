@@ -19,7 +19,7 @@ const enabled=process.env.STAB_LCA04_VALUATION_MYSQL_TEST==='1';
 if(enabled)after(()=>pool.end());
 
 test('STAB-LCA-04 : 100 filtres et 25 huiles, 1 940 000 FCFA après mouvements physiques',{skip:!enabled,timeout:120000},async()=>{
-  assert.match(process.env.DB_NAME??'',/^lca_stab04$/);
+  assert.match(process.env.DB_NAME??'',/^lca_stab0[45]$/);
   const tag=randomUUID().slice(0,8).toUpperCase(),api=supertest(createApp());
   const add=async(sql:string,params:unknown[])=>String((await pool.execute<ResultSetHeader>(sql,params))[0].insertId);
   const concession=await add('INSERT INTO concessions(code,name) VALUES(?,?)',[`ST4${tag}`,'Concession fictive STAB04']);

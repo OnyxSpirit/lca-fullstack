@@ -68,7 +68,8 @@ test('EVO-PR-01 — devis client et tiers, sélection multiple, prix, remise, do
  const pdfText=execFileSync('pdftotext',['-','-'],{input:pdfBytes}).toString();
  for(const label of ['Sans fiche CRM',`EVO-A-${suffix}`,`EVO-B-${suffix}`,`EVO-C-${suffix}`])assert.ok(pdfText.includes(label),`PDF : ${label} absent`);
  for(const amount of ['31 000 FCFA','12 000 FCFA','9 000 FCFA','99 000 FCFA'])assert.ok(pdfText.includes(amount),`PDF : ${amount} absent`);
- for(const label of ['DÉTAIL','VALIDITÉ','VALABLE JUSQU’AU','RÉCAPITULATIF FINANCIER','Sous-total HT','Remise commerciale','Net HT','TOTAL TTC','VALIDATION OFFICIELLE'])assert.ok(pdfText.includes(label),`PDF : ${label} absent`);
+ for(const label of ['DÉTAIL','VALIDITÉ','VALABLE JUSQU’AU','RÉCAPITULATIF FINANCIER','Sous-total HT','Remise commerciale','Net HT','TOTAL TTC'])assert.ok(pdfText.includes(label),`PDF : ${label} absent`);
+ assert.doesNotMatch(pdfText,/NB:\s*Ce devis ne tient pas compte des pièces défectueuses lors du démontage\./);
  const expiredId=String(namedThirdParty.body.id);assert.equal((await auth(api.post(`/api/part-quotations/${expiredId}/issue`))).status,200);
  await execute('UPDATE part_quotations SET issued_at=DATE_SUB(UTC_TIMESTAMP(),INTERVAL 31 DAY) WHERE id=?',[expiredId]);
  const expiredDetail=await auth(api.get(`/api/part-quotations/${expiredId}`));assert.equal(expiredDetail.body.quoteValidity.isExpired,true);assert.equal((await auth(api.get(`/api/part-quotations/${expiredId}/document`))).status,200);

@@ -4,7 +4,7 @@ import{documentPresentationValue}from'../../shared/business-labels.js';
 
 export type OfficialField={label:string;value:unknown;formatted?:boolean};
 export type OfficialColumn={label:string;key:string;width:number;align?:'left'|'right';formatted?:boolean};
-export type OfficialRecordInput={identity:any;title:string;reference:string;dateLabel?:string;fields?:OfficialField[];sections?:Array<{title:string;fields:OfficialField[]}>;financialSummary?:OfficialField[];financialSummaryStyle?:'invoice';columns?:OfficialColumn[];rows?:Array<Record<string,unknown>>;signatureLabels?:string[];marks?:OfficialMarks|null;notice?:string;longText?:{title:string;text:string;blocks?:string[]};wrapRows?:boolean};
+export type OfficialRecordInput={identity:any;title:string;reference:string;dateLabel?:string;fields?:OfficialField[];sections?:Array<{title:string;fields:OfficialField[]}>;preTable?:{title:string;columns:OfficialColumn[];rows:Array<Record<string,unknown>>};tableTitle?:string;financialSummary?:OfficialField[];financialSummaryStyle?:'invoice';columns?:OfficialColumn[];rows?:Array<Record<string,unknown>>;signatureLabels?:string[];marks?:OfficialMarks|null;notice?:string;postMarksNote?:string;longText?:{title:string;text:string;blocks?:string[]};wrapRows?:boolean};
 const value=(raw:unknown)=>documentText(raw)||'—';
 
 export async function renderOfficialRecord(input:OfficialRecordInput){
@@ -33,8 +33,9 @@ export async function renderOfficialRecord(input:OfficialRecordInput){
    }y+=compact?5:10
   };
   fields('INFORMATIONS',input.fields??[]);for(const section of input.sections??[])fields(section.title,section.fields);
+  if(input.preTable){const table=input.preTable;ensure(65);y=drawSection(doc,table.title,y);const drawHeader=()=>{doc.rect(42,y,511,24).fill('#f1f5f9');let x=42;for(const column of table.columns){doc.fillColor('#334155').font('Helvetica-Bold').fontSize(6.2).text(column.label,x+3,y+7,{width:column.width-6,height:16,align:column.align??'left'});x+=column.width}y+=24};drawHeader();for(const row of table.rows){if(y+22>725){y=newPage();y=drawSection(doc,`${table.title} — SUITE`,y);drawHeader()}let x=42;for(const column of table.columns){const shown=value(column.formatted?row[column.key]:documentPresentationValue(column.label,row[column.key]));doc.fillColor('#111827').font('Helvetica').fontSize(6.3).text(shown,x+3,y+5,{width:column.width-6,height:14,align:column.align??'left',ellipsis:true});x+=column.width}doc.moveTo(42,y+21).lineTo(553,y+21).strokeColor('#e2e8f0').lineWidth(.35).stroke();y+=22}y+=10}
   if(input.columns?.length){
-   ensure(69);y=drawSection(doc,'DÉTAIL',y);
+   ensure(69);y=drawSection(doc,input.tableTitle??'DÉTAIL',y);
    const wrapped=Boolean(input.wrapRows),headerHeight=wrapped?33:24;
    const tableHeader=()=>{doc.rect(42,y,511,headerHeight).fill('#f1f5f9');let x=42;for(const column of input.columns!){doc.fillColor('#334155').font('Helvetica-Bold').fontSize(6.2).text(column.label,x+3,y+(wrapped?5:8),{width:column.width-6,...(wrapped?{height:headerHeight-8}:{}),align:column.align??'left',lineBreak:wrapped});x+=column.width}y+=headerHeight};
    tableHeader();
@@ -47,9 +48,9 @@ export async function renderOfficialRecord(input:OfficialRecordInput){
    for(const [rowIndex,{cells,rowHeight}] of preparedRows.entries()){
     if(input.title==='HISTORIQUE DES MOUVEMENTS DE PIÈCE'&&(input.marks?.signatureBuffer||input.marks?.stampBuffer)&&preparedRows.length>6&&rowIndex===preparedRows.length-6){
       const tailHeight=preparedRows.slice(rowIndex).reduce((sum,item)=>sum+item.rowHeight,0);
-      if(y+tailHeight+44+152>725){y=newPage();y=drawSection(doc,'DÉTAIL — SUITE',y);tableHeader()}
+      if(y+tailHeight+44+152>725){y=newPage();y=drawSection(doc,`${input.tableTitle??'DÉTAIL'} — SUITE`,y);tableHeader()}
     }
-    if(y+rowHeight>725){y=newPage();y=drawSection(doc,'DÉTAIL — SUITE',y);tableHeader()}
+    if(y+rowHeight>725){y=newPage();y=drawSection(doc,`${input.tableTitle??'DÉTAIL'} — SUITE`,y);tableHeader()}
     let x=42;
     input.columns.forEach((column,index)=>{doc.fillColor('#111827').font('Helvetica').fontSize(6.3).text(cells[index]!,x+3,y+(wrapped?5:6),{width:column.width-6,height:wrapped?rowHeight-8:13,align:column.align??'left',ellipsis:!wrapped,...(wrapped?{lineGap:1}:{})});x+=column.width});
     doc.moveTo(42,y+rowHeight-1).lineTo(553,y+rowHeight-1).strokeColor('#e2e8f0').lineWidth(.35).stroke();y+=rowHeight;
@@ -89,15 +90,14 @@ export async function renderOfficialRecord(input:OfficialRecordInput){
     const rowHeight=22,boxHeight=16+input.financialSummary.length*rowHeight;
     const marksPresent=Boolean(input.marks?.signatureBuffer||input.marks?.stampBuffer);
     const adjacentMarks=compact&&marksPresent&&y+boxHeight+42+96>725;
-    ensure(boxHeight+42);y=drawSection(doc,'RÉCAPITULATIF FINANCIER',y)+8;
+    ensure(boxHeight+42+(input.postMarksNote?27:0));y=drawSection(doc,'RÉCAPITULATIF FINANCIER',y)+8;
     doc.roundedRect(330,y,223,boxHeight,4).fillAndStroke('#f8fafc','#cbd5e1');
     input.financialSummary.forEach((item,index)=>{const total=index===input.financialSummary!.length-1,top=y+9+index*rowHeight;
       doc.fillColor(total?'#8f1722':'#334155').font(total?'Helvetica-Bold':'Helvetica').fontSize(total?9:7.2).text(item.label,340,top,{width:99,height:rowHeight-3});
       doc.fillColor(total?'#8f1722':'#111827').font('Helvetica-Bold').fontSize(total?9:7.8).text(value(item.value),441,top,{width:102,height:rowHeight-3,align:'right'});
     });
     if(adjacentMarks){
-      doc.fillColor('#64748b').font('Helvetica-Bold').fontSize(7).text('VALIDATION OFFICIELLE',42,y+7,{width:250});
-      drawOfficialMarksInZone(doc,input.marks,{x:43,y:y+25,width:245,height:Math.max(68,boxHeight-28)});
+      drawOfficialMarksInZone(doc,input.marks,{x:43,y:y+6,width:245,height:Math.max(84,boxHeight-9)});
       marksDrawn=true;
     }
     y+=boxHeight+10;
@@ -115,9 +115,11 @@ export async function renderOfficialRecord(input:OfficialRecordInput){
   }
   if(!marksDrawn&&(input.marks?.signatureBuffer||input.marks?.stampBuffer)){
    const compactMarks=compact&&input.financialSummaryStyle==='invoice';
-   ensure(compactMarks?96:compact?152:180);
-   y=drawSection(doc,'VALIDATION OFFICIELLE',y);
-   drawOfficialMarksInZone(doc,input.marks,{x:303,y:y+6,width:250,height:compactMarks?84:145});
+   const markHeight=compactMarks?84:145;
+   ensure(markHeight+6+(input.postMarksNote?27:0));
+   drawOfficialMarksInZone(doc,input.marks,{x:303,y,width:250,height:markHeight});
+   y+=markHeight+6;
   }
+  if(input.postMarksNote){ensure(27);const prefix=input.postMarksNote.startsWith('NB:')?'NB:':'';doc.fillColor('#8f1722').font('Helvetica-Bold').fontSize(8).text(prefix,42,y+4,{lineBreak:false});const offset=prefix?doc.widthOfString(prefix)+4:0;doc.font('Helvetica').text(input.postMarksNote.slice(prefix.length).trimStart(),42+offset,y+4,{width:511-offset,height:20});y+=27}
   drawDocumentFooter(doc,input.identity);doc.end()})
 }
